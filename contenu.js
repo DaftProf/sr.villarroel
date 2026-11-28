@@ -148,17 +148,35 @@ var NIVEAUX = [
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: [],
         etapas: [
           { titre: "Etapa 1", sousTitre: "Le tableau de Laura Vidra", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-vocabulaire.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire (estar + gérondif)", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-grammaire.html" }
           ]},
           { titre: "Etapa 2", sousTitre: "La vidéo « Estar + gerundio »", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa2_eleve.html" },
             { type: "co", titre: "Vidéo — Estar + gerundio (regulares)", lien: "docs/4-Quatrieme/4-S3/Estar%20%2B%20gerundio%20(regulares).%20Nivel%20A2.mp4" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E2-flashcards-vocabulaire.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire (está / están + gérondif)", lien: "docs/4-Quatrieme/4-S3/E2-flashcards-grammaire.html" }
           ]},
-          { titre: "Etapa 3", sousTitre: "", ressources: [
+          { titre: "Etapa 3", sousTitre: "L'agenda de Rosita", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa3_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/4-S3-E3_Flashcards_vocabulaire.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire", lien: "docs/4-Quatrieme/4-S3/4-S3-E3_Flashcards_grammaire.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE (fiche de révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "Los gustos (gustar / encantar)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Los mundos de Nico", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto – El vlog de mi día (fiche de révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa8_eleve.html" }
           ]}
         ]},
       { id: "4-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
@@ -297,9 +315,14 @@ var NIVEAUX = [
         ] },
       { id: "P-4", emoji: "🚀", titre: "4ème", sousTitre: "Fiches interactives", notions: [], etapas: [
           { titre: "Séquence 3", sousTitre: "¡Moviéndonos!", ressources: [
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_CE-EE_Laura_Vidra.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_CO_Estar_gerundio.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · La agenda de Rosita", lien: "docs/Prof/4e_S3_Etapa3_EE_Agenda_Rosita.html" }
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · La agenda de Rosita", lien: "docs/Prof/4e_S3_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S3_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 · Enriqueta (Macanudo)", lien: "docs/Prof/4e_S3_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · Los gustos", lien: "docs/Prof/4e_S3_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO · Los mundos de Nico", lien: "docs/Prof/4e_S3_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · El vlog de mi día", lien: "docs/Prof/4e_S3_Etapa8_prof.html" }
           ]}
         ] },
       { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "Fiches interactives", notions: [], etapas: [] },
