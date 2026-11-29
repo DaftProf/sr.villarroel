@@ -85,7 +85,33 @@ var NIVEAUX = [
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire de toute la séquence", lien: "docs/5-Cinquieme/5-S2/5e_S2_Vocabulario_Flashcards.html" }
           ]}
         ]},
-      { id: "5-S3", emoji: "3️⃣", titre: "Séquence 3", sousTitre: "Titre à compléter", notions: [], etapas: [] },
+      { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién trae los regalos?", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "CE-EO · Adri y los Reyes Magos", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "CE-EE · La carta de Joaquín", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE · «Verbena de Pascua»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "CO · Navidad venezolana en España", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "CE-EO · El Día de las Velitas", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto · «El burrito sabanero»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa8_eleve.html" }
+          ]}
+        ]},
       { id: "5-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "5-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "5-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
@@ -327,7 +353,15 @@ var NIVEAUX = [
     code: "",
     sequences: [
       { id: "P-5", emoji: "🌱", titre: "5ème", sousTitre: "Fiches interactives", notions: [], etapas: [
-          { titre: "Séquence 3", sousTitre: "Fiche de grammaire — Navidad", ressources: [
+          { titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién trae los regalos?", lien: "docs/Prof/5_S3_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Adri y los Reyes Magos", lien: "docs/Prof/5_S3_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE-EE · La carta de Joaquín", lien: "docs/Prof/5_S3_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/5_S3_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · «Verbena de Pascua»", lien: "docs/Prof/5_S3_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CO · Navidad venezolana en España", lien: "docs/Prof/5_S3_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO · El Día de las Velitas", lien: "docs/Prof/5_S3_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · «El burrito sabanero»", lien: "docs/Prof/5_S3_Etapa8_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Fiche de grammaire Navidad", lien: "docs/Prof/5e_S3G_Navidad_clase.html" }
           ]}
         ] },
