@@ -405,7 +405,9 @@ var NIVEAUX = [
     code: "b77de3c8f3aa60df68747cbba94ab1854019a33f1577eaf326b051705116c1af",
     sequences: [
       { id: "B-S1", emoji: "🤝", titre: "Module 1", sousTitre: "Négociation commerciale", notions: [],
-        etapas: [ { titre: "Sesión 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Support de cours", lien: "" } ] } ] },
+        etapas: [ { titre: "La negociación en español", sousTitre: "Etapas 1 à 7 · de la préparation au projet final", ressources: [
+          { type: "jeu", emoji: "🖥️", titre: "Fiche interactive — textes, vocabulaire, cartes et brouillons (code donné en cours)", lien: "docs/Bachelor/B-S1/Negociacion_ficha_estudiantes.html" }
+        ] } ] },
       { id: "B-S2", emoji: "2️⃣", titre: "Module 2", sousTitre: "Titre à compléter", notions: [],
         etapas: [
           { titre: "Etapa 1", sousTitre: "Découverte du vocabulaire", ressources: [
@@ -513,7 +515,11 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · Nuestro mural comprometido", lien: "docs/Prof/T_S3_Etapa8_prof.html" }
           ]}
         ] },
-      { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "", notions: [], etapas: [] }
+      { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "", notions: [], etapas: [
+          { titre: "Module 1", sousTitre: "La negociación en español", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Tableau de bord — voir les fiches des étudiants en direct", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" }
+          ]}
+        ] }
     ]
   }
 ];
