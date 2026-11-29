@@ -249,17 +249,28 @@ var NIVEAUX = [
         etapas: [ { titre: "Etapa 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Fiche de l'étapa", lien: "" } ] } ] },
       { id: "1-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito"],
         etapas: [
-          { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [ ]},
-          { titre: "Etapa 2", sousTitre: "CE-EE", ressources: [ ]},
-          { titre: "Etapa 3", sousTitre: "CO", ressources: [ ]},
-          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [ ]},
-          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE", ressources: [ ]},
-          { titre: "Etapa 6", sousTitre: "CE", ressources: [ ]},
+          { titre: "🧩 Grammaire", sousTitre: "Ficha de entrenamiento gramatical", ressources: [
+            { type: "grammaire", emoji: "🧩", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S2/1_S2_G_eleve.html" }
+          ]},
+          { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa1_eleve.html" }, ]},
+          { titre: "Etapa 2", sousTitre: "CE-EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa2_eleve.html" }, ]},
+          { titre: "Etapa 3", sousTitre: "CO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa3_eleve.html" }, ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa4_eleve.html" }, ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa5_eleve.html" }, ]},
+          { titre: "Etapa 6", sousTitre: "CE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa6_eleve.html" }, ]},
           { titre: "Etapa 7", sousTitre: "CE-EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa7_eleve.html" },
             { type: "kahoot", titre: "Kahoot — Víctor Jara, la voz que no pudieron callar (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/03210287?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795800192170" },
             { type: "kahoot", titre: "Kahoot — Vocabulario y gramática (Víctor Jara) (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/07820426?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795800225138" }
           ]},
           { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S2/1_S2_Etapa8_eleve.html" },
             { type: "grammaire", emoji: "🏠", titre: "Entrenamiento de gramática — indefinido, perfecto y conectores", lien: "docs/1-Premiere/1-S2/1e_S2_Entrenamiento_gramatica.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire de toute la séquence", lien: "docs/1-Premiere/1-S2/1e_S2_Flashcards_Vocabulario.html" }
           ]}
