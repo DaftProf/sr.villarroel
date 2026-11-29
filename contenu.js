@@ -247,19 +247,37 @@ var NIVEAUX = [
       { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: [],
         etapas: [
           { titre: "Etapa 1", sousTitre: "Las Meninas y Equipo Crónica", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_Etapa1_vocabulario.html" },
             { type: "jeu", emoji: "🏠", titre: "Entrenamiento en casa — grammaire, vocabulaire et phrases", lien: "docs/0-Terminale/T-S3/T_Etapa1_Entrenamiento_casa.html" },
             { type: "kahoot", titre: "Kahoot — Las Meninas y Equipo Crónica (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/09490586?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795799858890" },
             { type: "kahoot", titre: "Kahoot — Arte y poder: gramática (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/09740849?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795800147351" }
           ]},
           { titre: "Etapa 2", sousTitre: "El muralismo mexicano", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa2_eleve.html" },
             { type: "co", titre: "Vidéo — El muralismo mexicano", lien: "docs/0-Terminale/T-S3/El%20muralismo%20mexicano.mp4" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_Etapa2_vocabulario.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_gramatica.html" },
             { type: "kahoot", titre: "Kahoot — El muralismo mexicano (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/06892810?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795867696881" }
           ]},
           { titre: "Etapa 3", sousTitre: "El mural feminista de Ciudad Lineal", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa3_eleve.html" },
             { type: "kahoot", titre: "Kahoot — El mural feminista de Ciudad Lineal (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/02799213?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795871605590" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – CO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "Nuevas voces, nuevas denuncias", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "El barrio de Palmitas", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto – Nuestro mural comprometido", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa8_eleve.html" }
           ]}
         ]},
       { id: "T-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
@@ -328,9 +346,14 @@ var NIVEAUX = [
       { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "Fiches interactives", notions: [], etapas: [] },
       { id: "P-T", emoji: "🏅", titre: "Terminale", sousTitre: "Fiches interactives", notions: [], etapas: [
           { titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", ressources: [
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — EE · Las Meninas y Equipo Crónica", lien: "docs/Prof/T_Etapa1_EE_Meninas_Cronica.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · El muralismo mexicano", lien: "docs/Prof/T_Etapa2_CO_Muralismo.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE-EO · El mural de Ciudad Lineal", lien: "docs/Prof/T_Etapa3_CE-EO_Mural_Ciudad_Lineal.html" }
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — EE · Las Meninas y Equipo Crónica", lien: "docs/Prof/T_S3_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · El muralismo mexicano", lien: "docs/Prof/T_S3_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE-EO · El mural de Ciudad Lineal", lien: "docs/Prof/T_S3_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/T_S3_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – CO", lien: "docs/Prof/T_S3_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Nuevas voces", lien: "docs/Prof/T_S3_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · Palmitas", lien: "docs/Prof/T_S3_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · Nuestro mural comprometido", lien: "docs/Prof/T_S3_Etapa8_prof.html" }
           ]}
         ] },
       { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "Fiches interactives", notions: [], etapas: [] }
