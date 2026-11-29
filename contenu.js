@@ -460,7 +460,8 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CO · Navidad venezolana en España", lien: "docs/Prof/5_S3_Etapa6_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO · El Día de las Velitas", lien: "docs/Prof/5_S3_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · «El burrito sabanero»", lien: "docs/Prof/5_S3_Etapa8_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Fiche de grammaire Navidad", lien: "docs/Prof/5e_S3G_Navidad_clase.html" }
+            { type: "jeu", emoji: "🖥️", titre: "Fiche de grammaire Navidad", lien: "docs/Prof/5e_S3G_Navidad_clase.html" },
+            { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (négation, diphtongues, diminutifs)", lien: "https://create.kahoot.it/details/93ffec20-95f1-4810-8679-1f482a94b696" }
           ]}
         ] },
       { id: "P-4", emoji: "🚀", titre: "4ème", sousTitre: "Fiches interactives", notions: [], etapas: [
