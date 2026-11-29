@@ -438,10 +438,10 @@ var NIVEAUX = [
     ]
   },
   {
-    id: "P", prof: true, dossier: "Prof", nom: "Mes fiches interactives", sousTitre: "Fiches de classe à projeter", emoji: "🧑‍🏫", couleur: "#6D597A",
+    id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
-      { id: "P-5", emoji: "🌱", titre: "5ème", sousTitre: "Fiches interactives", notions: [], etapas: [
+      { id: "P-5", emoji: "🌱", titre: "5ème", sousTitre: "", notions: [], etapas: [
           { titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién soy?", lien: "docs/Prof/5_S2_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Personajes del mundo hispano", lien: "docs/Prof/5_S2_Etapa2_prof.html" },
@@ -465,7 +465,7 @@ var NIVEAUX = [
             { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (négation, diphtongues, diminutifs)", lien: "https://create.kahoot.it/details/93ffec20-95f1-4810-8679-1f482a94b696" }
           ]}
         ] },
-      { id: "P-4", emoji: "🚀", titre: "4ème", sousTitre: "Fiches interactives", notions: [], etapas: [
+      { id: "P-4", emoji: "🚀", titre: "4ème", sousTitre: "", notions: [], etapas: [
           { titre: "Séquence 3", sousTitre: "¡Moviéndonos!", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_prof.html" },
@@ -477,7 +477,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · El vlog de mi día", lien: "docs/Prof/4e_S3_Etapa8_prof.html" }
           ]}
         ] },
-      { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "Fiches interactives", notions: [], etapas: [
+      { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "", notions: [], etapas: [
           { titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa2_prof.html" },
@@ -501,7 +501,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Ficha de entrenamiento gramatical", lien: "docs/1-Premiere/1-S3/1_S3_G_prof.html" }
           ]}
         ] },
-      { id: "P-T", emoji: "🏅", titre: "Terminale", sousTitre: "Fiches interactives", notions: [], etapas: [
+      { id: "P-T", emoji: "🏅", titre: "Terminale", sousTitre: "", notions: [], etapas: [
           { titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — EE · Las Meninas y Equipo Crónica", lien: "docs/Prof/T_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · El muralismo mexicano", lien: "docs/Prof/T_S3_Etapa2_prof.html" },
@@ -513,7 +513,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · Nuestro mural comprometido", lien: "docs/Prof/T_S3_Etapa8_prof.html" }
           ]}
         ] },
-      { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "Fiches interactives", notions: [], etapas: [] }
+      { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "", notions: [], etapas: [] }
     ]
   }
 ];
