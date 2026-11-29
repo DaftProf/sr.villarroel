@@ -426,7 +426,19 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · El vlog de mi día", lien: "docs/Prof/4e_S3_Etapa8_prof.html" }
           ]}
         ] },
-      { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "Fiches interactives", notions: [], etapas: [] },
+      { id: "P-1", emoji: "🎓", titre: "1ère", sousTitre: "Fiches interactives", notions: [], etapas: [
+          { titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO", lien: "docs/1-Premiere/1_S2_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/1-Premiere/1_S2_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE", lien: "docs/1-Premiere/1_S2_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE", lien: "docs/1-Premiere/1_S2_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO", lien: "docs/1-Premiere/1_S2_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto", lien: "docs/1-Premiere/1_S2_Etapa8_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Ficha de entrenamiento gramatical", lien: "docs/1-Premiere/1_S2_G_prof.html" }
+          ]}
+        ] },
       { id: "P-T", emoji: "🏅", titre: "Terminale", sousTitre: "Fiches interactives", notions: [], etapas: [
           { titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — EE · Las Meninas y Equipo Crónica", lien: "docs/Prof/T_S3_Etapa1_prof.html" },
