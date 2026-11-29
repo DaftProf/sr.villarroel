@@ -65,8 +65,15 @@
   <script src="sha256.js"></script>
   <script src="contenu.js"></script>
   <script src="app.js"></script>
-  <!-- Compteur de visites (GoatCounter, sans cookie) : statistiques sur https://sr-villarroel.goatcounter.com -->
-  <script data-goatcounter="https://sr-villarroel.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <!-- Compteur de visites (GoatCounter, sans cookie) : statistiques sur https://srvillarroel.goatcounter.com -->
+  <script>
+    // Compte aussi chaque page du site (niveau, séquence, étapa), pas seulement l'accueil
+    window.goatcounter = { path: function () { return location.pathname + location.hash; } };
+    window.addEventListener("hashchange", function () {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: location.pathname + location.hash });
+    });
+  </script>
+  <script data-goatcounter="https://srvillarroel.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
     // La grande bannière ne s'affiche que sur la page d'accueil
     function majBanniere() { var b = document.getElementById("banniere"); if (b) b.style.display = (location.hash.replace(/^#\/?/, "") === "") ? "" : "none"; }
