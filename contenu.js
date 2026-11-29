@@ -249,6 +249,10 @@ var NIVEAUX = [
         etapas: [ { titre: "Etapa 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Fiche de l'étapa", lien: "" } ] } ] },
       { id: "1-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito"],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S2G_26-27.pdf" }
+          ]},
           { titre: "🧩 Grammaire", sousTitre: "Ficha de entrenamiento gramatical", ressources: [
             { type: "grammaire", emoji: "🧩", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S2/1_S2_G_eleve.html" }
           ]},
@@ -277,6 +281,10 @@ var NIVEAUX = [
         ]},
       { id: "1-S3", emoji: "🤖", titre: "Séquence 3", sousTitre: "El trabajo en tiempos de algoritmos", notions: [],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S3G_IA_trabajo_26-27.pdf" }
+          ]},
           { titre: "🧩 Grammaire", sousTitre: "«on», el condicional y el gerundio", ressources: [
             { type: "grammaire", emoji: "🧩", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S3/1_S3_G_eleve.html" }
           ]},
