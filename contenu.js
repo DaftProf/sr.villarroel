@@ -73,6 +73,10 @@ var NIVEAUX = [
         ]},
       { id: "5-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: [],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S2G_26-27.pdf" }
+          ]},
           { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién soy?", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa1_eleve.html" }
           ]},
@@ -102,6 +106,10 @@ var NIVEAUX = [
         ]},
       { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: [],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S3G_Navidad_26-27.pdf" }
+          ]},
           { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién trae los regalos?", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa1_eleve.html" }
           ]},
@@ -161,8 +169,12 @@ var NIVEAUX = [
             { type: "evaluation", titre: "Grille d'évaluation", lien: "" }
           ]}
         ]},
-      { id: "4-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "Titre à compléter", notions: [],
+      { id: "4-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: [],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S2_G_26-27.pdf" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Découverte du vocabulaire", ressources: [
             { type: "fiche", titre: "Fiche de l'étapa 1", lien: "" },
             { type: "vocabulaire", titre: "Tableau de vocabulaire", lien: "" },
@@ -188,6 +200,10 @@ var NIVEAUX = [
         ]},
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: [],
         etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S3G_26-27.pdf" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Le tableau de Laura Vidra", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-vocabulaire.html" },
