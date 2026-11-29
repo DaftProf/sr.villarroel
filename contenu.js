@@ -73,14 +73,29 @@ var NIVEAUX = [
         ]},
       { id: "5-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: [],
         etapas: [
-          { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [ ]},
-          { titre: "Etapa 2", sousTitre: "CE-EO", ressources: [ ]},
-          { titre: "Etapa 3", sousTitre: "CO", ressources: [ ]},
-          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [ ]},
-          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EO individual", ressources: [ ]},
-          { titre: "Etapa 6", sousTitre: "EE", ressources: [ ]},
-          { titre: "Etapa 7", sousTitre: "EO", ressources: [ ]},
-          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+          { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién soy?", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "CE-EO · Personajes del mundo hispano", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "CO · El videoblog de Laura", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EO individual", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "EE · La habitación de Penélope", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "EO · La familia Rodríguez", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto · Mi mundo, mi vida", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa8_eleve.html" },
             { type: "jeu", emoji: "🏠", titre: "Repaso — vocabulario y gramática para el proyecto", lien: "docs/5-Cinquieme/5-S2/5e_Etapa8_Repaso(révision).html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire de toute la séquence", lien: "docs/5-Cinquieme/5-S2/5e_S2_Vocabulario_Flashcards.html" }
           ]}
@@ -353,6 +368,16 @@ var NIVEAUX = [
     code: "",
     sequences: [
       { id: "P-5", emoji: "🌱", titre: "5ème", sousTitre: "Fiches interactives", notions: [], etapas: [
+          { titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién soy?", lien: "docs/Prof/5_S2_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Personajes del mundo hispano", lien: "docs/Prof/5_S2_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO · El videoblog de Laura", lien: "docs/Prof/5_S2_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/5_S2_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EO individual", lien: "docs/Prof/5_S2_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · La habitación de Penélope", lien: "docs/Prof/5_S2_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — EO · La familia Rodríguez", lien: "docs/Prof/5_S2_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Mi mundo, mi vida", lien: "docs/Prof/5_S2_Etapa8_prof.html" }
+          ]},
           { titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién trae los regalos?", lien: "docs/Prof/5_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Adri y los Reyes Magos", lien: "docs/Prof/5_S3_Etapa2_prof.html" },
