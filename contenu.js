@@ -287,7 +287,7 @@ var NIVEAUX = [
           ]},
           { titre: "🧩 Grammaire", sousTitre: "«on», el condicional y el gerundio", ressources: [
             { type: "grammaire", emoji: "🧩", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S3/1_S3_G_eleve.html" },
-            { type: "kahoot", titre: "Kahoot — Gramática: los robots torpes 🤖 («on», condicional, gerundio)", lien: "https://create.kahoot.it/details/8f1a2eeb-3326-47af-ac3d-30eb399d3b6b" }
+            { type: "kahoot", titre: "Kahoot — Gramática: los robots torpes 🤖 («on», condicional, gerundio) (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/01739860?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979846043" }
           ]},
           { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S3/1_S3_Etapa1_eleve.html" }
