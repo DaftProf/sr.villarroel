@@ -276,7 +276,7 @@ var NIVEAUX = [
     sequences: [
       { id: "T-S1", emoji: "📗", titre: "Séquence 1", sousTitre: "Titre à compléter", notions: [],
         etapas: [ { titre: "Etapa 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Fiche de l'étapa", lien: "" } ] } ] },
-      { id: "T-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "Titre à compléter", notions: [],
+      { id: "T-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf" },
