@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Ma Boussole – Découvre qui tu es (4ème)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(160deg,#0b1d3a 0%,#173a6b 45%,#2a6f97 100%);background-attachment:fixed;color:#1d2433;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(8,20,42,.85);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:15px}
+#top .brand{font-weight:800;letter-spacing:.5px}
+#top .stats span{margin-left:14px;white-space:nowrap}
+#app{max-width:920px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#fff;border-radius:22px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:18px;animation:pop .35s ease}
+@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+h1{font-size:32px;line-height:1.15;margin-bottom:10px}
+h2{font-size:25px;margin-bottom:10px}
+h3{font-size:19px;margin:14px 0 8px}
+p{font-size:17px;line-height:1.5;margin-bottom:10px}
+.muted{color:#5b6475;font-size:15px}
+.center{text-align:center}
+.btn{display:inline-block;border:none;border-radius:14px;padding:14px 22px;font-size:18px;font-weight:700;background:#f4a261;color:#1d2433;box-shadow:0 4px 0 #c97c3d;margin:6px 4px;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c97c3d}
+.btn.blue{background:#2a9d8f;color:#fff;box-shadow:0 4px 0 #1d6f65}
+.btn.grey{background:#e6e9ef;color:#333;box-shadow:0 4px 0 #b9bfcb}
+.btn.small{font-size:15px;padding:9px 14px}
+.btn[disabled]{opacity:.45;cursor:default}
+.hero{text-align:center;color:#fff;padding:16px 6px 6px}
+.hero .big{font-size:76px;line-height:1;animation:spin 6s linear infinite;display:inline-block}
+@keyframes spin{0%{transform:rotate(0)}25%{transform:rotate(20deg)}50%{transform:rotate(-15deg)}75%{transform:rotate(10deg)}100%{transform:rotate(0)}}
+.hero h1{color:#fff;font-size:38px}
+.hero p{color:#dce8f5}
+input[type=text],textarea,select{width:100%;font-size:18px;padding:12px 14px;border:2px solid #cfd6e3;border-radius:12px;font-family:inherit;margin:6px 0 12px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.avatars{display:flex;flex-wrap:wrap;justify-content:center}
+.av{font-size:38px;width:62px;height:62px;border-radius:50%;border:3px solid transparent;background:#f1f4f9;margin:5px}
+.av.sel{border-color:#2a9d8f;background:#d8f3ef;transform:scale(1.08)}
+/* map */
+.map{display:flex;flex-wrap:wrap;justify-content:center}
+.isle{width:270px;margin:9px;border-radius:20px;padding:16px;background:#fff;text-align:left;border:none;box-shadow:0 6px 0 rgba(0,0,0,.18);position:relative;font-size:16px;color:#1d2433}
+.isle .ico{font-size:42px;float:left;margin-right:12px}
+.isle b{display:block;font-size:18px;margin-bottom:3px}
+.isle.lock{opacity:.5;filter:grayscale(1);cursor:default}
+.isle.done{background:#e3f6e8}
+.isle .tag{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;background:#0b1d3a;color:#fff;border-radius:10px;padding:3px 8px}
+.isle.next{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(244,162,97,.9)}50%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 9px rgba(244,162,97,0)}}
+.progress{height:12px;background:#e6e9ef;border-radius:8px;overflow:hidden;margin:6px 0 16px}
+.progress div{height:100%;background:linear-gradient(90deg,#2a9d8f,#8ac926);transition:width .4s}
+/* swipe card */
+.swipe{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:22px;padding:20px;background:linear-gradient(135deg,#fff7e6,#ffe8d6);border:3px dashed #f4a261;margin-bottom:14px;transition:transform .3s,opacity .3s}
+.swipe .e{font-size:82px;line-height:1.1}
+.swipe .t{font-size:24px;font-weight:700;margin-top:10px}
+.swipe.out{transform:translateX(140%) rotate(18deg);opacity:0}
+.swipe.outl{transform:translateX(-140%) rotate(-18deg);opacity:0}
+.choices{display:flex;flex-wrap:wrap;justify-content:center}
+.choice{flex:1 1 140px;max-width:200px;margin:6px;border:none;border-radius:16px;padding:14px 8px;font-size:17px;font-weight:700;background:#f1f4f9;box-shadow:0 4px 0 #c6ccd8}
+.choice span{display:block;font-size:34px}
+.choice:active{transform:translateY(3px)}
+/* slider pairs */
+.pair{display:flex;align-items:stretch;justify-content:space-between;margin:10px 0}
+.side{flex:1;background:#eef4ff;border-radius:16px;padding:16px;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.side.r{background:#fff1e6}
+.dots{display:flex;justify-content:center;align-items:center;margin:14px 0}
+.dot{border:none;border-radius:50%;margin:0 7px;background:#dfe5ee;box-shadow:0 3px 0 #b7c0cf}
+.dot.sel{background:#2a9d8f;box-shadow:0 3px 0 #1d6f65}
+.legend{display:flex;justify-content:space-between;font-size:14px;color:#5b6475;margin-top:-4px}
+/* spectrum */
+.spec{margin:14px 0 20px}
+.spec .lab{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#3b4456}
+.spec .bar{position:relative;height:16px;border-radius:10px;background:linear-gradient(90deg,#90caf9,#e9ecf2 50%,#ffcc80);margin:6px 0}
+.spec .mk{position:absolute;top:-8px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff;border:3px solid #0b1d3a;display:flex;align-items:center;justify-content:center;font-size:17px;transition:left .8s}
+.spec .txt{font-size:16px;line-height:1.45;background:#f7f9fc;border-radius:12px;padding:10px 12px}
+/* forces */
+.grid{display:flex;flex-wrap:wrap;justify-content:center}
+.fcard{width:192px;margin:6px;border-radius:16px;border:3px solid #e1e6ee;background:#fff;padding:10px;text-align:left;font-size:14px;color:#3b4456;min-height:104px;position:relative}
+.fcard b{display:block;font-size:16px;color:#1d2433;margin:2px 0}
+.fcard .fe{font-size:28px}
+.fcard.sel{border-color:#8ac926;background:#f1fbe4}
+.fcard.top{border-color:#f4a261;background:#fff4e8}
+.fcard .rk{position:absolute;top:6px;right:8px;background:#f4a261;color:#fff;font-weight:800;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.counter{position:sticky;top:52px;z-index:5;background:#0b1d3a;color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;margin-bottom:10px}
+/* auction */
+.lots{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.lot{font-size:13px;padding:5px 9px;border-radius:12px;background:#eef1f6;margin:3px}
+.lot.cur{background:#f4a261;color:#fff;font-weight:700}
+.lot.won{background:#d8f3ef;text-decoration:none}
+.auction{text-align:center;background:linear-gradient(135deg,#fff8e1,#ffecb3);border-radius:22px;padding:20px;border:3px solid #ffca28}
+.auction .e{font-size:76px}
+.auction .t{font-size:25px;font-weight:800}
+.coins{font-size:22px;font-weight:800;color:#8d6e00;margin:8px 0}
+.bid{font-size:46px;font-weight:900;color:#0b1d3a}
+input[type=range]{width:100%;height:40px;margin:8px 0}
+.quick{display:flex;flex-wrap:wrap;justify-content:center}
+.hammer{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(11,29,58,.75);z-index:50;color:#fff;font-size:42px;font-weight:900}
+.hammer .h{font-size:110px;animation:bang .5s ease}
+@keyframes bang{0%{transform:rotate(-60deg)}60%{transform:rotate(15deg)}100%{transform:rotate(0)}}
+/* results */
+.rbar{display:flex;align-items:center;margin:7px 0;font-size:16px}
+.rbar .n{width:170px;font-weight:700}
+.rbar .b{flex:1;height:22px;background:#eef1f6;border-radius:12px;overflow:hidden;margin:0 10px}
+.rbar .b div{height:100%;border-radius:12px;transition:width 1s}
+.rbar .v{width:44px;text-align:right;font-weight:700}
+.code{display:flex;justify-content:center;margin:12px 0}
+.letter{width:96px;margin:6px;border-radius:18px;padding:10px 4px;color:#fff;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.2);animation:flip .6s ease both}
+.letter .L{font-size:42px;font-weight:900;line-height:1}
+.letter .s{font-size:12px;font-weight:700}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.badge{display:inline-block;background:#0b1d3a;color:#fff;border-radius:16px;padding:6px 12px;font-weight:700;margin:3px;font-size:15px}
+.pill{display:inline-block;background:#eef4ff;border-radius:14px;padding:6px 11px;margin:3px;font-size:15px}
+.pill.on{background:#2a9d8f;color:#fff}
+.box{background:#f7f9fc;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.5}
+.box.warn{background:#fff6e0;border-left:5px solid #f4a261}
+.box.info{background:#e8f6f4;border-left:5px solid #2a9d8f}
+.twocol{display:flex;flex-wrap:wrap;margin:0 -8px}
+.twocol>div{flex:1 1 300px;margin:0 8px}
+.confetti{position:fixed;top:-40px;font-size:28px;z-index:60;pointer-events:none;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .card{max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.passport h1{font-size:28px}
+.ptitle{display:flex;align-items:center;border-bottom:3px solid #0b1d3a;padding-bottom:10px;margin-bottom:10px}
+.ptitle .pa{font-size:60px;margin-right:14px}
+table.guide{border-collapse:collapse;width:100%;font-size:15px}
+table.guide td,table.guide th{border:1px solid #d6dbe4;padding:7px;text-align:left;vertical-align:top}
+table.guide th{background:#0b1d3a;color:#fff}
+@media (max-width:560px){h1{font-size:26px}.hero h1{font-size:30px}.rbar .n{width:110px;font-size:14px}.fcard{width:46%}.isle{width:100%}.letter{width:80px}}
+@media print{
+ body{background:#fff}
+ #top,.noprint,.btn{display:none!important}
+ .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+ .rbar .b div,.letter,.spec .bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="top"><div class="brand">🧭 Ma Boussole</div><div class="stats"><span id="xp">⭐ 0 XP</span><span id="clock">⏱️ 0 min</span></div></div>
+<div id="app"></div>
+
+<script>
+/* ===================== DONNÉES ===================== */
+var RIASEC = {
+ R:{name:"Réaliste",nick:"Le Bâtisseur",emo:"🔧",color:"#e76f51",
+  desc:"Tu aimes le concret : agir avec tes mains, utiliser des outils, des machines, être dehors, voir le résultat de ton travail.",
+  metiers:["Mécanicien(ne) auto ou vélo","Électricien(ne)","Menuisier / menuisière","Paysagiste","Agriculteur / agricultrice","Cuisinier / cuisinière","Technicien(ne) en énergies renouvelables","Pilote de drone","Sapeur-pompier"]},
+ I:{name:"Investigateur",nick:"Le Chercheur",emo:"🔬",color:"#3a86ff",
+  desc:"Tu aimes comprendre comment les choses fonctionnent : observer, analyser, résoudre des problèmes, faire des expériences.",
+  metiers:["Technicien(ne) de laboratoire","Médecin","Ingénieur(e)","Développeur / développeuse informatique","Vétérinaire","Chercheur / chercheuse","Pharmacien(ne)","Géologue","Analyste de données"]},
+ A:{name:"Artistique",nick:"Le Créatif",emo:"🎨",color:"#9b5de5",
+  desc:"Tu aimes imaginer, inventer et t’exprimer : dessin, musique, écriture, image, mode, décoration… Tu as besoin de liberté.",
+  metiers:["Graphiste","Illustrateur / illustratrice","Architecte","Photographe","Musicien(ne)","Styliste","Journaliste","Game designer (jeux vidéo)","Monteur / monteuse vidéo"]},
+ S:{name:"Social",nick:"L’Aidant",emo:"🤝",color:"#2a9d8f",
+  desc:"Tu aimes être avec les autres pour les aider, les écouter, les soigner, leur apprendre des choses.",
+  metiers:["Infirmier / infirmière","Professeur(e)","Éducateur / éducatrice spécialisé(e)","Aide-soignant(e)","Animateur / animatrice","Psychologue","Kinésithérapeute","Auxiliaire de puériculture","Assistant(e) de service social"]},
+ E:{name:"Entreprenant",nick:"Le Leader",emo:"🚀",color:"#f4a261",
+  desc:"Tu aimes convaincre, organiser, prendre des décisions, lancer des projets et entraîner les autres.",
+  metiers:["Commercial(e)","Chef(fe) d’entreprise","Chef(fe) de projet","Avocat(e)","Responsable de magasin ou de restaurant","Organisateur / organisatrice d’événements","Community manager","Agent immobilier","Responsable marketing"]},
+ C:{name:"Conventionnel",nick:"L’Organisateur",emo:"📊",color:"#577590",
+  desc:"Tu aimes l’ordre, la méthode et la précision : classer, vérifier, planifier, travailler avec des chiffres et des règles claires.",
+  metiers:["Comptable","Secrétaire médical(e)","Logisticien(ne)","Gestionnaire de paie","Conseiller / conseillère bancaire","Assistant(e) de gestion","Contrôleur / contrôleuse qualité","Agent(e) des douanes","Assistant(e) juridique"]}
+};
+var ORDER = ["R","I","A","S","E","C"];
+
+var ACTS = [
+ {t:"R",e:"🚲",x:"Réparer un vélo ou une trottinette"},
+ {t:"R",e:"🪚",x:"Construire une cabane ou monter un meuble"},
+ {t:"R",e:"🌱",x:"Cultiver un potager ou t’occuper d’animaux"},
+ {t:"R",e:"🧰",x:"Utiliser des outils (perceuse, tournevis, scie…)"},
+ {t:"R",e:"🚁",x:"Piloter un drone ou conduire un engin"},
+ {t:"I",e:"🧪",x:"Faire une expérience scientifique"},
+ {t:"I",e:"🫀",x:"Comprendre comment fonctionne le corps humain"},
+ {t:"I",e:"🧩",x:"Résoudre une énigme de logique difficile"},
+ {t:"I",e:"🔭",x:"Observer les étoiles et comprendre l’univers"},
+ {t:"I",e:"🕵️",x:"Enquêter pour vérifier si une info est vraie"},
+ {t:"A",e:"🖌️",x:"Dessiner, peindre ou faire du graff"},
+ {t:"A",e:"✍️",x:"Écrire une histoire ou des paroles de chanson"},
+ {t:"A",e:"🎸",x:"Jouer de la musique ou chanter"},
+ {t:"A",e:"🎬",x:"Faire des photos ou monter une vidéo"},
+ {t:"A",e:"👗",x:"Créer des vêtements ou décorer une pièce"},
+ {t:"S",e:"📘",x:"Aider un camarade à comprendre un exercice"},
+ {t:"S",e:"👂",x:"Écouter un ami qui a un souci"},
+ {t:"S",e:"🧸",x:"T’occuper d’enfants plus jeunes"},
+ {t:"S",e:"🩹",x:"Soigner quelqu’un ou apprendre les premiers secours"},
+ {t:"S",e:"💛",x:"Participer à une action solidaire"},
+ {t:"E",e:"📣",x:"Convaincre les autres d’adopter ton idée"},
+ {t:"E",e:"🎉",x:"Organiser une fête ou un tournoi"},
+ {t:"E",e:"👑",x:"Être délégué(e) ou chef(fe) d’équipe"},
+ {t:"E",e:"🛍️",x:"Vendre des objets (mini-entreprise, vide-grenier)"},
+ {t:"E",e:"📱",x:"Lancer ton propre projet ou ta chaîne"},
+ {t:"C",e:"🗂️",x:"Ranger et classer une collection ou des documents"},
+ {t:"C",e:"💶",x:"Gérer un budget ou la cagnotte de la classe"},
+ {t:"C",e:"📋",x:"Remplir un tableau sans faire d’erreur"},
+ {t:"C",e:"📖",x:"Suivre une recette ou une notice étape par étape"},
+ {t:"C",e:"🗓️",x:"Planifier un agenda bien organisé"}
+];
+
+/* Big Five – k = trait ; rev = true si le côté DROIT correspond au pôle haut */
+var TRAITS = {
+ O:{name:"Curiosité",emo:"🧭",lo:"Ancré(e)",hi:"Explorateur / exploratrice",
+  loTxt:"Tu apprécies ce qui est concret et éprouvé. Tu es réaliste et fiable : on sait sur qui compter.",
+  hiTxt:"Tu aimes la nouveauté, les idées originales et les découvertes. Tu poses beaucoup de questions.",
+  midTxt:"Tu aimes découvrir, mais tu apprécies aussi tes habitudes : tu trouves un bon équilibre."},
+ C:{name:"Organisation",emo:"🗓️",lo:"Improvisateur / improvisatrice",hi:"Planificateur / planificatrice",
+  loTxt:"Tu t’adaptes vite et tu es à l’aise dans l’imprévu. Astuce : un petit planning t’aidera pour les gros devoirs.",
+  hiTxt:"Tu anticipes, tu es fiable et tu finis ce que tu commences. Astuce : garde aussi de la place pour l’imprévu.",
+  midTxt:"Tu sais t’organiser quand c’est important, et improviser quand il le faut."},
+ E:{name:"Énergie sociale",emo:"⚡",lo:"Réfléchi(e)",hi:"Communicant(e)",
+  loTxt:"Tu te recharges au calme. Tu écoutes et observes avec finesse, tu réfléchis avant de parler : c’est une vraie force.",
+  hiTxt:"Tu te recharges au contact des autres. Tu prends facilement la parole et tu crées vite des liens.",
+  midTxt:"Tu aimes être entouré(e), mais tu as aussi besoin de moments au calme."},
+ A:{name:"Coopération",emo:"🤝",lo:"Franc(he)",hi:"Conciliant(e)",
+  loTxt:"Tu dis ce que tu penses et tu défends tes idées. Tu sais négocier. Astuce : pense à la façon de le dire.",
+  hiTxt:"Tu cherches l’harmonie, tu fais attention aux autres et tu aides volontiers. Astuce : ose aussi dire non.",
+  midTxt:"Tu sais coopérer, et aussi défendre ton point de vue quand c’est nécessaire."},
+ N:{name:"Émotions",emo:"🌊",lo:"Sensible",hi:"Serein(e)",
+  loTxt:"Tu ressens les choses fort. Cela te rend attentif / attentive aux autres et aux détails. Astuce : respirer lentement avant un contrôle aide vraiment.",
+  hiTxt:"Tu gardes ton calme sous la pression et tu rebondis vite après une difficulté.",
+  midTxt:"Tu restes plutôt calme, même si certaines situations te touchent davantage."}
+};
+var BIG = [
+ {k:"O",l:"Au CDI, je prends un livre sur un sujet que je ne connais pas du tout",r:"Au CDI, je reprends un livre d’une série que j’adore déjà",hiLeft:true},
+ {k:"C",l:"Mon sac est prêt dès la veille",r:"Je fais mon sac le matin, en vitesse",hiLeft:true},
+ {k:"E",l:"Après une longue journée, je me ressource avec des amis",r:"Après une longue journée, je me ressource seul(e), au calme",hiLeft:true},
+ {k:"A",l:"Pendant un désaccord, je cherche un compromis",r:"Pendant un désaccord, je défends mon avis jusqu’au bout",hiLeft:true},
+ {k:"N",l:"Avant un contrôle, je reste plutôt calme",r:"Avant un contrôle, je stresse beaucoup",hiLeft:true},
+ {k:"O",l:"En voyage, je mange ce que je connais",r:"En voyage, je goûte des plats inconnus",hiLeft:false},
+ {k:"C",l:"Je commence mes devoirs à l’avance pour être tranquille",r:"Je fais mes devoirs au dernier moment",hiLeft:true},
+ {k:"E",l:"En classe, je préfère écouter",r:"En classe, j’aime prendre la parole",hiLeft:false},
+ {k:"A",l:"Je dis les choses cash, même si ça peut vexer",r:"Je fais attention à ne blesser personne",hiLeft:false},
+ {k:"N",l:"Une remarque négative me trotte longtemps dans la tête",r:"Après une remarque négative, je passe vite à autre chose",hiLeft:false},
+ {k:"O",l:"J’aime inventer ma propre façon de faire",r:"Je préfère qu’on m’explique exactement quoi faire",hiLeft:true},
+ {k:"C",l:"Je passe facilement d’une activité à une autre sans finir",r:"Je termine toujours ce que je commence",hiLeft:false},
+ {k:"E",l:"Dans une fête, je vais parler à des gens que je ne connais pas",r:"Dans une fête, je reste avec les personnes que je connais",hiLeft:true},
+ {k:"A",l:"J’aide les autres, même si ça ne me rapporte rien",r:"Je pense d’abord à mes propres objectifs",hiLeft:true}
+];
+
+var FORCES = [
+ {id:"crea",e:"💡",n:"Créativité",d:"J’ai souvent des idées nouvelles et originales."},
+ {id:"curi",e:"🧭",n:"Curiosité",d:"Je pose plein de questions, tout m’intéresse."},
+ {id:"crit",e:"🧐",n:"Esprit critique",d:"Je réfléchis avant de croire une info."},
+ {id:"appr",e:"📚",n:"Amour d’apprendre",d:"J’aime apprendre des choses nouvelles."},
+ {id:"sage",e:"🦉",n:"Bon conseil",d:"Les autres viennent me demander mon avis."},
+ {id:"brav",e:"🦁",n:"Courage",d:"J’ose agir, même quand j’ai un peu peur."},
+ {id:"pers",e:"🧗",n:"Persévérance",d:"Je n’abandonne pas facilement."},
+ {id:"hone",e:"💎",n:"Honnêteté",d:"Je dis la vérité et je tiens parole."},
+ {id:"enth",e:"⚡",n:"Enthousiasme",d:"J’ai de l’énergie et je motive les autres."},
+ {id:"amou",e:"❤️",n:"Affection",d:"Je tiens beaucoup à mes proches et je le montre."},
+ {id:"gent",e:"🤗",n:"Gentillesse",d:"J’aime rendre service et faire plaisir."},
+ {id:"isoc",e:"🎭",n:"Intelligence sociale",d:"Je comprends vite ce que ressentent les autres."},
+ {id:"equi",e:"🤝",n:"Esprit d’équipe",d:"Je joue collectif, je fais ma part."},
+ {id:"just",e:"⚖️",n:"Sens de la justice",d:"Je veux que tout le monde soit traité pareil."},
+ {id:"lead",e:"👑",n:"Leadership",d:"Je sais organiser un groupe et l’entraîner."},
+ {id:"pard",e:"🕊️",n:"Pardon",d:"Je laisse une seconde chance, je ne garde pas rancune."},
+ {id:"humi",e:"🌱",n:"Modestie",d:"Je ne me vante pas, je laisse briller les autres."},
+ {id:"prud",e:"🛡️",n:"Prudence",d:"Je réfléchis aux conséquences avant d’agir."},
+ {id:"mait",e:"🧘",n:"Maîtrise de soi",d:"Je sais me contrôler (colère, écrans, gourmandise…)."},
+ {id:"beau",e:"🌅",n:"Sens du beau",d:"Je remarque la beauté : nature, art, gestes bien faits."},
+ {id:"grat",e:"🙏",n:"Gratitude",d:"Je pense à dire merci et j’apprécie ce que j’ai."},
+ {id:"espo",e:"🌈",n:"Optimisme",d:"Je crois que les choses peuvent s’arranger."},
+ {id:"humo",e:"😂",n:"Humour",d:"J’aime faire rire et détendre l’ambiance."},
+ {id:"sens",e:"✨",n:"Recherche de sens",d:"Je me pose des questions sur le sens de la vie."}
+];
+
+var VALUES = [
+ {id:"arg",e:"💰",n:"Bien gagner ma vie"},
+ {id:"aid",e:"🤲",n:"Aider les autres"},
+ {id:"lib",e:"🕊️",n:"Être libre et autonome"},
+ {id:"sec",e:"🛡️",n:"Avoir un emploi sûr et stable"},
+ {id:"cre",e:"🎨",n:"Créer, inventer"},
+ {id:"rec",e:"🏆",n:"Être reconnu(e) et admiré(e)"},
+ {id:"voy",e:"✈️",n:"Voyager, bouger, changer de décor"},
+ {id:"equ",e:"👥",n:"Travailler en équipe"},
+ {id:"nat",e:"🌳",n:"Protéger la planète, être dans la nature"},
+ {id:"tps",e:"⏰",n:"Avoir du temps pour ma famille et mes loisirs"}
+];
+
+var CHAPTERS = [
+ {id:"riasec",ico:"🏝️",name:"L’Île des Passions",sub:"Ce que j’aime faire",min:10},
+ {id:"big",ico:"🌲",name:"La Forêt des Caractères",sub:"Ma façon d’être",min:6},
+ {id:"forces",ico:"⛰️",name:"La Montagne des Super-pouvoirs",sub:"Mes forces",min:8},
+ {id:"values",ico:"🏛️",name:"Le Marché aux Valeurs",sub:"Ce qui compte pour moi",min:6},
+ {id:"duo",ico:"🌉",name:"Le Pont du Binôme",sub:"Le regard de l’autre",min:6},
+ {id:"pass",ico:"🗼",name:"Le Phare du Passeport",sub:"Mon portrait",min:6}
+];
+
+var AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐙","🦉","🐺","🦄","🐬","🐢","🦋","🐉","🦅","🐨","🐝"];
+
+/* ===================== ÉTAT ===================== */
+var KEY = "boussole4e_v1";
+var S;
+function fresh(){return {name:"",avatar:"",done:{},xp:0,start:0,ri:{i:0,ans:[],order:[]},bg:{i:0,ans:[]},fo:{sel:[],top:[],proof:""},va:{i:0,bids:{}},duo:{guess:"",pf:[],step:0},ps:{metiers:[],surprise:"",next:"",goal:""}};}
+function load(){try{var t=localStorage.getItem(KEY);if(t){S=JSON.parse(t);return;}}catch(e){}S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+load();
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function render(h){$("app").innerHTML=h;window.scrollTo(0,0);updTop();}
+function updTop(){$("xp").textContent="⭐ "+S.xp+" XP";}
+setInterval(function(){if(S.start){var m=Math.floor((Date.now()-S.start)/60000);$("clock").textContent="⏱️ "+m+" min";}},5000);
+function confetti(){var em=["🎉","⭐","✨","🧭","🎊","💫"];for(var i=0;i<26;i++){var d=document.createElement("div");d.className="confetti";d.textContent=em[i%em.length];d.style.left=(Math.random()*100)+"vw";d.style.animationDelay=(Math.random()*0.8)+"s";document.body.appendChild(d);(function(x){setTimeout(function(){x.remove();},3200);})(d);}}
+function finish(ch){if(!S.done[ch]){S.done[ch]=true;S.xp+=100;confetti();}save();}
+
+/* ===================== ACCUEIL ===================== */
+function home(){
+ var resume = S.name ? '<button class="btn blue" onclick="map()">▶️ Continuer ma partie ('+esc(S.avatar)+' '+esc(S.name)+')</button><br>' : '';
+ render('<div class="hero"><div class="big">🧭</div><h1>Ma Boussole</h1><p>Un voyage de 45 minutes pour mieux te connaître :<br>tes passions, ta personnalité, tes super-pouvoirs et ce qui compte pour toi.</p></div>'+
+ '<div class="card center"><p><b>Il n’y a pas de bonnes ou de mauvaises réponses.</b> Réponds pour toi, tel(le) que tu es aujourd’hui, pas comme tu crois qu’il faudrait être.</p>'+
+ '<p class="muted">Ce jeu n’est pas un examen et ne décide pas de ton avenir. Il te donne des <b>pistes</b> pour réfléchir à ton orientation.</p>'+
+ resume+'<button class="btn" onclick="setup()">🚀 '+(S.name?'Nouvelle partie':'Commencer l’aventure')+'</button><br>'+
+ '<button class="btn grey small" onclick="guide()">👩‍🏫 Guide du professeur</button></div>');
+}
+function setup(){
+ if(S.name && !confirm("Recommencer une nouvelle partie ? Les réponses actuelles seront effacées.")) return;
+ S=fresh();save();
+ var av=AVATARS.map(function(a){return '<button class="av" onclick="pickAv(this,\''+a+'\')">'+a+'</button>';}).join("");
+ render('<div class="card"><h2>🎒 Prépare ton sac d’explorateur</h2><p>Choisis un prénom ou un pseudo :</p><input type="text" id="nm" maxlength="20" placeholder="Ton prénom ou pseudo">'+
+ '<p>Choisis ton animal-guide :</p><div class="avatars">'+av+'</div><div class="center" style="margin-top:14px"><button class="btn blue" onclick="go()">C’est parti ! ➡️</button></div></div>');
+}
+function pickAv(el,a){var b=document.querySelectorAll(".av");for(var i=0;i<b.length;i++)b[i].className="av";el.className="av sel";S.avatar=a;}
+function go(){var n=$("nm").value.trim();if(!n){alert("Écris ton prénom ou un pseudo 🙂");return;}if(!S.avatar){alert("Choisis ton animal-guide 🦊");return;}S.name=n;S.start=Date.now();save();map();}
+
+/* ===================== CARTE ===================== */
+function map(){
+ var nextIdx=0;for(var i=0;i<CHAPTERS.length;i++){if(S.done[CHAPTERS[i].id])nextIdx=i+1;}
+ var cnt=0;for(var k in S.done)if(S.done[k])cnt++;
+ var h='<div class="hero" style="padding-top:4px"><h1 style="font-size:28px">'+esc(S.avatar)+' La carte de '+esc(S.name)+'</h1><p>Voyage d’île en île. Chaque étape débloque la suivante.</p></div>';
+ h+='<div class="card"><div class="progress"><div style="width:'+Math.round(cnt/6*100)+'%"></div></div><div class="map">';
+ CHAPTERS.forEach(function(c,i){
+  var st= S.done[c.id]?"done":(i===nextIdx?"next":(i>nextIdx?"lock":""));
+  var tag= S.done[c.id]?"✅ +100 XP":(i>nextIdx?"🔒":"⏱️ ~"+c.min+" min");
+  h+='<button class="isle '+st+'" onclick="openCh('+i+')"><span class="tag">'+tag+'</span><span class="ico">'+c.ico+'</span><b>'+(i+1)+'. '+c.name+'</b>'+c.sub+'</button>';
+ });
+ h+='</div><div class="center" style="margin-top:10px"><button class="btn grey small" onclick="home()">🏠 Accueil</button></div></div>';
+ render(h);
+}
+function openCh(i){
+ var next=0;for(var j=0;j<CHAPTERS.length;j++){if(S.done[CHAPTERS[j].id])next=j+1;}
+ if(i>next){alert("🔒 Termine d’abord l’étape précédente !");return;}
+ [riIntro,bgIntro,foIntro,vaIntro,duoIntro,passport][i]();
+}
+
+/* ===================== 1. RIASEC ===================== */
+function riIntro(){
+ render('<div class="card center"><div style="font-size:70px">🏝️</div><h2>L’Île des Passions</h2>'+
+ '<p>Tu vas voir <b>30 activités</b>, une par une. Pour chacune, dis honnêtement si elle te plairait.</p>'+
+ '<p class="muted">Ne te demande pas si tu sais déjà le faire : la question est seulement « est-ce que ça me plairait ? »</p>'+
+ '<div class="box info">🔎 Cette étape s’inspire du modèle RIASEC du psychologue John Holland. C’est l’outil le plus utilisé au monde pour l’orientation (l’Onisep l’utilise aussi).</div>'+
+ '<button class="btn blue" onclick="riStart()">Découvrir les activités 🃏</button></div>');
+}
+function riStart(){if(!S.ri.order.length||S.ri.i>=30){S.ri={i:0,ans:[],order:shuffle(ACTS.map(function(a,i){return i;}))};}save();riCard();}
+function riCard(){
+ if(S.ri.i>=ACTS.length){riResult();return;}
+ var a=ACTS[S.ri.order[S.ri.i]];
+ render('<div class="card"><div class="legend"><span>Activité '+(S.ri.i+1)+' / 30</span><span>🏝️ L’Île des Passions</span></div><div class="progress"><div style="width:'+Math.round(S.ri.i/30*100)+'%"></div></div>'+
+ '<div class="swipe" id="sw"><div class="e">'+a.e+'</div><div class="t">'+a.x+'</div></div>'+
+ '<div class="choices">'+
+ '<button class="choice" onclick="riAns(3)"><span>😍</span>J’adorerais</button>'+
+ '<button class="choice" onclick="riAns(2)"><span>🙂</span>Ça me plairait</button>'+
+ '<button class="choice" onclick="riAns(1)"><span>😐</span>Bof</button>'+
+ '<button class="choice" onclick="riAns(0)"><span>🙅</span>Pas pour moi</button></div>'+
+ (S.ri.i>0?'<div class="center"><button class="btn grey small" onclick="riBack()">↩️ Revenir à l’activité précédente</button></div>':'')+'</div>');
+}
+var busy=false;
+function riAns(v){if(busy)return;busy=true;S.ri.ans[S.ri.i]=v;S.ri.i++;save();var sw=$("sw");sw.className="swipe "+(v>=2?"out":"outl");setTimeout(function(){busy=false;riCard();},280);}
+function riBack(){if(S.ri.i>0){S.ri.i--;save();riCard();}}
+function riScores(){var s={R:0,I:0,A:0,S:0,E:0,C:0};for(var i=0;i<S.ri.order.length;i++){var v=S.ri.ans[i];if(v!=null)s[ACTS[S.ri.order[i]].t]+=v;}return s;}
+function riCode(){var s=riScores();return ORDER.slice().sort(function(a,b){return s[b]-s[a]||ORDER.indexOf(a)-ORDER.indexOf(b);});}
+function hexSVG(size){
+ var s=riScores(),c=size/2,r=size/2-34,pts=[],axes="",labs="",grid="";
+ [0.33,0.66,1].forEach(function(f){var g=[];for(var i=0;i<6;i++){var an=(-90+60*i)*Math.PI/180;g.push((c+r*f*Math.cos(an)).toFixed(1)+","+(c+r*f*Math.sin(an)).toFixed(1));}grid+='<polygon points="'+g.join(" ")+'" fill="none" stroke="#d6dbe4"/>';});
+ ORDER.forEach(function(k,i){var an=(-90+60*i)*Math.PI/180,f=Math.max(0.04,s[k]/15);
+  pts.push((c+r*f*Math.cos(an)).toFixed(1)+","+(c+r*f*Math.sin(an)).toFixed(1));
+  axes+='<line x1="'+c+'" y1="'+c+'" x2="'+(c+r*Math.cos(an)).toFixed(1)+'" y2="'+(c+r*Math.sin(an)).toFixed(1)+'" stroke="#d6dbe4"/>';
+  labs+='<text x="'+(c+(r+20)*Math.cos(an)).toFixed(1)+'" y="'+(c+(r+20)*Math.sin(an)+6).toFixed(1)+'" text-anchor="middle" font-size="18" font-weight="800" fill="'+RIASEC[k].color+'">'+RIASEC[k].emo+k+'</text>';});
+ return '<svg viewBox="0 0 '+size+' '+size+'" width="100%" style="max-width:'+size+'px">'+grid+axes+'<polygon points="'+pts.join(" ")+'" fill="rgba(42,157,143,.35)" stroke="#2a9d8f" stroke-width="3"/>'+labs+'</svg>';
+}
+function letters(code,n){return '<div class="code">'+code.slice(0,n).map(function(k,i){return '<div class="letter" style="background:'+RIASEC[k].color+';animation-delay:'+(i*0.35)+'s"><div class="L">'+k+'</div><div style="font-size:24px">'+RIASEC[k].emo+'</div><div class="s">'+RIASEC[k].nick+'</div></div>';}).join("")+'</div>';}
+function riResult(){
+ finish("riasec");
+ var s=riScores(),code=riCode();
+ var bars=code.map(function(k){return '<div class="rbar"><span class="n">'+RIASEC[k].emo+' '+k+' – '+RIASEC[k].name+'</span><span class="b"><div style="width:'+Math.round(s[k]/15*100)+'%;background:'+RIASEC[k].color+'"></div></span><span class="v">'+s[k]+'/15</span></div>';}).join("");
+ var top=code.slice(0,3).map(function(k){return '<div class="box"><b>'+RIASEC[k].emo+' '+k+' = '+RIASEC[k].name+' – '+RIASEC[k].nick+'</b><br>'+RIASEC[k].desc+'</div>';}).join("");
+ var flat = (s[code[0]]-s[code[5]]<=3)?'<div class="box warn">🤔 Tes scores sont très proches : tu as des goûts variés, ou tu ne sais pas encore ce que tu préfères. C’est normal à ton âge ! Les stages et les rencontres t’aideront à y voir plus clair.</div>':'';
+ render('<div class="card center"><div style="font-size:54px">🏆</div><h2>Ton code Passion : '+code.slice(0,3).join("")+'</h2><p class="muted">Badge gagné : 🏝️ Explorateur / exploratrice des passions · +100 XP</p>'+letters(code,3)+'</div>'+
+ '<div class="card"><div class="twocol"><div class="center">'+hexSVG(300)+'<p class="muted">Ton hexagone de Holland</p></div><div><h3>Tes scores</h3>'+bars+'</div></div>'+flat+'<h3>Tes 3 dominantes</h3>'+top+
+ '<div class="box info">💡 <b>À retenir :</b> un intérêt n’est pas une compétence. Il indique ce qui te <b>motive</b>. Tes goûts peuvent encore évoluer !</div>'+
+ '<div class="center"><button class="btn blue" onclick="map()">🗺️ Retour à la carte</button></div></div>');
+}
+
+/* ===================== 2. BIG FIVE ===================== */
+function bgIntro(){
+ render('<div class="card center"><div style="font-size:70px">🌲</div><h2>La Forêt des Caractères</h2>'+
+ '<p>À chaque arbre, tu trouves <b>deux phrases opposées</b>. Touche le rond le plus proche de la phrase qui te ressemble le plus.</p>'+
+ '<p class="muted">Le rond du milieu veut dire « autant l’un que l’autre ».</p>'+
+ '<div class="box info">🔎 Cette étape s’inspire des « Big Five », les 5 grandes dimensions de la personnalité. C’est le modèle le plus étudié par les psychologues. Chaque côté a ses forces !</div>'+
+ '<button class="btn blue" onclick="bgStart()">Entrer dans la forêt 🌳</button></div>');
+}
+function bgStart(){if(S.bg.i>=BIG.length){S.bg={i:0,ans:[]};}save();bgQ();}
+function bgQ(){
+ if(S.bg.i>=BIG.length){bgResult();return;}
+ var q=BIG[S.bg.i],sizes=[50,38,28,38,50],dots="";
+ for(var v=1;v<=5;v++){dots+='<button class="dot'+(S.bg.ans[S.bg.i]===v?' sel':'')+'" style="width:'+sizes[v-1]+'px;height:'+sizes[v-1]+'px" onclick="bgAns('+v+')" aria-label="'+v+'"></button>';}
+ render('<div class="card"><div class="legend"><span>Arbre '+(S.bg.i+1)+' / '+BIG.length+'</span><span>🌲 La Forêt des Caractères</span></div><div class="progress"><div style="width:'+Math.round(S.bg.i/BIG.length*100)+'%"></div></div>'+
+ '<p class="center" style="font-size:44px">🌳</p><div class="pair"><div class="side">'+q.l+'</div><div style="width:12px"></div><div class="side r">'+q.r+'</div></div>'+
+ '<div class="dots">'+dots+'</div><div class="legend"><span>⬅️ Tout à fait moi</span><span>Entre les deux</span><span>Tout à fait moi ➡️</span></div>'+
+ (S.bg.i>0?'<div class="center" style="margin-top:12px"><button class="btn grey small" onclick="bgBack()">↩️ Arbre précédent</button></div>':'')+'</div>');
+}
+function bgAns(v){if(busy)return;busy=true;S.bg.ans[S.bg.i]=v;S.bg.i++;save();setTimeout(function(){busy=false;bgQ();},180);}
+function bgBack(){if(S.bg.i>0){S.bg.i--;save();bgQ();}}
+function bgScores(){var sum={},n={};BIG.forEach(function(q,i){var v=S.bg.ans[i];if(v==null)return;var hi=q.hiLeft?(6-v):v;sum[q.k]=(sum[q.k]||0)+hi;n[q.k]=(n[q.k]||0)+1;});var r={};for(var k in TRAITS){r[k]=n[k]?Math.round(((sum[k]/n[k])-1)/4*100):50;}return r;}
+function traitTxt(k,v){var t=TRAITS[k];return v>=62?["hi",t.hi,t.hiTxt]:(v<=38?["lo",t.lo,t.loTxt]:["mid","Équilibré(e)",t.midTxt]);}
+function bgResult(){
+ finish("big");
+ var sc=bgScores(),h="";
+ ["O","C","E","A","N"].forEach(function(k){var t=TRAITS[k],x=traitTxt(k,sc[k]);
+  h+='<div class="spec"><h3>'+t.emo+' '+t.name+' : <span style="color:#2a9d8f">'+x[1]+'</span></h3><div class="lab"><span>'+t.lo+'</span><span>'+t.hi+'</span></div><div class="bar"><div class="mk" style="left:'+sc[k]+'%">'+esc(S.avatar)+'</div></div><div class="txt">'+x[2]+'</div></div>';});
+ render('<div class="card center"><div style="font-size:54px">🌳</div><h2>Tes 5 curseurs de personnalité</h2><p class="muted">Badge gagné : 🌲 Gardien(ne) de la forêt · +100 XP</p></div>'+
+ '<div class="card">'+h+'<div class="box warn">⚠️ Ta personnalité n’est pas une case. Elle bouge selon les situations et elle évolue avec le temps. Aucun côté n’est meilleur que l’autre : tous les métiers ont besoin de profils différents.</div>'+
+ '<div class="center"><button class="btn blue" onclick="map()">🗺️ Retour à la carte</button></div></div>');
+}
+
+/* ===================== 3. FORCES (VIA) ===================== */
+function foIntro(){
+ render('<div class="card center"><div style="font-size:70px">⛰️</div><h2>La Montagne des Super-pouvoirs</h2>'+
+ '<p>Voici <b>24 forces de caractère</b>. Tout le monde les possède toutes, mais certaines sont plus fortes chez toi.</p>'+
+ '<p><b>Mission 1 :</b> sélectionne les <b>8</b> forces qui te ressemblent le plus.<br><b>Mission 2 :</b> garde ensuite tes <b>5 super-pouvoirs</b>, dans l’ordre.</p>'+
+ '<div class="box info">🔎 Cette étape s’inspire de la classification VIA des forces de caractère (Peterson et Seligman), utilisée en psychologie positive avec les ados du monde entier.</div>'+
+ '<button class="btn blue" onclick="foSel()">Grimper la montagne 🧗</button></div>');
+}
+function fcard(f,cls,extra,fn){return '<button class="fcard '+cls+'" onclick="'+fn+'(\''+f.id+'\')">'+(extra||'')+'<span class="fe">'+f.e+'</span><b>'+f.n+'</b>'+f.d+'</button>';}
+function F(id){for(var i=0;i<FORCES.length;i++)if(FORCES[i].id===id)return FORCES[i];}
+function foSel(){
+ var n=S.fo.sel.length,h=FORCES.map(function(f){return fcard(f,S.fo.sel.indexOf(f.id)>=0?"sel":"","","foTog");}).join("");
+ render('<div class="card"><h2>⛰️ Mission 1 : tes 8 forces</h2><div class="counter">'+(n<8?'Choisis encore <b>'+(8-n)+'</b> force'+(8-n>1?'s':''):'✅ 8 forces choisies !')+'</div><div class="grid">'+h+'</div>'+
+ '<div class="center"><button class="btn blue" '+(n===8?'':'disabled')+' onclick="foTopStart()">Mission 2 ➡️</button></div></div>');
+}
+function foTog(id){var i=S.fo.sel.indexOf(id);if(i>=0)S.fo.sel.splice(i,1);else{if(S.fo.sel.length>=8){alert("Tu as déjà 8 forces. Retire-en une pour en choisir une autre.");return;}S.fo.sel.push(id);}save();var y=window.scrollY;foSel();window.scrollTo(0,y);}
+function foTopStart(){S.fo.top=S.fo.top.filter(function(x){return S.fo.sel.indexOf(x)>=0;});save();foTop();}
+function foTop(){
+ var n=S.fo.top.length,h=S.fo.sel.map(function(id){var r=S.fo.top.indexOf(id);return fcard(F(id),r>=0?"top":"",r>=0?'<span class="rk">'+(r+1)+'</span>':'',"foRank");}).join("");
+ render('<div class="card"><h2>🏅 Mission 2 : tes 5 super-pouvoirs</h2><p>Touche tes forces <b>dans l’ordre</b> : d’abord celle qui te ressemble LE plus. Touche à nouveau une carte pour l’enlever.</p><div class="counter">'+(n<5?'Encore <b>'+(5-n)+'</b> à classer':'✅ Ton top 5 est prêt !')+'</div><div class="grid">'+h+'</div>'+
+ (n===5?'<div class="box"><b>Dernière mission : la preuve !</b> Raconte en une phrase un moment où tu as utilisé ton super-pouvoir n°1 ('+F(S.fo.top[0]).e+' '+F(S.fo.top[0]).n+').<textarea id="proof" placeholder="Par exemple : la semaine dernière, j’ai…">'+esc(S.fo.proof)+'</textarea></div>':'')+
+ '<div class="center"><button class="btn grey" onclick="foSel()">⬅️ Mission 1</button><button class="btn blue" '+(n===5?'':'disabled')+' onclick="foResult()">Voir mes super-pouvoirs ✨</button></div></div>');
+}
+function foRank(id){var i=S.fo.top.indexOf(id);if(i>=0)S.fo.top.splice(i,1);else if(S.fo.top.length<5)S.fo.top.push(id);var p=$("proof");if(p)S.fo.proof=p.value;save();var y=window.scrollY;foTop();window.scrollTo(0,y);}
+function foResult(){
+ var p=$("proof");if(p)S.fo.proof=p.value;
+ if(!S.fo.proof.trim()){alert("Écris ta preuve en une phrase avant de continuer ✍️");return;}
+ finish("forces");
+ var h=S.fo.top.map(function(id,i){var f=F(id);return '<div class="rbar"><span style="font-size:30px;width:46px">'+f.e+'</span><span style="flex:1"><b>'+(i+1)+'. '+f.n+'</b><br><span class="muted">'+f.d+'</span></span></div>';}).join("");
+ render('<div class="card center"><div style="font-size:54px">🦸</div><h2>Tes 5 super-pouvoirs</h2><p class="muted">Badge gagné : ⛰️ Grimpeur / grimpeuse des sommets · +100 XP</p></div>'+
+ '<div class="card">'+h+'<div class="box"><b>Ta preuve :</b> « '+esc(S.fo.proof)+' »</div>'+
+ '<div class="box info">💡 Les chercheurs ont montré qu’on est plus motivé et plus heureux quand on utilise ses forces principales chaque jour, à l’école comme au travail. Dans un métier, cherche les situations où tu pourras les utiliser !</div>'+
+ '<div class="center"><button class="btn blue" onclick="map()">🗺️ Retour à la carte</button></div></div>');
+}
+
+/* ===================== 4. VALEURS (ENCHÈRES) ===================== */
+function spent(){var t=0;for(var k in S.va.bids)t+=S.va.bids[k];return t;}
+function vaIntro(){
+ render('<div class="card center"><div style="font-size:70px">🏛️</div><h2>Le Marché aux Valeurs</h2>'+
+ '<p>Bienvenue à la grande vente aux enchères ! Tu as <b>100 pièces d’or 🪙</b>.</p>'+
+ '<p><b>10 valeurs</b> vont être mises en vente, une par une. Mise beaucoup sur ce qui compte vraiment pour toi dans ta future vie professionnelle, et rien sur le reste.</p>'+
+ '<p class="muted">Attention : une pièce dépensée est perdue ! Regarde bien la liste de toutes les valeurs avant de commencer.</p>'+
+ '<div class="lots">'+VALUES.map(function(v){return '<span class="lot">'+v.e+' '+v.n+'</span>';}).join("")+'</div>'+
+ '<div class="box info">🔎 L’« enchère des valeurs » est une activité classique des conseillers d’orientation, inspirée des travaux de Donald Super sur les valeurs au travail.</div>'+
+ '<button class="btn blue" onclick="vaStart()">Ouvrir les enchères 🔨</button></div>');
+}
+function vaStart(){if(S.va.i>=VALUES.length){S.va={i:0,bids:{}};}save();vaLot();}
+var curBid=0;
+function vaLot(){
+ if(S.va.i>=VALUES.length){vaResult();return;}
+ var v=VALUES[S.va.i],rest=100-spent();curBid=Math.min(rest,0);
+ var lots=VALUES.map(function(x,i){return '<span class="lot '+(i===S.va.i?'cur':(i<S.va.i?'won':''))+'">'+x.e+(i<S.va.i?' '+(S.va.bids[x.id]||0):'')+'</span>';}).join("");
+ var q=[0,5,10,20,30,50].filter(function(x){return x<=rest;}).map(function(x){return '<button class="btn grey small" onclick="setBid('+x+')">'+x+'</button>';}).join("")+(rest>0?'<button class="btn grey small" onclick="setBid('+rest+')">Tout ('+rest+')</button>':'');
+ render('<div class="card"><div class="legend"><span>Lot '+(S.va.i+1)+' / 10</span><span>🏛️ Le Marché aux Valeurs</span></div><div class="lots">'+lots+'</div>'+
+ '<div class="auction"><div class="muted">Lot n°'+(S.va.i+1)+' mis en vente :</div><div class="e">'+v.e+'</div><div class="t">'+v.n+'</div>'+
+ '<div class="coins">🪙 Il te reste '+rest+' pièces</div><div class="muted">Ta mise :</div><div class="bid" id="bidv">0</div>'+
+ '<input type="range" id="rg" min="0" max="'+rest+'" step="5" value="0" oninput="setBid(+this.value,1)" '+(rest===0?'disabled':'')+'>'+
+ '<div class="quick">'+q+'</div><button class="btn" onclick="vaBid()">🔨 J’enchéris !</button></div></div>');
+}
+function setBid(x,fromRange){curBid=x;$("bidv").textContent=x;if(!fromRange)$("rg").value=x;}
+function vaBid(){
+ var v=VALUES[S.va.i];S.va.bids[v.id]=curBid;S.va.i++;save();
+ var d=document.createElement("div");d.className="hammer";d.innerHTML='<div class="h">🔨</div><div>'+(curBid>0?'Adjugé ! '+curBid+' 🪙':'Pas d’enchère…')+'</div>';document.body.appendChild(d);
+ setTimeout(function(){d.remove();vaLot();},900);
+}
+function vaRank(){return VALUES.slice().sort(function(a,b){return (S.va.bids[b.id]||0)-(S.va.bids[a.id]||0);});}
+function vaResult(){
+ finish("values");
+ var r=vaRank(),max=Math.max(1,S.va.bids[r[0].id]||0);
+ var h=r.map(function(v){var b=S.va.bids[v.id]||0;return '<div class="rbar"><span class="n">'+v.e+' '+v.n+'</span><span class="b"><div style="width:'+Math.round(b/max*100)+'%;background:#ffca28"></div></span><span class="v">'+b+'</span></div>';}).join("");
+ var left=100-spent();
+ render('<div class="card center"><div style="font-size:54px">💎</div><h2>Ton trésor de valeurs</h2><p class="muted">Badge gagné : 🏛️ Fin(e) négociateur / négociatrice · +100 XP</p>'+
+ '<p>Ce qui compte le plus pour toi : <br><b style="font-size:21px">'+r.slice(0,3).map(function(v){return v.e+' '+v.n;}).join(" · ")+'</b></p></div>'+
+ '<div class="card">'+h+(left>0?'<div class="box warn">🪙 Tu as gardé '+left+' pièces sans les dépenser. Prudent(e)… ou indécis(e) ? 😉</div>':'')+
+ '<div class="box info">💡 Tes valeurs t’aideront à choisir entre deux métiers qui te plaisent. Par exemple, si « temps pour ma famille » compte beaucoup, un métier avec des horaires de nuit sera peut-être moins fait pour toi.</div>'+
+ '<div class="center"><button class="btn blue" onclick="map()">🗺️ Retour à la carte</button></div></div>');
+}
+
+/* ===================== 5. DUO ===================== */
+function duoIntro(){
+ render('<div class="card center"><div style="font-size:70px">🌉</div><h2>Le Pont du Binôme</h2>'+
+ '<p>Pour traverser le pont, tu as besoin d’un(e) camarade !</p>'+
+ '<p><b>1.</b> Ton binôme va essayer de <b>deviner ta lettre Passion</b> à partir d’indices.<br><b>2.</b> Puis il / elle va choisir <b>2 forces qu’il / elle voit en toi</b>.</p>'+
+ '<div class="box info">🔎 Les autres voient parfois en nous des qualités qu’on ne remarque pas. Les psychologues parlent de « zone aveugle ».</div>'+
+ '<button class="btn blue" onclick="duoGuess()">🤝 Donner la tablette à mon binôme</button></div>');
+}
+function duoGuess(){
+ var sc=bgScores(),ks=["O","C","E","A","N"].sort(function(a,b){return Math.abs(sc[b]-50)-Math.abs(sc[a]-50);}),tk=ks[0],tx=traitTxt(tk,sc[tk]);
+ var clues=['<div class="box">🃏 <b>Indice 1</b> : son super-pouvoir n°1 est '+F(S.fo.top[0]).e+' <b>'+F(S.fo.top[0]).n+'</b></div>',
+  '<div class="box">🃏 <b>Indice 2</b> : la valeur qui compte le plus pour lui / elle est '+vaRank()[0].e+' <b>'+vaRank()[0].n+'</b></div>',
+  '<div class="box">🃏 <b>Indice 3</b> : côté '+TRAITS[tk].name.toLowerCase()+', c’est plutôt quelqu’un de <b>'+tx[1]+'</b></div>'];
+ var btn=ORDER.map(function(k){return '<button class="choice" style="background:'+RIASEC[k].color+';color:#fff" onclick="duoAns(\''+k+'\')"><span>'+RIASEC[k].emo+'</span>'+k+' – '+RIASEC[k].nick+'</button>';}).join("");
+ render('<div class="card"><h2>🕵️ Binôme : à toi de deviner !</h2><p>Tu joues pour <b>'+esc(S.avatar)+' '+esc(S.name)+'</b>. Lis les indices, puis devine sa lettre Passion principale.</p>'+clues.join("")+
+ '<h3>Quelle est sa lettre principale ?</h3><div class="choices">'+btn+'</div></div>');
+}
+function duoAns(k){
+ S.duo.guess=k;save();var real=riCode()[0],ok=(k===real);
+ if(ok)confetti();
+ render('<div class="card center"><div style="font-size:64px">'+(ok?'🎯':'🙃')+'</div><h2>'+(ok?'Bravo, tu le / la connais bien !':'Raté… mais intéressant !')+'</h2>'+
+ '<p>Sa vraie lettre Passion : <b>'+RIASEC[real].emo+' '+real+' – '+RIASEC[real].name+'</b>'+(ok?'':'<br>Tu avais proposé : '+RIASEC[k].emo+' '+k+' – '+RIASEC[k].name)+'</p>'+
+ '<p class="muted">Discutez-en 30 secondes : qu’est-ce qui t’a fait penser à cette lettre ?</p><button class="btn blue" onclick="duoForces()">Étape suivante ➡️</button></div>');
+}
+function duoForces(){
+ var h=FORCES.map(function(f){return fcard(f,S.duo.pf.indexOf(f.id)>=0?"sel":"","","duoTog");}).join("");
+ render('<div class="card"><h2>👀 Binôme : ce que tu vois chez '+esc(S.name)+'</h2><p>Choisis <b>2 forces</b> que tu as déjà remarquées chez ton / ta camarade. Sois sincère et bienveillant(e) !</p>'+
+ '<div class="counter">'+S.duo.pf.length+' / 2</div><div class="grid">'+h+'</div><div class="center"><button class="btn blue" '+(S.duo.pf.length===2?'':'disabled')+' onclick="duoResult()">Valider et rendre la tablette 🔁</button></div></div>');
+}
+function duoTog(id){var i=S.duo.pf.indexOf(id);if(i>=0)S.duo.pf.splice(i,1);else{if(S.duo.pf.length>=2){alert("2 forces maximum !");return;}S.duo.pf.push(id);}save();var y=window.scrollY;duoForces();window.scrollTo(0,y);}
+function duoResult(){
+ finish("duo");
+ var common=S.duo.pf.filter(function(x){return S.fo.top.indexOf(x)>=0;}),hidden=S.duo.pf.filter(function(x){return S.fo.top.indexOf(x)<0;});
+ var fl=function(a){return a.map(function(id){return '<span class="pill on">'+F(id).e+' '+F(id).n+'</span>';}).join(" ");};
+ render('<div class="card center"><div style="font-size:54px">🌉</div><h2>'+esc(S.avatar)+' '+esc(S.name)+', reprends ta tablette !</h2><p class="muted">Badge gagné : 🌉 Bâtisseur / bâtisseuse de ponts · +100 XP</p></div>'+
+ '<div class="card"><h3>Ton binôme voit chez toi :</h3><p>'+fl(S.duo.pf)+'</p>'+
+ (common.length?'<div class="box info">✅ <b>Forces confirmées</b> : '+fl(common)+'<br>Toi aussi, tu les avais choisies. Elles se voient vraiment !</div>':'')+
+ (hidden.length?'<div class="box warn">🔦 <b>Forces cachées</b> : '+fl(hidden)+'<br>Tu ne les avais pas mises dans ton top 5… mais les autres les remarquent ! Pense à elles.</div>':'')+
+ '<div class="center"><button class="btn blue" onclick="map()">🗺️ Retour à la carte</button></div></div>');
+}
+
+/* ===================== 6. PASSEPORT ===================== */
+var NEXTS=["Explorer 3 fiches métiers sur onisep.fr","Interroger un(e) adulte qui fait un métier qui m’intrigue","Visiter un forum des métiers ou une journée portes ouvertes","En parler avec mon professeur principal ou le / la psychologue de l’Éducation nationale","Réfléchir à un lieu de stage qui me ressemble","En parler avec ma famille"];
+function passport(){
+ var code=riCode(),sc=bgScores(),r=vaRank();
+ var met=[];code.slice(0,2).forEach(function(k){RIASEC[k].metiers.forEach(function(m){met.push({k:k,m:m});});});
+ var metH=met.map(function(o,i){var on=S.ps.metiers.indexOf(o.m)>=0;return '<button class="pill'+(on?' on':'')+'" style="border:none" onclick="psTog('+i+')">'+RIASEC[o.k].emo+' '+o.m+'</button>';}).join(" ");
+ window._met=met;
+ var traits=["O","C","E","A","N"].map(function(k){return '<span class="pill">'+TRAITS[k].emo+' '+TRAITS[k].name+' : <b>'+traitTxt(k,sc[k])[1]+'</b></span>';}).join(" ");
+ var forces=S.fo.top.map(function(id,i){return '<span class="pill">'+(i+1)+'. '+F(id).e+' '+F(id).n+'</span>';}).join(" ");
+ var nx='<option value="">— Choisis —</option>'+NEXTS.map(function(n){return '<option'+(S.ps.next===n?' selected':'')+'>'+n+'</option>';}).join("");
+ var d=new Date();
+ render('<div class="card passport"><div class="ptitle"><span class="pa">'+esc(S.avatar)+'</span><div><h1>Passeport Boussole de '+esc(S.name)+'</h1><span class="muted">4ème · '+d.toLocaleDateString("fr-FR")+' · ⭐ '+S.xp+' XP</span></div></div>'+
+ '<div class="twocol"><div><h3>🏝️ Mon code Passion : '+code.slice(0,3).join("")+'</h3>'+letters(code,3)+'</div><div class="center">'+hexSVG(240)+'</div></div>'+
+ '<h3>🌲 Mes curseurs de personnalité</h3><p>'+traits+'</p>'+
+ '<h3>⛰️ Mes 5 super-pouvoirs</h3><p>'+forces+'</p><p class="muted">Preuve : « '+esc(S.fo.proof)+' »</p>'+
+ '<h3>🏛️ Mes 3 valeurs essentielles</h3><p>'+r.slice(0,3).map(function(v){return '<span class="pill">'+v.e+' '+v.n+' ('+(S.va.bids[v.id]||0)+' 🪙)</span>';}).join(" ")+'</p>'+
+ '<h3>🌉 Ce que mon binôme voit chez moi</h3><p>'+S.duo.pf.map(function(id){return '<span class="pill">'+F(id).e+' '+F(id).n+'</span>';}).join(" ")+'</p>'+
+ '<h3>🔭 Des métiers à explorer (familles '+code[0]+' et '+code[1]+')</h3><p class="muted noprint">Touche jusqu’à 3 métiers qui t’intriguent.</p><p id="metp">'+metH+'</p>'+
+ '<div class="box info">Tous ces métiers sont accessibles par plusieurs chemins : voie générale, technologique, professionnelle ou apprentissage. Il existe des centaines d’autres métiers : ce n’est qu’un point de départ !</div>'+
+ '<h3>✍️ Ce qui m’a surpris(e) aujourd’hui</h3><textarea id="sur" oninput="S.ps.surprise=this.value;save()" placeholder="J’ai découvert que…">'+esc(S.ps.surprise)+'</textarea>'+
+ '<h3>👣 Mon prochain pas</h3><select id="nx" onchange="S.ps.next=this.value;save()">'+nx+'</select>'+
+ '<div class="center noprint" style="margin-top:12px"><button class="btn blue" onclick="psDone()">🏁 Terminer mon passeport</button></div></div>');
+}
+function psTog(i){var m=window._met[i].m,j=S.ps.metiers.indexOf(m);if(j>=0)S.ps.metiers.splice(j,1);else{if(S.ps.metiers.length>=3){alert("3 métiers maximum : choisis tes préférés !");return;}S.ps.metiers.push(m);}save();var y=window.scrollY;passport();window.scrollTo(0,y);}
+function psDone(){
+ if(!S.ps.metiers.length||!S.ps.surprise.trim()||!S.ps.next){alert("Pour terminer : choisis au moins 1 métier, écris ce qui t’a surpris(e) et ton prochain pas 🙂");return;}
+ finish("pass");
+ var d=document.createElement("div");d.className="modal";
+ d.innerHTML='<div class="card center"><div style="font-size:70px">🏆</div><h2>Bravo '+esc(S.name)+', tu as terminé l’aventure !</h2><p><b>⭐ '+S.xp+' XP</b> · 6 badges sur 6</p><p>🏝️ 🌲 ⛰️ 🏛️ 🌉 🗼</p>'+
+ '<p>Tu connais maintenant mieux ta boussole intérieure. N’oublie pas : elle peut changer de direction au fil de tes expériences !</p>'+
+ '<button class="btn blue" onclick="this.parentNode.parentNode.remove();trace()">📋 Ma trace écrite</button><button class="btn" onclick="this.parentNode.parentNode.remove();window.print()">🖨️ Imprimer</button><br><button class="btn grey small" onclick="this.parentNode.parentNode.remove()">Revoir mon passeport</button></div>';
+ document.body.appendChild(d);
+ passport();
+}
+function traceText(){
+ var code=riCode(),sc=bgScores(),r=vaRank(),L=[];
+ L.push("MA BOUSSOLE – Passeport orientation de "+S.name+" ("+new Date().toLocaleDateString("fr-FR")+")");
+ L.push("");
+ L.push("1. MON CODE PASSION (RIASEC) : "+code.slice(0,3).join(""));
+ code.slice(0,3).forEach(function(k){L.push("- "+k+" = "+RIASEC[k].name+" ("+RIASEC[k].nick+") : "+RIASEC[k].desc);});
+ L.push("");
+ L.push("2. MES CURSEURS DE PERSONNALITÉ");
+ ["O","C","E","A","N"].forEach(function(k){var x=traitTxt(k,sc[k]);L.push("- "+TRAITS[k].name+" : "+x[1]+". "+x[2]);});
+ L.push("");
+ L.push("3. MES 5 SUPER-POUVOIRS");
+ S.fo.top.forEach(function(id,i){L.push((i+1)+". "+F(id).n+" – "+F(id).d);});
+ L.push("Ma preuve : "+S.fo.proof);
+ L.push("");
+ L.push("4. MES 3 VALEURS ESSENTIELLES : "+r.slice(0,3).map(function(v){return v.n+" ("+(S.va.bids[v.id]||0)+" pièces)";}).join(", "));
+ L.push("");
+ L.push("5. CE QUE MON BINÔME VOIT CHEZ MOI : "+S.duo.pf.map(function(id){return F(id).n;}).join(", "));
+ L.push("");
+ L.push("6. MÉTIERS QUE JE VEUX EXPLORER : "+S.ps.metiers.join(", "));
+ L.push("Ce qui m’a surpris(e) : "+S.ps.surprise);
+ L.push("Mon prochain pas : "+S.ps.next);
+ return L.join("\n");
+}
+function trace(){
+ var t=traceText(),d=document.createElement("div");d.className="modal";
+ d.innerHTML='<div class="card"><h2>📋 Ma trace écrite</h2><p class="muted">Copie ce texte et colle-le dans ton cahier numérique, ou envoie-le-toi pour le garder.</p><textarea id="trt" style="min-height:300px;font-size:15px">'+esc(t)+'</textarea><div class="center"><button class="btn blue" onclick="cpy()">📄 Copier</button><button class="btn grey" onclick="this.parentNode.parentNode.parentNode.remove()">Fermer</button></div></div>';
+ document.body.appendChild(d);
+}
+function cpy(){var ta=$("trt");ta.focus();ta.select();try{ta.setSelectionRange(0,99999);}catch(e){}var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){alert("✅ Texte copié !");},function(){if(!ok)alert("Le texte est sélectionné : utilise « Copier » de ta tablette.");});}
+ else alert(ok?"✅ Texte copié !":"Le texte est sélectionné : utilise « Copier » de ta tablette.");}
+
+/* ===================== GUIDE PROF ===================== */
+function guide(){
+ render('<div class="card"><h2>👩‍🏫 Guide du professeur – « Ma Boussole » (4ème, 45 min)</h2>'+
+ '<p><b>Objectif :</b> amener chaque élève à mettre des mots sur ses intérêts, sa personnalité, ses forces et ses valeurs, puis à relier ce portrait à des familles de métiers. Le jeu se joue en individuel (tablette ou ordinateur), sauf l’étape 5, qui se joue en binôme.</p>'+
+ '<table class="guide"><tr><th>Temps</th><th>Étape</th><th>Ce que fait l’élève</th><th>Fondement</th></tr>'+
+ '<tr><td>0–3 min</td><td>Lancement</td><td>Pseudo, animal-guide, consignes (« pas de bonne réponse »)</td><td>—</td></tr>'+
+ '<tr><td>3–13 min</td><td>🏝️ Île des Passions</td><td>30 activités notées de « J’adorerais » à « Pas pour moi » → code à 3 lettres et hexagone</td><td>Modèle RIASEC de J. Holland (utilisé par l’Onisep)</td></tr>'+
+ '<tr><td>13–19 min</td><td>🌲 Forêt des Caractères</td><td>14 paires de phrases opposées → 5 curseurs</td><td>Big Five, d’après les formes courtes de type BFI, reformulées pour des ados</td></tr>'+
+ '<tr><td>19–27 min</td><td>⛰️ Montagne des Super-pouvoirs</td><td>Tri de 24 forces : 8, puis top 5 classé, plus une « preuve » écrite</td><td>Classification VIA des forces de caractère (Peterson et Seligman)</td></tr>'+
+ '<tr><td>27–33 min</td><td>🏛️ Marché aux Valeurs</td><td>Vente aux enchères de 10 valeurs avec 100 pièces</td><td>Valeurs au travail (D. Super), activité classique des PsyEN</td></tr>'+
+ '<tr><td>33–38 min</td><td>🌉 Pont du Binôme</td><td>Le binôme devine la lettre Passion et choisit 2 forces vues de l’extérieur</td><td>Regard extérieur, « zone aveugle » (fenêtre de Johari)</td></tr>'+
+ '<tr><td>38–45 min</td><td>🗼 Passeport + bilan</td><td>Choix de 3 métiers, « ce qui m’a surpris », prochain pas, trace écrite</td><td>Métacognition, projet personnel</td></tr></table>'+
+ '<h3>Conseils d’animation</h3><ul style="margin-left:22px;font-size:16px;line-height:1.6">'+
+ '<li>Formez les binômes <b>à l’avance</b> (des élèves qui se connaissent un minimum et qui sont bienveillants l’un envers l’autre). Annoncez l’étape 5 vers la 30e minute.</li>'+
+ '<li>Un élève rapide peut relire ses résultats ou compléter les « preuves ». Un élève lent peut sauter la relecture des écrans de résultats : tout se retrouve dans le passeport.</li>'+
+ '<li><b>Bilan collectif (3 min)</b> : « Qui a été surpris par un résultat ? », « Quelle lettre domine dans la classe ? » (main levée), « Qui a découvert une force cachée grâce à son binôme ? ».</li>'+
+ '<li>Insistez sur le fait que <b>ce n’est pas un test officiel ni un diagnostic</b> : ce sont des versions adaptées et ludiques d’outils reconnus. Pour un vrai bilan, orientez vers le / la PsyEN.</li>'+
+ '<li>Prolongement : faire chercher en devoir 3 fiches métiers sur onisep.fr à partir du code Passion, ou s’en servir pour préparer le stage.</li></ul>'+
+ '<h3>Confidentialité</h3><p style="font-size:16px">Aucune donnée n’est envoyée sur internet. Les réponses restent uniquement dans le navigateur de l’appareil, pour pouvoir reprendre la partie. Le bouton « Nouvelle partie » efface tout (utile entre deux classes sur une même tablette).</p>'+
+ '<div class="center"><button class="btn blue" onclick="home()">🏠 Retour</button></div></div>');
+}
+
+home();
+</script>
+</body>
+</html>

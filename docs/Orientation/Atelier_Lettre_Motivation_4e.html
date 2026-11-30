@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma lettre de motivation – Atelier orientation 4ème</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Manrope:wght@400;600;800&family=Outfit:wght@300;400;600;800&family=Nunito:wght@400;700;900&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2635;--ui:#e8ecf1;--panel:#fff;--line:#d5dbe3;--note:#fff4c2;--noteb:#e9c84a;--go:#235b8c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Atkinson Hyperlegible",Arial,sans-serif;background:var(--ui);color:var(--ink);font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:30}
+.bar h1{font-size:19px;font-weight:700}
+.bar h1 small{font-weight:400;opacity:.7;margin-left:6px}
+.bar .sp{flex:1}
+.bar button{border:none;border-radius:10px;padding:9px 14px;font-weight:700}
+.b-dl{background:#2e7d4f;color:#fff}
+.b-dl:disabled{opacity:.7;cursor:wait}
+.b-print{background:#f0a500;color:var(--ink)}
+.b-reset{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)!important}
+.tabs{display:none}
+.wrap{display:grid;grid-template-columns:minmax(380px,500px) 1fr;height:calc(100vh - 54px)}
+.form{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 80px}
+.view{overflow-y:auto;padding:16px 22px 60px;display:flex;flex-direction:column;align-items:center}
+.step{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.step>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;font-weight:700;font-size:17px;background:#f6f8fb}
+.step>summary::-webkit-details-marker{display:none}
+.step>summary .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.step>summary .ok{margin-left:auto;font-size:14px;color:#2e7d4f;font-weight:700}
+.step[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:14px}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+label .opt{font-weight:400;color:#6a7484}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--go);outline:none}
+textarea{min-height:70px;resize:vertical;line-height:1.4}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.note{background:var(--note);border-left:4px solid var(--noteb);border-radius:8px;padding:10px 12px;font-size:14.5px;line-height:1.45;margin:8px 0 4px}
+.note>b{display:block;margin-bottom:2px}
+.note ul{margin:4px 0 0 18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:15px}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* phrases à trous */
+.sent{border:2px solid var(--line);border-radius:12px;padding:10px 12px 10px 44px;margin:8px 0;position:relative;line-height:2.1;font-size:15.5px;background:#fff}
+.sent.on{border-color:#2e7d4f;background:#f0f9f3}
+.sent .pick{position:absolute;left:10px;top:11px;width:24px;height:24px;border-radius:6px;border:2px solid #9aa5b3;background:#fff;font-size:15px;line-height:20px;text-align:center;padding:0}
+.sent.on .pick{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+.sent .hole{display:inline-block;border:none;border-bottom:2px solid var(--go);background:#eaf2fb;border-radius:4px 4px 0 0;padding:1px 6px;font-size:15px;line-height:1.5;min-width:7em;max-width:100%;width:auto}
+.sent .hole:focus{background:#fff6d6;outline:none;border-bottom-color:#f0a500}
+.sent .glob{display:inline;background:#e9e2fb;border-radius:4px;padding:1px 6px;font-weight:700;color:#4b2e8f}
+.sent .glob.empty{background:#fde8e6;color:#b3261e;font-weight:400;font-style:italic}
+.own{margin-top:6px}
+.legend{font-size:13.5px;color:#56606f;margin:4px 0 2px;line-height:1.5}
+.legend span{display:inline-block;border-radius:4px;padding:0 6px;margin-right:4px}
+
+/* outils */
+.tools{width:100%;max-width:820px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line)}
+.tools h2{font-size:15px;margin-bottom:8px}
+.tpls{display:flex;gap:8px;flex-wrap:wrap}
+.tpl{flex:1 1 110px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 6px 7px;text-align:center;font-size:14px;font-weight:700}
+.tpl svg{display:block;width:100%;height:auto;margin-bottom:4px;border-radius:4px}
+.tpl.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #b9c3d0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.colors input[type=color]{width:40px;height:34px;border:none;background:none;padding:0}
+.colors .lab{font-size:14px;color:#56606f}
+.warn{display:none;width:100%;max-width:820px;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px;line-height:1.45}
+.warn.on{display:block}
+.warn.red{background:#fde8e6;border-left:5px solid #b3261e}
+.warn.yel{background:#fff4c2;border-left:5px solid #e9c84a}
+.stage{width:100%;max-width:820px}
+.scaler{transform-origin:top left}
+.pagebox{box-shadow:0 8px 30px rgba(28,38,53,.18);background:#fff}
+
+/* ===== LETTRE A4 ===== */
+.page{width:210mm;height:297mm;overflow:hidden;background:#fff;color:#1e1e1e;position:relative;--c:#235b8c;--cl:#e3ecf5}
+.page *{box-sizing:border-box}
+.page .ph{background:#fff1b8;color:#8a6d00;border-radius:2px;padding:0 3px;font-style:italic}
+.page.exporting .ph{background:none;color:#1e1e1e;font-style:normal}
+.L{font-size:10.8pt;line-height:1.55}
+.L .exp{line-height:1.45}
+.L .dst{margin-left:auto;width:78mm;line-height:1.45}
+.L .dt{text-align:right;margin:7mm 0 6mm}
+.L .obj{font-weight:700;margin-bottom:6mm}
+.L .civ{margin-bottom:4mm}
+.L .tx p{text-align:justify;margin-bottom:3.6mm;text-indent:8mm}
+.L .sig{margin-top:8mm;margin-left:auto;width:70mm;text-align:center}
+.L .sig .sl{height:14mm}
+.L .nm{font-weight:700}
+
+.t1{font-family:"Source Serif 4",Georgia,serif;padding:20mm 22mm}
+.t1 .exp .nm{font-size:13pt;color:var(--c)}
+.t1 .dst{margin-top:6mm}
+.t1 .obj{border-bottom:1px solid var(--c);padding-bottom:2mm}
+
+.t2{font-family:"Manrope",Arial,sans-serif}
+.t2 .band{background:var(--c);color:#fff;padding:12mm 22mm 9mm}
+.t2 .band .nm{font-size:22pt;font-weight:800;line-height:1.1}
+.t2 .band .co{font-size:9.5pt;margin-top:2mm;opacity:.92}
+.t2 .in{padding:10mm 22mm 16mm}
+.t2 .exp{display:none}
+.t2 .obj{color:var(--c)}
+
+.t3{font-family:"Outfit",Arial,sans-serif;padding:18mm 20mm 16mm 28mm}
+.t3::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9mm;background:var(--c)}
+.t3 .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8mm}
+.t3 .hd .nm{font-size:24pt;line-height:1;font-weight:800;color:var(--c)}
+.t3 .hd .pn{font-weight:300;color:#1e1e1e;display:block}
+.t3 .hd .co{text-align:right;font-size:9.5pt;line-height:1.6;color:#444}
+.t3 .exp{display:none}
+.t3 .obj{background:var(--cl);padding:2.5mm 4mm;border-radius:2mm}
+
+.t4{font-family:"Nunito",Arial,sans-serif;padding:18mm 22mm}
+.t4 .corner{position:absolute;right:0;top:0;width:52mm;height:52mm;background:linear-gradient(to bottom left,var(--c) 50%,transparent 50%)}
+.t4 .corner2{position:absolute;left:0;bottom:0;width:30mm;height:30mm;background:linear-gradient(to top right,var(--cl) 50%,transparent 50%)}
+.t4 .exp .nm{font-size:16pt;font-weight:900;color:var(--c)}
+.t4 .obj span{background:var(--c);color:#fff;border-radius:10mm;padding:1.2mm 5mm;display:inline-block}
+.t4 .dst{margin-top:5mm}
+
+.t5{font-family:"IBM Plex Sans",Arial,sans-serif;padding:20mm 22mm}
+.t5 .hd{display:flex;gap:5mm;align-items:center;padding-bottom:5mm;border-bottom:1px solid #ddd;margin-bottom:7mm}
+.t5 .mono{width:15mm;height:15mm;border:2px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13pt;flex:none}
+.t5 .hd .nm{font-size:16pt;font-weight:500}
+.t5 .hd .co{font-size:9.2pt;color:#555}
+.t5 .exp{display:none}
+.t5 .obj{color:var(--c);font-weight:500}
+
+@media (max-width:980px){
+ .tabs{display:flex;gap:6px}
+ .tabs button{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:700}
+ .tabs button.on{background:#fff;color:var(--ink)}
+ .bar h1 small{display:none}
+ .wrap{grid-template-columns:1fr}
+ .wrap.v-form .view{display:none}
+ .wrap.v-cv .form{display:none}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ .bar,.form,.tools,.warn{display:none!important}
+ .wrap{display:block;height:auto}
+ .view{display:block!important;padding:0;overflow:visible}
+ .stage{max-width:none;width:auto;height:auto!important}
+ .scaler{transform:none!important}
+ .pagebox{box-shadow:none}
+ .page .ph{background:none;color:#1e1e1e;font-style:normal}
+ .page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+ <h1>Ma lettre de motivation <small>Atelier orientation · 4ème</small></h1>
+ <div class="tabs"><button id="tf" class="on" onclick="tab('form')">✏️ Écrire</button><button id="tc" onclick="tab('cv')">👀 Voir ma lettre</button></div>
+ <div class="sp"></div>
+ <button class="b-reset" onclick="resetAll()">Tout effacer</button>
+ <button class="b-dl" id="bdl" onclick="dlLettre()">⬇️ Télécharger</button>
+ <button class="b-print" onclick="printIt()">🖨️ Imprimer / PDF</button>
+</div>
+<div class="wrap v-form" id="wrap">
+ <div class="form" id="form"></div>
+ <div class="view">
+  <div class="tools"><h2>Choisis ton modèle</h2><div class="tpls" id="tpls"></div><div class="colors" id="colors"></div></div>
+  <div class="warn yel" id="holes"></div>
+  <div class="warn red" id="warn">Ta lettre dépasse une page. Une lettre de motivation tient sur <b>une seule page</b> : garde une ou deux phrases par paragraphe.</div>
+  <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="pagebox"><div class="page" id="page"></div></div></div></div>
+ </div>
+</div>
+
+<script>
+var KEY="lettre4e_v1";
+var COLORS=["#235b8c","#1f7a6d","#6b3fa0","#b3261e","#c8641b","#2f6b2f","#a1366b","#33404f"];
+var TPLS=[{id:1,n:"Classique"},{id:2,n:"Bandeau"},{id:3,n:"Moderne"},{id:4,n:"Créatif"},{id:5,n:"Épuré"}];
+var QUAL=["sérieux|sérieuse","curieux|curieuse","motivé|motivée","ponctuel|ponctuelle","organisé|organisée","souriant|souriante","patient|patiente","dynamique|dynamique","autonome|autonome","persévérant|persévérante","respectueux|respectueuse","à l'écoute|à l'écoute","créatif|créative","calme|calme"];
+
+/* étiquettes des trous communs (remplis à l'étape 1 ou 2) */
+var GLOB={classe:"ta classe",college:"ton collège",villeE:"ta ville",entreprise:"l'entreprise",metier:"le métier",typeStage:"le type de stage",dates:"les dates"};
+
+/* phrases à trous : {cle} = trou commun ; {cle|indice} = trou à remplir ; [[m|f]] = accord */
+var PAR=[
+ {k:"p1",t:"Je me présente et je dis ce que je demande",max:1,help:"<b>💡 Paragraphe 1 : moi et ma demande</b>Dis qui tu es (classe, collège) et ce que tu demandes (quel stage, quand). Choisis <b>une</b> phrase.",
+  s:["Actuellement [[élève|élève]] en classe de {classe} au {college} à {villeE}, je souhaite effectuer un {typeStage} {dates} afin de découvrir le métier de {metier}.",
+     "[[Élève|Élève]] de {classe} au {college}, je me permets de vous adresser ma candidature pour un {typeStage} au sein de {entreprise}, {dates}.",
+     "Dans le cadre de mon parcours d'orientation au {college}, je suis à la recherche d'un {typeStage} dans le domaine {domaine|de la mécanique, de la santé…}, {dates}.",
+     "Je suis [[élève|élève]] en {classe} au {college} et je souhaiterais réaliser mon {typeStage} dans votre {lieu|garage, boulangerie, cabinet…} {dates}.",
+     "Très [[intéressé|intéressée]] par le métier de {metier}, je sollicite un {typeStage} au sein de {entreprise} {dates}.",
+     "J'ai {age|13} ans, je suis en {classe} au {college} : je recherche un {typeStage} {dates}.",
+     "Mon collège organise un {typeStage} {dates} et j'aimerais beaucoup l'effectuer dans votre entreprise, {entreprise}."]},
+ {k:"p2",t:"Pourquoi ce métier et cette entreprise ?",max:2,help:"<b>💡 Paragraphe 2 : pourquoi vous ?</b>Montre que tu t'intéresses vraiment au métier et à l'entreprise. Une raison précise vaut mieux qu'une phrase vague. Choisis <b>une ou deux</b> phrases.",
+  s:["Depuis {depuis|mon enfance, deux ans…}, je suis [[passionné|passionnée]] par {passion|les animaux, la cuisine…}, et j'aimerais découvrir ce métier au quotidien.",
+     "Le métier de {metier} m'attire particulièrement, car {raison|j'aime travailler avec mes mains…}.",
+     "Votre entreprise a retenu mon attention, car {raisonEnt|elle est connue pour…, j'y suis allé(e) avec…}.",
+     "Ce stage me permettrait de mieux connaître le monde du travail et de réfléchir à mon orientation vers {projet|un bac pro, un CAP, un métier…}.",
+     "J'ai découvert ce métier grâce à {decouverte|un membre de ma famille, une vidéo, une visite…}, et depuis, il me plaît beaucoup.",
+     "J'aimerais comprendre comment se passe une journée de travail de {metier} et quelles sont les qualités nécessaires.",
+     "Je connais déjà {entreprise}, car {connais|j'y suis venu(e) avec mes parents, c'est près de chez moi…}, et l'ambiance m'a beaucoup plu.",
+     "Je voudrais savoir si ce métier me correspond vraiment avant de choisir mon orientation en fin de 3ème.",
+     "Ce qui me plaît dans ce métier, c'est {plait|le contact avec les gens, la création, le travail en équipe…}.",
+     "Plus tard, je rêve de {reve|travailler avec les enfants, ouvrir mon restaurant…}, et ce stage serait une première étape."]},
+ {k:"p3",t:"Mes qualités, avec une preuve",max:2,help:"<b>💡 Paragraphe 3 : ce que j'apporte</b>Donne 2 qualités et <b>prouve-les</b> par un exemple de ta vie (club, collège, famille). Choisis <b>une ou deux</b> phrases.",
+  s:["Je suis {q1|une qualité} et {q2|une autre qualité}, comme le montre {preuve|mon rôle de délégué(e), mon engagement au club…}.",
+     "Je pratique {activite|le handball, la musique…} depuis {duree|trois ans}, ce qui m'a appris {lecon|la régularité et l'esprit d'équipe}.",
+     "Grâce à {experience|la mini-entreprise du collège, l'aide à mes parents…}, j'ai appris à {appris|accueillir des clients, être à l'heure…}.",
+     "[[Curieux|Curieuse]] et [[motivé|motivée]], je saurai écouter les conseils de votre équipe et respecter les règles de votre entreprise.",
+     "Au collège, mes professeurs disent que je suis {q1|une qualité}, et j'essaie toujours de faire mon travail avec soin.",
+     "À la maison, j'aide souvent {aide|à faire la cuisine, à garder ma petite sœur…}, ce qui m'a [[rendu|rendue]] {q2|une qualité}.",
+     "Je suis [[ponctuel|ponctuelle]] et [[poli|polie]], et je sais m'adapter rapidement à un nouvel environnement.",
+     "J'aime apprendre de nouvelles choses et je n'hésite pas à poser des questions quand je ne comprends pas.",
+     "En tant que {role|délégué(e) de classe, capitaine d'équipe…}, j'ai appris à écouter les autres et à prendre des responsabilités.",
+     "Je suis [[organisé|organisée]] : je prépare mes affaires à l'avance et je respecte toujours les horaires."]},
+ {k:"p4",t:"Je conclus",max:1,help:"<b>💡 Paragraphe 4 : je propose une suite</b>Propose une rencontre et remercie. Choisis <b>une</b> phrase.",
+  s:["Je serais très [[heureux|heureuse]] de pouvoir vous rencontrer afin de vous exposer ma motivation.",
+     "Je me tiens à votre disposition pour un entretien, et je vous remercie par avance de l'attention que vous porterez à ma demande.",
+     "Dans l'attente d'une réponse que j'espère favorable, je reste à votre disposition pour tout renseignement complémentaire.",
+     "Je vous remercie de l'attention que vous accorderez à ma demande et j'espère avoir l'occasion de vous rencontrer prochainement.",
+     "Je suis [[disponible|disponible]] pour venir me présenter dans votre entreprise au moment qui vous conviendra.",
+     "Je vous joins mon CV et je reste à votre disposition par téléphone ou par e-mail pour en discuter.",
+     "Je vous remercie de prendre le temps de lire ma lettre et j'espère que vous pourrez m'accueillir."]},
+ {k:"p5",t:"La formule de politesse",max:1,help:"<b>💡 La formule de politesse</b>Elle est obligatoire et reprend exactement la formule d'appel du début (Madame, Monsieur). Choisis <b>une</b> formule.",
+  s:["Je vous prie d'agréer, {civ2}, l'expression de mes salutations distinguées.",
+     "Veuillez recevoir, {civ2}, mes sincères salutations.",
+     "Je vous prie de croire, {civ2}, à l'assurance de ma considération distinguée.",
+     "Je vous prie d'agréer, {civ2}, mes salutations respectueuses.",
+     "Dans l'attente de votre réponse, je vous prie d'agréer, {civ2}, mes respectueuses salutations."]}
+];
+
+function today(){var m=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],d=new Date();return d.getDate()+(d.getDate()===1?"er":"")+" "+m[d.getMonth()]+" "+d.getFullYear();}
+function fresh(){var o={tpl:1,color:"#235b8c",g:"",prenom:"",nom:"",classe:"4ème",college:"collège Saint-Joseph La Salle",adrE:"",villeE:"Auxerre",tel:"",email:"",
+ entreprise:"",contact:"",fonction:"",adr:"",cpville:"",civ:"Madame, Monsieur,",metier:"",typeStage:"stage d'observation",dates:"",objet:"",dateL:"",sel:{},vals:{},own:{}};
+ PAR.forEach(function(p){o.sel[p.k]=[];o.own[p.k]="";});return o;}
+var S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function genTxt(s){return s.replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,function(_,m,f){return S.g==="f"?f:(S.g==="m"?m:(m===f?m:m+" / "+f));});}
+function civ2(){return (S.civ||"Madame, Monsieur,").replace(/,\s*$/,"");}
+function globVal(k){if(k==="civ2")return civ2();return S[k]||"";}
+
+/* ---------- formulaire ---------- */
+function fld(k,lab,ph,opt,type){return '<label for="f_'+k+'">'+lab+(opt?' <span class="opt">(facultatif)</span>':'')+'</label><input id="f_'+k+'" type="'+(type||"text")+'" data-k="'+k+'" value="'+esc(S[k])+'" placeholder="'+esc(ph||"")+'">';}
+function step(n,title,inner,done){var op=(window._open||1)===n;return '<details class="step"'+(op?' open':'')+' data-n="'+n+'"><summary><span class="n">'+n+'</span>'+title+'<span class="ok" id="ok'+n+'">'+(done?'✓ Rempli':'')+'</span></summary><div class="body">'+inner+'</div></details>';}
+function holeKey(p,si,name){return p+"_"+si+"_"+name;}
+function sentForm(p,si,s){
+ var on=S.sel[p.k].indexOf(si)>=0;
+ var h=genTxt(s).replace(/\{([a-zA-Z0-9]+)(?:\|([^}]*))?\}/g,function(_,name,hint){
+  if(hint===undefined){var v=globVal(name);return v?'<span class="glob">'+esc(v)+'</span>':'<span class="glob empty">'+(GLOB[name]||name)+' (étape 2)</span>';}
+  var key=holeKey(p.k,si,name),v=S.vals[key]||"";
+  var list=(name==="q1"||name==="q2")?' list="qual"':'';
+  return '<input class="hole" type="text"'+list+' data-h="'+key+'" value="'+esc(v)+'" placeholder="'+esc(hint)+'" size="'+Math.max(10,Math.min(70,(v||hint).length+2))+'" onfocus="pickIf(\''+p.k+'\','+si+')">';
+ });
+ return '<div class="sent'+(on?' on':'')+'" id="s_'+p.k+'_'+si+'"><button type="button" class="pick" aria-label="Choisir cette phrase" onclick="togSent(\''+p.k+'\','+si+')">'+(on?'✓':'')+'</button>'+h+'</div>';
+}
+function renderForm(){
+ var h='<p style="margin-bottom:14px;line-height:1.45">Ta lettre se construit en direct à droite. Remplis d\'abord les étapes 1 et 2 : ces informations se placent toutes seules dans les phrases. Ensuite, choisis tes phrases et complète les trous.</p>';
+ h+=step(1,"Toi",
+  '<label>Tu es</label><div class="seg"><button type="button" class="'+(S.g==="f"?"on":"")+'" onclick="setG(\'f\')">une fille</button><button type="button" class="'+(S.g==="m"?"on":"")+'" onclick="setG(\'m\')">un garçon</button></div>'+
+  '<div class="note"><b>💡 Pourquoi ?</b>Pour accorder les mots de ta lettre : « motivé » ou « motivée », « heureux » ou « heureuse ».</div>'+
+  '<div class="row"><div>'+fld("prenom","Prénom","Léa")+'</div><div>'+fld("nom","Nom","Martin")+'</div></div>'+
+  '<div class="row"><div>'+fld("classe","Classe","4ème")+'</div><div>'+fld("villeE","Ville","Auxerre")+'</div></div>'+
+  fld("college","Collège","collège Saint-Joseph La Salle")+fld("adrE","Ton adresse","12 rue des Lilas, 89000 Auxerre",true)+
+  '<div class="row"><div>'+fld("tel","Téléphone","06 12 34 56 78",true,"tel")+'</div><div>'+fld("email","Mail","prenom.nom@exemple.fr",false,"email")+'</div></div>'+
+  '<div class="note"><b>💡 Ton adresse</b>Sur une lettre envoyée par la poste, l\'adresse est utile pour qu\'on te réponde. Si tu envoies ta lettre par mail, la ville suffit.</div>',S.prenom&&S.nom);
+
+ h+=step(2,"L'entreprise et le stage",
+  fld("entreprise","Nom de l'entreprise","Boulangerie Dupont, Garage Martin, Mairie d'Auxerre…")+
+  '<div class="row"><div>'+fld("contact","Nom du responsable","M. Dupont",true)+'</div><div>'+fld("fonction","Sa fonction","Gérant, directrice…",true)+'</div></div>'+
+  fld("adr","Adresse de l'entreprise","3 place du Marché",true)+fld("cpville","Code postal et ville","89000 Auxerre",true)+
+  '<label for="f_civ">Formule d\'appel</label><select id="f_civ" data-k="civ">'+["Madame, Monsieur,","Madame,","Monsieur,","Madame la Directrice,","Monsieur le Directeur,"].map(function(c){return '<option'+(S.civ===c?' selected':'')+'>'+c+'</option>';}).join("")+'</select>'+
+  '<div class="note"><b>💡 Madame ? Monsieur ?</b>Si tu ne sais pas qui lira ta lettre, écris « Madame, Monsieur, ». Si tu connais la personne, écris seulement « Madame, » ou « Monsieur, », <b>sans son nom</b>.</div>'+
+  fld("metier","Le métier que tu veux découvrir","boulanger, mécanicienne, infirmier…")+
+  '<label for="f_typeStage">Le type de stage</label><select id="f_typeStage" data-k="typeStage">'+["stage d'observation","stage de découverte","mini-stage"].map(function(c){return '<option'+(S.typeStage===c?' selected':'')+'>'+c+'</option>';}).join("")+'</select>'+
+  fld("dates","Les dates","du 7 au 11 juin 2027")+
+  '<div class="note"><b>💡 Les dates</b>Écris-les comme dans une phrase : « du 7 au 11 juin 2027 » ou « pendant une semaine en juin 2027 ».</div>',S.entreprise&&S.metier);
+
+ PAR.forEach(function(p,i){
+  var n=i+3;
+  var inner='<div class="note">'+p.help+'</div><div class="legend"><span style="background:#e9e2fb">violet</span>= rempli tout seul (étapes 1 et 2) &nbsp; <span style="background:#eaf2fb">bleu</span>= à toi de compléter</div>';
+  p.s.forEach(function(s,si){inner+=sentForm(p,si,s);});
+  if(p.k!=="p5")inner+='<label class="own">Ou écris ta propre phrase <span class="opt">(facultatif)</span></label><textarea data-own="'+p.k+'" placeholder="Ta phrase à toi…">'+esc(S.own[p.k])+'</textarea>';
+  if(p.k==="p3")inner+='<div class="note"><b>💡 Verbes et qualités utiles</b>J\'ai appris à… accueillir, organiser, aider, écouter, respecter, ranger, préparer, présenter.</div>';
+  h+=step(n,p.t,inner,S.sel[p.k].length||S.own[p.k]);
+ });
+
+ h+=step(8,"Relis et vérifie",
+  fld("objet","Objet de la lettre","Demande de "+S.typeStage,true)+
+  '<div class="note"><b>💡 Laisse vide</b>L\'objet s\'écrit tout seul : « Demande de '+esc(S.typeStage)+' ». Change-le seulement si tu veux.</div>'+
+  '<div class="note"><b>✅ Avant d\'imprimer, vérifie</b><ul><li>Il ne reste plus de case jaune dans ta lettre.</li><li>Tu as bien vouvoyé la personne (vous, votre).</li><li>La formule de politesse reprend « '+esc(civ2())+' ».</li><li>Tu as relu l\'orthographe, si possible avec quelqu\'un.</li><li>Tu signes à la main après l\'impression, au-dessus de ton nom.</li></ul></div>',false);
+ h+='<datalist id="qual">'+QUAL.map(function(q){var a=q.split("|");return '<option value="'+esc(S.g==="f"?a[1]:a[0])+'">';}).join("")+'</datalist>';
+ $("form").innerHTML=h;
+}
+function keepOpen(){var d=document.querySelectorAll(".step");for(var i=0;i<d.length;i++)if(d[i].open)window._open=+d[i].dataset.n;}
+function rerender(){keepOpen();var y=$("form").scrollTop;renderForm();$("form").scrollTop=y;renderL();}
+function setG(g){S.g=g;save();rerender();}
+function togSent(k,si){var p=PAR.filter(function(x){return x.k===k;})[0],a=S.sel[k],i=a.indexOf(si);
+ if(i>=0)a.splice(i,1);else{if(p.max===1)a.length=0;else if(a.length>=p.max)a.shift();a.push(si);a.sort();}
+ save();rerender();}
+function pickIf(k,si){if(S.sel[k].indexOf(si)<0){var p=PAR.filter(function(x){return x.k===k;})[0];if(p.max===1)S.sel[k]=[si];else if(S.sel[k].length<p.max){S.sel[k].push(si);S.sel[k].sort();}else return;save();var el=$("s_"+k+"_"+si);if(el){el.classList.add("on");el.querySelector(".pick").textContent="✓";}
+ if(p.max===1){p.s.forEach(function(_,j){if(j!==si){var o=$("s_"+k+"_"+j);if(o){o.classList.remove("on");o.querySelector(".pick").textContent="";}}});}renderL();marks();}}
+var globTimer;
+document.addEventListener("input",function(e){var t=e.target;
+ if(t.dataset.k){S[t.dataset.k]=t.value;save();renderL();marks();clearTimeout(globTimer);globTimer=setTimeout(updGlob,350);}
+ else if(t.dataset.h){S.vals[t.dataset.h]=t.value;t.size=Math.max(10,Math.min(70,(t.value||t.placeholder).length+2));save();renderL();}
+ else if(t.dataset.own){S.own[t.dataset.own]=t.value;save();renderL();marks();}});
+document.addEventListener("change",function(e){var t=e.target;if(t.tagName==="SELECT"&&t.dataset.k){S[t.dataset.k]=t.value;save();rerender();}});
+function updGlob(){var g=document.querySelectorAll(".sent .glob");if(!g.length)return;
+ /* mise à jour des trous communs sans perdre le focus */
+ PAR.forEach(function(p){p.s.forEach(function(s,si){var el=$("s_"+p.k+"_"+si);if(!el)return;var names=[];s.replace(/\{([a-zA-Z0-9]+)\}/g,function(_,n){names.push(n);});var spans=el.querySelectorAll(".glob");names.forEach(function(n,i){var v=globVal(n),sp=spans[i];if(!sp)return;sp.className="glob"+(v?"":" empty");sp.textContent=v||((GLOB[n]||n)+" (étape 2)");});});});}
+function marks(){var m={1:S.prenom&&S.nom,2:S.entreprise&&S.metier};PAR.forEach(function(p,i){m[i+3]=S.sel[p.k].length||S.own[p.k];});for(var k in m){var o=$("ok"+k);if(o)o.textContent=m[k]?"✓ Rempli":"";}}
+function resetAll(){if(!confirm("Effacer toute ta lettre et recommencer ?"))return;S=fresh();save();window._open=1;renderForm();renderTools();renderL();}
+function tab(w){$("wrap").className="wrap v-"+w;$("tf").className=w==="form"?"on":"";$("tc").className=w==="cv"?"on":"";if(w==="cv")setTimeout(fit,30);}
+
+/* ---------- lettre ---------- */
+var HOLES=0;
+function sentOut(k,si){var s=PAR.filter(function(x){return x.k===k;})[0].s[si];
+ return genTxt(s).replace(/\{([a-zA-Z0-9]+)(?:\|([^}]*))?\}/g,function(_,name,hint){
+  var v=hint===undefined?globVal(name):(S.vals[holeKey(k,si,name)]||"");
+  if(v&&v.trim())return esc(v.trim());HOLES++;
+  return '<span class="ph">'+esc(hint===undefined?(GLOB[name]||name):hint.split(",")[0].replace(/…$/,"")+"…")+'</span>';});}
+function para(k){var parts=S.sel[k].map(function(si){return sentOut(k,si);});if(S.own[k]&&S.own[k].trim())parts.push(esc(S.own[k].trim()));return parts.join(" ");}
+function v(k,p){return S[k]&&S[k].trim()?esc(S[k]):'<span class="ph">'+p+'</span>';}
+function fullName(){return (S.prenom||S.nom)?esc(S.prenom)+" "+esc(S.nom):'<span class="ph">Prénom Nom</span>';}
+function coLine(sep){var a=[];if(S.adrE)a.push(esc(S.adrE));else if(S.villeE)a.push(esc(S.villeE));if(S.tel)a.push(esc(S.tel));if(S.email)a.push(esc(S.email));return a.join(sep);}
+function body(){HOLES=0;
+ var dst='<div class="dst">'+v("entreprise","Nom de l'entreprise")+(S.contact?'<br>À l\'attention de '+esc(S.contact)+(S.fonction?', '+esc(S.fonction):''):'')+(S.adr?'<br>'+esc(S.adr):'')+(S.cpville?'<br>'+esc(S.cpville):'')+'</div>';
+ var ps=["p1","p2","p3","p4"].map(function(k){var t=para(k);return t?'<p>'+t+'</p>':'';}).join("");
+ if(!ps)ps='<p><span class="ph">Choisis tes phrases dans les étapes 3 à 7…</span></p>';
+ var pol=para("p5");if(pol)ps+='<p>'+pol+'</p>';
+ return {dst:dst,
+  dt:'<div class="dt">'+v("villeE","Ville")+', le '+today()+'</div>',
+  obj:'<div class="obj"><span>Objet : '+(S.objet&&S.objet.trim()?esc(S.objet):'Demande de '+esc(S.typeStage))+'</span></div>',
+  civ:'<div class="civ">'+esc(S.civ)+'</div>',tx:'<div class="tx">'+ps+'</div>',
+  sig:'<div class="sig"><div class="sl"></div><div class="nm">'+fullName()+'</div></div>',
+  exp:'<div class="exp"><div class="nm">'+fullName()+'</div>'+(S.classe||S.college?'<div>'+esc(S.classe?"Élève de "+S.classe:"")+(S.college?', '+esc(S.college):'')+'</div>':'')+(S.adrE?'<div>'+esc(S.adrE)+'</div>':'')+(S.tel?'<div>'+esc(S.tel)+'</div>':'')+(S.email?'<div>'+esc(S.email)+'</div>':'')+'</div>'};}
+var T={
+ 1:function(b){return '<div class="L t1">'+b.exp+b.dst+b.dt+b.obj+b.civ+b.tx+b.sig+'</div>';},
+ 2:function(b){return '<div class="L t2"><div class="band"><div class="nm">'+fullName()+'</div><div class="co">'+[(S.classe?"Élève de "+esc(S.classe):""),esc(S.college),coLine(" · ")].filter(Boolean).join(" · ")+'</div></div><div class="in">'+b.dst+b.dt+b.obj+b.civ+b.tx+b.sig+'</div></div>';},
+ 3:function(b){return '<div class="L t3"><div class="hd"><div class="nm"><span class="pn">'+(S.prenom?esc(S.prenom):'<span class="ph">Prénom</span>')+'</span>'+(S.nom?esc(S.nom):'<span class="ph">Nom</span>')+'</div><div class="co">'+(S.classe?"Élève de "+esc(S.classe)+"<br>":"")+esc(S.college)+'<br>'+coLine("<br>")+'</div></div>'+b.dst+b.dt+b.obj+b.civ+b.tx+b.sig+'</div>';},
+ 4:function(b){return '<div class="L t4"><div class="corner"></div><div class="corner2"></div>'+b.exp+b.dst+b.dt+b.obj+b.civ+b.tx+b.sig+'</div>';},
+ 5:function(b){var ini=((S.prenom||"?").charAt(0)+(S.nom||"").charAt(0)).toUpperCase();return '<div class="L t5"><div class="hd"><div class="mono">'+esc(ini)+'</div><div><div class="nm">'+fullName()+'</div><div class="co">'+[(S.classe?"Élève de "+esc(S.classe):""),esc(S.college),coLine(" | ")].filter(Boolean).join(" | ")+'</div></div></div>'+b.dst+b.dt+b.obj+b.civ+b.tx+b.sig+'</div>';}
+};
+function hexRgb(h){h=h.replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function mix(h,w,t){var a=hexRgb(h),b=hexRgb(w);return"rgb("+a.map(function(x,i){return Math.round(x*(1-t)+b[i]*t);}).join(",")+")";}
+function renderL(){var p=$("page"),b=body();p.innerHTML=T[S.tpl](b);
+ p.style.setProperty("--c",S.color);p.style.setProperty("--cl",mix(S.color,"#ffffff",.84));
+ $("warn").className="warn red"+(p.firstChild.scrollHeight>p.clientHeight+2?" on":"");
+ var hz=$("holes");hz.className="warn yel"+(HOLES?" on":"");hz.innerHTML=HOLES?'Il reste <b>'+HOLES+' case'+(HOLES>1?'s':'')+' en jaune</b> dans ta lettre : complète-'+(HOLES>1?'les':'la')+' avant d\'imprimer.':'';
+ fit();}
+function fit(){var st=$("stage"),w=st.clientWidth;if(!w)return;var pg=$("page"),s=Math.min(1,w/pg.offsetWidth);$("scaler").style.transform="scale("+s+")";st.style.height=(pg.offsetHeight*s)+"px";}
+window.addEventListener("resize",fit);
+window.addEventListener("beforeprint",function(){$("scaler").style.transform="none";});
+window.addEventListener("afterprint",fit);
+
+/* ---------- téléchargement PDF direct ---------- */
+function loadJS(srcs){return new Promise(function(res,rej){var i=0;(function next(){if(i>=srcs.length)return rej(new Error("lib"));var s=document.createElement("script");s.src=srcs[i++];s.onload=res;s.onerror=next;document.head.appendChild(s);})();});}
+function fileName(base){var n=((S.prenom||"")+"_"+(S.nom||"")).replace(/^_|_$/g,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_");return base+(n?"_"+n:"")+".pdf";}
+async function dlPDF(base){
+ var btn=$("bdl"),old=btn.textContent;btn.textContent="⏳ Création du PDF…";btn.disabled=true;
+ var pg=$("page"),sc=$("scaler"),wasForm=$("wrap").className.indexOf("v-form")>=0&&pg.offsetWidth===0;
+ try{
+  if(!window.html2canvas)await loadJS(["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js","https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"]);
+  if(!window.jspdf)await loadJS(["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"]);
+  if(wasForm)tab("cv");
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  sc.style.transform="none";pg.classList.add("exporting");
+  var canvas=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+  var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,210,297);
+  pdf.save(fileName(base));
+ }catch(e){alert("Le téléchargement n'a pas marché (vérifie ta connexion à internet). Utilise le bouton « Imprimer / PDF » à la place.");}
+ finally{pg.classList.remove("exporting");if(wasForm)tab("form");fit();btn.textContent=old;btn.disabled=false;}
+}
+
+function dlLettre(){if(HOLES&&!confirm("Il reste "+HOLES+" case(s) à compléter dans ta lettre. Télécharger quand même ?"))return;dlPDF("Lettre_motivation");}
+function printIt(){if(HOLES&&!confirm("Il reste "+HOLES+" case(s) à compléter dans ta lettre. Imprimer quand même ?"))return;window.print();}
+
+/* ---------- modèles et couleurs ---------- */
+function mini(id,c){var g="#d9dde3",k="#9aa3af",tx=[0,1,2,3,4,5,6].map(function(i){return '<rect x="10" y="'+(50+i*5)+'" width="'+(i%3===2?44:60)+'" height="2" fill="'+g+'"/>';}).join("");
+ var s={1:'<rect x="10" y="9" width="26" height="3" fill="'+c+'"/><rect x="10" y="14" width="20" height="2" fill="'+g+'"/><rect x="44" y="22" width="26" height="2" fill="'+k+'"/><rect x="44" y="26" width="20" height="2" fill="'+g+'"/><rect x="10" y="40" width="34" height="2" fill="'+k+'"/><rect x="10" y="44" width="60" height=".8" fill="'+c+'"/>'+tx,
+  2:'<rect x="0" y="0" width="80" height="16" fill="'+c+'"/><rect x="10" y="5" width="30" height="4" fill="#fff"/><rect x="10" y="11" width="44" height="1.5" fill="#fff" opacity=".7"/><rect x="44" y="22" width="26" height="2" fill="'+k+'"/><rect x="10" y="40" width="34" height="2" fill="'+c+'"/>'+tx,
+  3:'<rect x="0" y="0" width="5" height="104" fill="'+c+'"/><rect x="12" y="8" width="18" height="3" fill="'+k+'"/><rect x="12" y="12" width="26" height="5" fill="'+c+'"/><rect x="54" y="9" width="16" height="2" fill="'+g+'"/><rect x="44" y="24" width="26" height="2" fill="'+k+'"/><rect x="12" y="38" width="58" height="6" rx="1" fill="'+mix(c,"#ffffff",.8)+'"/>'+tx,
+  4:'<polygon points="80,0 56,0 80,24" fill="'+c+'"/><polygon points="0,104 0,90 14,104" fill="'+mix(c,"#ffffff",.75)+'"/><rect x="10" y="9" width="28" height="4" fill="'+c+'"/><rect x="44" y="24" width="24" height="2" fill="'+k+'"/><rect x="10" y="39" width="30" height="5" rx="2.5" fill="'+c+'"/>'+tx,
+  5:'<rect x="10" y="8" width="9" height="9" fill="none" stroke="'+c+'" stroke-width="1.3"/><rect x="23" y="9" width="26" height="3" fill="'+k+'"/><rect x="23" y="14" width="36" height="1.5" fill="'+g+'"/><rect x="10" y="21" width="60" height=".6" fill="'+g+'"/><rect x="44" y="26" width="26" height="2" fill="'+k+'"/><rect x="10" y="40" width="30" height="2" fill="'+c+'"/>'+tx};
+ return '<svg viewBox="0 0 80 104" aria-hidden="true"><rect width="80" height="104" fill="#fff"/>'+s[id]+'</svg>';}
+function renderTools(){$("tpls").innerHTML=TPLS.map(function(t){return '<button type="button" class="tpl'+(S.tpl===t.id?' on':'')+'" onclick="setTpl('+t.id+')">'+mini(t.id,S.color)+t.n+'</button>';}).join("");
+ $("colors").innerHTML='<span class="lab"><b>Ta couleur :</b></span>'+COLORS.map(function(c){return '<button type="button" class="sw'+(S.color===c?' on':'')+'" style="background:'+c+'" aria-label="Couleur '+c+'" onclick="setColor(\''+c+'\')"></button>';}).join("")+'<span class="lab">ou</span><input type="color" value="'+S.color+'" oninput="setColor(this.value,1)" aria-label="Choisir une autre couleur">';}
+function setTpl(i){S.tpl=i;save();renderTools();renderL();}
+function setColor(c,live){S.color=c;save();if(!live)renderTools();else $("tpls").innerHTML=TPLS.map(function(t){return '<button type="button" class="tpl'+(S.tpl===t.id?' on':'')+'" onclick="setTpl('+t.id+')">'+mini(t.id,S.color)+t.n+'</button>';}).join("");renderL();}
+
+renderForm();renderTools();renderL();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderL);
+</script>
+</body>
+</html>

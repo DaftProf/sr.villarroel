@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon CV – Atelier orientation 4ème</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Manrope:wght@400;600;800&family=Outfit:wght@300;400;600;800&family=Nunito:wght@400;700;900&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2635;--ui:#e8ecf1;--panel:#ffffff;--line:#d5dbe3;--note:#fff4c2;--noteb:#e9c84a;--go:#235b8c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Atkinson Hyperlegible",Arial,sans-serif;background:var(--ui);color:var(--ink);font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+
+/* barre du haut */
+.bar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:30}
+.bar h1{font-size:19px;font-weight:700;letter-spacing:.2px}
+.bar h1 small{font-weight:400;opacity:.7;margin-left:6px}
+.bar .sp{flex:1}
+.bar button{border:none;border-radius:10px;padding:9px 14px;font-weight:700}
+.b-print{background:#f0a500;color:var(--ink)}
+.b-dl{background:#2e7d4f;color:#fff}
+.b-dl:disabled{opacity:.7;cursor:wait}
+.b-reset{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)!important}
+.tabs{display:none}
+
+/* mise en page */
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:0;height:calc(100vh - 54px)}
+.form{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 80px}
+.view{overflow-y:auto;padding:16px 22px 60px;display:flex;flex-direction:column;align-items:center}
+
+/* formulaire */
+.step{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.step>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;font-weight:700;font-size:17px;background:#f6f8fb}
+.step>summary::-webkit-details-marker{display:none}
+.step>summary .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.step>summary .ok{margin-left:auto;font-size:14px;color:#2e7d4f;font-weight:700}
+.step[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:14px}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+label .opt{font-weight:400;color:#6a7484}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--go);outline:none}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.count{font-size:13px;color:#6a7484;text-align:right;margin-top:2px}
+.count.over{color:#b3261e;font-weight:700}
+
+.note{background:var(--note);border-left:4px solid var(--noteb);border-radius:8px;padding:10px 12px;font-size:14.5px;line-height:1.45;margin:6px 0 4px}
+.note>b{display:block;margin-bottom:2px}
+.note ul{margin:4px 0 0 18px}
+.ex{display:inline-block;margin-top:6px;border:none;background:none;color:var(--go);font-weight:700;text-decoration:underline;padding:0;font-size:14.5px}
+.exbox{display:none;background:#eef4fb;border-radius:8px;padding:9px 11px;font-size:14.5px;line-height:1.45;margin-top:6px;font-style:italic}
+.exbox.on{display:block}
+
+.item{border:1px dashed #b9c3d0;border-radius:10px;padding:8px 10px 10px;margin:10px 0;position:relative}
+.item .del{position:absolute;top:6px;right:8px;border:none;background:#fde8e6;color:#b3261e;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700}
+.add{border:2px dashed var(--go);background:#fff;color:var(--go);border-radius:10px;padding:8px 12px;font-weight:700;width:100%;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font-size:14.5px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on::before{content:"✓ "}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1}
+.addrow button{border:none;background:var(--go);color:#fff;border-radius:10px;padding:0 14px;font-weight:700}
+
+/* zone aperçu */
+.tools{width:100%;max-width:820px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line)}
+.tools h2{font-size:15px;margin-bottom:8px}
+.tpls{display:flex;gap:8px;flex-wrap:wrap}
+.tpl{flex:1 1 110px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 6px 7px;text-align:center;font-size:14px;font-weight:700}
+.tpl svg{display:block;width:100%;height:auto;margin-bottom:4px;border-radius:4px}
+.tpl.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #b9c3d0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.colors input[type=color]{width:40px;height:34px;border:none;background:none;padding:0}
+.colors .lab{font-size:14px;color:#56606f}
+.warn{display:none;width:100%;max-width:820px;background:#fde8e6;border-left:5px solid #b3261e;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.warn.on{display:block}
+.stage{width:100%;max-width:820px}
+.scaler{transform-origin:top left}
+.pagebox{box-shadow:0 8px 30px rgba(28,38,53,.18);background:#fff}
+
+/* ===== PAGE A4 ===== */
+.page{width:210mm;height:297mm;overflow:hidden;background:#fff;color:#222;position:relative;--c:#235b8c;--cl:#e3ecf5;--cd:#173d5e}
+.page *{box-sizing:border-box}
+.page .ph{color:#a6adb8;font-style:italic}
+.page.exporting .ph{color:transparent}
+.page ul{list-style:none}
+.lvl{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--cl);display:inline-block}
+.lvl i.f{background:var(--c)}
+
+/* T1 Classique */
+.t1{font-family:"Manrope",Arial,sans-serif;padding:16mm 17mm;font-size:10.5pt;line-height:1.45}
+.t1 .hd{border-bottom:2.5px solid var(--c);padding-bottom:5mm;margin-bottom:5mm}
+.t1 .nm{font-family:"Source Serif 4",Georgia,serif;font-size:28pt;font-weight:700;line-height:1.05;color:#1d1d1d}
+.t1 .ti{font-size:12.5pt;color:var(--c);font-weight:600;margin-top:2mm}
+.t1 .ct{margin-top:3mm;font-size:9.5pt;color:#444;display:flex;flex-wrap:wrap;gap:2mm 6mm}
+.t1 .pr{font-size:10.5pt;margin-bottom:5mm;color:#333}
+.t1 h3{font-family:"Source Serif 4",Georgia,serif;font-size:14pt;color:var(--c);font-weight:600;margin:5mm 0 2.5mm;display:flex;align-items:center;gap:3mm}
+.t1 h3::after{content:"";flex:1;height:1px;background:var(--cl)}
+.t1 .en{display:grid;grid-template-columns:30mm 1fr;gap:4mm;margin-bottom:2.8mm}
+.t1 .en .d{color:#666;font-size:9.5pt;padding-top:.5mm}
+.t1 .en b{font-weight:800}
+.t1 .en .l{color:#555}
+.t1 .en .x{color:#333;margin-top:.8mm}
+.t1 .two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.t1 .tl li{padding-left:4mm;position:relative;margin-bottom:1.2mm}
+.t1 .tl li::before{content:"";position:absolute;left:0;top:2.2mm;width:1.6mm;height:1.6mm;background:var(--c);border-radius:50%}
+
+/* T2 Colonne */
+.t2{font-family:"Manrope",Arial,sans-serif;display:grid;grid-template-columns:72mm 1fr;height:297mm;font-size:10pt;line-height:1.45}
+.t2 .sd{background:var(--c);color:#fff;padding:16mm 8mm 12mm 10mm}
+.t2 .nm{font-size:23pt;font-weight:800;line-height:1.08}
+.t2 .ti{font-size:11pt;margin-top:3mm;opacity:.92;line-height:1.35}
+.t2 .sd h3{font-size:11.5pt;font-weight:800;margin:8mm 0 2.5mm;padding-bottom:1.5mm;border-bottom:1px solid rgba(255,255,255,.45)}
+.t2 .sd li{margin-bottom:1.6mm}
+.t2 .sd .ph{color:rgba(255,255,255,.65)}
+.t2 .sd .lvl i{background:rgba(255,255,255,.3)}
+.t2 .sd .lvl i.f{background:#fff}
+.t2 .mn{padding:16mm 13mm 12mm 11mm}
+.t2 .mn h3{font-size:14pt;font-weight:800;color:var(--c);margin:0 0 3mm}
+.t2 .mn section{margin-bottom:7mm}
+.t2 .pr{color:#333;font-size:10.5pt}
+.t2 .en{margin-bottom:3.5mm;padding-left:4mm;border-left:2.5px solid var(--cl)}
+.t2 .en .d{font-size:9pt;color:var(--cd);font-weight:600}
+.t2 .en b{display:block;font-size:10.5pt}
+.t2 .en .l{color:#555}
+.t2 .en .x{color:#333;margin-top:.8mm}
+
+/* T3 Moderne */
+.t3{font-family:"Outfit",Arial,sans-serif;padding:15mm 15mm 12mm;font-size:10.3pt;line-height:1.45}
+.t3 .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;margin-bottom:6mm}
+.t3 .nm{font-size:34pt;line-height:.98;letter-spacing:-.5px}
+.t3 .nm .p{font-weight:300;display:block}
+.t3 .nm .f{font-weight:800;color:var(--c);display:block}
+.t3 .ti{font-size:12pt;margin-top:2.5mm;color:#333}
+.t3 .ct{font-size:9.5pt;text-align:right;color:#444;line-height:1.6;white-space:nowrap}
+.t3 .pr{background:var(--cl);border-radius:3mm;padding:4mm 5mm;margin-bottom:6mm;color:#222}
+.t3 .gr{display:grid;grid-template-columns:1fr 58mm;gap:9mm}
+.t3 h3{font-size:13.5pt;font-weight:800;margin:0 0 3mm;color:#111}
+.t3 section{margin-bottom:6mm}
+.t3 .tlw{position:relative;padding-left:6mm}
+.t3 .tlw::before{content:"";position:absolute;left:1.4mm;top:1mm;bottom:1mm;width:2px;background:var(--cl)}
+.t3 .en{position:relative;margin-bottom:3.6mm}
+.t3 .en::before{content:"";position:absolute;left:-6mm;top:1.3mm;width:3mm;height:3mm;border-radius:50%;background:#fff;border:2.5px solid var(--c)}
+.t3 .en .d{font-size:9pt;color:var(--c);font-weight:600}
+.t3 .en b{display:block;font-weight:600;font-size:10.8pt}
+.t3 .en .l{color:#555}
+.t3 .en .x{color:#333;margin-top:.6mm}
+.t3 .tags{display:flex;flex-wrap:wrap;gap:1.6mm}
+.t3 .tags span{background:#f1f3f6;border-radius:1.6mm;padding:1mm 2.4mm;font-size:9.5pt}
+.t3 .ln li{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4mm}
+
+/* T4 Créatif */
+.t4{font-family:"Nunito",Arial,sans-serif;font-size:10.3pt;line-height:1.45}
+.t4 .hd{position:relative;color:#fff;padding:14mm 16mm 18mm}
+.t4 .hd .shape{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+.t4 .hd .in{position:relative;z-index:1}
+.t4 .nm{font-size:30pt;font-weight:900;line-height:1.05}
+.t4 .ti{font-size:12.5pt;margin-top:2mm;font-weight:700;opacity:.95}
+.t4 .ct{display:flex;flex-wrap:wrap;gap:1.5mm 2.5mm;margin-top:4mm}
+.t4 .ct span{background:rgba(255,255,255,.18);border-radius:10mm;padding:.8mm 3mm;font-size:9.3pt}
+.t4 .bd{padding:3mm 16mm 12mm}
+.t4 .pr{font-size:10.8pt;margin-bottom:5mm;color:#333}
+.t4 h3{font-size:13.5pt;font-weight:900;color:var(--cd);margin:0 0 2.5mm;display:flex;align-items:center;gap:2.5mm}
+.t4 h3::before{content:"";width:5mm;height:5mm;border-radius:1.5mm;background:var(--c);transform:rotate(12deg)}
+.t4 section{margin-bottom:5.5mm}
+.t4 .gr{display:grid;grid-template-columns:1.35fr 1fr;gap:9mm}
+.t4 .en{background:#fafbfc;border-radius:3mm;padding:2.6mm 3.6mm;margin-bottom:2.6mm;border-left:3mm solid var(--cl)}
+.t4 .en .d{font-size:9pt;color:var(--cd);font-weight:700}
+.t4 .en b{display:block;font-size:10.8pt;font-weight:900}
+.t4 .en .l{color:#555}
+.t4 .en .x{color:#333;margin-top:.5mm}
+.t4 .tags{display:flex;flex-wrap:wrap;gap:1.6mm}
+.t4 .tags span{background:var(--cl);color:var(--cd);border-radius:10mm;padding:1mm 3mm;font-size:9.6pt;font-weight:700}
+.t4 .ln li{margin-bottom:1.6mm;display:flex;justify-content:space-between;align-items:center}
+
+/* T5 Épuré */
+.t5{font-family:"IBM Plex Sans",Arial,sans-serif;padding:18mm 18mm 14mm;font-size:10.2pt;line-height:1.5;color:#2a2a2a}
+.t5 .hd{display:flex;gap:6mm;align-items:center;margin-bottom:8mm}
+.t5 .mono{width:20mm;height:20mm;border:2px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:17pt;font-weight:700;flex:none}
+.t5 .nm{font-size:24pt;font-weight:500;line-height:1.1}
+.t5 .ti{color:var(--c);font-weight:500;margin-top:1mm;font-size:11pt}
+.t5 .ct{font-size:9.3pt;color:#555;margin-top:1.5mm}
+.t5 .ct span+span::before{content:" | ";color:#bbb}
+.t5 .row5{display:grid;grid-template-columns:38mm 1fr;gap:7mm;padding:4mm 0;border-top:1px solid #e3e3e3}
+.t5 .row5 h3{font-size:10.5pt;font-weight:700;color:var(--c)}
+.t5 .en{margin-bottom:2.8mm}
+.t5 .en b{font-weight:700}
+.t5 .en .d{float:right;color:#777;font-size:9.2pt;margin-left:4mm}
+.t5 .en .l{color:#555}
+.t5 .en .x{margin-top:.5mm}
+.t5 .inl{display:flex;flex-wrap:wrap;gap:1mm 5mm}
+
+/* écrans moyens : onglets */
+@media (max-width:980px){
+ .tabs{display:flex;gap:6px}
+ .tabs button{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:700}
+ .tabs button.on{background:#fff;color:var(--ink)}
+ .bar h1 small{display:none}
+ .wrap{grid-template-columns:1fr}
+ .wrap.v-form .view{display:none}
+ .wrap.v-cv .form{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* impression : seulement la page */
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ .bar,.form,.tools,.warn{display:none!important}
+ .wrap{display:block;height:auto}
+ .view{display:block!important;padding:0;overflow:visible}
+ .stage{max-width:none;width:auto;height:auto!important}
+ .scaler{transform:none!important}
+ .pagebox{box-shadow:none}
+ .page .ph{color:transparent}
+ .page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+ <h1>Mon CV <small>Atelier orientation · 4ème</small></h1>
+ <div class="tabs"><button id="tf" class="on" onclick="tab('form')">✏️ Remplir</button><button id="tc" onclick="tab('cv')">👀 Voir mon CV</button></div>
+ <div class="sp"></div>
+ <button class="b-reset" onclick="resetAll()">Tout effacer</button>
+ <button class="b-dl" id="bdl" onclick="dlPDF('CV')">⬇️ Télécharger</button>
+ <button class="b-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+</div>
+
+<div class="wrap v-form" id="wrap">
+ <div class="form" id="form"></div>
+ <div class="view">
+  <div class="tools">
+   <h2>1. Choisis ton modèle</h2>
+   <div class="tpls" id="tpls"></div>
+   <div class="colors" id="colors"></div>
+  </div>
+  <div class="warn" id="warn">Ton CV dépasse une page. Un bon CV tient sur <b>une seule page</b> : raccourcis ton profil ou les descriptions de tes expériences.</div>
+  <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="pagebox"><div class="page" id="page"></div></div></div></div>
+ </div>
+</div>
+
+<script>
+/* ---------- données ---------- */
+var KEY="cv4e_v1";
+var QUALITES=["Sérieux / sérieuse","Ponctuel(le)","Curieux / curieuse","Motivé(e)","Organisé(e)","Autonome","Souriant(e)","Patient(e)","Créatif / créative","Persévérant(e)","Respectueux / respectueuse","Dynamique","À l'écoute","Débrouillard(e)","Calme","Rigoureux / rigoureuse","Soigneux / soigneuse","Sociable","Poli(e)","Volontaire","Attentif / attentive","Responsable","Solidaire","Enthousiaste","Adaptable","Minutieux / minutieuse","Courageux / courageuse","Généreux / généreuse"];
+var COMPETENCES=["Travailler en équipe","Communiquer à l'oral","Utiliser un ordinateur (traitement de texte, tableur)","Faire une présentation","Accueillir et renseigner","S'occuper d'enfants","Bricoler, réparer","Cuisiner","Prendre des notes","Respecter des consignes","Gérer mon temps","Rédiger un texte","Parler en public","Aider mes camarades","Ranger et organiser","Dessiner","Jouer d'un instrument","Faire des recherches sur Internet","Créer un diaporama ou une vidéo","Prendre soin des animaux","Jardiner","Programmer (Scratch, Python)","Faire du sport en équipe","Calculer vite","Expliquer à quelqu'un","Prendre des photos"];
+var NIVEAUX=[["Langue maternelle",5],["Courant",4],["Intermédiaire (B1)",3],["Scolaire (A2)",2],["Notions (A1)",1]];
+var COLORS=["#235b8c","#1f7a6d","#6b3fa0","#b3261e","#c8641b","#2f6b2f","#a1366b","#33404f"];
+var TPLS=[{id:1,n:"Classique"},{id:2,n:"Colonne"},{id:3,n:"Moderne"},{id:4,n:"Créatif"},{id:5,n:"Épuré"}];
+
+function fresh(){return{tpl:2,color:"#235b8c",prenom:"",nom:"",titre:"",age:"",ville:"",tel:"",email:"",profil:"",
+ formations:[{date:"2026 – 2027",titre:"Classe de 4ème",lieu:"Collège Saint-Joseph La Salle, Auxerre",desc:""}],
+ experiences:[{date:"",titre:"",lieu:"",desc:""}],
+ qualites:[],competences:[],
+ langues:[{langue:"Français",niveau:"Langue maternelle"},{langue:"Anglais",niveau:"Scolaire (A2)"},{langue:"Espagnol",niveau:"Notions (A1)"}],
+ atouts:"",interets:""};}
+var S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+
+/* ---------- formulaire ---------- */
+function starters(target,list){return '<div class="legend" style="font-size:13.5px;color:#56606f;margin:8px 0 2px">✨ Clique sur un début de phrase pour l\'ajouter :</div><div class="chips">'+list.map(function(x){return '<button type="button" class="chip" onclick="addStart(\''+target+'\',this.textContent)">'+esc(x)+'</button>';}).join("")+'</div>';}
+function addStart(target,txt){var el;if(target.indexOf("exp")===0){var i=+target.slice(3);el=document.querySelector('textarea[data-arr="experiences"][data-i="'+i+'"]');}else el=$("f_"+target);if(!el)return;var v=el.value;el.value=v+(v&&!/\s$/.test(v)?" ":"")+txt;el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+var TITRES=["Élève de 4ème – Recherche un stage d’observation dans la mécanique automobile","Élève de 4ème curieuse – À la recherche d’un stage dans le domaine de la santé","Élève de 4ème motivé – Recherche un stage d’observation en boulangerie-pâtisserie","Collégienne de 4ème – Souhaite découvrir les métiers de l’informatique","Élève de 4ème – Recherche un stage auprès des animaux (vétérinaire, refuge, élevage)","Élève de 4ème – Souhaite découvrir le métier de professeur des écoles"];
+var PROFILS=["Élève de 4ème curieux et sérieux, je suis passionné par les voitures et la mécanique depuis l’enfance. Je souhaite découvrir le métier de mécanicien pour confirmer mon projet d’orientation.","Élève de 4ème souriante et à l’écoute, j’aime aider les autres et je m’intéresse beaucoup au corps humain. Je voudrais découvrir le travail d’une infirmière en hôpital.","Passionnée de dessin et de mangas, je suis une élève créative et persévérante. J’aimerais découvrir les métiers du graphisme et de l’illustration.","Élève de 4ème dynamique et sportif, je joue au handball en club depuis 4 ans. Je souhaite découvrir le métier d’éducateur sportif.","Curieux et patient, j’aime programmer des petits jeux avec Scratch. Je cherche un stage dans l’informatique pour savoir si ce métier est fait pour moi.","Élève organisée et ponctuelle, j’aime cuisiner avec ma famille le week-end. Je voudrais découvrir le métier de cuisinière en restaurant."];
+var DEB_PROFIL=["Élève de 4ème sérieux(se) et motivé(e),","Curieux(se) et dynamique,","Passionné(e) par","depuis l’âge de","j’aime particulièrement","Je souhaite découvrir le métier de","afin de confirmer mon projet d’orientation.","pour mieux connaître le monde du travail.","Ce stage me permettrait de"];
+var DEB_EXP=["J’ai organisé","J’ai aidé à","J’ai accueilli","J’ai préparé","J’ai animé","J’ai participé à","Je m’occupe de","Je m’entraîne","J’ai appris à","J’ai été élu(e)"];
+function exList(id,arr){return exBtn(id,arr.map(function(x){return "• "+x;}).join("<br>"));}
+function exBtn(id,txt){return '<button type="button" class="ex" onclick="$(\'ex'+id+'\').classList.toggle(\'on\')">Voir un exemple</button><div class="exbox" id="ex'+id+'">'+txt+'</div>';}
+function fld(k,lab,ph,type,opt){return '<label for="f_'+k+'">'+lab+(opt?' <span class="opt">(facultatif)</span>':'')+'</label><input id="f_'+k+'" type="'+(type||"text")+'" data-k="'+k+'" value="'+esc(S[k])+'" placeholder="'+esc(ph||"")+'">';}
+function step(n,title,inner,open,done){return '<details class="step"'+(open?' open':'')+'><summary><span class="n">'+n+'</span>'+title+'<span class="ok" id="ok'+n+'">'+(done?'✓ Rempli':'')+'</span></summary><div class="body">'+inner+'</div></details>';}
+
+function arrItems(arr,fields){
+ return S[arr].map(function(it,i){
+  var h='<div class="item"><button type="button" class="del" onclick="delItem(\''+arr+'\','+i+')">Supprimer</button>';
+  fields.forEach(function(f){
+   h+='<label>'+f[1]+(f[3]?' <span class="opt">(facultatif)</span>':'')+'</label>';
+   if(f[2]==="area") h+='<textarea data-arr="'+arr+'" data-i="'+i+'" data-f="'+f[0]+'" placeholder="'+esc(f[4]||"")+'" style="min-height:60px">'+esc(it[f[0]])+'</textarea>';
+   else h+='<input type="text" data-arr="'+arr+'" data-i="'+i+'" data-f="'+f[0]+'" value="'+esc(it[f[0]])+'" placeholder="'+esc(f[4]||"")+'">';
+  });
+  return h+'</div>';
+ }).join("");
+}
+function chipList(list,key){
+ var all=list.slice();S[key].forEach(function(x){if(all.indexOf(x)<0)all.push(x);});
+ return '<div class="chips">'+all.map(function(x){return '<button type="button" class="chip'+(S[key].indexOf(x)>=0?' on':'')+'" onclick="togChip(\''+key+'\',this)" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join("")+'</div>';
+}
+
+function renderForm(){
+ var open=window._open||1, h="";
+ h+='<p style="margin-bottom:14px;line-height:1.45">Remplis les étapes dans l\'ordre. Ton CV se construit en direct. Les cases jaunes 💡 t\'aident à bien écrire. Tout est enregistré automatiquement sur cet appareil.</p>';
+
+ h+=step(1,"Qui es-tu ?",
+  '<div class="row"><div>'+fld("prenom","Prénom","Léa")+'</div><div>'+fld("nom","Nom","Martin")+'</div></div>'+
+  fld("titre","Ce que tu recherches","Ex. Élève de 4ème, à la recherche d’un stage d’observation")+
+  '<div class="note"><b>💡 Le titre</b>C\'est la première chose qu\'on lit. Dis qui tu es et ce que tu cherches, en une ligne.</div>'+
+  '<button type="button" class="ex" onclick="$(\'ext\').classList.toggle(\'on\')">Voir des exemples (clique pour utiliser)</button><div class="exbox" id="ext">'+TITRES.map(function(x){return '<button type="button" class="chip" style="display:block;text-align:left;margin:4px 0;font-style:normal" onclick="useTxt(\'titre\',this.textContent)">'+esc(x)+'</button>';}).join("")+'</div>'+
+  '<div class="row"><div>'+fld("age","Âge","13 ans")+'</div><div>'+fld("ville","Ville","Auxerre (89)")+'</div></div>'+
+  fld("tel","Téléphone","06 12 34 56 78","tel",true)+fld("email","Adresse mail","prenom.nom@exemple.fr","email")+
+  '<div class="note"><b>💡 Attention à ta vie privée</b><ul><li>La <b>ville</b> suffit : pas d\'adresse complète.</li><li>Choisis un mail sérieux, avec ton prénom et ton nom. Pas de « dark_gamer2013 » !</li><li>Tu peux mettre le téléphone d\'un parent.</li><li>Pas de photo : ce n\'est pas obligatoire en France.</li></ul></div>',
+  open===1,S.prenom&&S.nom);
+
+ h+=step(2,"Mon profil en 2 ou 3 phrases",
+  '<label for="f_profil">Présente-toi</label><textarea id="f_profil" data-k="profil" maxlength="400" placeholder="Qui je suis, ce qui m’intéresse, ce que je cherche…">'+esc(S.profil)+'</textarea><div class="count" id="cnt"></div>'+
+  '<div class="note"><b>💡 Une recette en 3 phrases</b><ul><li>1. Qui je suis (élève de 4ème, une qualité).</li><li>2. Ce qui me passionne.</li><li>3. Ce que je cherche et pourquoi.</li></ul>Maximum 300 caractères : sois bref !</div>'+
+  starters("profil",DEB_PROFIL)+'<button type="button" class="ex" onclick="$(\'exp_\').classList.toggle(\'on\')">Voir des exemples de profils</button><div class="exbox" id="exp_">'+PROFILS.map(function(x){return '<div style="margin:6px 0">• '+esc(x)+'</div>';}).join("")+'<div style="font-style:normal;margin-top:6px">✏️ Inspire-toi, mais écris <b>ton</b> profil avec tes mots !</div></div>',
+  open===2,S.profil);
+
+ h+=step(3,"Ma formation",
+  '<div class="note"><b>💡 Du plus récent au plus ancien</b>Commence par ta classe actuelle. Tu peux ajouter le brevet que tu prépares, ou une option suivie au collège (section européenne, latin…).</div>'+
+  arrItems("formations",[["date","Années","t","","2026 – 2027"],["titre","Classe ou diplôme","t","","Classe de 4ème"],["lieu","Établissement et ville","t","","Collège…, Auxerre"],["desc","Détail","t",true,"Option latin, section sportive…"]])+
+  '<button type="button" class="add" onclick="addItem(\'formations\')">+ Ajouter une formation</button>'+exBtn("f","2025 – 2026 : Classe de 5ème – Collège Saint-Joseph La Salle, Auxerre"),
+  open===3,S.formations.some(function(x){return x.titre;}));
+
+ h+=step(4,"Mes expériences",
+  '<div class="note"><b>💡 Tu as déjà de l\'expérience, même sans avoir travaillé !</b><ul><li>Un stage ou une journée d\'observation</li><li>Délégué(e) de classe, mini-entreprise, club du collège</li><li>Sport en club, musique, scoutisme, bénévolat</li><li>Aide dans la famille, baby-sitting, garde d\'animaux</li></ul>Commence ta description par un <b>verbe d\'action</b> : j\'ai organisé, aidé, accueilli, préparé, animé, rangé, présenté…</div>'+
+  arrItems("experiences",[["date","Date","t","","Juin 2026"],["titre","Ce que tu as fait","t","","Bénévole à la fête de l’école"],["lieu","Où ?","t","","Association…, Auxerre"],["desc","Ce que tu y as fait (1 ou 2 lignes)","area",true,"J’ai accueilli les familles et tenu le stand…"]])+
+  S.experiences.map(function(_,i){return '';}).join("")+starters("exp0",DEB_EXP).replace('Clique sur un début de phrase pour l\'ajouter','Débuts de phrases pour ta 1re expérience')+
+  '<button type="button" class="add" onclick="addItem(\'experiences\')">+ Ajouter une expérience</button>'+
+  exBtn("e","<b>Depuis 2023 – Joueur de football, AJ Auxerre (club amateur)</b><br>Je m’entraîne deux fois par semaine et j’ai été capitaine de l’équipe U13 : j’encourage mes coéquipiers et je respecte les règles.<br><br><b>2025 – Déléguée de classe, collège Saint-Joseph La Salle</b><br>Je représente mes camarades aux conseils de classe et je transmets leurs questions aux professeurs.<br><br><b>Été 2026 – Baby-sitting chez des voisins</b><br>J’ai gardé deux enfants de 5 et 8 ans : je les ai aidés pour les devoirs et j’ai préparé le goûter.<br><br><b>Juin 2026 – Bénévole à la kermesse de l’école</b><br>J’ai tenu le stand de jeux et accueilli les familles.<br><br><b>Depuis 2024 – Aide au jardin familial</b><br>Je m’occupe des plantations et de l’arrosage chaque semaine."),
+  open===4,S.experiences.some(function(x){return x.titre;}));
+
+ h+=step(5,"Mes qualités et compétences",
+  '<label>Mes qualités <span class="opt">(choisis-en 3 à 5)</span></label>'+chipList(QUALITES,"qualites")+
+  '<div class="note"><b>💡 Sois honnête</b>Choisis celles que tu peux prouver par un exemple. Si tu hésites, demande à un camarade ce qu\'il voit chez toi !</div>'+
+  '<label style="margin-top:14px">Ce que je sais faire <span class="opt">(3 à 6)</span></label>'+chipList(COMPETENCES,"competences")+
+  '<div class="addrow"><input type="text" id="newcomp" placeholder="Ajoute une compétence à toi"><button type="button" onclick="addChip(\'competences\',\'newcomp\')">Ajouter</button></div>',
+  open===5,S.qualites.length||S.competences.length);
+
+ var lng=S.langues.map(function(l,i){return '<div class="item"><button type="button" class="del" onclick="delItem(\'langues\','+i+')">Supprimer</button><div class="row"><div><label>Langue</label><input type="text" data-arr="langues" data-i="'+i+'" data-f="langue" value="'+esc(l.langue)+'"></div><div><label>Niveau</label><select data-arr="langues" data-i="'+i+'" data-f="niveau">'+NIVEAUX.map(function(n){return '<option'+(n[0]===l.niveau?' selected':'')+'>'+n[0]+'</option>';}).join("")+'</select></div></div></div>';}).join("");
+ h+=step(6,"Mes langues",
+  lng+'<button type="button" class="add" onclick="addItem(\'langues\')">+ Ajouter une langue</button>'+
+  '<div class="note"><b>💡 Le bon niveau</b>En 4ème, on a souvent un niveau « Scolaire (A2) » en LV1 et « Notions (A1) » en LV2. Si tu parles une autre langue à la maison, c\'est un vrai atout : ajoute-la !</div>',
+  open===6,S.langues.length);
+
+ h+=step(7,"Mes atouts et centres d'intérêt",
+  '<label for="f_atouts">Atouts et certificats <span class="opt">(facultatif)</span></label><textarea id="f_atouts" data-k="atouts" placeholder="Une ligne par atout">'+esc(S.atouts)+'</textarea>'+
+  '<div class="note"><b>💡 Des idées</b>ASSR 1 ou 2, PSC1 (premiers secours), certification PIX, délégué(e) de classe, éco-délégué(e), brevet de natation…</div>'+
+  '<label for="f_interets">Centres d\'intérêt</label><textarea id="f_interets" data-k="interets" placeholder="Une ligne par centre d’intérêt">'+esc(S.interets)+'</textarea>'+
+  '<div class="note"><b>💡 Sois précis</b>« Sport » ne dit rien de toi. « Handball en club depuis 4 ans » montre ta régularité !</div>'+
+  exBtn("i","Handball en club depuis 4 ans<br>Dessin manga<br>Cuisine : je prépare le repas du dimanche<br>Guitare (3 ans de cours au conservatoire)<br>Lecture de romans fantastiques<br>Jeux vidéo de stratégie et création de petits jeux sur Scratch<br>Randonnée avec ma famille<br>Photographie de nature"),
+  open===7,S.interets);
+
+ h+='<div class="note" style="background:#e3f3ea;border-color:#2e7d4f"><b>✅ Dernière étape</b>Choisis ton modèle et ta couleur, relis-toi (orthographe !), puis touche <b>« ⬇️ Télécharger »</b> pour enregistrer ton CV en PDF, ou « Imprimer / PDF » pour l’imprimer.</div>';
+ $("form").innerHTML=h;
+ cnt();
+}
+
+/* événements du formulaire */
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.dataset.k){S[t.dataset.k]=t.value;}
+ else if(t.dataset.arr){S[t.dataset.arr][+t.dataset.i][t.dataset.f]=t.value;}
+ else return;
+ save();renderCV();cnt();marks();
+});
+document.addEventListener("change",function(e){var t=e.target;if(t.tagName==="SELECT"&&t.dataset.arr){S[t.dataset.arr][+t.dataset.i][t.dataset.f]=t.value;save();renderCV();}});
+function useTxt(k,t){var el=$("f_"+k);if(!el)return;el.value=t;el.dispatchEvent(new Event("input",{bubbles:true}));}
+function cnt(){var c=$("cnt");if(!c)return;var n=(S.profil||"").length;c.textContent=n+" / 300 caractères";c.className="count"+(n>300?" over":"");}
+function marks(){var m={1:S.prenom&&S.nom,2:S.profil,3:S.formations.some(function(x){return x.titre;}),4:S.experiences.some(function(x){return x.titre;}),5:S.qualites.length||S.competences.length,6:S.langues.length,7:S.interets};for(var k in m){var o=$("ok"+k);if(o)o.textContent=m[k]?"✓ Rempli":"";}}
+function keepOpen(){var d=document.querySelectorAll(".step");for(var i=0;i<d.length;i++)if(d[i].open){window._open=i+1;}}
+function addItem(a){keepOpen();S[a].push(a==="langues"?{langue:"",niveau:"Notions (A1)"}:{date:"",titre:"",lieu:"",desc:""});save();var y=$("form").scrollTop;renderForm();$("form").scrollTop=y;renderCV();}
+function delItem(a,i){keepOpen();S[a].splice(i,1);save();var y=$("form").scrollTop;renderForm();$("form").scrollTop=y;renderCV();}
+function togChip(k,el){var v=el.getAttribute("data-v"),i=S[k].indexOf(v);if(i>=0)S[k].splice(i,1);else S[k].push(v);el.classList.toggle("on");save();renderCV();marks();}
+function addChip(k,id){var v=$(id).value.trim();if(!v)return;keepOpen();if(S[k].indexOf(v)<0)S[k].push(v);save();var y=$("form").scrollTop;renderForm();$("form").scrollTop=y;renderCV();}
+function resetAll(){if(!confirm("Effacer tout ton CV et recommencer ?"))return;S=fresh();save();window._open=1;renderForm();renderTools();renderCV();}
+function tab(w){$("wrap").className="wrap v-"+w;$("tf").className=w==="form"?"on":"";$("tc").className=w==="cv"?"on":"";if(w==="cv")setTimeout(fit,30);}
+
+/* ---------- couleurs ---------- */
+function hexRgb(h){h=h.replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function mix(h,w,t){var a=hexRgb(h),b=hexRgb(w);return"rgb("+a.map(function(v,i){return Math.round(v*(1-t)+b[i]*t);}).join(",")+")";}
+
+/* ---------- outils ---------- */
+function mini(id,c){
+ var g="#d9dde3",k="#9aa3af";
+ var s={1:'<rect x="8" y="8" width="44" height="6" fill="'+k+'"/><rect x="8" y="17" width="28" height="3" fill="'+c+'"/><rect x="8" y="24" width="64" height="1.5" fill="'+c+'"/>'+[32,44,56,68,80].map(function(y){return '<rect x="8" y="'+y+'" width="14" height="2.5" fill="'+g+'"/><rect x="26" y="'+y+'" width="46" height="2.5" fill="'+g+'"/>';}).join(""),
+  2:'<rect x="0" y="0" width="28" height="104" fill="'+c+'"/><rect x="5" y="9" width="18" height="5" fill="#fff"/>'+[24,30,36,48,54].map(function(y){return '<rect x="5" y="'+y+'" width="16" height="2" fill="#fff" opacity=".7"/>';}).join("")+[10,20,26,32,44,50,56].map(function(y){return '<rect x="34" y="'+y+'" width="'+(y===10||y===44?24:38)+'" height="'+(y===10||y===44?3:2)+'" fill="'+(y===10||y===44?c:g)+'"/>';}).join(""),
+  3:'<rect x="8" y="8" width="30" height="5" fill="'+k+'"/><rect x="8" y="15" width="36" height="6" fill="'+c+'"/><rect x="8" y="27" width="64" height="10" rx="2" fill="'+mix(c,"#ffffff",.8)+'"/><rect x="10" y="44" width="1.5" height="40" fill="'+mix(c,"#ffffff",.6)+'"/>'+[46,58,70].map(function(y){return '<circle cx="10.7" cy="'+y+'" r="2" fill="#fff" stroke="'+c+'"/><rect x="15" y="'+(y-1)+'" width="30" height="2.5" fill="'+g+'"/>';}).join("")+'<rect x="52" y="44" width="20" height="3" fill="'+k+'"/><rect x="52" y="50" width="9" height="3" rx="1" fill="'+g+'"/><rect x="63" y="50" width="9" height="3" rx="1" fill="'+g+'"/>',
+  4:'<polygon points="0,0 80,0 80,24 0,32" fill="'+c+'"/><rect x="8" y="9" width="36" height="6" fill="#fff"/><rect x="8" y="18" width="24" height="3" fill="#fff" opacity=".8"/>'+[40,52,64].map(function(y){return '<rect x="8" y="'+y+'" width="38" height="9" rx="2" fill="#f3f5f7"/><rect x="8" y="'+y+'" width="2" height="9" fill="'+mix(c,"#ffffff",.6)+'"/>';}).join("")+'<rect x="52" y="40" width="10" height="4" rx="2" fill="'+mix(c,"#ffffff",.75)+'"/><rect x="63" y="40" width="10" height="4" rx="2" fill="'+mix(c,"#ffffff",.75)+'"/><rect x="52" y="46" width="14" height="4" rx="2" fill="'+mix(c,"#ffffff",.75)+'"/>',
+  5:'<rect x="8" y="8" width="12" height="12" fill="none" stroke="'+c+'" stroke-width="1.5"/><rect x="24" y="9" width="30" height="4" fill="'+k+'"/><rect x="24" y="16" width="20" height="2.5" fill="'+c+'"/>'+[30,46,62,78].map(function(y){return '<rect x="8" y="'+(y-3)+'" width="64" height=".6" fill="'+g+'"/><rect x="8" y="'+y+'" width="12" height="2.5" fill="'+c+'"/><rect x="26" y="'+y+'" width="46" height="2.5" fill="'+g+'"/><rect x="26" y="'+(y+5)+'" width="34" height="2.5" fill="'+g+'"/>';}).join("")};
+ return '<svg viewBox="0 0 80 104" aria-hidden="true"><rect width="80" height="104" fill="#fff"/>'+s[id]+'</svg>';
+}
+function renderTools(){
+ $("tpls").innerHTML=TPLS.map(function(t){return '<button type="button" class="tpl'+(S.tpl===t.id?' on':'')+'" onclick="setTpl('+t.id+')">'+mini(t.id,S.color)+t.n+'</button>';}).join("");
+ $("colors").innerHTML='<span class="lab"><b>2. Choisis ta couleur :</b></span>'+COLORS.map(function(c){return '<button type="button" class="sw'+(S.color===c?' on':'')+'" style="background:'+c+'" aria-label="Couleur '+c+'" onclick="setColor(\''+c+'\')"></button>';}).join("")+'<span class="lab">ou</span><input type="color" value="'+S.color+'" oninput="setColor(this.value,1)" aria-label="Choisir une autre couleur">';
+}
+function setTpl(i){S.tpl=i;save();renderTools();renderCV();}
+function setColor(c,live){S.color=c;save();if(!live)renderTools();else{var m=$("tpls");m.innerHTML=TPLS.map(function(t){return '<button type="button" class="tpl'+(S.tpl===t.id?' on':'')+'" onclick="setTpl('+t.id+')">'+mini(t.id,S.color)+t.n+'</button>';}).join("");}renderCV();}
+
+/* ---------- rendu du CV ---------- */
+function ph(v,p){return v&&String(v).trim()?esc(v):'<span class="ph">'+p+'</span>';}
+function lines(s){return String(s||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);}
+function full(){return (S.prenom||S.nom)?esc(S.prenom)+" "+esc(S.nom):'<span class="ph">Prénom Nom</span>';}
+function contacts(){var a=[];if(S.age)a.push(esc(S.age));if(S.ville)a.push(esc(S.ville));if(S.tel)a.push(esc(S.tel));if(S.email)a.push(esc(S.email));return a.length?a:['<span class="ph">âge · ville · mail</span>'];}
+function entries(arr,cls){var it=S[arr].filter(function(x){return x.titre||x.lieu||x.date||x.desc;});
+ if(!it.length)return '<div class="ph">'+(arr==="experiences"?"Ajoute une expérience…":"Ajoute ta formation…")+'</div>';
+ return it.map(function(x){return cls(x);}).join("");}
+function lvlDots(n){var v=1;NIVEAUX.forEach(function(x){if(x[0]===n)v=x[1];});var h='<span class="lvl">';for(var i=1;i<=5;i++)h+='<i class="'+(i<=v?"f":"")+'"></i>';return h+'</span>';}
+function langs(mode){var l=S.langues.filter(function(x){return x.langue;});if(!l.length)return '<span class="ph">Tes langues…</span>';
+ if(mode==="txt")return l.map(function(x){return '<span>'+esc(x.langue)+' : '+esc(x.niveau)+'</span>';}).join("");
+ return '<ul class="ln">'+l.map(function(x){return '<li><span>'+esc(x.langue)+'</span>'+lvlDots(x.niveau)+'</li>';}).join("")+'</ul>';}
+function list(arr,empty){return arr.length?'<ul class="tl">'+arr.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'<span class="ph">'+empty+'</span>';}
+function tags(arr,empty){return arr.length?'<div class="tags">'+arr.map(function(x){return '<span>'+esc(x)+'</span>';}).join("")+'</div>':'<span class="ph">'+empty+'</span>';}
+function ent1(x){return '<div class="en"><div class="d">'+esc(x.date)+'</div><div><b>'+esc(x.titre)+'</b>'+(x.lieu?' <span class="l">– '+esc(x.lieu)+'</span>':'')+(x.desc?'<div class="x">'+nl(x.desc)+'</div>':'')+'</div></div>';}
+function entB(x){return '<div class="en"><div class="d">'+esc(x.date)+'</div><b>'+esc(x.titre)+'</b>'+(x.lieu?'<div class="l">'+esc(x.lieu)+'</div>':'')+(x.desc?'<div class="x">'+nl(x.desc)+'</div>':'')+'</div>';}
+function ent5(x){return '<div class="en"><span class="d">'+esc(x.date)+'</span><b>'+esc(x.titre)+'</b>'+(x.lieu?' <span class="l">– '+esc(x.lieu)+'</span>':'')+(x.desc?'<div class="x">'+nl(x.desc)+'</div>':'')+'</div>';}
+var PROF='<span class="ph">Ton profil en 2 ou 3 phrases…</span>';
+
+var T={
+ 1:function(){return '<div class="t1"><div class="hd"><div class="nm">'+full()+'</div><div class="ti">'+ph(S.titre,"Ce que tu recherches")+'</div><div class="ct">'+contacts().map(function(c){return '<span>'+c+'</span>';}).join("")+'</div></div>'+
+  '<div class="pr">'+(S.profil?nl(S.profil):PROF)+'</div>'+
+  '<h3>Expériences</h3>'+entries("experiences",ent1)+'<h3>Formation</h3>'+entries("formations",ent1)+
+  '<div class="two"><div><h3>Qualités</h3>'+list(S.qualites,"Tes qualités…")+'</div><div><h3>Compétences</h3>'+list(S.competences,"Tes compétences…")+'</div></div>'+
+  '<div class="two"><div><h3>Langues</h3>'+langs()+'</div><div><h3>Centres d\'intérêt</h3>'+list(lines(S.interets),"Tes centres d’intérêt…")+'</div></div>'+
+  (lines(S.atouts).length?'<h3>Atouts</h3>'+list(lines(S.atouts)):'')+'</div>';},
+ 2:function(){return '<div class="t2"><div class="sd"><div class="nm">'+full()+'</div><div class="ti">'+ph(S.titre,"Ce que tu recherches")+'</div>'+
+  '<h3>Contact</h3><ul>'+contacts().map(function(c){return '<li>'+c+'</li>';}).join("")+'</ul>'+
+  '<h3>Qualités</h3>'+(S.qualites.length?'<ul>'+S.qualites.map(function(q){return '<li>'+esc(q)+'</li>';}).join("")+'</ul>':'<span class="ph">Tes qualités…</span>')+
+  '<h3>Langues</h3>'+langs()+
+  '<h3>Centres d\'intérêt</h3>'+(lines(S.interets).length?'<ul>'+lines(S.interets).map(function(q){return '<li>'+esc(q)+'</li>';}).join("")+'</ul>':'<span class="ph">Tes centres d’intérêt…</span>')+'</div>'+
+  '<div class="mn"><section><h3>Profil</h3><div class="pr">'+(S.profil?nl(S.profil):PROF)+'</div></section>'+
+  '<section><h3>Expériences</h3>'+entries("experiences",entB)+'</section><section><h3>Formation</h3>'+entries("formations",entB)+'</section>'+
+  '<section><h3>Compétences</h3>'+list(S.competences,"Tes compétences…")+'</section>'+
+  (lines(S.atouts).length?'<section><h3>Atouts</h3>'+list(lines(S.atouts))+'</section>':'')+'</div></div>';},
+ 3:function(){return '<div class="t3"><div class="hd"><div><div class="nm"><span class="p">'+(S.prenom?esc(S.prenom):'<span class="ph">Prénom</span>')+'</span><span class="f">'+(S.nom?esc(S.nom):'<span class="ph">Nom</span>')+'</span></div><div class="ti">'+ph(S.titre,"Ce que tu recherches")+'</div></div><div class="ct">'+contacts().join("<br>")+'</div></div>'+
+  '<div class="pr">'+(S.profil?nl(S.profil):PROF)+'</div>'+
+  '<div class="gr"><div><section><h3>Expériences</h3><div class="tlw">'+entries("experiences",entB)+'</div></section><section><h3>Formation</h3><div class="tlw">'+entries("formations",entB)+'</div></section></div>'+
+  '<div><section><h3>Qualités</h3>'+tags(S.qualites,"Tes qualités…")+'</section><section><h3>Compétences</h3>'+tags(S.competences,"Tes compétences…")+'</section><section><h3>Langues</h3>'+langs()+'</section><section><h3>Loisirs</h3>'+tags(lines(S.interets),"Tes centres d’intérêt…")+'</section>'+
+  (lines(S.atouts).length?'<section><h3>Atouts</h3>'+tags(lines(S.atouts))+'</section>':'')+'</div></div></div>';},
+ 4:function(){return '<div class="t4"><div class="hd"><svg class="shape" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 100,78 0,100" fill="'+S.color+'"/></svg><div class="in"><div class="nm">'+full()+'</div><div class="ti">'+ph(S.titre,"Ce que tu recherches")+'</div><div class="ct">'+contacts().map(function(c){return '<span>'+c+'</span>';}).join("")+'</div></div></div>'+
+  '<div class="bd"><div class="pr">'+(S.profil?nl(S.profil):PROF)+'</div><div class="gr"><div><section><h3>Expériences</h3>'+entries("experiences",entB)+'</section><section><h3>Formation</h3>'+entries("formations",entB)+'</section></div>'+
+  '<div><section><h3>Qualités</h3>'+tags(S.qualites,"Tes qualités…")+'</section><section><h3>Compétences</h3>'+tags(S.competences,"Tes compétences…")+'</section><section><h3>Langues</h3>'+langs()+'</section><section><h3>J\'aime</h3>'+tags(lines(S.interets),"Tes centres d’intérêt…")+'</section>'+
+  (lines(S.atouts).length?'<section><h3>Atouts</h3>'+tags(lines(S.atouts))+'</section>':'')+'</div></div></div></div>';},
+ 5:function(){var ini=((S.prenom||"?").charAt(0)+(S.nom||"").charAt(0)).toUpperCase();
+  function row(t,c){return '<div class="row5"><h3>'+t+'</h3><div>'+c+'</div></div>';}
+  return '<div class="t5"><div class="hd"><div class="mono">'+esc(ini)+'</div><div><div class="nm">'+full()+'</div><div class="ti">'+ph(S.titre,"Ce que tu recherches")+'</div><div class="ct">'+contacts().map(function(c){return '<span>'+c+'</span>';}).join("")+'</div></div></div>'+
+  row("Profil",S.profil?nl(S.profil):PROF)+row("Expériences",entries("experiences",ent5))+row("Formation",entries("formations",ent5))+
+  row("Qualités",S.qualites.length?'<div class="inl">'+S.qualites.map(function(q){return '<span>'+esc(q)+'</span>';}).join("")+'</div>':'<span class="ph">Tes qualités…</span>')+
+  row("Compétences",S.competences.length?'<div class="inl">'+S.competences.map(function(q){return '<span>'+esc(q)+'</span>';}).join("")+'</div>':'<span class="ph">Tes compétences…</span>')+
+  row("Langues",'<div class="inl">'+langs("txt")+'</div>')+
+  (lines(S.atouts).length?row("Atouts",'<div class="inl">'+lines(S.atouts).map(function(q){return '<span>'+esc(q)+'</span>';}).join("")+'</div>'):'')+
+  row("Centres d'intérêt",lines(S.interets).length?'<div class="inl">'+lines(S.interets).map(function(q){return '<span>'+esc(q)+'</span>';}).join("")+'</div>':'<span class="ph">Tes centres d’intérêt…</span>')+'</div>';}
+};
+function renderCV(){
+ var p=$("page");p.innerHTML=T[S.tpl]();
+ p.style.setProperty("--c",S.color);p.style.setProperty("--cl",mix(S.color,"#ffffff",.82));p.style.setProperty("--cd",mix(S.color,"#000000",.3));
+ var inner=p.firstChild,over=false;
+ if(S.tpl===2){var cols=inner.children;for(var i=0;i<cols.length;i++)if(cols[i].scrollHeight>p.clientHeight+2)over=true;}
+ else over=inner.scrollHeight>p.clientHeight+2;
+ $("warn").className="warn"+(over?" on":"");
+ fit();
+}
+function fit(){var st=$("stage"),w=st.clientWidth;if(!w)return;var pg=$("page"),pw=pg.offsetWidth,phh=pg.offsetHeight,s=Math.min(1,w/pw);$("scaler").style.transform="scale("+s+")";st.style.height=(phh*s)+"px";}
+window.addEventListener("resize",fit);
+window.addEventListener("beforeprint",function(){$("scaler").style.transform="none";});
+window.addEventListener("afterprint",fit);
+
+
+/* ---------- téléchargement PDF direct ---------- */
+function loadJS(srcs){return new Promise(function(res,rej){var i=0;(function next(){if(i>=srcs.length)return rej(new Error("lib"));var s=document.createElement("script");s.src=srcs[i++];s.onload=res;s.onerror=next;document.head.appendChild(s);})();});}
+function fileName(base){var n=((S.prenom||"")+"_"+(S.nom||"")).replace(/^_|_$/g,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_");return base+(n?"_"+n:"")+".pdf";}
+async function dlPDF(base){
+ var btn=$("bdl"),old=btn.textContent;btn.textContent="⏳ Création du PDF…";btn.disabled=true;
+ var pg=$("page"),sc=$("scaler"),wasForm=$("wrap").className.indexOf("v-form")>=0&&pg.offsetWidth===0;
+ try{
+  if(!window.html2canvas)await loadJS(["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js","https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"]);
+  if(!window.jspdf)await loadJS(["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"]);
+  if(wasForm)tab("cv");
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  sc.style.transform="none";pg.classList.add("exporting");
+  var canvas=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+  var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,210,297);
+  pdf.save(fileName(base));
+ }catch(e){alert("Le téléchargement n'a pas marché (vérifie ta connexion à internet). Utilise le bouton « Imprimer / PDF » à la place.");}
+ finally{pg.classList.remove("exporting");if(wasForm)tab("form");fit();btn.textContent=old;btn.disabled=false;}
+}
+
+renderForm();renderTools();renderCV();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderCV);
+</script>
+</body>
+</html>
