@@ -61,6 +61,6 @@ On y voit le nombre de visiteurs par jour, les pages les plus consultées (nivea
 
 ## 📝 7. Le contrôle en ligne
 
-La page des contrôles est dans le dossier `controle/` : **https://daftprof.github.io/sr.villarroel/controle/**
+La page des contrôles est dans le dossier `controle/` : **https://daftprof.github.io/sr.villarroel/controle/** (tuile « 📝 Contrôle en ligne » sur la page d'accueil, dans l'Espace public)
 Les élèves y entrent avec le code de séance ; l'espace professeur est à `controle/#prof`. Les copies vont dans le tableur Google, le Correcteur reste dans Claude.
 Pour une nouvelle version : remplacer `controle/index.html` par le nouveau fichier `controle-espagnol.html` (en le renommant `index.html`).

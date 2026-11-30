@@ -116,7 +116,8 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     var h = '<div class="bandeau"><span class="gros">👋</span><div><h1>¡Bienvenidos!</h1>' +
       '<p class="intro">Ici, tu retrouves tous les cours d\'espagnol : les vidéos de grammaire pour tout le monde, et l\'espace de ta classe avec ton code.</p></div></div>';
     h += "<h2>🌍 Espace public</h2>";
-    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) + "</div>";
+    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) +
+      tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true) + "</div>";
     h += "<h2>🔒 Mon niveau</h2><p class='intro'>Choisis ton niveau puis tape le code donné par ton professeur.</p>";
     h += '<div class="grille">';
     NIVEAUX.filter(function (n) { return !n.horsEspagnol; }).forEach(function (n) {
