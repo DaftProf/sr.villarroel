@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4ème – S3 – Ficha de entrenamiento gramatical</title>
+<style>
+  :root { --bleu:#1f5fa8; --rouge:#d7432e; --violet:#7b2fa6; --vert:#0e8a6b; --synth:#2e7d32; --jaune:#fff4c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background:#f3f6fb; color:#1d2433; line-height:1.45; }
+  header { background:linear-gradient(135deg,#1f5fa8,#3c8ce7); color:#fff; padding:22px 18px 18px; text-align:center; }
+  header .sup { font-size:14px; opacity:.9; }
+  header h1 { margin:6px 0 4px; font-size:26px; }
+  header p { margin:0; font-size:15px; opacity:.95; }
+  main { max-width:900px; margin:0 auto; padding:16px 12px 40px; }
+  .aide { background:#fff; border-radius:14px; padding:12px 16px; margin:0 0 16px; box-shadow:0 2px 8px rgba(0,0,0,.06); font-size:15px; }
+  section { background:#fff; border-radius:16px; margin:0 0 20px; box-shadow:0 3px 12px rgba(0,0,0,.08); overflow:hidden; }
+  section > h2 { margin:0; padding:12px 16px; color:#fff; font-size:20px; display:flex; gap:10px; align-items:center; }
+  section > h2 .n { background:rgba(255,255,255,.25); border-radius:8px; padding:0 10px; }
+  .corps { padding:14px 16px; }
+  .regle { margin:0 0 10px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 12px; font-size:15px; }
+  th, td { border:1px solid #d8dde6; padding:6px 8px; text-align:center; }
+  th { color:#fff; }
+  .ex-modele { background:var(--jaune); border-left:5px solid #f0b400; padding:8px 12px; border-radius:8px; margin:10px 0; font-style:italic; }
+  .consigne { font-weight:700; margin:12px 0 6px; }
+  .item { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 8px; border-top:1px dashed #dde3ec; font-size:17px; }
+  .lettre { display:inline-flex; width:28px; height:28px; border-radius:50%; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex:none; }
+  input.rep { font:inherit; font-size:17px; border:2px solid #b7c2d3; border-radius:8px; padding:4px 8px; width:150px; background:#fbfcff; }
+  input.rep.court { width:80px; }
+  input.rep.ok { border-color:#2ea44f; background:#e8f7ec; }
+  input.rep.ko { border-color:#d7432e; background:#fdecea; }
+  .actions { display:flex; gap:6px; margin-left:auto; }
+  button { font:inherit; cursor:pointer; border:none; border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; }
+  .b-piste { background:#fff1b8; color:#6b4e00; }
+  .b-verif { background:#dfeafc; color:#1f5fa8; }
+  .piste { flex-basis:100%; background:#fffbe6; border:1px solid #f3d36b; border-radius:8px; padding:6px 10px; font-size:15px; display:none; }
+  .piste.vue { display:block; }
+  .retour { flex-basis:100%; font-size:15px; font-weight:600; min-height:0; }
+  .retour.ok { color:#2ea44f; } .retour.ko { color:#d7432e; }
+  .vlog { background:#f1f8f1; border:1px solid #b9dcbb; border-radius:12px; padding:14px; font-size:18px; line-height:2.3; }
+  .vlog input.rep { width:130px; }
+  .bas { text-align:center; margin:20px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .score { font-size:20px; font-weight:700; text-align:center; margin-top:10px; }
+  .fin { text-align:center; font-size:22px; font-weight:800; color:#2e7d32; margin-top:16px; }
+  .clavier { position:sticky; bottom:0; z-index:10; background:#1f5fa8; padding:8px 10px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; box-shadow:0 -3px 10px rgba(0,0,0,.15); }
+  .clavier span { color:#fff; font-weight:700; font-size:15px; margin-right:4px; }
+  .clavier button { background:#fff; color:#1f5fa8; font-size:22px; font-weight:700; min-width:46px; padding:6px 10px; border-radius:10px; }
+  .clavier button:active { background:#ffe27a; }
+  @media (max-width:600px){ .clavier button { min-width:38px; font-size:20px; padding:5px 8px; } }
+  @media (max-width:600px){ .actions { margin-left:0; } input.rep { width:120px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="sup">Español – 4ème – Secuencia 3 – ¡Moviéndonos!</div>
+  <h1>🏃 Ficha de entrenamiento gramatical</h1>
+  <p>Version interactive · entraîne-toi seul(e) !</p>
+</header>
+<main>
+  <div class="aide">
+    ✏️ Écris tes réponses dans les cases. <b>💡 Piste</b> te donne un coup de pouce (pas la réponse !).
+    <b>✅ Vérifier</b> te dit si c'est juste : <span style="color:#2ea44f;font-weight:700">vert</span> = bravo,
+    <span style="color:#d7432e;font-weight:700">rouge</span> = cherche encore. ⚠️ Attention aux accents !
+    Pour écrire á, é, í, ó, ú, ñ, ¿ ou ¡ : clique dans la case, puis sur la lettre dans la <b>barre bleue en bas de l'écran</b>.
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <h2 style="background:var(--rouge)"><span class="n">1</span> 🔁 Le gérondif : el gerundio</h2>
+    <div class="corps">
+      <p class="regle">📌 Le gérondif correspond à « en train de ». Il est invariable. On remplace la terminaison de l'infinitif :
+        <b>-AR → -ando</b> ; <b>-ER / -IR → -iendo</b>.</p>
+      <table>
+        <tr><th style="background:var(--rouge)">Infinitif</th><th style="background:var(--rouge)">Gérondif</th><th style="background:var(--rouge)">Infinitif</th><th style="background:var(--rouge)">Gérondif</th></tr>
+        <tr><td>hablar</td><td>habl<b>ando</b></td><td>comer</td><td>com<b>iendo</b></td></tr>
+        <tr><td>bailar</td><td>bail<b>ando</b></td><td>vivir</td><td>viv<b>iendo</b></td></tr>
+      </table>
+      <table>
+        <tr><th style="background:var(--rouge)" colspan="3">Irréguliers fréquents</th></tr>
+        <tr><td><b>-i- → -y-</b></td><td>leer, oír, ir, construir</td><td>leyendo, oyendo, yendo, construyendo</td></tr>
+        <tr><td><b>o → u</b></td><td>dormir, morir</td><td>durmiendo, muriendo</td></tr>
+        <tr><td><b>e → i</b></td><td>pedir, decir, vestir, sentir</td><td>pidiendo, diciendo, vistiendo, sintiendo</td></tr>
+      </table>
+      <div class="ex-modele">💡 Exemple : Nico está <b>leyendo</b> un cómic y su hermana está <b>durmiendo</b>.</div>
+      <div class="consigne">✏️ Écris le gérondif.</div>
+      <div id="ex1"></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2 style="background:var(--bleu)"><span class="n">2</span> ⏳ Être en train de : estar + gerundio</h2>
+    <div class="corps">
+      <p class="regle">📌 Pour dire ce qu'on est en train de faire : <b>estar</b> au présent + le gérondif.
+        Avec un verbe pronominal, le pronom se place <b>avant estar</b> ou <b>collé au gérondif</b> (avec un accent).</p>
+      <table>
+        <tr><th style="background:var(--bleu)">Pronom</th><th style="background:var(--bleu)">ESTAR</th><th style="background:var(--bleu)">+ gérondif</th></tr>
+        <tr><td>yo</td><td>estoy</td><td>bailando</td></tr>
+        <tr><td>tú</td><td>estás</td><td>comiendo</td></tr>
+        <tr><td>él / ella / usted</td><td>está</td><td>viviendo</td></tr>
+        <tr><td>nosotros/as</td><td>estamos</td><td>jugando</td></tr>
+        <tr><td>vosotros/as</td><td>estáis</td><td>leyendo</td></tr>
+        <tr><td>ellos / ellas / ustedes</td><td>están</td><td>durmiendo</td></tr>
+      </table>
+      <p class="regle">Verbe pronominal (levantarse) : <b>me estoy levantando</b> = <b>estoy levantándome</b>.</p>
+      <div class="ex-modele">💡 Exemple : En la plaza, los niños <b>están jugando</b> y yo <b>me estoy duchando</b>.</div>
+      <div class="consigne">✏️ Conjugue avec estar + gérondif.</div>
+      <div id="ex2"></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2 style="background:var(--violet)"><span class="n">3</span> ❤️ Exprimer ses goûts : gustar et encantar</h2>
+    <div class="corps">
+      <p class="regle">📌 <b>Gustar</b> (plaire) et <b>encantar</b> (adorer) s'accordent avec la chose aimée :
+        <b>gusta</b> + singulier ou infinitif, <b>gustan</b> + pluriel. Le pronom indique qui aime.</p>
+      <table>
+        <tr><th style="background:var(--violet)">Pour insister</th><th style="background:var(--violet)">Pronom</th><th style="background:var(--violet)">Singulier / infinitif</th><th style="background:var(--violet)">Pluriel</th></tr>
+        <tr><td>(A mí)</td><td>me</td><td>gusta el fútbol</td><td>gustan los cómics</td></tr>
+        <tr><td>(A ti)</td><td>te</td><td>gusta bailar</td><td>gustan los perros</td></tr>
+        <tr><td>(A él / a ella / a usted)</td><td>le</td><td>encanta la música</td><td>encantan los videojuegos</td></tr>
+        <tr><td>(A nosotros/as)</td><td>nos</td><td>gusta leer</td><td>gustan las series</td></tr>
+        <tr><td>(A vosotros/as)</td><td>os</td><td>encanta el cine</td><td>encantan los deportes</td></tr>
+        <tr><td>(A ellos / a ellas / a ustedes)</td><td>les</td><td>gusta viajar</td><td>gustan las películas</td></tr>
+      </table>
+      <div class="ex-modele">💡 Exemple : Me <b>encanta</b> patinar pero no me <b>gustan</b> los deportes de equipo.</div>
+      <div class="consigne">✏️ Complète avec le pronom et gusta / gustan ou encanta / encantan.</div>
+      <div id="ex3"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2 style="background:var(--vert)"><span class="n">4</span> 💬 Réagir : también, tampoco, a mí sí, a mí no</h2>
+    <div class="corps">
+      <p class="regle">📌 D'accord : <b>también</b> / <b>tampoco</b>. Pas d'accord : <b>a mí sí</b> / <b>a mí no</b>.</p>
+      <table>
+        <tr><th style="background:var(--vert)">Phrase</th><th style="background:var(--vert)">👍 D'accord</th><th style="background:var(--vert)">👎 Pas d'accord</th></tr>
+        <tr><td>Me gusta el fútbol. (+)</td><td>A mí <b>también</b>. (moi aussi)</td><td>A mí <b>no</b>. (pas moi)</td></tr>
+        <tr><td>No me gusta el fútbol. (–)</td><td>A mí <b>tampoco</b>. (moi non plus)</td><td>A mí <b>sí</b>. (moi si)</td></tr>
+      </table>
+      <div class="ex-modele">💡 Exemple : —No me gusta madrugar. —A mí <b>tampoco</b>.</div>
+      <div class="consigne">✏️ Réagis selon le signe : 👍 = d'accord, 👎 = pas d'accord.</div>
+      <div id="ex4"></div>
+    </div>
+  </section>
+
+  <!-- Synthèse -->
+  <section>
+    <h2 style="background:var(--synth)"><span class="n">★</span> 📝 Synthèse</h2>
+    <div class="corps">
+      <div class="consigne">✏️ Complète le message de vlog avec le gérondif, estar + gérondif, gustar / encantar ou une réaction.</div>
+      <div class="vlog" id="vlog"></div>
+      <div class="item" style="border:none;padding-left:0">
+        <div class="actions" style="margin-left:0">
+          <button class="b-piste" onclick="pisteVlog()">💡 Piste</button>
+          <button class="b-verif" onclick="verifVlog()">✅ Vérifier</button>
+        </div>
+        <div class="piste" id="piste-vlog"></div>
+        <div class="retour" id="ret-vlog"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bas">
+    <button class="b-verif" style="font-size:17px;padding:10px 22px" onclick="toutVerifier()">✅ Tout vérifier</button>
+    <button class="b-piste" style="font-size:17px;padding:10px 22px;background:#eceff4;color:#333" onclick="toutEffacer()">🔄 Recommencer</button>
+  </div>
+  <div class="score" id="score"></div>
+  <div class="fin">🌟 ¡Buen trabajo! 🌟</div>
+</main>
+
+<div class="clavier" id="clavier"><span>⌨️ Lettres espagnoles :</span><button type="button" data-c="á">á</button><button type="button" data-c="é">é</button><button type="button" data-c="í">í</button><button type="button" data-c="ó">ó</button><button type="button" data-c="ú">ú</button><button type="button" data-c="ñ">ñ</button><button type="button" data-c="ü">ü</button><button type="button" data-c="¿">¿</button><button type="button" data-c="¡">¡</button><button type="button" data-c="Ñ">Ñ</button></div>
+<script>
+/* Chaque case : liste des réponses acceptées (aucune n'est affichée à l'élève). */
+const EX = {
+  ex1: { couleur: "var(--rouge)", items: [
+    { l:"a", parts:["jugar →", {r:["jugando"]}, "&nbsp;&nbsp; beber →", {r:["bebiendo"]}],
+      piste:"jugar est en <b>-AR</b> → terminaison <b>-ando</b>. beber est en <b>-ER</b> → terminaison <b>-iendo</b>." },
+    { l:"b", parts:["escribir →", {r:["escribiendo"]}, "&nbsp;&nbsp; leer →", {r:["leyendo"]}],
+      piste:"escribir est régulier (<b>-IR → -iendo</b>). Pour leer, regarde la ligne <b>-i- → -y-</b> du tableau : le-…" },
+    { l:"c", parts:["dormir →", {r:["durmiendo"]}, "&nbsp;&nbsp; pedir →", {r:["pidiendo"]}],
+      piste:"Ces deux verbes changent de voyelle : <b>o → u</b> (d<b>u</b>r…) et <b>e → i</b> (p<b>i</b>d…)." },
+    { l:"d", parts:["ir →", {r:["yendo"]}, "&nbsp;&nbsp; decir →", {r:["diciendo"]}],
+      piste:"ir est dans la ligne <b>-i- → -y-</b> (il commence par un <b>y</b>). decir : <b>e → i</b> → d<b>i</b>c…" }
+  ]},
+  ex2: { couleur: "var(--bleu)", items: [
+    { l:"a", parts:["En este momento, mi padre", {r:["está"]}, {r:["cocinando"]}, "(cocinar)."],
+      piste:"mi padre = <b>él</b> → forme de estar à la 3e personne du singulier (accent !). cocinar → -AR → <b>-ando</b>." },
+    { l:"b", parts:["Los chicos", {r:["están"]}, {r:["corriendo"]}, "(correr) en el parque."],
+      piste:"los chicos = <b>ellos</b> → estar à la 3e personne du pluriel. correr → -ER → <b>-iendo</b>." },
+    { l:"c", parts:["(Nosotros)", {r:["estamos"]}, {r:["escuchando"]}, "(escuchar) música."],
+      piste:"nosotros → estar à la 1re personne du pluriel (sans accent). escuchar → -AR." },
+    { l:"d", parts:["(Yo)", {r:["me estoy","estoy"], id:"d1"}, {r:["levantando","levantándome"], id:"d2"}, "(levantarse) → deux possibilités."],
+      piste:"Deux façons : le pronom <b>me</b> avant estar… <i>ou</i> collé à la fin du gérondif. Dans ce cas, n'oublie pas l'<b>accent</b> sur le <b>a</b> de levant…",
+      combos:[["me estoy","levantando"],["estoy","levantándome"]] }
+  ]},
+  ex3: { couleur: "var(--violet)", items: [
+    { l:"a", parts:["A mí", {r:["me"],c:1}, {r:["gustan"]}, "los videojuegos. (gustar)"],
+      piste:"a mí → pronom de la 1re personne. Los videojuegos est <b>pluriel</b> → le verbe aussi." },
+    { l:"b", parts:["A Nico", {r:["le"],c:1}, {r:["encanta"]}, "montar en bici. (encantar)"],
+      piste:"Nico = él → pronom de la 3e personne. montar est un <b>infinitif</b> → verbe au singulier." },
+    { l:"c", parts:["A nosotros no", {r:["nos"],c:1}, {r:["gustan"]}, "las matemáticas. (gustar)"],
+      piste:"a nosotros → pronom n-… Las matemáticas est <b>pluriel</b>." },
+    { l:"d", parts:["¿A ti", {r:["te"],c:1}, {r:["encanta"]}, "el chocolate? (encantar)"],
+      piste:"a ti → pronom de la 2e personne. El chocolate est <b>singulier</b>." }
+  ]},
+  ex4: { couleur: "var(--vert)", items: [
+    { l:"a", parts:["—Me encanta bailar. (👍) —A mí", {r:["también"]}, "."],
+      piste:"Phrase <b>positive</b> + tu es d'accord → « moi aussi ». Attention à l'accent !" },
+    { l:"b", parts:["—No me gustan las verduras. (👎) —A mí", {r:["sí"],c:1}, "."],
+      piste:"Phrase <b>négative</b> + tu n'es pas d'accord → « moi si ». Un tout petit mot… avec un accent." },
+    { l:"c", parts:["—Me gusta levantarme temprano. (👎) —A mí", {r:["no"],c:1}, "."],
+      piste:"Phrase <b>positive</b> + tu n'es pas d'accord → « pas moi »." },
+    { l:"d", parts:["—No me gusta el rap. (👍) —A mí", {r:["tampoco"]}, "."],
+      piste:"Phrase <b>négative</b> + tu es d'accord → « moi non plus »." }
+  ]}
+};
+
+const VLOG = [
+  "¡Hola, amigos! Ahora mismo (yo) <b>(1)</b> ", {r:["estoy"]}, " <b>(2)</b> ", {r:["desayunando"]},
+  " (desayunar) en la cocina. Mi hermano todavía <b>(3)</b> ", {r:["está"]}, " durmiendo. A mí <b>(4)</b> ", {r:["me"],c:1},
+  " <b>(5)</b> ", {r:["encantan"]}, " (encantar) los domingos porque puedo patinar. A mi hermano no le <b>(6)</b> ",
+  {r:["gustan"]}, " (gustar) los deportes… ¡y a mí <b>(7)</b> ", {r:["sí","tampoco"]}, "! ¿Y vosotros? ¿Qué estáis <b>(8)</b> ",
+  {r:["haciendo"]}, " (hacer)?"
+];
+const PISTE_VLOG = "(1)(2) yo + estar + gérondif (-AR → -ando). (3) mi hermano = él → estar, 3e personne (accent). " +
+  "(4) a mí → pronom de la 1re personne. (5) los domingos est pluriel. (6) los deportes est pluriel. " +
+  "(7) La phrase d'avant est négative : choisis la réaction qui correspond à ce que tu penses (relis le tableau de l'exercice 4). " +
+  "(8) hacer est en -ER → -iendo.";
+
+/* ---------- construction ---------- */
+let compteur = 0;
+function champ(p){
+  const i = document.createElement("input");
+  i.type = "text"; i.className = "rep" + (p.c ? " court" : "");
+  i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false;
+  i.setAttribute("autocorrect","off");
+  i.dataset.rep = JSON.stringify(p.r); i.id = "c" + (compteur++);
+  i.addEventListener("input", () => { i.classList.remove("ok","ko"); });
+  return i;
+}
+function construire(){
+  for (const id in EX){
+    const box = document.getElementById(id);
+    EX[id].items.forEach((it, k) => {
+      const row = document.createElement("div"); row.className = "item";
+      const L = document.createElement("span"); L.className = "lettre"; L.style.background = EX[id].couleur; L.textContent = it.l;
+      row.appendChild(L);
+      it.champs = [];
+      it.parts.forEach(p => {
+        if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; row.appendChild(s); }
+        else { const c = champ(p); it.champs.push(c); row.appendChild(c); }
+      });
+      const act = document.createElement("div"); act.className = "actions";
+      const bp = document.createElement("button"); bp.className = "b-piste"; bp.textContent = "💡 Piste";
+      const bv = document.createElement("button"); bv.className = "b-verif"; bv.textContent = "✅ Vérifier";
+      act.append(bp, bv); row.appendChild(act);
+      const pi = document.createElement("div"); pi.className = "piste"; pi.innerHTML = "💡 " + it.piste; row.appendChild(pi);
+      const re = document.createElement("div"); re.className = "retour"; row.appendChild(re);
+      bp.onclick = () => pi.classList.toggle("vue");
+      bv.onclick = () => verifItem(it, re);
+      it.retour = re;
+      box.appendChild(row);
+    });
+  }
+  const v = document.getElementById("vlog");
+  window.vlogChamps = [];
+  VLOG.forEach(p => {
+    if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; v.appendChild(s); }
+    else { const c = champ(p); window.vlogChamps.push(c); v.appendChild(c); }
+  });
+}
+
+/* ---------- vérification (sans jamais afficher la réponse) ---------- */
+const norm = s => s.trim().toLowerCase().replace(/[.!¡?¿,;:]/g, "").replace(/\s+/g, " ");
+function juste(c){ return JSON.parse(c.dataset.rep).some(r => norm(r) === norm(c.value)); }
+function marquer(c, ok){ c.classList.remove("ok","ko"); if (c.value.trim()) c.classList.add(ok ? "ok" : "ko"); }
+
+function verifItem(it, re){
+  let ok;
+  if (it.combos){
+    const v = it.champs.map(c => norm(c.value));
+    ok = it.combos.some(cb => norm(cb[0]) === v[0] && norm(cb[1]) === v[1]);
+    it.champs.forEach(c => marquer(c, ok));
+  } else {
+    ok = true;
+    it.champs.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; });
+  }
+  const vide = it.champs.some(c => !c.value.trim());
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Muy bien! C'est juste." : "🔎 Pas encore… regarde les cases en rouge (et les accents !).";
+  return ok && !vide;
+}
+function verifVlog(){
+  let ok = true, vide = false;
+  window.vlogChamps.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; if (!c.value.trim()) vide = true; });
+  const re = document.getElementById("ret-vlog");
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Genial! Tout est juste." : "🔎 Pas encore… regarde les cases en rouge.";
+  return window.vlogChamps.filter(c => juste(c)).length;
+}
+function pisteVlog(){ const p = document.getElementById("piste-vlog"); p.innerHTML = "💡 " + PISTE_VLOG; p.classList.toggle("vue"); }
+
+function toutVerifier(){
+  let bons = 0, total = 0;
+  for (const id in EX) EX[id].items.forEach(it => { total++; if (verifItem(it, it.retour)) bons++; });
+  const v = verifVlog(); total += window.vlogChamps.length; bons += v;
+  document.getElementById("score").textContent = "⭐ Score : " + bons + " / " + total;
+}
+function toutEffacer(){
+  document.querySelectorAll("input.rep").forEach(c => { c.value = ""; c.classList.remove("ok","ko"); });
+  document.querySelectorAll(".retour").forEach(r => { r.textContent = ""; });
+  document.querySelectorAll(".piste").forEach(p => p.classList.remove("vue"));
+  document.getElementById("score").textContent = "";
+}
+/* ---------- clavier espagnol : insère la lettre dans la dernière case utilisée ---------- */
+let derniere = null;
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches("input.rep")) derniere = e.target; });
+document.querySelectorAll("#clavier button").forEach(b => {
+  b.addEventListener("mousedown", e => e.preventDefault());   // garde le curseur dans la case
+  b.addEventListener("touchstart", e => e.preventDefault(), {passive:false});
+  const ins = () => {
+    if (!derniere) { alert("Clique d'abord dans une case 🙂"); return; }
+    const c = b.dataset.c, i = derniere, d = i.selectionStart ?? i.value.length, f = i.selectionEnd ?? i.value.length;
+    i.value = i.value.slice(0, d) + c + i.value.slice(f);
+    i.focus(); i.setSelectionRange(d + c.length, d + c.length);
+    i.dispatchEvent(new Event("input", {bubbles:true}));
+  };
+  b.addEventListener("click", ins);
+  b.addEventListener("touchend", e => { e.preventDefault(); ins(); });
+});
+construire();
+</script>
+</body>
+</html>
