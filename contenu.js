@@ -205,6 +205,9 @@ var NIVEAUX = [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S3G_26-27.pdf" }
           ]},
+          { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
+            { type: "grammaire", emoji: "🏃", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S3/4e_S3G_entrenamiento_interactivo.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Le tableau de Laura Vidra", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-vocabulaire.html" },
