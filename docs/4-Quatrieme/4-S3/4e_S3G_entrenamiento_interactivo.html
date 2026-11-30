@@ -440,7 +440,7 @@ construire();
       n.childNodes.forEach(parcourir);
     })(el);
     return out.replace(/💡?\s*(Exemple|Ejemplo)\s*:/g, "").replace(/_{2,}/g, " ").replace(/\([^()]*\)/g, " ").replace(/\(\d+\)/g, " ")
-              .replace(/→/g, ", ").replace(/ +/g, ". ").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").replace(/\s+([,.])/g, "$1").trim();
+              .replace(/→/g, ", ").replace(/ +/g, ". ").replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").replace(/([,.])(\s*[,.])+/g, "$1").replace(/[,\s]+$/, "").trim();
   }
   function texteItem(row){
     const long = row.querySelector("input.long");
