@@ -109,6 +109,7 @@ var NIVEAUX = [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S3G_Navidad_26-27.pdf" },
+            { type: "grammaire", emoji: "🎄", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S3/5e_S3G_Navidad_entrenamiento_interactivo.html" },
             { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/03109534?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979932479" }
           ]},
           { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién trae los regalos?", ressources: [
