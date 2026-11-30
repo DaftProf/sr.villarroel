@@ -119,11 +119,21 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) + "</div>";
     h += "<h2>🔒 Mon niveau</h2><p class='intro'>Choisis ton niveau puis tape le code donné par ton professeur.</p>";
     h += '<div class="grille">';
-    NIVEAUX.forEach(function (n) {
+    NIVEAUX.filter(function (n) { return !n.horsEspagnol; }).forEach(function (n) {
       h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " séquence" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
         estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
     });
     h += "</div>";
+    var autres = NIVEAUX.filter(function (n) { return n.horsEspagnol; });
+    if (autres.length) {
+      h += "<h2>🧭 Orientation</h2><p class='intro'>Pour préparer ton avenir : tape le code donné par ton professeur référent.</p>";
+      h += '<div class="grille">';
+      autres.forEach(function (n) {
+        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " rubrique" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
+          estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
+      });
+      h += "</div>";
+    }
     if (NIVEAUX_PROF.length && lireAcces().indexOf("PROF") >= 0) {
       h += "<h2>👨‍🏫 Espace prof</h2><p class='intro'>Visible seulement avec le code professeur : les élèves ne le voient pas.</p>";
       h += '<div class="grille">';
@@ -140,7 +150,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     poserFil([["🎬 Vidéos de grammaire", "#/grammaire"]]);
     var h = '<div class="titre-page"><span class="gros">🎬</span><div><h1>Vidéos de grammaire</h1><p>Une vidéo par notion, pour revoir le cours quand tu veux.</p></div></div>';
     h += '<div class="filtres" id="filtres"><button class="puce" data-n="tous">Toutes</button>';
-    NIVEAUX.forEach(function (n) { h += '<button class="puce" data-n="' + n.id + '">' + n.emoji + " " + esc(n.nom) + "</button>"; });
+    NIVEAUX.filter(function (n) { return !n.horsEspagnol; }).forEach(function (n) { h += '<button class="puce" data-n="' + n.id + '">' + n.emoji + " " + esc(n.nom) + "</button>"; });
     h += '<input class="recherche" id="recherche" type="search" placeholder="🔎 Chercher une notion…" autocomplete="off" autocapitalize="off"></div>';
     h += '<div class="grille" id="liste-notions"></div>';
     app.innerHTML = h;
@@ -214,11 +224,11 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
 
   function pageNiveau(n) {
     poserFil([[n.emoji + " " + n.nom, ""]]);
-    var h = '<div class="titre-page"><span class="gros">' + n.emoji + "</span><div><h1>Espagnol — " + esc(n.nom) + "</h1><p>" + (n.prof ? "Choisis un niveau." : "Choisis ta séquence.") + "</p></div></div>";
+    var h = '<div class="titre-page"><span class="gros">' + n.emoji + "</span><div><h1>" + (n.horsEspagnol ? "" : "Espagnol — ") + esc(n.nom) + "</h1><p>" + (n.prof ? "Choisis un niveau." : n.horsEspagnol ? "Choisis une rubrique." : "Choisis ta séquence.") + "</p></div></div>";
     h += '<div class="grille">';
     (n.prof ? n.sequences.filter(function (s) { return s.etapas.length; }) : n.sequences).forEach(function (s) {
       var nbF = 0; s.etapas.forEach(function (e) { nbF += (e.ressources || []).length; });
-      var badge = n.prof ? nbF + " fiche" + (nbF > 1 ? "s" : "") : (s.etapas.length ? s.etapas.length + " étapa" + (s.etapas.length > 1 ? "s" : "") : "⏳ Bientôt");
+      var badge = n.prof ? nbF + " fiche" + (nbF > 1 ? "s" : "") : (s.etapas.length ? (n.horsEspagnol ? "✅ Disponible" : s.etapas.length + " étapa" + (s.etapas.length > 1 ? "s" : "")) : "⏳ Bientôt");
       h += tuile("#/niveau/" + n.id + "/" + s.id, s.emoji || "📘", s.titre, s.sousTitre, n.couleur, badge, true);
     });
     h += "</div>";
@@ -244,7 +254,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
         '<span class="nb">' + (e.ressources || []).map(function (r) { return (TYPES[r.type] || TYPES.lien).emoji; }).join(" ") + "</span></a>";
     });
     h += "</div>";
-    if (!s.etapas.length && !n.prof) h += '<p class="vide">⏳ Les étapas de cette séquence arrivent bientôt.</p>';
+    if (!s.etapas.length && !n.prof) h += '<p class="vide">' + (n.horsEspagnol ? "⏳ Cette rubrique arrive bientôt." : "⏳ Les étapas de cette séquence arrivent bientôt.") + '</p>';
     var notions = (s.notions || []).map(function (id) { return trouver(GRAMMAIRE, id); }).filter(Boolean);
     if (notions.length) {
       h += "<h2>🎬 Grammaire de la séquence</h2><div class='grille'>";

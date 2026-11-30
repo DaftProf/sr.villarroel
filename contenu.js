@@ -440,6 +440,20 @@ var NIVEAUX = [
     ]
   },
   {
+    id: "O", horsEspagnol: true, dossier: "Orientation", nom: "Orientation", emoji: "🧭", couleur: "#E76F51",
+    code: "b861576d96cad2bd61d2ec5b84b96ef3aea9da4109c0211a7b08dde0bddc406f",
+    sequences: [
+      { id: "O-1", emoji: "🔍", titre: "Découvrir les métiers", sousTitre: "Explorer, se renseigner", notions: [], etapas: [] },
+      { id: "O-2", emoji: "🎓", titre: "Après la 3ème", sousTitre: "Lycée général, technologique ou professionnel", notions: [], etapas: [] },
+      { id: "O-3", emoji: "🔗", titre: "Liens utiles", sousTitre: "Sites officiels", notions: [],
+        etapas: [
+          { titre: "Sites officiels", sousTitre: "Pour se renseigner", ressources: [
+            { type: "lien", emoji: "🧭", titre: "Onisep — l'information officielle sur les métiers et les formations", lien: "https://www.onisep.fr" }
+          ]}
+        ]}
+    ]
+  },
+  {
     id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
