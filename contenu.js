@@ -479,6 +479,12 @@ var NIVEAUX = [
     id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
+      { id: "P-C", emoji: "📝", titre: "Contrôles en ligne", sousTitre: "", notions: [], etapas: [
+          { titre: "Contrôle d'espagnol", sousTitre: "Page des élèves (code de séance) et espace professeur", ressources: [
+            { type: "lien", emoji: "📝", titre: "Ouvrir le contrôle (page des élèves)", lien: "controle/" },
+            { type: "lien", emoji: "🧑‍🏫", titre: "Espace professeur du contrôle", lien: "controle/#prof" }
+          ]}
+        ] },
       { id: "P-5", emoji: "🌱", titre: "5ème", sousTitre: "", notions: [], etapas: [
           { titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién soy?", lien: "docs/Prof/5_S2_Etapa1_prof.html" },

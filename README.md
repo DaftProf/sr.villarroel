@@ -58,3 +58,9 @@ L'appareil retient le code : l'élève ne le tape qu'une fois. Le bouton « 🔒
 Les visites sont comptées par **GoatCounter** (gratuit, sans cookie, sans publicité).
 Tableau de bord : **https://sr-villarroel.goatcounter.com** (se connecter avec le compte GoatCounter).
 On y voit le nombre de visiteurs par jour, les pages les plus consultées (niveaux, séquences, étapas), les appareils utilisés (iPad, téléphone, ordinateur).
+
+## 📝 7. Le contrôle en ligne
+
+La page des contrôles est dans le dossier `controle/` : **https://daftprof.github.io/sr.villarroel/controle/**
+Les élèves y entrent avec le code de séance ; l'espace professeur est à `controle/#prof`. Les copies vont dans le tableur Google, le Correcteur reste dans Claude.
+Pour une nouvelle version : remplacer `controle/index.html` par le nouveau fichier `controle-espagnol.html` (en le renommant `index.html`).
