@@ -473,8 +473,8 @@ construire();
   window.direES = dire;
 
   /* Mots français à ne pas prononcer en espagnol */
-  const FR = /\b(avant|après|verbe|verbes|diminutif|moi|aussi|plus|pas|deux|possibilités|singulier|pluriel|personne|consonne|irréguliers|fréquents|pour|insister|français|règle|exemple|jamais|ne|non|si|accord|d'accord|toujours|déjà|encore|phrase|mot|pronom|infinitif|gérondif|participes?|imparfait|passé|présent|forme|avec|sans|le|les|des|une|du|au|aux|et|ou|en train de|futur|terminaison)\b/i;
-  const FR_TD = /\b(non plus|avant|après|verbe|diminutif|moi|aussi|pas|jamais|personne|consonne|irréguliers|fréquents|insister|français|règle|passé|présent|lié|imparfait|singulier|pluriel)\b/i;
+  const FR = /\b(avant|après|verbe|verbes|diminutif|moi|aussi|plus|pas|deux|possibilités|singulier|pluriel|personne|consonne|irréguliers|fréquents|pour|insister|français|règle|exemple|jamais|ne|non|si|accord|d'accord|toujours|déjà|encore|phrase|mot|pronom|infinitif|gérondif|participes?|imparfait|passé|présent|forme|avec|sans|le|les|des|une|du|au|aux|et|ou|en train de|futur|terminaison|son|leur|leurs|mien|mienne|nôtre|notre|certains|tous|tout|personne|quelqu'un|rien|autre)\b/i;
+  const FR_TD = /\b(non plus|avant|après|verbe|diminutif|moi|aussi|pas|jamais|personne|consonne|irréguliers|fréquents|insister|français|règle|passé|présent|lié|imparfait|singulier|pluriel|contexte|description|habitude|fait|ponctuel|terminé|daté|affirmatif|négatif|chaque|tout|tous|autre|quelque|chose|rien|quelqu'un|n'importe|quel)\b/i;
   const ZONES = ".ex-modele, .ejemplo, .item > span:not(.lettre), .vlog, .synth";
   const MOT = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:['’][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?)/g;
 
