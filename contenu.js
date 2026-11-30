@@ -365,6 +365,9 @@ var NIVEAUX = [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S3G_26-27.pdf" }
           ]},
+          { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
+            { type: "grammaire", emoji: "🎨", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S3/T-S3G_entrenamiento_interactivo_alumno.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Las Meninas y Equipo Crónica", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_Etapa1_vocabulario.html" },
