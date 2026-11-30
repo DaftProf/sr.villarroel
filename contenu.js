@@ -30,23 +30,23 @@ var GRAMMAIRE = [
   { id: "presente", emoji: "⏰", titre: "El presente de indicativo", sousTitre: "Le présent", niveaux: ["5", "4"],
     videos: [{ titre: "Le présent des verbes réguliers (-AR, -ER, -IR)", youtube: "https://youtu.be/PausaCYhVwM" }], fiche: "" },
   { id: "ser-estar", emoji: "⚖️", titre: "Ser y estar", sousTitre: "Les deux verbes « être »", niveaux: ["5", "4"],
-    videos: [{ titre: "Ser ou estar ?", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Ser ou estar ?", youtube: "https://youtu.be/nczvCG73QuE" }], fiche: "" },
   { id: "gustar", emoji: "❤️", titre: "Me gusta / me gustan", sousTitre: "Exprimer ses goûts", niveaux: ["5"],
-    videos: [{ titre: "Le verbe gustar", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le verbe gustar", youtube: "https://youtu.be/ZX30vJ42GoU" }], fiche: "" },
   { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5"],
-    videos: [{ titre: "Les adjectifs possessifs", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Les adjectifs possessifs", youtube: "https://youtu.be/JIlaPyTHLLk" }], fiche: "" },
   { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4"],
-    videos: [{ titre: "Les verbes à diphtongue", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Les verbes à diphtongue", youtube: "https://youtu.be/ZwaEdR2fCfo" }], fiche: "" },
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "Le prétérit des verbes réguliers", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le prétérit des verbes réguliers", youtube: "https://youtu.be/WGO1ps8fed8" }], fiche: "" },
   { id: "imperfecto", emoji: "🕰️", titre: "El pretérito imperfecto", sousTitre: "L'imparfait", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "L'imparfait", youtube: "" }], fiche: "" },
+    videos: [{ titre: "L'imparfait", youtube: "https://youtu.be/BNBAmL6TSyQ" }], fiche: "" },
   { id: "imperativo", emoji: "📣", titre: "El imperativo", sousTitre: "Donner un ordre", niveaux: ["4", "1"],
-    videos: [{ titre: "L'impératif", youtube: "" }], fiche: "" },
+    videos: [{ titre: "L'impératif", youtube: "https://youtu.be/AXFpBwC8fOw" }], fiche: "" },
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "Le futur simple", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le futur simple", youtube: "https://youtu.be/RmmEDskjD5I" }], fiche: "" },
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
-    videos: [{ titre: "Le subjonctif présent", youtube: "" }], fiche: "" }
+    videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" }
 ];
 
 /* ---------------------------------------------------------------------
