@@ -114,6 +114,10 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🎄", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S3/5e_S3G_Navidad_entrenamiento_interactivo.html" }
           ]},
+          { titre: "🎮 Jeux de Noël", sousTitre: "Calendario de Adviento", ressources: [
+            { type: "jeu", emoji: "🎄", titre: "Calendario de Adviento — jeu solo (chez toi)", lien: "docs/5-Cinquieme/5-S3/5e_Juego_Calendario_Adviento_solo.html" },
+            { type: "jeu", emoji: "🎁", titre: "Calendario de Adviento — jeu en classe", lien: "docs/5-Cinquieme/5-S3/5e_Juego_Calendario_Adviento_CLASE.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "CE-EE · ¿Quién trae los regalos?", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa1_eleve.html" }
           ]},
