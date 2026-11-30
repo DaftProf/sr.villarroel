@@ -443,8 +443,21 @@ var NIVEAUX = [
     id: "O", horsEspagnol: true, dossier: "Orientation", nom: "Orientation", emoji: "🧭", couleur: "#E76F51",
     code: "b861576d96cad2bd61d2ec5b84b96ef3aea9da4109c0211a7b08dde0bddc406f",
     sequences: [
-      { id: "O-1", emoji: "🔍", titre: "Découvrir les métiers", sousTitre: "Explorer, se renseigner", notions: [], etapas: [] },
-      { id: "O-2", emoji: "🎓", titre: "Après la 3ème", sousTitre: "Lycée général, technologique ou professionnel", notions: [], etapas: [] },
+      { id: "O-1", emoji: "🧭", titre: "Me connaître", sousTitre: "Qui suis-je ? Mes goûts, mes forces", notions: [],
+        etapas: [
+          { titre: "Découvre qui tu es", sousTitre: "Activité interactive et test RIASEC", ressources: [
+            { type: "jeu", emoji: "🧭", titre: "Ma Boussole — découvre qui tu es", lien: "docs/Orientation/Ma_Boussole_Orientation_4e.html" },
+            { type: "fiche", emoji: "🚀", titre: "Orientation 4ème — les 3 critères et le test RIASEC (PDF)", lien: "docs/Orientation/guide_orientation_4eme.pdf" }
+          ]}
+        ]},
+      { id: "O-2", emoji: "✍️", titre: "CV et lettre de motivation", sousTitre: "Pour trouver ton stage", notions: [],
+        etapas: [
+          { titre: "Ateliers", sousTitre: "Remplis, puis télécharge ou imprime", ressources: [
+            { type: "jeu", emoji: "📄", titre: "Atelier CV", lien: "docs/Orientation/Atelier_CV_4e.html" },
+            { type: "jeu", emoji: "✉️", titre: "Atelier lettre de motivation", lien: "docs/Orientation/Atelier_Lettre_Motivation_4e.html" }
+          ]}
+        ]},
+      { id: "O-4", emoji: "🎓", titre: "Après la 3ème", sousTitre: "Lycée général, technologique ou professionnel", notions: [], etapas: [] },
       { id: "O-3", emoji: "🔗", titre: "Liens utiles", sousTitre: "Sites officiels", notions: [],
         etapas: [
           { titre: "Sites officiels", sousTitre: "Pour se renseigner", ressources: [
