@@ -215,6 +215,9 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🏃", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S3/4e_S3G_entrenamiento_interactivo.html" }
           ]},
+          { titre: "🏁 Jeu en classe", sousTitre: "La carrera · tous ensemble, en direct", ressources: [
+            { type: "jeu", emoji: "🏁", titre: "¡Moviéndonos! — La carrera (le professeur crée la course, les élèves la rejoignent avec le code)", lien: "docs/4-Quatrieme/4-S3/La_carrera_Moviendonos_4e_S3.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Le tableau de Laura Vidra", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-vocabulaire.html" },
