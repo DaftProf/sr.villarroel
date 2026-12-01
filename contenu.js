@@ -93,7 +93,8 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa5_eleve.html" }
           ]},
           { titre: "Etapa 6", sousTitre: "EE · La habitación de Penélope", ressources: [
-            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa6_eleve.html" }
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa6_eleve.html" },
+            { type: "jeu", emoji: "🔑", titre: "Escape game — La habitación de Penélope (en classe avec le code du prof, ou à la maison seul / entre amis)", lien: "docs/5-Cinquieme/5-S2/Escape_game_Penelope_5e.html" }
           ]},
           { titre: "Etapa 7", sousTitre: "EO · La familia Rodríguez", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S2/5_S2_Etapa7_eleve.html" }
