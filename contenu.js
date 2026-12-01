@@ -489,6 +489,12 @@ var NIVEAUX = [
     id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
+      { id: "P-O", emoji: "🧰", titre: "Outils de classe", sousTitre: "Groupes, minuteur", notions: [], etapas: [
+          { titre: "Outils", sousTitre: "À projeter en classe", ressources: [
+            { type: "jeu", emoji: "👥", titre: "Grupos de clase (binômes et groupes avec rôles)", lien: "outils/Grupos_de_clase.html" },
+            { type: "jeu", emoji: "⏱️", titre: "Minuteur (compte à rebours plein écran)", lien: "outils/minuteur.html" }
+          ]}
+        ]},
       { id: "P-C", emoji: "📝", titre: "Contrôles en ligne", sousTitre: "", notions: [], etapas: [
           { titre: "Contrôle d'espagnol", sousTitre: "Page des élèves (code de séance) et espace professeur", ressources: [
             { type: "lien", emoji: "📝", titre: "Ouvrir le contrôle (page des élèves)", lien: "controle/" },
