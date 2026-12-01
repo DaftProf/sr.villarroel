@@ -576,7 +576,8 @@ var NIVEAUX = [
       { id: "P-B", emoji: "💼", titre: "Bachelor", sousTitre: "", notions: [], etapas: [
           { titre: "Module 1", sousTitre: "La negociación en español", ressources: [
             { type: "jeu", emoji: "📽️", titre: "Ma fiche interactive — vue professeur (pour projeter et expliquer)", lien: "docs/Bachelor/B-S1/Negociacion_ficha_estudiantes.html?prof=1" },
-            { type: "jeu", emoji: "🖥️", titre: "Tableau de bord — voir les fiches des étudiants en direct", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" }
+            { type: "jeu", emoji: "🖥️", titre: "Tableau de bord — voir les fiches des étudiants en direct", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" },
+            { type: "jeu", emoji: "💬", titre: "Messagerie Bachelor — mes conversations avec les étudiants", lien: "index.html?msgprof=1" }
           ]}
         ] }
     ]
