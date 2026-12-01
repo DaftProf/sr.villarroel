@@ -1555,7 +1555,30 @@ $('#t-view').onclick = () => { if (!world) return; if (world.mode === 'follow') 
    PROFESSEUR
    ============================================================ */
 const P = { code: '', key: '', cfg: null, pos: [], claimed: [], spy: -1, spyLive: null, polling: false, bots: [] };
-$('#go-pr').onclick = () => {
+/* ---------- accès professeur : même code que l'Espace prof du site ---------- */
+const PROF_HASH = '6dbe00cf06c8affce8c398eae3a5ad7bce9d2d7d320b642c73172532f58f624e';
+function profOk() { try { return (JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []).indexOf('PROF') >= 0; } catch (e) { return false; } }
+async function hashCode(c) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('profe|' + String(c || '').trim().toLowerCase())); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+function askProf() {
+  return new Promise(res => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
+    d.innerHTML = '<form style="background:#fff;border-radius:18px;padding:24px;max-width:360px;width:90%;text-align:center;font-family:inherit"><div style="font-size:46px">🔒</div><h2 style="margin:6px 0">Espace professeur</h2><p style="margin:0 0 12px">Tape ton code professeur pour créer une course.</p><input type="password" autocomplete="off" style="font-size:20px;padding:9px;border:2px solid #ccc;border-radius:10px;width:100%;box-sizing:border-box;text-align:center"><div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button type="button" class="b-grey">Annuler</button><button type="submit" class="b-red">Entrer</button></div><p class="err" style="color:#c0392b;font-weight:700;min-height:1.2em;margin:8px 0 0"></p></form>';
+    document.body.appendChild(d);
+    const f = d.querySelector('form'), i = d.querySelector('input'), e = d.querySelector('.err');
+    i.focus();
+    d.querySelector('button[type=button]').onclick = () => { d.remove(); res(false); };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      if (await hashCode(i.value) === PROF_HASH) {
+        try { const a = JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []; if (a.indexOf('PROF') < 0) a.push('PROF'); localStorage.setItem('profe-espagnol-acces', JSON.stringify(a)); } catch (x) { }
+        d.remove(); res(true);
+      } else { e.textContent = 'Code incorrect'; i.value = ''; i.focus(); }
+    };
+  });
+}
+$('#go-pr').onclick = async () => {
+  if (!profOk() && !(await askProf())) return;
   show('#psetup');
   $('#p-n').innerHTML = Array.from({ length: 31 }, (_, i) => `<option ${i === 29 ? 'selected' : ''}>${i + 1}</option>`).join('');
   const rec = JSON.parse(localStorage.getItem('car_prof') || '[]').filter(r => Date.now() - r.at < 3 * 86400000);
