@@ -105,7 +105,8 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
       return '<div class="ressource inactive"><span class="emoji">' + emoji + '</span><div><div class="titre">' + esc(r.titre) +
         '</div><div class="type">' + t.nom + " · bientôt disponible ⏳</div></div></div>";
     }
-    return '<a class="ressource" style="--c:' + couleur + '" href="' + esc(encodeURI(r.lien).replace(/%25/g, "%")) + '" target="_blank" rel="noopener">' +
+    var href = /^docs\/[^?#]*(\/Prof\/|_prof)[^?#]*\.html$/i.test(r.lien) ? "outils/fiche.html?f=" + encodeURIComponent(r.lien) : encodeURI(r.lien).replace(/%25/g, "%");
+    return '<a class="ressource" style="--c:' + couleur + '" href="' + esc(href) + '" target="_blank" rel="noopener">' +
       '<span class="emoji">' + emoji + '</span><div><div class="titre">' + esc(r.titre) + '</div><div class="type">' + t.nom + "</div></div>" +
       '<span class="fleche">↗</span></a>';
   }
