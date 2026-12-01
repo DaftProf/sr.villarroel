@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche du professeur</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0}
+  #tm{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;user-select:none;-webkit-user-select:none}
+  #tm.left{right:auto;left:14px;align-items:flex-start}
+  #fab{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;background:#0f172a;color:#fff;font:800 22px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;font-variant-numeric:tabular-nums}
+  #fab.run{background:#16a34a}#fab.warn{background:#d97706}#fab.danger{background:#dc2626}
+  #fab.done{animation:fl 1s steps(2,end) infinite}
+  @keyframes fl{0%{background:#dc2626}50%{background:#0f172a}}
+  #pn{display:none;background:#0f172a;color:#f8fafc;border-radius:18px;padding:14px;width:300px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  #pn.open{display:block}
+  #pn .big{font:800 54px "Segoe UI",system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  #pn .big.warn{color:#f59e0b}#pn .big.danger{color:#ef4444}
+  #pn .bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+  #pn .bar i{display:block;height:100%;width:100%;background:#22c55e;transition:width .25s linear}
+  #pn .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+  #pn button{border:0;border-radius:10px;padding:8px 11px;background:#334155;color:#fff;font:700 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+  #pn button.go{background:#22c55e;color:#052e16;font-size:18px;padding:10px 18px}
+  #pn .adj{display:flex;align-items:center;justify-content:center;gap:8px}
+  #pn .adj span{font:800 20px "Segoe UI";min-width:70px;text-align:center}
+  #pn label{font-size:13px;color:#94a3b8;display:flex;gap:6px;align-items:center;justify-content:center}
+  #ov{display:none;position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.82);color:#fff;align-items:center;justify-content:center;flex-direction:column;cursor:pointer}
+  #ov.on{display:flex}
+  #ov b{font:800 min(28vw,52vh) "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+  #ov small{font-size:20px;opacity:.7;margin-top:10px}
+  #ov.warn b{color:#f59e0b}#ov.danger b{color:#ef4444}
+</style>
+</head>
+<body>
+<iframe id="f" title="Fiche"></iframe>
+<div id="ov"><b id="ovT">05:00</b><small>Touchez l'écran pour revenir à la fiche</small></div>
+<div id="tm">
+  <div id="pn">
+    <div class="big" id="pT">05:00</div>
+    <div class="bar"><i id="pB"></i></div>
+    <div class="row" id="pre"></div>
+    <div class="adj"><button data-d="-60">−1 min</button><span id="pS">5 min</span><button data-d="60">+1 min</button></div>
+    <div class="adj" style="margin-top:6px"><button data-d="-10">−10 s</button><button data-d="10">+10 s</button></div>
+    <div class="row" style="margin-top:10px"><button class="go" id="bGo">▶ Démarrer</button><button id="bRe">↺</button><button id="bBig" title="Afficher en grand sur toute la classe">⛶ En grand</button></div>
+    <label><input type="checkbox" id="snd" checked> Sonnerie à la fin</label>
+    <div class="row"><button id="bSide" title="Changer de côté">⇆ Côté</button><button id="bOpen">↗ Fiche seule</button><button id="bClose">✕ Réduire</button></div>
+  </div>
+  <button id="fab" title="Minuteur">⏱️ <span id="fT">Minuteur</span></button>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var q=new URLSearchParams(location.search), f=q.get('f')||'';
+  if(!/^docs\/[^?#]*\.html$/i.test(f)||/\.\./.test(f)){document.body.innerHTML='<p style="padding:30px;font-size:20px">Fiche introuvable.</p>';return;}
+  var src='../'+f.split('/').map(encodeURIComponent).join('/');
+  $('f').src=src;
+  $('f').addEventListener('load',function(){try{var t=$('f').contentDocument.title;if(t)document.title='⏱ '+t;}catch(e){}});
+  var LS='fiche-minuteur';
+  var st={total:300000,rem:300000,end:0,run:false,done:false};
+  try{var sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv){st.total=sv.total||300000;st.rem=st.total;if(sv.left)$('tm').classList.add('left');}}catch(e){}
+  function save(){try{localStorage.setItem(LS,JSON.stringify({total:st.total,left:$('tm').classList.contains('left')}));}catch(e){}}
+  function fmt(ms){var t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+  var timer=null,ac=null,alarmT=null;
+  function cls(){return st.rem<=10000&&st.total>0&&(st.run||st.done)?'danger':(st.total&&st.rem/st.total<=.25&&(st.run||st.done)?'warn':'');}
+  function render(){var t=fmt(st.rem),c=cls();
+    $('pT').textContent=t;$('pT').className='big '+c;$('ovT').textContent=t;$('ov').className=($('ov').classList.contains('on')?'on ':'')+c;
+    $('pB').style.width=(st.total?st.rem/st.total*100:0)+'%';$('pB').style.background=c==='danger'?'#ef4444':c==='warn'?'#f59e0b':'#22c55e';
+    $('fT').textContent=(st.run||st.done||st.rem!==st.total)?t:'Minuteur';
+    $('fab').className=st.done?'done':st.run?(c||'run'):'';
+    var m=Math.floor(st.total/60000),s=Math.round(st.total/1000)%60;$('pS').textContent=m+' min'+(s?' '+s+' s':'');
+    $('bGo').textContent=st.run?'⏸ Pause':st.done?'▶ Relancer':(st.rem!==st.total?'▶ Reprendre':'▶ Démarrer');}
+  function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
+  function beep(fq,d,v,w){if(!ac)return;try{var t=ac.currentTime+(w||0),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+  function alarm(){var n=0;function ring(){[0,.18,.36].forEach(function(d,i){beep(i===2?1320:990,.16,.5,d);});if(++n>=6)clearInterval(alarmT);}ring();alarmT=setInterval(ring,1000);}
+  function tick(){st.rem=Math.max(0,st.end-Date.now());if(st.rem<=0){clearInterval(timer);st.run=false;st.done=true;st.rem=0;if($('snd').checked)alarm();}render();}
+  function start(){if(st.total<=0)return;audio();if(st.done){st.done=false;st.rem=st.total;}st.end=Date.now()+st.rem;st.run=true;clearInterval(timer);timer=setInterval(tick,200);tick();}
+  function pause(){st.run=false;clearInterval(timer);st.rem=Math.max(0,st.end-Date.now());render();}
+  function reset(){st.run=false;st.done=false;clearInterval(timer);clearInterval(alarmT);st.rem=st.total;render();}
+  function setTotal(ms){if(st.run)return;st.total=Math.max(0,Math.min(180*60000,ms));st.rem=st.total;st.done=false;clearInterval(alarmT);save();render();}
+  [1,2,3,5,10,15,20].forEach(function(m){var b=document.createElement('button');b.textContent=m+' min';b.onclick=function(){setTotal(m*60000);};$('pre').appendChild(b);});
+  [].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=function(){setTotal(st.total+(+b.dataset.d)*1000);};});
+  $('bGo').onclick=function(){st.run?pause():start();};
+  $('bRe').onclick=reset;
+  $('fab').onclick=function(){if(st.done){reset();}$('pn').classList.toggle('open');};
+  $('bClose').onclick=function(){$('pn').classList.remove('open');};
+  $('bSide').onclick=function(){$('tm').classList.toggle('left');save();};
+  $('bOpen').onclick=function(){window.open(src,'_blank');};
+  $('bBig').onclick=function(){$('ov').classList.add('on');$('pn').classList.remove('open');render();};
+  $('ov').onclick=function(){$('ov').classList.remove('on');};
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.run)tick();});
+  render();
+})();
+</script>
+</body>
+</html>

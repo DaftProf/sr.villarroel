@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compte à rebours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --text:#f8fafc; --muted:#94a3b8;
+    --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; --btn:#334155;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 3vw;min-height:100vh;transition:background .4s}
+  body.done{animation:flash 1s steps(2,end) infinite}
+  @keyframes flash{0%{background:var(--danger)}50%{background:var(--bg)}}
+
+  .setup{display:flex;flex-direction:column;align-items:center;gap:2vh;width:100%}
+  .presets{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .presets button{min-width:84px}
+  .pickers{display:flex;align-items:center;gap:18px}
+  .picker{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .picker label{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+  .picker .row{display:flex;align-items:center;gap:8px}
+  .picker input{width:110px;font:700 44px "JetBrains Mono",monospace;text-align:center;background:var(--panel);color:var(--text);border:2px solid var(--btn);border-radius:14px;padding:6px 4px}
+  .picker input:focus{outline:none;border-color:var(--accent)}
+  .sep{font:700 44px "JetBrains Mono",monospace;margin-top:24px}
+
+  .clock{font:700 min(30vw,46vh) "JetBrains Mono",monospace;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .3s}
+  .clock.warn{color:var(--warn)} .clock.danger{color:var(--danger)}
+  .bar{width:min(90vw,1100px);height:18px;background:var(--panel);border-radius:999px;overflow:hidden}
+  .bar>div{height:100%;width:100%;background:var(--accent);transition:width .25s linear,background .3s}
+  .endinfo{font-size:clamp(20px,3.6vw,42px);font-weight:600;color:var(--muted)}
+  .endinfo b{color:var(--text)}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  button{font:600 18px Inter,sans-serif;color:var(--text);background:var(--btn);border:none;border-radius:12px;padding:12px 20px;cursor:pointer}
+  button:hover{filter:brightness(1.15)}
+  button.primary{background:var(--accent);color:#052e16;font-size:22px;padding:14px 34px}
+  button.small{padding:8px 14px;font-size:20px}
+  .opts{display:flex;gap:18px;color:var(--muted);font-size:15px;flex-wrap:wrap;justify-content:center}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .hint{color:var(--muted);font-size:13px;text-align:center}
+  .hidden{display:none!important}
+  body.fs .controls,body.fs .opts,body.fs .hint{opacity:.15;transition:opacity .3s}
+  body.fs .controls:hover,body.fs .opts:hover{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="setup" id="setup">
+  <div class="presets" id="presets"></div>
+  <div class="pickers">
+    <div class="picker">
+      <label for="min">Minutes</label>
+      <div class="row">
+        <button class="small" data-step="min" data-d="-1">−</button>
+        <input id="min" type="number" min="0" max="180" value="5" inputmode="numeric">
+        <button class="small" data-step="min" data-d="1">+</button>
+      </div>
+    </div>
+    <div class="sep">:</div>
+    <div class="picker">
+      <label for="sec">Secondes</label>
+      <div class="row">
+        <button class="small" data-step="sec" data-d="-5">−</button>
+        <input id="sec" type="number" min="0" max="59" value="0" inputmode="numeric">
+        <button class="small" data-step="sec" data-d="5">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="clock" id="clock">05:00</div>
+<div class="bar"><div id="fill"></div></div>
+<div class="endinfo" id="endinfo">&nbsp;</div>
+
+<div class="controls">
+  <button class="primary" id="startBtn">▶ Démarrer</button>
+  <button id="resetBtn">↺ Réinitialiser</button>
+  <button id="fsBtn">⛶ Plein écran</button>
+</div>
+
+<div class="opts">
+  <label><input type="checkbox" id="soundOn" checked> Sonnerie à la fin</label>
+  <label><input type="checkbox" id="tickOn"> Bips les 5 dernières secondes</label>
+</div>
+<div class="hint">Espace : démarrer / pause · R : réinitialiser · F : plein écran</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const minI = $('min'), secI = $('sec'), clock = $('clock'), fill = $('fill'),
+        endinfo = $('endinfo'), startBtn = $('startBtn'), setup = $('setup');
+
+  // état : basé sur l'heure réelle, donc le temps reste juste même si l'affichage est figé ou l'onglet en arrière-plan
+  let total = 300000, remaining = 300000, endAt = null, running = false, done = false, timer = null;
+  let audioCtx = null, wakeLock = null, lastBeep = null;
+
+  const presets = [1,2,3,5,10,15,20,30];
+  presets.forEach(m => {
+    const b = document.createElement('button');
+    b.textContent = m + ' min';
+    b.onclick = () => { minI.value = m; secI.value = 0; applyInputs(); };
+    $('presets').appendChild(b);
+  });
+
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+    const el = b.dataset.step === 'min' ? minI : secI;
+    let v = (parseInt(el.value) || 0) + parseInt(b.dataset.d);
+    if (b.dataset.step === 'sec') {
+      if (v >= 60) { v -= 60; minI.value = (parseInt(minI.value)||0) + 1; }
+      if (v < 0) { if ((parseInt(minI.value)||0) > 0) { v += 60; minI.value = parseInt(minI.value) - 1; } else v = 0; }
+    }
+    el.value = Math.max(0, Math.min(el === minI ? 180 : 59, v));
+    applyInputs();
+  });
+  [minI, secI].forEach(i => i.addEventListener('input', applyInputs));
+
+  function applyInputs() {
+    if (running) return;
+    const m = Math.max(0, Math.min(180, parseInt(minI.value) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(secI.value) || 0));
+    total = remaining = (m * 60 + s) * 1000;
+    done = false; document.body.classList.remove('done');
+    render();
+  }
+
+  const fmt = ms => {
+    const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const p = n => String(n).padStart(2, '0');
+    return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+  };
+  const hhmm = d => d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  function render() {
+    const txt = fmt(remaining);
+    clock.textContent = txt;
+    const ratio = total ? remaining / total : 0;
+    fill.style.width = (ratio * 100) + '%';
+    const cls = remaining <= 10000 && total > 0 ? 'danger' : (ratio <= .25 ? 'warn' : '');
+    clock.className = 'clock ' + cls;
+    fill.style.background = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--accent)';
+    document.title = (running ? '⏳ ' : done ? '⏰ ' : '') + txt + ' – Compte à rebours';
+  }
+
+  function tick() {
+    remaining = Math.max(0, endAt - Date.now());
+    render();
+    const secLeft = Math.ceil(remaining / 1000);
+    if ($('tickOn').checked && secLeft <= 5 && secLeft > 0 && secLeft !== lastBeep) { lastBeep = secLeft; beep(880, .12, .25); }
+    if (remaining <= 0) finish();
+  }
+
+  function start() {
+    if (total <= 0) return;
+    if (done) { applyInputs(); }
+    unlockAudio();
+    endAt = Date.now() + remaining;
+    running = true; lastBeep = null;
+    setup.classList.add('hidden');
+    endinfo.innerHTML = `Fin à <b>${hhmm(new Date(endAt))}</b>`;
+    startBtn.textContent = '⏸ Pause';
+    clearInterval(timer); timer = setInterval(tick, 200);
+    requestWake();
+    tick();
+  }
+
+  function pause() {
+    running = false; clearInterval(timer);
+    remaining = Math.max(0, endAt - Date.now());
+    endinfo.innerHTML = 'En pause';
+    startBtn.textContent = '▶ Reprendre';
+    render();
+  }
+
+  function reset() {
+    running = false; clearInterval(timer); stopAlarm();
+    done = false; document.body.classList.remove('done');
+    setup.classList.remove('hidden');
+    endinfo.innerHTML = '&nbsp;';
+    startBtn.textContent = '▶ Démarrer';
+    applyInputs(); releaseWake();
+  }
+
+  function finish() {
+    clearInterval(timer); running = false; done = true; remaining = 0;
+    render();
+    document.body.classList.add('done');
+    endinfo.innerHTML = '<b>Temps écoulé !</b>';
+    startBtn.textContent = '▶ Relancer';
+    if ($('soundOn').checked) alarm();
+    releaseWake();
+  }
+
+  startBtn.onclick = () => running ? pause() : start();
+  $('resetBtn').onclick = reset;
+  $('fsBtn').onclick = toggleFs;
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.code !== 'Enter') return;
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); running ? pause() : start(); }
+    else if (e.key === 'r' || e.key === 'R') reset();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+
+  // Rattrapage immédiat quand l'écran / l'onglet redevient visible
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (running) { tick(); requestWake(); } }
+  });
+
+  // ---- Plein écran
+  function toggleFs() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen().catch(()=>{});
+    } catch(e) {}
+  }
+  document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
+
+  // ---- Empêcher la mise en veille de l'écran
+  async function requestWake() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e) {}
+  }
+  function releaseWake() { try { wakeLock && wakeLock.release(); } catch(e) {} wakeLock = null; }
+
+  // ---- Son (généré, aucun fichier nécessaire)
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch(e) {}
+  }
+  function beep(freq, dur, vol, when = 0) {
+    if (!audioCtx) return;
+    try {
+      const t = audioCtx.currentTime + when, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.05);
+    } catch(e) {}
+  }
+  let alarmTimer = null;
+  function alarm() {
+    unlockAudio();
+    let n = 0;
+    const ring = () => {
+      [0, .18, .36].forEach((d, i) => beep(i === 2 ? 1320 : 990, .16, .5, d));
+      if (++n >= 6) stopAlarm();
+    };
+    ring(); alarmTimer = setInterval(ring, 1000);
+  }
+  function stopAlarm() { clearInterval(alarmTimer); alarmTimer = null; }
+
+  applyInputs();
+})();
+</script>
+</body>
+</html>
