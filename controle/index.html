@@ -66810,10 +66810,23 @@ Réponds UNIQUEMENT avec ce JSON :
     const montrer = !E.exam || E.exam.montrerCorrection !== false || opts.test;
     app.innerHTML = (opts.test ? '<div class="banner info">Aperçu : cette copie n\'est pas enregistrée. <button class="btn" id="retour" style="margin-left:8px">Retour à l\'espace professeur</button></div>' : '') +
       (montrer ? htmlCorrection(copie, {}) : `<div class="card center"><h2>Copie rendue ✔</h2><p>Ton professeur te donnera ta correction.</p></div>`) +
-      `<div class="center noprint" style="margin-top:12px">${montrer && copie.resultat ? '<button class="btn primary big" id="dl">📥 Télécharger ma correction</button> ' : ''}<button class="btn big" id="fin">Terminer</button></div>`;
+      `<div class="center noprint" style="margin-top:12px">${montrer && copie.resultat ? '<button class="btn primary big" id="dl">📥 Télécharger ma correction</button> ' + (navigator.share ? '<button class="btn big" id="sh">📤 Envoyer / partager</button> ' : '') : ''}<button class="btn big" id="fin">Terminer</button></div>`;
     if ($('#dl')) $('#dl').onclick = () => { if (telecharger(nomFichier(copie), fichierCorrection([copie], 'Correction – ' + copie.prenom + ' ' + copie.nom))) toast('Correction téléchargée : regarde dans le dossier Téléchargements'); };
-    if (montrer && copie.resultat && !opts.test) app.insertAdjacentHTML('afterbegin', '<div class="center noprint" style="margin-bottom:12px"><button class="btn primary big" id="dl2">📥 Télécharger ma correction</button><div class="muted small" style="margin-top:6px">Le fichier va dans le dossier Téléchargements : garde-le pour apprendre ton texte.</div></div>');
+    if (montrer && copie.resultat && !opts.test) app.insertAdjacentHTML('afterbegin', '<div class="center noprint" style="margin-bottom:12px"><button class="btn primary big" id="dl2">📥 Télécharger ma correction</button>' + (navigator.share ? ' <button class="btn big" id="sh2">📤 Envoyer / partager</button>' : '') + '<div class="muted small" style="margin-top:6px">Le fichier va dans le dossier Téléchargements : garde-le pour apprendre ton texte.</div></div>');
     if ($('#dl2')) $('#dl2').onclick = () => $('#dl').click();
+    const partager = async () => {
+      const titre = 'Correction – ' + copie.prenom + ' ' + copie.nom;
+      const r = copie.resultat || {}, sc = r.scores || {};
+      const texte = titre + '\n' + (copie.titre || '') + '\nNote : ' + fmt(copie.noteFinale != null ? copie.noteFinale : sc.note) + ' / ' + (sc.sur || 20) + '\n\nMon texte corrigé :\n' + (texteCorrige(r) || r.texte || '') +
+        ((r.erreurs || []).length ? '\n\nMes fautes :\n' + r.erreurs.map(e => '• ' + (e.wrong || '') + ' → ' + (e.fix || '') + (e.msg ? ' (' + e.msg + ')' : '')).join('\n') : '');
+      try {
+        const f = new File([fichierCorrection([copie], titre)], nomFichier(copie), { type: 'text/html' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: titre, text: titre }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ title: titre, text: texte }); } catch (e) { if (!(e && e.name === 'AbortError')) toast('Partage impossible ici : utilise « Télécharger ma correction ».'); }
+    };
+    if ($('#sh')) $('#sh').onclick = partager;
+    if ($('#sh2')) $('#sh2').onclick = partager;
     $('#fin').onclick = () => opts.test ? vueProf() : vueAccueil();
     if ($('#retour')) $('#retour').onclick = () => vueProf();
     window.scrollTo(0, 0);
