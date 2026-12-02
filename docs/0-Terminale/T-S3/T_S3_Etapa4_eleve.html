@@ -560,7 +560,9 @@ if(D.quiz){
     if(q.opts) d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const ok=b.dataset.o===q.a; b.classList.add(ok?'ok':'ko'); fb.className='fb '+(ok?'ok':'ko'); fb.textContent=ok?'✅ '+(q.ex||'¡Muy bien!'):'❌ Essaie encore.'; if(ok) say(b.dataset.o,'es'); });
     else { const inp=d.querySelector('input'), run=bindGap(inp,[].concat(q.a),fb); inp.addEventListener('input',()=>{ if(checkGap(inp.value,[].concat(q.a))==='ok') run(); else { inp.classList.remove('ok','ko','acc'); fb.textContent=''; } }); } });
 }
+try{window.__SVK={D:D,store:store,say:(typeof say==='function'?say:null),known:(typeof known==='function'?known:null),DSET:(typeof DSET!=='undefined'?DSET:null),getA:function(){return analyse},setA:function(f){analyse=f},getL:function(){return liveCorr},setL:function(f){liveCorr=f}};}catch(e){}
 }
 </script>
+<script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
 </body>
 </html>
