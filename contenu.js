@@ -431,6 +431,10 @@ var NIVEAUX = [
       { id: "B-S1", emoji: "🤝", titre: "Module 1", sousTitre: "Négociation commerciale", notions: [],
         etapas: [ { titre: "La negociación en español", sousTitre: "Etapas 1 à 7 · de la préparation au projet final", ressources: [
           { type: "jeu", emoji: "🖥️", titre: "Fiche interactive — textes, vocabulaire, cartes et brouillons (code donné en cours)", lien: "docs/Bachelor/B-S1/Negociacion_ficha_estudiantes.html" }
+        ] },
+        { titre: "🎄 Jeu de Noël", sousTitre: "La gran negociación de Navidad · 77 cases sur les 7 étapes", ressources: [
+          { type: "jeu", emoji: "🎄", titre: "La gran negociación de Navidad — jeu solo ou entre amis (chez toi)", lien: "docs/Bachelor/B-S1/B_Negociacion_Navidad_solo.html" },
+          { type: "jeu", emoji: "🎁", titre: "La gran negociación de Navidad — jeu en classe (code donné par le professeur)", lien: "docs/Bachelor/B-S1/B_Negociacion_Navidad_CLASE.html" }
         ] } ] },
       { id: "B-S2", emoji: "2️⃣", titre: "Module 2", sousTitre: "Titre à compléter", notions: [],
         etapas: [
@@ -598,7 +602,8 @@ var NIVEAUX = [
           { titre: "Module 1", sousTitre: "La negociación en español", ressources: [
             { type: "jeu", emoji: "📽️", titre: "Ma fiche interactive — vue professeur (pour projeter et expliquer)", lien: "docs/Bachelor/B-S1/Negociacion_ficha_estudiantes.html?prof=1" },
             { type: "jeu", emoji: "🖥️", titre: "Tableau de bord — voir les fiches des étudiants en direct", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" },
-            { type: "jeu", emoji: "💬", titre: "Messagerie Bachelor — mes conversations avec les étudiants", lien: "index.html?msgprof=1" }
+            { type: "jeu", emoji: "💬", titre: "Messagerie Bachelor — mes conversations avec les étudiants", lien: "index.html?msgprof=1" },
+            { type: "jeu", emoji: "🎄", titre: "La gran negociación de Navidad — créer la partie en classe (code)", lien: "docs/Bachelor/B-S1/B_Negociacion_Navidad_CLASE.html" }
           ]}
         ] }
     ]
