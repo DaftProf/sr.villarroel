@@ -348,27 +348,29 @@ var NIVEAUX = [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S2_Gramatica_Innovaciones%20cientificas.pdf" }
           ]},
-          { titre: "Etapa 1", sousTitre: "Découverte du vocabulaire", ressources: [
-            { type: "fiche", titre: "Fiche de l'étapa 1", lien: "" },
-            { type: "vocabulaire", titre: "Tableau de vocabulaire", lien: "" },
-            { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "" }
+          { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa1_eleve.html" }
           ]},
-          { titre: "Etapa 2", sousTitre: "Compréhension orale", ressources: [
-            { type: "co", titre: "Vidéo à regarder à la maison", lien: "" },
-            { type: "fiche", titre: "Fiche de compréhension", lien: "" }
+          { titre: "Etapa 2", sousTitre: "CO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa2_eleve.html" }
           ]},
-          { titre: "Etapa 3", sousTitre: "Grammaire", ressources: [
-            { type: "grammaire", titre: "Fiche de grammaire", lien: "" },
-            { type: "flashcards", titre: "Flashcards sonores — conjugaison", lien: "" },
-            { type: "jeu", titre: "Jeu en ligne", lien: "" },
-            { type: "kahoot", titre: "Kahoot de révision", lien: "" }
+          { titre: "Etapa 3", sousTitre: "CE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa3_eleve.html" }
           ]},
-          { titre: "Etapa 4", sousTitre: "Conversación", ressources: [
-            { type: "fiche", titre: "Fiche de la conversación", lien: "" }
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa4_eleve.html" }
           ]},
-          { titre: "Proyecto final", emoji: "🏆", sousTitre: "Évaluation de fin de séquence", ressources: [
-            { type: "projet", titre: "Consigne du projet", lien: "" },
-            { type: "evaluation", titre: "Grille d'évaluation", lien: "" }
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE individual", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "CE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "CO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa8_eleve.html" }
           ]}
         ]},
       { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: [],
@@ -495,6 +497,12 @@ var NIVEAUX = [
             { type: "jeu", emoji: "⏱️", titre: "Minuteur (compte à rebours plein écran)", lien: "outils/minuteur.html" }
           ]}
         ]},
+      { id: "P-L", emoji: "🎓", titre: "Séance en direct", sousTitre: "Les écrans de tous les élèves", notions: [], etapas: [
+          { titre: "Séance en direct", sousTitre: "Voir les écrans de tous les élèves pendant le cours (code de séance)", ressources: [
+            { type: "jeu", emoji: "🎓", titre: "Ouvrir une séance en direct (5e, 4e, 1re, Terminale)", lien: "docs/Prof/seance.html" },
+            { type: "jeu", emoji: "💼", titre: "Séance Bachelor : tableau de bord + mosaïque des écrans", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" }
+          ]}
+        ] },
       { id: "P-C", emoji: "📝", titre: "Contrôles en ligne", sousTitre: "", notions: [], etapas: [
           { titre: "Contrôle d'espagnol", sousTitre: "Page des élèves (code de séance) et espace professeur", ressources: [
             { type: "lien", emoji: "📝", titre: "Ouvrir le contrôle (page des élèves)", lien: "controle/" },
@@ -562,6 +570,16 @@ var NIVEAUX = [
           ]}
         ] },
       { id: "P-T", emoji: "🏅", titre: "Terminale", sousTitre: "", notions: [], etapas: [
+          { titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ChatGPT y la escuela", lien: "docs/Prof/T_S2_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Los europeos y la IA", lien: "docs/Prof/T_S2_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE · La ley europea de IA", lien: "docs/Prof/T_S2_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/T_S2_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE", lien: "docs/Prof/T_S2_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Formar al profesorado", lien: "docs/Prof/T_S2_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · El Parlamento Europeo y la IA", lien: "docs/Prof/T_S2_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · Nuestro pódcast", lien: "docs/Prof/T_S2_Etapa8_prof.html" }
+          ]},
           { titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — EE · Las Meninas y Equipo Crónica", lien: "docs/Prof/T_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · El muralismo mexicano", lien: "docs/Prof/T_S3_Etapa2_prof.html" },
