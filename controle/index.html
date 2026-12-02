@@ -66426,6 +66426,9 @@ Réponds UNIQUEMENT avec ce JSON :
   }
   function pleinEcran() { try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { } }
 
+  const texteRegleObl = strict => strict
+    ? "un verbe compte s'il est bien conjugué, bien écrit ET employé avec son sens dans une phrase qui le prouve (« yo vivo hambre » ne compte pas) ; un mot compte s'il est bien écrit et employé avec son sens dans la phrase."
+    : "un verbe compte s'il est bien conjugué et bien écrit, même s'il est mal choisi (« hago el piano » compte) ; un mot compte s'il est bien écrit, accent oublié et erreur d'accord tolérés ; toujours dans une phrase qui a du sens.";
   const libSujet = n => /^[A-Z0-9]{1,2}$/i.test(n || '') ? 'Lista ' + n : (n || '');
   function srcImage(v) {
     v = String(v || '').trim(); if (!v) return '';
@@ -66948,7 +66951,7 @@ Réponds UNIQUEMENT avec ce JSON :
         <div class="small" style="margin-top:4px">Code de la séance : <b style="letter-spacing:1px">${esc(x.code)}</b> · <span class="pill ${!x.ouverte ? 'no' : x.consultation ? 'run' : 'ok'}">${!x.ouverte ? 'fermé' : x.consultation ? 'corrections visibles (consultation)' : 'contrôle ouvert'}</span></div></div>
         <div class="row"><select data-etat="${i}" style="width:auto;min-height:42px" title="État du contrôle"><option value="ferme" ${!x.ouverte ? 'selected' : ''}>Fermé</option><option value="ouvert" ${x.ouverte && !x.consultation ? 'selected' : ''}>Contrôle ouvert</option><option value="consultation" ${x.ouverte && x.consultation ? 'selected' : ''}>Consultation des corrections</option></select><button class="btn" data-a="res" data-i="${i}">Résultats</button><button class="btn" data-a="test" data-i="${i}">Aperçu élève</button><button class="btn" data-a="edit" data-i="${i}">Modifier</button><button class="btn" data-a="dup" data-i="${i}">Dupliquer</button><button class="btn danger" data-a="del" data-i="${i}">Supprimer</button></div>
       </div></div>`).join('')}`;
-    $('#new').onclick = () => editeur({ id: 'ev-' + uid(), titre: '', entete: '', classe: '', date: today(), code: '', duree: 50, ouverte: false, consigne: '', eleves: '', sujets: [{ nom: 'A', vocab: [], grammaire: [] }], bareme: { format: 'complet', longueur: 0, maxVocab: 5, maxGram: 5 }, connecteurs: Correcteur.CONNECT_DEF.join(', '), motsAcceptes: '', exigerSurlignage: false, sortiesMax: 0, pleinEcran: true, montrerCorrection: true });
+    $('#new').onclick = () => editeur({ id: 'ev-' + uid(), titre: '', entete: '', classe: '', date: today(), code: '', duree: 50, ouverte: false, consigne: '', eleves: '', sujets: [{ nom: 'A', vocab: [], grammaire: [] }], bareme: { format: 'complet', longueur: 0, maxVocab: 5, maxGram: 5, sensStrict: true, poidsLourd: 2 }, connecteurs: Correcteur.CONNECT_DEF.join(', '), motsAcceptes: '', exigerSurlignage: false, sortiesMax: 0, pleinEcran: true, montrerCorrection: true });
     $('#exemple').onclick = () => { const x = exempleEvaluation(); x.ouverte = false; editeur(x); };
     $('#newco').onclick = () => editeur({ id: 'ev-' + uid(), type: 'co', titre: '', entete: '', classe: '', date: today(), code: '', duree: 20, ouverte: false, consigne: 'Écoute le document et réponds aux questions.', eleves: '', niveau: '4ème (niveau A1-A2)', audio: '', ecoutes: 3, pauseOk: true, langueReponses: 'français', transcription: '', sur20: true,
       questions: [{ id: 'q' + uid(), type: 'ouverte', texte: '', pts: 2, attendu: '' }], sujets: [], bareme: exempleEvaluation().bareme, sortiesMax: 0, pleinEcran: true, montrerCorrection: true });
@@ -67030,7 +67033,7 @@ Réponds UNIQUEMENT avec ce JSON :
     <div class="card"><h2>Barème</h2>
       <label class="f">Format de la note</label>
       <select id="format"><option value="projet" ${B.format === 'projet' ? 'selected' : ''}>Projet : écrit sur 15 (vocabulaire 5 + grammaire 5 + langue 5), l'oral est noté à part sur 5</option><option value="complet" ${B.format !== 'projet' ? 'selected' : ''}>Expression écrite complète sur 20 (vocabulaire 5 + grammaire 5 + orthographe 5 + syntaxe 5)</option></select>
-      <div class="hint" style="margin-top:8px">      <b>Vocabulaire et grammaire :</b> un verbe compte s'il est bien conjugué et bien écrit (même s'il est mal choisi) ; un autre mot compte s'il est bien écrit, accent oublié et erreur d'accord tolérés ; toujours dans une phrase qui a du sens. Une erreur qui fait perdre ses points à un mot obligatoire n'est pas recomptée dans la langue.<br>
+      <div class="hint" style="margin-top:8px">      <b>Vocabulaire et grammaire :</b> <span id="regleObl">${texteRegleObl(B.sensStrict)}</span> Une erreur qui fait perdre ses points à un mot obligatoire n'est pas recomptée dans la langue.<br>
       <b>Langue (orthographe, syntaxe) :</b> 5 × (1 − nombre de fautes ÷ nombre de mots écrits). Exemple : des fautes sur la moitié des mots → 2,5 / 5. La majuscule en début de phrase compte ; les noms propres en minuscule, les espaces et les formes d'Amérique latine ne comptent jamais.</div>
       <div class="grid2" style="margin-top:10px">
         <div><label class="f">Ponctuation</label><select id="ponct"><option value="non" ${!B.ponctuation ? 'selected' : ''}>Pas comptée (conseillé en 5ème)</option><option value="signes" ${B.ponctuation === 'signes' ? 'selected' : ''}>Seulement ¿ ? ¡ ! (points et virgules tolérés)</option><option value="tout" ${B.ponctuation === true ? 'selected' : ''}>Toute la ponctuation</option></select></div>
@@ -67118,6 +67121,7 @@ Réponds UNIQUEMENT avec ce JSON :
       try { await api('enregistrerEval', { cle: P.cle, evaluation: x }); toast('Contrôle enregistré'); ongletEvals(); } catch (e) { toast(e.message); }
     };
     $('#save').onclick = $('#save2').onclick = save;
+    if ($('#sensStrict')) $('#sensStrict').onchange = e => { $('#regleObl').textContent = texteRegleObl(e.target.checked); };
     $('#cancel').onclick = $('#cancel2').onclick = () => ongletEvals();
     window.scrollTo(0, 0);
   }
