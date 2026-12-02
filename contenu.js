@@ -382,6 +382,9 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🎨", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S3/T-S3G_entrenamiento_interactivo_alumno.html" }
           ]},
+          { titre: "🎄 Jeu", sousTitre: "El laberinto · seul, entre amis ou en classe", ressources: [
+            { type: "jeu", emoji: "🌀", titre: "El laberinto de Navidad — joue seul(e), crée une partie avec tes amis, ou rejoins la partie de la classe avec le code", lien: "docs/0-Terminale/T-S3/El_laberinto_Navidad_T_S3.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Las Meninas y Equipo Crónica", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_Etapa1_vocabulario.html" },
