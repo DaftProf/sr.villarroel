@@ -575,6 +575,7 @@ if(D.quiz){
     if(q.opts) d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const ok=b.dataset.o===q.a; b.classList.add(ok?'ok':'ko'); fb.className='fb '+(ok?'ok':'ko'); fb.textContent=ok?'✅ '+(q.ex||'¡Muy bien!'):'❌ Essaie encore.'; if(ok) say(b.dataset.o,'es'); });
     else { const inp=d.querySelector('input'), run=bindGap(inp,[].concat(q.a),fb); inp.addEventListener('input',()=>{ if(checkGap(inp.value,[].concat(q.a))==='ok') run(); else { inp.classList.remove('ok','ko','acc'); fb.textContent=''; } }); } });
 }
+try{window.__SVK={D:D,store:store,say:(typeof say==='function'?say:null),known:(typeof known==='function'?known:null),DSET:(typeof DSET!=='undefined'?DSET:null),getA:function(){return analyse},setA:function(f){analyse=f},getL:function(){return liveCorr},setL:function(f){liveCorr=f}};}catch(e){}
 }
 </script>
 <script>(function(){
@@ -616,5 +617,6 @@ const go=document.getElementById('ckGo'); if(go) go.onclick=()=>{ let ok=0, n=0;
   b.classList.remove('ok','ko','miss'); if(PROF){ b.classList.add(a?'ok':'ko'); b.textContent=(a?'☑ ':'✗ ')+b.dataset.w; return; }
   if(s&&a){ b.classList.add('ok'); ok++; } else if(s&&!a){ b.classList.add('ko'); } else if(!s&&a){ b.classList.add('miss'); } if(a) n++; });
   const fb=document.getElementById('ckFb'); if(fb&&!PROF){ const bad=g.querySelectorAll('.ko').length; fb.className='fb '+(ok===n&&!bad?'ok':'ko'); fb.textContent=ok===n&&!bad?'✅ ¡Perfecto! Tu as trouvé les 8 mots.':'Tu as trouvé '+ok+' / '+n+' mots.'+(bad?' En rouge : ces mots ne sont pas dans la chanson.':'')+(ok<n?' En pointillés : des mots que tu as oubliés.':''); } };
-})();</script></body>
+})();</script><script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
+</body>
 </html>
