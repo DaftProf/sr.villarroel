@@ -2320,8 +2320,10 @@ function askProf() {
     };
   });
 }
-$('#go-pr').onclick = async () => {
-  if (!profOk() && !QS.has('proftest') && !(await askProf())) return;
+// le bouton professeur n'apparaît que sur les appareils déjà connectés à l'Espace prof (ou avec ?prof dans l'adresse, et le code reste demandé)
+if (!profOk() && !QS.has('prof')) $('#go-pr').remove();
+if ($('#go-pr')) $('#go-pr').onclick = async () => {
+  if (!profOk() && !(await askProf())) return;
   STORE = FB;
   show('#psetup');
   $('#p-n').innerHTML = Array.from({ length: 31 }, (_, i) => `<option ${i === 29 ? 'selected' : ''}>${i + 1}</option>`).join('');
