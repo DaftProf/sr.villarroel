@@ -227,6 +227,22 @@ ol.steps li{margin-bottom:8px}
 .livecard.no{opacity:.6}
 .livetxt{margin-top:6px;font-size:13px;line-height:1.35;white-space:pre-wrap;color:#333;max-height:280px;overflow:auto;border-top:1px dashed var(--line);padding-top:6px}
 .pill.warn{background:#fff4e2;color:#a35c00}
+
+.livegrid.ecrans{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.ecran{position:relative;height:210px;overflow:hidden;border:1px solid #d6cfc2;border-radius:8px;margin-top:8px;background:#f5f2ec}
+.ecran .ecran-in{width:880px;transform:scale(.3);transform-origin:top left;pointer-events:none}
+.ecran.plein{height:auto;max-height:none;overflow:visible}.ecran.plein .ecran-in{width:auto;transform:none}
+.mtop{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #e4dfd5;padding:14px 22px;font-size:22px}
+.mtimer{font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}
+.mhead{background:#fff;margin:16px 22px 0;border-radius:12px;padding:14px 18px;font-size:22px}
+.mobl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mobl span{background:#f0ede6;border-radius:999px;padding:4px 12px;font-size:19px}
+.med{background:#fff;margin:16px 22px;border:1px solid #d6cfc2;border-radius:12px;padding:18px 20px;font-size:26px;line-height:1.6;white-space:pre-wrap;min-height:420px}
+.ecran.plein .med{font-size:17px;min-height:200px;margin:12px 0}
+.mq{background:#fff;margin:12px 22px;border-radius:10px;padding:12px 16px;font-size:22px}.mrep{border-top:1px dashed #ccc;margin-top:6px;padding-top:6px;white-space:pre-wrap}
+.voile{position:absolute;left:0;right:0;top:0;padding:6px;text-align:center;font-weight:800;font-size:13px}
+.voile.red{background:rgba(217,83,79,.92);color:#fff}.voile.warn{background:rgba(240,173,78,.92);color:#fff}.voile.ok{background:rgba(43,90,133,.85);color:#fff}.voile.no{inset:0;display:flex;align-items:center;justify-content:center;background:rgba(245,242,236,.85);color:#888}
+.ecran.plein .voile{position:static;border-radius:8px;margin-bottom:6px}
+.grandecran{border:2px solid #1f2328;border-radius:14px;padding:12px;margin-bottom:14px;background:#fcfbf8}
 </style>
 </head>
 <body>
@@ -66606,17 +66622,21 @@ Réponds UNIQUEMENT avec ce JSON :
   function demarrerSauvegarde(lire) {
     clearInterval(E.sauvTimer); E.sauverMaintenant = null;
     if (E.test || modeLocal()) return;
-    let dernier = '';
-    const envoyerB = keep => {
+    let dernier = '', dernierEnvoi = 0;
+    const envoyerB = (keep, siChange) => {
       if (E.rendu || !E.enCours) return;
       let b; try { b = lire(); } catch (e) { return; }
+      // envoi léger : toutes les 10 s seulement si le texte a changé, sinon un simple signal toutes les 30 s
+      const sig = JSON.stringify(b);
+      if (siChange && sig === dernier && Date.now() - dernierEnvoi < 28000) return;
+      dernierEnvoi = Date.now();
       // signal de vie pour le suivi en direct du professeur : page visible ou non, sorties, heure
       b = Object.assign({}, b, { vie: { t: Date.now(), dehors: !!document.hidden || !document.hasFocus(), sorties: E.sorties || 0 } });
-      dernier = JSON.stringify(b);
+      dernier = sig;
       const body = JSON.stringify({ action: 'brouillon', examId: E.exam.id, eleveId: E.eleve.id, brouillon: b });
       try { fetch(urlScript(), { method: 'POST', body, keepalive: !!keep && body.length < 60000 }).catch(() => { dernier = ''; }); } catch (e) { dernier = ''; }
     };
-    E.sauvTimer = setInterval(envoyerB, 20000 + Math.random() * 10000);
+    E.sauvTimer = setInterval(() => envoyerB(false, true), 9000 + Math.random() * 3000);
     setTimeout(envoyerB, 3000 + Math.random() * 4000);
     E.sauverMaintenant = envoyerB;
   }
@@ -67231,7 +67251,25 @@ Réponds UNIQUEMENT avec ce JSON :
     const x = P.exam, co = x.type === 'co';
     const ov = modal('<div id="liveBox"></div>');
     ov.classList.add('large');
-    let ouvert = {}, timer = null, derniere = Date.now();
+    let ouvert = {}, timer = null, derniere = Date.now(), modeVue = 'ecrans', grand = null;
+    const surligne = (t, hl) => {
+      t = t || ''; const ev = (hl || []).filter(h => h.end > h.start).sort((a, b) => a.start - b.start); let out = '', pos = 0;
+      ev.forEach(h => { if (h.start < pos) return; out += esc(t.slice(pos, h.start)) + '<span style="background:' + esc(h.color || '#fff176') + '">' + esc(t.slice(h.start, h.end)) + '</span>'; pos = h.end; });
+      return out + esc(t.slice(pos));
+    };
+    const ecran = (e, s, c, etat, cls, plein) => {
+      const suj = sujetDe(x, e), b = s && s.brouillon;
+      const texte = c ? (c.texte || '') : b ? (b.texte || '') : '';
+      const hl = c ? c.surlignages : b ? b.surlignages : [];
+      let reste = '';
+      if (s && s.debut && !c) { const fin = +s.debut + (+x.duree || 50) * 60000 * (e.tt ? 4 / 3 : 1); const r = Math.max(0, Math.round((fin - Date.now()) / 1000)); reste = String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); }
+      const voile = cls === 'red' ? '<div class="voile red">⚠️ Hors de la page</div>' : cls === 'warn' ? '<div class="voile warn">⏳ Plus de signal</div>' : cls === 'ok' ? '<div class="voile ok">✅ Copie rendue</div>' : cls === 'no' ? '<div class="voile no">Pas encore connecté</div>' : '';
+      const corps = co ? (x.questions || []).map((q, i) => '<div class="mq"><b>' + (i + 1) + '. ' + esc(q.texte) + '</b><div class="mrep">' + esc(((b && b.reponses) || {})[q.id] || '') + '</div></div>').join('')
+        : '<div class="med">' + (surligne(texte, hl) || '<span class="muted">…</span>') + '</div>';
+      return `<div class="ecran${plein ? ' plein' : ''}"><div class="ecran-in"><div class="mtop"><span>🇪🇸 Contrôle d'espagnol</span><span class="mtimer">${reste || ''}</span><span><b>${esc(e.prenom)} ${esc(e.nom)}</b> · ${esc(x.classe)}</span></div>
+        ${plein ? enteteSujet(x, suj, true) : '<div class="mhead">' + esc(x.titre) + (suj.nom ? ' · <b>' + esc(libSujet(suj.nom)) + '</b>' : '') + '<div class="mobl">' + [...(suj.vocab || []), ...(suj.grammaire || [])].map(v => '<span>' + esc(v.label) + '</span>').join('') + '</div></div>'}
+        ${corps}</div>${voile}</div>`;
+    };
     const depuis = t => { if (!t) return ''; const d = Math.max(0, Math.round((Date.now() - t) / 1000)); return d < 60 ? 'il y a ' + d + ' s' : 'il y a ' + Math.round(d / 60) + ' min'; };
     const nbMots = t => ((t || '').match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
     const rendu = () => {
@@ -67239,7 +67277,7 @@ Réponds UNIQUEMENT avec ce JSON :
       const el = parseEleves(x.eleves); const ids = new Set(el.map(e => e.id));
       P.suivi.filter(s => !ids.has(s.eleveId)).forEach(s => el.push({ id: s.eleveId, nom: s.eleveId, prenom: '' }));
       el.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
-      let nE = 0, nD = 0, nR = 0, nS = 0;
+      let nE = 0, nD = 0, nR = 0, nS = 0; let grandHtml = '';
       const cartes = el.map(e => {
         const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
         const b = s && s.brouillon, vie = b && b.vie, t = Math.max(vie ? vie.t : 0, s ? s.brouillonMaj || 0 : 0);
@@ -67256,21 +67294,25 @@ Réponds UNIQUEMENT avec ce JSON :
         const rep = co && b && b.reponses ? Object.values(b.reponses).filter(v => String(v || '').trim()).length : null;
         const info = co ? (rep != null ? rep + ' / ' + (x.questions || []).length + ' réponses' : '') : (texte ? nbMots(texte) + ' mots' : '');
         const apercu = co ? '' : texte ? (ouvert[e.id] ? esc(texte) : esc(texte.length > 220 ? '…' + texte.slice(-220) : texte)) : '<span class="muted">Rien d\'écrit pour l\'instant.</span>';
+        if (grand === e.id) grandHtml = '<div class="grandecran"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>' + esc(e.prenom) + ' ' + esc(e.nom) + ' — ' + etat + (sorties ? ' · ' + sorties + ' sortie(s)' : '') + '</b><button class="btn" id="grandCl">Fermer l\'écran</button></div>' + ecran(e, s, c, etat, cls, true) + '</div>';
         return `<div class="livecard ${cls}" data-id="${esc(e.id)}"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(e.nom)} ${esc(e.prenom)}</b>${sorties ? '<span class="pill red">' + sorties + ' sortie' + (sorties > 1 ? 's' : '') + '</span>' : ''}</div>
           <div class="etat">${etat}</div><div class="small muted">${[info, s && !c && t ? 'dernier signal ' + depuis(t) : '', c ? 'rendue à ' + fmtHeure(c.rendueLe) : ''].filter(Boolean).join(' · ')}</div>
-          ${co ? '' : '<div class="livetxt">' + apercu + '</div>'}</div>`;
+          ${modeVue === 'ecrans' ? ecran(e, s, c, etat, cls, false) : co ? '' : '<div class="livetxt">' + apercu + '</div>'}</div>`;
       }).join('');
       $('#liveBox', ov).innerHTML = `<div class="row" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px">
         <h2 style="margin:0">👀 Suivi en direct · ${esc(x.classe)}</h2>
         <div class="row small"><span class="pill run">✍️ ${nE} écrivent</span><span class="pill red">⚠️ ${nD} hors de la page</span><span class="pill warn">⏳ ${nS} sans signal</span><span class="pill ok">✅ ${nR} rendues</span><span class="muted">mis à jour ${depuis(derniere)}</span><button class="btn" id="liveCl">Fermer</button></div></div>
-        <div class="livegrid">${cartes}</div>
-        <p class="muted small" style="margin-top:10px">Mise à jour automatique toutes les 15 secondes. Chaque élève envoie un signal toutes les 20 à 30 secondes et dès qu'il quitte ou retrouve la page. « Hors de la page » : il a changé d'onglet, d'application ou de fenêtre. « Plus de signal » : page fermée, iPad mis en veille ou application quittée. Cliquez sur un élève pour voir tout son texte.</p>`;
+        <div class="row" style="margin-bottom:10px"><button class="btn ${modeVue === 'ecrans' ? 'primary' : ''}" id="vEcr">🖥️ Écrans des élèves</button><button class="btn ${modeVue === 'liste' ? 'primary' : ''}" id="vLst">📋 Texte seulement</button></div>
+        ${grandHtml}<div class="livegrid${modeVue === 'ecrans' ? ' ecrans' : ''}">${cartes}</div>
+        <p class="muted small" style="margin-top:10px">Mise à jour automatique toutes les 10 secondes. La page de chaque élève envoie son texte environ toutes les 10 secondes quand il écrit (un simple signal toutes les 30 secondes sinon), et aussitôt qu'il quitte ou retrouve la page : comptez 10 à 20 secondes de décalage. « Hors de la page » : il a changé d'onglet, d'application ou de fenêtre. « Plus de signal » : page fermée, iPad mis en veille ou application quittée. Cliquez sur un élève pour voir son écran en grand. L'écran est reconstitué à partir de ce que l'élève a écrit : on ne voit pas les autres applications de l'appareil, d'où l'alerte « Hors de la page ».</p>`;
       $('#liveCl', ov).onclick = () => { clearInterval(timer); closeModal(); };
-      $$('.livecard', ov).forEach(k => k.onclick = () => { ouvert[k.dataset.id] = !ouvert[k.dataset.id]; rendu(); });
+      $$('.livecard', ov).forEach(k => k.onclick = () => { if (modeVue === 'ecrans') { grand = grand === k.dataset.id ? null : k.dataset.id; rendu(); const g = $('.grandecran', ov); if (g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else { ouvert[k.dataset.id] = !ouvert[k.dataset.id]; rendu(); } });
+      $('#vEcr', ov).onclick = () => { modeVue = 'ecrans'; rendu(); }; $('#vLst', ov).onclick = () => { modeVue = 'liste'; grand = null; rendu(); };
+      if ($('#grandCl', ov)) $('#grandCl', ov).onclick = ev => { ev.stopPropagation(); grand = null; rendu(); };
     };
-    const charger = async () => { try { const r = await api('copies', { cle: P.cle, examId: x.id }); P.copies = r.copies || []; P.suivi = r.suivi || []; derniere = Date.now(); } catch (e) { } rendu(); };
+    let enCours = false; const charger = async () => { if (enCours) return; enCours = true; try { const r = await api('copies', { cle: P.cle, examId: x.id }); P.copies = r.copies || []; P.suivi = r.suivi || []; derniere = Date.now(); } catch (e) { } enCours = false; rendu(); };
     rendu(); charger();
-    timer = setInterval(() => { if (!document.body.contains(ov)) { clearInterval(timer); return; } charger(); }, 15000);
+    timer = setInterval(() => { if (!document.body.contains(ov)) { clearInterval(timer); return; } charger(); }, 10000);
   }
   function apercuCopies(cs) {
     const x = P.exam;
