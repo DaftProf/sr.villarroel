@@ -66951,7 +66951,7 @@ Réponds UNIQUEMENT avec ce JSON :
     if (!P.cle) return vueLogin();
     topbar(`<span class="pill ${modeLocal() ? 'run' : 'ok'}">${modeLocal() ? 'Mode essai (cet appareil)' : 'Connecté à Google Sheets'}</span><button class="btn" id="out">Quitter</button>`);
     $('#out').onclick = () => { P.cle = ''; SS.set('acc_cle', ''); location.hash = ''; vueAccueil(); };
-    app.innerHTML = `<div class="tabs"><button class="tab" data-t="evals">Mes contrôles</button><button class="tab" data-t="res">Résultats</button><button class="tab" data-t="reg">Réglages</button></div><div id="pv"></div>`;
+    app.innerHTML = `<div class="tabs"><button class="tab" data-t="evals">Mes contrôles</button><button class="tab" data-t="res">Résultats</button><button class="tab" data-t="reg">Réglages</button><a class="btn primary" href="https://claude.ai/artifact/Mwr2yMRwLXSNr2M8PEYB6V" target="_blank" rel="noopener" style="margin-left:auto;text-decoration:none" title="Ouvre le Correcteur dans Claude (nouvel onglet) : cliquez ensuite sur Démarrer">🤖 Ouvrir le Correcteur</a></div><div id="pv"></div>`;
     $$('.tab').forEach(t => { t.classList.toggle('on', t.dataset.t === P.onglet); t.onclick = () => { P.onglet = t.dataset.t; vueProf(); }; });
     try {
       if (P.onglet === 'evals') await ongletEvals();
