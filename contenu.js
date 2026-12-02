@@ -603,7 +603,8 @@ var NIVEAUX = [
             { type: "jeu", emoji: "📽️", titre: "Ma fiche interactive — vue professeur (pour projeter et expliquer)", lien: "docs/Bachelor/B-S1/Negociacion_ficha_estudiantes.html?prof=1" },
             { type: "jeu", emoji: "🖥️", titre: "Tableau de bord — voir les fiches des étudiants en direct", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" },
             { type: "jeu", emoji: "💬", titre: "Messagerie Bachelor — mes conversations avec les étudiants", lien: "index.html?msgprof=1" },
-            { type: "jeu", emoji: "🎄", titre: "La gran negociación de Navidad — créer la partie en classe (code)", lien: "docs/Bachelor/B-S1/B_Negociacion_Navidad_CLASE.html" }
+            { type: "jeu", emoji: "🎄", titre: "La gran negociación de Navidad — créer la partie en classe (code)", lien: "docs/Bachelor/B-S1/B_Negociacion_Navidad_CLASE.html" },
+            { type: "kahoot", titre: "Kahoot — La gran negociación de Navidad (35 questions, 7 étapes)", lien: "https://create.kahoot.it/details/0d57606b-b5ed-4fcc-ac65-0e2e027aa97f" }
           ]}
         ] }
     ]
