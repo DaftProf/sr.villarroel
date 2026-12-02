@@ -47,6 +47,8 @@
     '#msg-box .liste .it b{display:block}#msg-box .liste .it span{font-size:12.5px;color:#667}#msg-box .liste .it .msg-pastille{top:10px;right:10px;color:#fff;font-size:13px}' +
     '#msg-box .conv{flex:1;display:flex;flex-direction:column;min-width:0}#msg-box .tete{padding:8px 12px;border-bottom:1px solid #ddd;display:flex;gap:6px;align-items:center;flex-wrap:wrap}' +
     '#msg-box .vide{color:#888;font-style:italic;text-align:center;margin:auto}#msg-box .bandeau{background:#fff3bf;padding:8px 12px;font-size:13.5px}' +
+    '#msg-top{position:relative;background:#e03131!important;color:#fff!important;border:0;border-radius:999px;padding:6px 14px;font:600 14px system-ui,sans-serif;cursor:pointer;margin-left:6px}#msg-top .msg-pastille{top:-8px;right:-8px;background:#fff;color:#e03131;box-shadow:0 0 0 2px #e03131}' +
+    '#msg-carte{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #1D3557;border-radius:18px;padding:14px 18px;margin:16px auto;max-width:1100px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.08);font-family:system-ui,sans-serif;position:relative}#msg-carte .ic{font-size:38px}#msg-carte b{font-size:19px;color:#1D3557;display:block}#msg-carte span.s{color:#556}#msg-carte .msg-pastille{top:-10px;right:-10px}' +
     '@media(max-width:700px){#msg-box .liste{width:100%}#msg-box.prof.conv-ouverte .liste{display:none}#msg-box.prof:not(.conv-ouverte) .conv{display:none}}';
   document.head.appendChild(css);
 
@@ -60,11 +62,30 @@
   var nonLus = 0, ouvert = false, timer = null, titre0 = document.title;
   function pastille(n) {
     nonLus = n;
+    var pb = n ? '<span class="msg-pastille">' + (n > 99 ? '99+' : n) + '</span>' : '';
     fab.innerHTML = '💬' + (n ? '<span class="pastille">' + (n > 99 ? '99+' : n) + '</span>' : '');
+    var tb = document.getElementById('msg-top'); if (tb) tb.innerHTML = '💬 Messagerie' + pb;
+    var cb = document.querySelector('#msg-carte .pz'); if (cb) cb.innerHTML = pb;
     document.title = (n ? '(' + n + ') ' : '') + titre0;
     try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
   }
-  function majFab() { fab.hidden = !visible(); }
+  function majFab() {
+    var vis = visible(); fab.hidden = !vis;
+    // bouton bien visible en haut du site
+    var zone = document.getElementById('liens-externes'), tb = document.getElementById('msg-top');
+    if (vis && zone && !tb) { tb = document.createElement('button'); tb.id = 'msg-top'; tb.onclick = ouvrir; zone.appendChild(tb); pastille(nonLus); }
+    if (tb) tb.hidden = !vis;
+    // encadré en haut de l'espace Bachelor (élèves) et de l'espace prof Bachelor
+    var h = location.hash.replace(/^#\/?/, ''), app = document.getElementById('app');
+    var ici = vis && /^niveau\/(B|P-B)(\/|$)/.test(h);
+    var carte = document.getElementById('msg-carte');
+    if (ici && app && (!carte || carte.parentNode !== app)) {
+      carte = document.createElement('div'); carte.id = 'msg-carte';
+      carte.innerHTML = '<span class="ic">💬</span><div><b>Messagerie Bachelor</b><span class="s">' + (estProf() || acces().indexOf('PROF') >= 0 && !moi() ? 'Tes conversations avec les étudiants et tes annonces.' : 'Écris au professeur et lis ses messages et annonces.') + '</span></div><span class="pz"></span>';
+      carte.onclick = ouvrir; app.insertBefore(carte, app.firstChild); pastille(nonLus);
+    } else if (!ici && carte) carte.remove();
+  }
+  if (window.MutationObserver) { var appEl = document.getElementById('app'); if (appEl) new MutationObserver(function () { if (!document.getElementById('msg-carte') && /^#\/?niveau\/(B|P-B)/.test(location.hash)) majFab(); }).observe(appEl, { childList: true }); }
 
   /* =========================== ÉTUDIANT =========================== */
   var cache = get(K_CACHE, { msgs: [], depuis: 0 });
