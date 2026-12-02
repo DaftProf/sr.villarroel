@@ -1,0 +1,855 @@
+/* =====================================================================
+   Fiches pédagogiques d'apprentissage – module commun « classe »
+   · syntaxe dans le brouillon de la Tarea en casa
+   · encadré « En clase (brouillon) » sans correction (écoute + pistes)
+   · élève identifié (classe + prénom), sauvegarde en ligne (Google Sheets)
+   · séance en direct avec le professeur (code), mode miroir pour le prof
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.__SV_CLASSE__) return; window.__SV_CLASSE__ = 1;
+
+  /* ---------- réglages ---------- */
+  var API_DEFAUT = 'https://script.google.com/macros/s/AKfycbwEe5XGCvpdz3xcWgB5Y0-Pyov1EqalILFTDhbyii-s3iBv8vanVoU1gb4CvrmgJNWP/exec'; // adresse du script Google (remplie après le déploiement)
+  var API = (function () { try { var q = new URLSearchParams(location.search).get('api'); return q || localStorage.getItem('sv-api') || API_DEFAUT; } catch (e) { return API_DEFAUT; } })();
+  var BASE = 'https://daftprof.github.io/sr.villarroel/';
+  var LIBS = BASE + 'classe/net-libs.js';
+  var NET_PREFIX = 'sv-fiches-';
+  var MQTT_URLS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  var PEER_OPTS = { debug: 0, config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } };
+
+  var QS = new URLSearchParams(location.search);
+  if (QS.has('testbus')) window.SV_TEST_BUS = 1;
+  if (QS.get('api')) { try { localStorage.setItem('sv-api', QS.get('api')); } catch (e) {} }
+  var MIRROR = QS.has('mirror');
+  var FILE = decodeURIComponent(location.pathname.split('/').pop() || 'fiche').replace(/\.html?$/i, '');
+  var FID = FILE;
+  var NIV = /^T_/i.test(FILE) ? 'T' : /^1_/.test(FILE) ? '1' : /^4e?_/i.test(FILE) ? '4' : /^5e?_/i.test(FILE) ? '5' : /negociacion|bachelor/i.test(FILE) ? 'B' : '';
+  var CLASSES = { '5': ['5AF', '5C', '5D'], '4': ['4A', '4B', '4C'], '1': ['1BC'], 'T': ['TAB'], 'B': ['Bachelor'] };
+  var CLS_LABEL = { '5AF': '5e A-F', '5C': '5e C', '5D': '5e D', '4A': '4e A', '4B': '4e B', '4C': '4e C', '1BC': '1re', 'TAB': 'Terminale', 'Bachelor': 'Bachelor' };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function rid(n) { return Math.random().toString(36).slice(2, 2 + (n || 8)); }
+  var K = window.__SVK || {};
+  var ST = K.store || null;
+  var hasStore = !!(ST && ST.get);
+  var sget = function (k) { return hasStore ? ST.get(k) : lsGet('sv-' + FID + k, null); };
+  var sset = function (k, v) { if (MIRROR) return; if (hasStore) ST.set(k, v); else lsSet('sv-' + FID + k, v); };
+  if (MIRROR && hasStore) { ST.set = function () {}; }
+  var speak = function (t) { if (K.say) K.say(t, 'es'); else if (window.speechSynthesis) { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .9; speechSynthesis.speak(u); } };
+
+  /* ---------- styles ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    '.e-sx{text-decoration:underline wavy #8e24aa;text-decoration-thickness:2px;text-underline-offset:3px;background:#f3e5f5}',
+    '.hl .e-sx{color:transparent}',
+    '.box.enclase{border-color:#1565c0;background:#eef5ff}',
+    '.box.enclase textarea:not(.draft){width:100%;font:inherit;font-size:calc(17px * var(--zoom,1));line-height:1.6;border:2px solid #90b4e6;border-radius:9px;padding:10px;background:#fff;resize:vertical;min-height:150px;box-sizing:border-box}',
+    '.box.enclase .ec-pistes{margin-top:8px}',
+    '.box.enclase .ec-pistes li{margin:4px 0}',
+    '.box.enclase .ec-note{font-size:14px;color:#355;margin:4px 0 8px}',
+    '.sv-pill{position:fixed;right:10px;top:var(--svtop,90px);z-index:9998;display:flex;gap:6px;align-items:center;font-family:inherit}',
+    '.sv-pill button{font:inherit;font-size:14px;border:none;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);background:#fff;color:#1a3a6b;font-weight:bold}',
+    '.sv-pill button.live{background:#c62828;color:#fff}',
+    '.sv-pill button.on{background:#2e7d32;color:#fff}',
+    '.sv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:5px;vertical-align:middle}',
+    '.sv-dot.ok{background:#2e7d32}.sv-dot.wait{background:#f9a825}.sv-dot.ko{background:#c62828}',
+    '.sv-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}',
+    '.sv-modal.on{display:flex}',
+    '.sv-card{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:16px}',
+    '.sv-card h3{margin:0 0 8px;color:#1a3a6b}',
+    '.sv-card .sv-g{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}',
+    '.sv-card .sv-g button{font:inherit;font-size:15px;border:2px solid #c7d6ee;background:#f6f9ff;border-radius:10px;padding:8px 12px;cursor:pointer}',
+    '.sv-card .sv-g button.sel{border-color:#1565c0;background:#1565c0;color:#fff}',
+    '.sv-card .sv-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}',
+    '.sv-card .sv-act button{font:inherit;border:none;border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:bold}',
+    '.sv-b1{background:#1565c0;color:#fff}.sv-b2{background:#e8edf5;color:#1a3a6b}.sv-b3{background:#c62828;color:#fff}',
+    '.sv-card input.sv-code{font:inherit;font-size:22px;letter-spacing:4px;text-transform:uppercase;width:170px;padding:6px 10px;border:2px solid #90b4e6;border-radius:9px}',
+    '.sv-muted{color:#666;font-size:14px}',
+    '.sv-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1a3a6b;color:#fff;padding:10px 16px;border-radius:10px;z-index:10000;max-width:90vw;font-size:15px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}',
+    '.sv-toast.on{display:block}',
+    '.sv-watch{outline:4px solid #f9a825!important;outline-offset:2px}',
+    'body.sv-mirror .sv-pill{display:none}',
+    '.hl .pen-v{background:rgba(229,57,53,.32);border-radius:4px}',
+    '.hl .pen-g{background:rgba(30,136,229,.30);border-radius:4px}',
+    '.hl .e-sx{color:transparent}',
+    '.sv-wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 2px}',
+    '.sv-wt button{font:inherit;font-size:17px;min-width:36px;height:36px;border:1px solid #c7d6ee;border-radius:8px;background:#fff;cursor:pointer;padding:0 8px}',
+    '.sv-wt .sv-acc{display:flex;flex-wrap:wrap;gap:3px}',
+    '.sv-wt .sv-pens{display:flex;gap:4px;margin-left:auto}',
+    '.sv-wt .pv{background:#ffebee;border-color:#e57373;font-size:14px}',
+    '.sv-wt .pg{background:#e3f2fd;border-color:#64b5f6;font-size:14px}',
+    '.box.enclase .hlwrap .hl,.box.enclase .hlwrap textarea{min-height:230px}',
+    '.box.enclase .hlwrap textarea.draft{width:100%;box-sizing:border-box;background:transparent;outline:none}',
+    '.box.enclase .hlwrap .hl{box-sizing:border-box}',
+    '.sv-oblig{background:#fff8e1;border:2px solid #ffb300;border-radius:10px;padding:8px 10px;margin:6px 0 8px}',
+    '.sv-ol{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}',
+    '.sv-chip{display:inline-block;background:#fff;border:2px solid #ffcc80;border-radius:999px;padding:3px 10px;font-size:14.5px;cursor:pointer}',
+    '.sv-chip.ok{background:#e8f5e9;border-color:#66bb6a;color:#1b5e20;font-weight:bold}',
+    '.sv-chip.g{border-color:#90caf9;background:#e3f2fd;cursor:default}',
+    '.sv-read{display:inline-flex;align-items:center;gap:2px;border:2px solid #9ec5f0;background:#eef6ff;border-radius:10px;padding:2px 6px;margin-right:6px;cursor:pointer;vertical-align:middle;font:inherit}',
+    '.sv-read img.ic{margin:0!important}',
+    '.sv-read span{font-size:15px}',
+    '.svw{cursor:pointer;border-radius:3px}',
+    '.svw:hover{background:#fff3c4}',
+    '.sv-tip{position:absolute;z-index:10001;background:#1d2330;color:#fff;border-radius:8px;padding:6px 10px;font-size:15px;max-width:270px;display:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}',
+    '.sv-timer{position:fixed;top:calc(var(--svtop,60px) + 48px);right:10px;z-index:9999;background:#1a3a6b;color:#fff;font-weight:800;font-size:26px;padding:6px 18px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}',
+    '.sv-timer small{font-size:14px;font-weight:600;opacity:.9}',
+    '.sv-timer.low{background:#e65100}',
+    '.sv-timer.end{background:#c62828;animation:svpulse 1s infinite}',
+    '.sv-timer.pause{opacity:.75}',
+    '@keyframes svpulse{50%{transform:scale(1.08)}}',
+    '.sv-remind{margin:6px 0 8px;padding:7px 10px;border-radius:9px;background:#eef7ee;border:1px solid #b9dcbb;font-size:14px}',
+    '.sv-remind.on{background:#fff3e0;border:2px solid #fb8c00;font-size:15px}',
+    '.sv-remind button{margin-left:6px}'
+  ].join('\n');
+  document.head.appendChild(css);
+  if (MIRROR) document.body.classList.add('sv-mirror');
+
+  function toast(t, ms) {
+    var el = $('#sv-toast'); if (!el) { el = document.createElement('div'); el.id = 'sv-toast'; el.className = 'sv-toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, ms || 4500);
+  }
+
+  /* =====================================================================
+     1. Syntaxe (règles intégrées)
+     ===================================================================== */
+  var D_SET = K.DSET || null;
+  function kn(w) { w = (w || '').toLowerCase(); if (!w) return false; if (K.known) return K.known(w); return D_SET ? D_SET.has(w) : false; }
+  var DET = {
+    el: ['m', 's'], un: ['m', 's'], este: ['m', 's'], ese: ['m', 's'], aquel: ['m', 's'], del: ['m', 's'], al: ['m', 's'],
+    la: ['f', 's'], una: ['f', 's'], esta: ['f', 's'], esa: ['f', 's'], aquella: ['f', 's'],
+    los: ['m', 'p'], unos: ['m', 'p'], estos: ['m', 'p'], esos: ['m', 'p'], aquellos: ['m', 'p'],
+    las: ['f', 'p'], unas: ['f', 'p'], estas: ['f', 'p'], esas: ['f', 'p'], aquellas: ['f', 'p']
+  };
+  var POSS = { mi: 's', tu: 's', su: 's', mis: 'p', tus: 'p', sus: 'p' };
+  var INVAR = { lunes: 1, martes: 1, 'miércoles': 1, jueves: 1, viernes: 1, crisis: 1, 'análisis': 1, paraguas: 1, 'cumpleaños': 1, 'tenis': 1, 'virus': 1, 'autobús': 1, 'país': 1, 'mes': 1, 'compás': 1, 'gas': 1, 'dios': 1, 'adiós': 1, 'lápiz': 0, 'tos': 1, 'ciempiés': 1, 'atlas': 1, 'tórax': 1, 'interés': 1, 'inglés': 1, 'francés': 1, 'japonés': 1, 'portugués': 1, 'estrés': 1, 'revés': 1, 'ciprés': 1, 'después': 1, 'jamás': 1, 'más': 1, 'menos': 1, 'antes': 1, 'pues': 1, 'tras': 1, 'tres': 1, 'seis': 1, 'dos': 1 };
+  var FEM_A_MASC = { 'día': 1, mapa: 1, problema: 1, tema: 1, sistema: 1, programa: 1, idioma: 1, clima: 1, planeta: 1, drama: 1, poema: 1, esquema: 1, dilema: 1, 'pijama': 1, sofá: 1, 'cometa': 0, 'telegrama': 1, 'crucigrama': 1, 'diploma': 1, 'emblema': 1, 'fantasma': 1, 'panorama': 1, 'lema': 1, 'enigma': 1, 'karma': 1, 'aroma': 1, 'idiota': 2, 'guía': 2, 'policía': 2, 'atleta': 2, 'deportista': 2, 'artista': 2, 'turista': 2, 'periodista': 2, 'dentista': 2, 'taxista': 2, 'pianista': 2, 'futbolista': 2, 'ciclista': 2, 'muralista': 2, 'activista': 2, 'feminista': 2, 'colega': 2, 'poeta': 2, 'pirata': 2, 'astronauta': 2, 'papa': 1, 'cura': 2, 'mañana': 2, 'tranvía': 1, 'vodka': 1, 'koala': 1, 'gorila': 1, 'puma': 1, 'yoga': 1, 'manga': 2, 'pizza': 0 };
+  var FEM_O = { mano: 1, foto: 1, moto: 1, radio: 2, 'libido': 1, 'seo': 0, 'modelo': 2, 'testigo': 2, 'soprano': 2 };
+  var EL_FEM = { agua: 1, aula: 1, arma: 1, 'águila': 1, hacha: 1, alma: 1, 'área': 1, hambre: 1, ave: 1, ala: 1, 'ama': 1, 'hada': 1, 'habla': 1, 'arpa': 1, 'asma': 1, 'aria': 1, 'ancla': 1, 'acta': 1, 'alba': 1, 'aura': 1 };
+  var FEM_END = /(ción|sión|xión|dad|tad|tud|umbre|eza|triz|itis)$/;
+  var MASC_END = /(aje|or|ón|án|ín|és|ema)$/;
+  var MASC_EXC = { flor: 'f', labor: 'f', 'razón': 'f', 'canción': 'f', 'opinión': 'f', 'región': 'f', 'religión': 'f', 'estación': 'f', 'lección': 'f', 'pasión': 'f', 'televisión': 'f', 'imagen': 'f', 'sartén': 'f', 'sirena': 'f', 'mujer': 'f', 'gente': 'f', 'clase': 'f', 'calle': 'f', 'noche': 'f', 'tarde': 'f', 'leche': 'f', 'carne': 'f', 'nieve': 'f', 'fuente': 'f', 'llave': 'f', 'nave': 'f', 'frase': 'f', 'parte': 'f', 'muerte': 'f', 'suerte': 'f', 'serie': 'f', 'especie': 'f', 'superficie': 'f', 'torre': 'f', 'fiebre': 'f', 'sangre': 'f', 'madre': 'f', 'base': 'f', 'clave': 'f', 'corte': 0, 'mente': 'f', 'frente': 0, 'piel': 'f', 'sal': 'f', 'miel': 'f', 'cárcel': 'f', 'red': 'f', 'pared': 'f', 'sed': 'f', 'vez': 'f', 'voz': 'f', 'luz': 'f', 'paz': 'f', 'cruz': 'f', 'nariz': 'f', 'raíz': 'f', 'actriz': 'f', 'tos': 'f', 'col': 'f', 'ley': 'f', 'grey': 'f', 'mies': 'f', 'tribu': 'f', 'serie ': 'f' };
+  var MASC_KNOWN = { coche: 'm', padre: 'm', hombre: 'm', nombre: 'm', 'árbol': 'm', 'papel': 'm', 'hotel': 'm', 'animal': 'm', 'restaurante': 'm', 'café': 'm', 'té': 'm', 'deporte': 'm', 'diente': 'm', 'puente': 'm', 'viaje': 'm', 'traje': 'm', 'equipo': 'm', 'pie': 'm', 'reloj': 'm', 'lápiz': 'm', 'pez': 'm', 'arroz': 'm', 'mes': 'm', 'país': 'm', 'jueves': 'm', 'lunes': 'm', 'martes': 'm', 'viernes': 'm', 'hambre': 0, 'cine': 'm', 'baile': 'm', 'parque': 'm', 'barrio': 'm', 'colegio': 'm', 'instituto': 'm', 'tren': 'm', 'avión': 'm', 'balón': 'm', 'jardín': 'm', 'amor': 'm', 'color': 'm', 'calor': 'm', 'mar': 0, 'arte': 0, 'sol': 'm', 'mural': 'm', 'cuadro': 'm', 'pintor': 'm', 'poder': 'm', 'rey': 'm', 'jefe': 'm', 'cliente': 0, 'estudiante': 0, 'cantante': 0, 'presidente': 'm', 'joven': 0, 'tigre': 'm', 'elefante': 'm', 'postre': 'm', 'aire': 'm', 'norte': 'm', 'sur': 'm', 'este': 'm', 'oeste': 'm', 'golpe': 'm', 'billete': 'm', 'chocolate': 'm', 'tomate': 'm', 'aceite': 'm', 'juguete': 'm', 'paquete': 'm', 'bosque': 'm', 'lago': 'm', 'mensaje': 'm', 'personaje': 'm', 'paisaje': 'm', 'idioma': 'm' };
+  function nounGender(n) {
+    var w = n.toLowerCase(), sg = w;
+    if (MASC_EXC[w] !== undefined) return MASC_EXC[w] || null;
+    if (MASC_KNOWN[w] !== undefined) return MASC_KNOWN[w] || null;
+    if (FEM_A_MASC[sg] !== undefined) return FEM_A_MASC[sg] === 1 ? 'm' : FEM_A_MASC[sg] === 2 ? null : 'f';
+    if (FEM_O[sg] !== undefined) return FEM_O[sg] === 1 ? 'f' : null;
+    if (/(ista|ante|ente|iente)$/.test(sg)) return null;
+    if (FEM_END.test(sg)) return 'f';
+    if (/[^ií]o$/.test(sg) || /ío$/.test(sg)) return 'm';
+    if (/a$/.test(sg)) return 'f';
+    if (/(aje|ema)$/.test(sg)) return 'm';
+    return null;
+  }
+  function singularOf(w) {
+    var lw = w.toLowerCase();
+    if (INVAR[lw] !== undefined) return null;
+    if (/[^s]s$/.test(lw) || /ses$/.test(lw)) {
+      if (/es$/.test(lw)) { var a = lw.slice(0, -2); if (a.length > 1 && kn(a)) return a; var a2 = a.replace(/c$/, 'z'); if (kn(a2)) return a2; }
+      var b = lw.slice(0, -1); if (b.length > 1 && kn(b)) return b;
+    }
+    return null;
+  }
+  function pluralOf(w) { var lw = w.toLowerCase(); if (/[aeiouáéó]$/.test(lw)) return kn(lw + 's') ? lw + 's' : null; if (/z$/.test(lw)) return kn(lw.slice(0, -1) + 'ces') ? lw.slice(0, -1) + 'ces' : null; return kn(lw + 'es') ? lw + 'es' : null; }
+  var COLORS = { rojo: 1, roja: 1, rojos: 1, rojas: 1, azul: 1, azules: 1, verde: 1, verdes: 1, amarillo: 1, amarilla: 1, amarillos: 1, amarillas: 1, negro: 1, negra: 1, negros: 1, negras: 1, blanco: 1, blanca: 1, blancos: 1, blancas: 1, gris: 1, grises: 1, morado: 1, morada: 1, marrón: 1, naranja: 1, rosa: 1, 'francés': 1, 'francesa': 1, 'franceses': 1, 'español': 1, 'española': 1, 'españoles': 1, 'mexicano': 1, 'mexicana': 1, 'mexicanos': 1, 'inglés': 1, 'inglesa': 1, 'alemán': 1, 'alemana': 1, 'italiano': 1, 'italiana': 1, 'europeo': 1, 'europea': 1, 'europeos': 1, 'colombiano': 1, 'colombiana': 1, 'argentino': 1, 'argentina': 0 };
+  var CLIT_TRIG = { que: 1, no: 1, nadie: 1, nunca: 1, ya: 1, se: 1, me: 1, te: 1, nos: 1, os: 1, 'también': 1, tampoco: 1, yo: 1, 'tú': 1, 'él': 1, ella: 1, usted: 1, nosotros: 1, nosotras: 1, vosotros: 1, ellos: 1, ellas: 1, ustedes: 1, siempre: 1, todos: 1, 'sí': 1, si: 1, cuando: 1, donde: 1, como: 1 };
+  var VERBISH = /(aba|abas|aban|ábamos|ía|ías|ían|íamos|aron|ieron|ará|erá|irá|arán|erán|irán|aré|eré|iré|aste|iste|amos|emos|imos|ó)$/;
+  var COLOR_NOUN = { violeta: 1, naranja: 1, rosa: 1, lila: 1, rojo: 1, azul: 1, verde: 1, amarillo: 1, negro: 1, blanco: 1, gris: 1, morado: 1 };
+  var NOT_NOUN = { y: 1, o: 1, e: 1, u: 1, que: 1, de: 1, en: 1, con: 1, por: 1, para: 1, a: 1, muy: 1, 'más': 1, menos: 1, no: 1, se: 1, me: 1, te: 1, le: 1, lo: 1, nos: 1, les: 1, es: 1, son: 1, 'está': 1, 'están': 1, era: 1, fue: 1, otro: 1, otra: 1, otros: 1, otras: 1, mismo: 1, misma: 1, todo: 1, toda: 1, todos: 1, todas: 1, primer: 1, primero: 1, primera: 1, 'último': 1, 'última': 1, segundo: 1, segunda: 1, gran: 1, buen: 1, mal: 1, nuevo: 1, nueva: 1, 'pequeño': 1, 'pequeña': 1, gran: 1, mejor: 1, peor: 1, cual: 1, cuales: 1, 'cuál': 1, 'qué': 1, poco: 1, poca: 1, mucho: 1, mucha: 1, muchos: 1, muchas: 1, cada: 1, tan: 1, tanto: 1, tanta: 1, sino: 1, pero: 1, si: 1, 'sí': 1 };
+  var SUBJ = { yo: '1s', 'tú': '2s', tu: '2s?', 'él': '3s', ella: '3s', usted: '3s', nosotros: '1p', nosotras: '1p', vosotros: '2p', vosotras: '2p', ellos: '3p', ellas: '3p', ustedes: '3p' };
+  var SKIP_AFTER_SUBJ = { no: 1, me: 1, te: 1, se: 1, nos: 1, os: 1, lo: 1, la: 1, los: 1, las: 1, le: 1, les: 1, 'también': 1, tampoco: 1, siempre: 1, nunca: 1, ya: 1, 'todavía': 1, solo: 1, 'sólo': 1, casi: 1, a: 0 };
+  var STOP_AFTER_SUBJ = { y: 1, o: 1, que: 1, pero: 1, de: 1, en: 1, con: 1, por: 1, para: 1, a: 1, 'sí': 1, mismo: 1, misma: 1, mismos: 1, mismas: 1, dos: 1, tres: 1, todos: 1, todas: 1, solos: 1, solas: 1, solo: 0, 'tampoco': 0, bien: 1, mal: 1, 'aquí': 1, 'allí': 1, 'también': 0, como: 1, cuando: 1, porque: 1, 'qué': 1, 'cómo': 1, si: 1, sino: 1, 'más': 1, menos: 1, muy: 1, ahora: 1, hoy: 1, entonces: 1 };
+  var YO_IRR = { soy: 1, estoy: 1, voy: 1, doy: 1, he: 1, 'sé': 1, fui: 1, era: 1, iba: 1, 'veía': 1, tengo: 1, hago: 1, pongo: 1, salgo: 1, vengo: 1, digo: 1, traigo: 1, oigo: 1, conozco: 1, quepo: 1, valgo: 1, estuve: 1, tuve: 1, hice: 1, pude: 1, puse: 1, quise: 1, supe: 1, vine: 1, dije: 1, traje: 1, anduve: 1, hubo: 0, 'había': 1, 'podía': 1 };
+  var EL_ONLY = { es: 1, 'está': 1, tiene: 1, va: 1, hace: 1, hay: 1, ha: 1, sabe: 1, puede: 1, quiere: 1, prefiere: 1, juega: 1, vive: 1, come: 1, habla: 1, pone: 1, sale: 1, viene: 1, dice: 1, piensa: 1, siente: 1, duerme: 1, vuelve: 1, empieza: 1, cuesta: 1, gusta: 1, encanta: 1, trabaja: 1, estudia: 1, lleva: 1, mira: 1, escucha: 1, escribe: 1, lee: 1, ve: 1, da: 1, sigue: 1, pide: 1 };
+  var SER = { soy: 1, eres: 1, es: 1, somos: 1, sois: 1, son: 1, era: 1, eras: 1, 'éramos': 1, eran: 1, fue: 1, fueron: 1, 'será': 1, 'serán': 1 };
+  var ESTARF = { estoy: 1, 'estás': 1, 'está': 1, estamos: 1, 'estáis': 1, 'están': 1, estaba: 1, estabas: 1, 'estábamos': 1, estaban: 1, estuvo: 1, estuve: 1 };
+  var ESTADO = /^(cansad|enferm|content|enfadad|preocupad|ocupad|nervios|sentad|mojad|estresad|agotad|dormid|despiert|muert|vivo$|viva$|harto|harta|lleno|llena|vacío|vacía|abiert|cerrad|sucio|sucia|limpio|limpia|roto|rota|listo para)/;
+  var CARACT = /^(alt[oa]s?|baj[oa]s?|guap[oa]s?|simpátic[oa]s?|inteligentes?|grandes?|pequeñ[oa]s?|rubi[oa]s?|moren[oa]s?|frances[ae]s?|francés|español[ae]?s?|mexican[oa]s?|ingles[ae]s?|inglés|estudiantes?|profesor[ae]?s?|médic[oa]s?|jóvenes?|joven|viej[oa]s?|feos?|feas?|delgad[oa]s?|gord[oa]s?|altos?)$/;
+  var ADJ_MUY = /^(grandes?|pequeñ[oa]s?|bonit[oa]s?|guap[oa]s?|alt[oa]s?|baj[oa]s?|simpátic[oa]s?|interesantes?|importantes?|difícil(es)?|fácil(es)?|car[oa]s?|barat[oa]s?|buen[oa]s?|mal[oa]s?|divertid[oa]s?|aburrid[oa]s?|feliz|felices|trist[es]+|cansad[oa]s?|bien|mal|rápid[oa]s?|lent[oa]s?|famos[oa]s?|nuev[oa]s?|viej[oa]s?)$/;
+  function personOf(v) {
+    var w = v.toLowerCase();
+    if (/mos$/.test(w)) return '1p';
+    if (/(áis|éis|ís|ais|eis)$/.test(w) && w.length > 3) return '2p';
+    if (/(n)$/.test(w) && w.length > 2) return '3p';
+    if (/(aste|iste)$/.test(w)) return '2s';
+    if (/s$/.test(w) && w.length > 2) return '2s';
+    if (YO_IRR[w]) return '1s';
+    if (/o$/.test(w)) return '1s';
+    if (EL_ONLY[w]) return '3s';
+    if (/[ae]$/.test(w) && !/(ía|aba|ara|iera|ase|iese|ere|are)$/.test(w) && kn(w.slice(0, -1) + 'o')) return '3s';
+    if (/ó$/.test(w)) return '3s';
+    return '';
+  }
+  var PERS_FR = { '1s': 'yo', '2s': 'tú', '3s': 'él / ella', '1p': 'nosotros', '2p': 'vosotros', '3p': 'ellos / ellas' };
+  function syntaxe(text) {
+    var out = [], toks = [], re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+|[^\sA-Za-zÁÉÍÓÚÜÑáéíóúüñ\d]/g, m;
+    while ((m = re.exec(text))) toks.push({ t: m[0], s: m.index, e: m.index + m[0].length, w: /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(m[0]), n: /^\d+$/.test(m[0]) });
+    var W = toks.filter(function (t) { return t.w || t.n; });
+    function adj(a, b) { return a && b && !/[.!?,;:¿¡—\n()«»"→…]/.test(text.slice(a.e, b.s)); }
+    function four(w) { var st = w.replace(/[oa]s?$/, ''); return kn(st + 'o') && kn(st + 'a') && kn(st + 'os') && kn(st + 'as'); }
+    function add(a, b, msg) { out.push({ s: a.s, e: b.e, type: 'sx', msg: msg }); }
+    for (var i = 0; i < W.length; i++) {
+      var t = W[i], lw = t.t.toLowerCase(), nx = W[i + 1], nx2 = W[i + 2], pv = W[i - 1];
+      var nl = nx ? nx.t.toLowerCase() : '', nl2 = nx2 ? nx2.t.toLowerCase() : '', pl = pv ? pv.t.toLowerCase() : '';
+      var proper = nx && nx.t[0] !== nx.t[0].toLowerCase() && nx.t[0] !== nl[0] ? true : false;
+      // déterminant + nom : genre et nombre
+      var clit = /^(la|las|los|lo)$/.test(lw) && (CLIT_TRIG[pl] || (nx && VERBISH.test(nl)));
+      if (DET[lw] && !clit && nx && adj(t, nx) && nx.w && !proper && !NOT_NOUN[nl] && kn(nl)) {
+        var g = DET[lw][0], n = DET[lw][1];
+        if (COLORS[nl] && nx2 && adj(nx, nx2) && nx2.w && kn(nl2) && !NOT_NOUN[nl2] && !COLORS[nl2] && nounGender(nl2) && !/^(y|o|de|que)$/.test(nl2)) {
+          add(nx, nx2, 'Ordre des mots : en espagnol, la couleur ou la nationalité se place après le nom (« ' + lw + ' ' + nl2 + ' ' + nl + ' »).');
+        } else {
+          var sg = singularOf(nl), isPl = !!sg, base = sg || nl;
+          if (n === 'p' && !isPl && INVAR[nl] === undefined && pluralOf(nl)) add(t, nx, 'Accord : « ' + lw + ' » est au pluriel, le nom aussi (« ' + pluralOf(nl) + ' »).');
+          else if (n === 's' && isPl && lw !== 'al' && lw !== 'del') add(t, nx, 'Accord : « ' + lw + ' » est au singulier, mais « ' + nl + ' » est au pluriel.');
+          else {
+            var gn = nounGender(base);
+            if (gn && gn !== g && !COLOR_NOUN[base] && !(g === 'm' && (lw === 'el' || lw === 'un' || lw === 'del' || lw === 'al') && EL_FEM[base])) {
+              var good = { el: 'la', la: 'el', un: 'una', una: 'un', los: 'las', las: 'los', unos: 'unas', unas: 'unos', este: 'esta', esta: 'este', estos: 'estas', estas: 'estos', ese: 'esa', esa: 'ese', esos: 'esas', esas: 'esos', del: 'de la', al: 'a la', aquel: 'aquella', aquella: 'aquel' }[lw];
+              add(t, nx, 'Accord : « ' + nl + ' » est ' + (gn === 'f' ? 'féminin' : 'masculin') + ' → « ' + good + ' ' + nl + ' ».');
+            } else if (gn && nx2 && adj(nx, nx2) && nx2.w && nl2.length >= 4 && !DET[nl2] && !EL_ONLY[nl2] && !SER[nl2] && !ESTARF[nl2] && !VERBISH.test(nl2) && /[oa]s?$/.test(nl2) && kn(nl2)) {
+              // nom + adjectif
+              var aEnd = nl2.match(/([oa])(s?)$/), want = (gn === 'f' ? 'a' : 'o') + (isPl ? 's' : '');
+              var alt = nl2.replace(/[oa]s?$/, want);
+              if (alt !== nl2 && four(nl2) && !NOT_NOUN[nl2]) add(nx, nx2, 'Accord : l\'adjectif s\'accorde avec « ' + nl + ' » → « ' + alt + ' ».');
+            }
+          }
+        }
+      }
+      // det + nom + es/está/son… + adjectif (accord de l'attribut)
+      if (DET[lw] && !clit && !proper && pl !== 'de' && pl !== 'del' && nx && nx2 && W[i + 3] && adj(t, nx) && adj(nx, nx2) && adj(nx2, W[i + 3]) && kn(nl) && !NOT_NOUN[nl] && /^(es|está|era|estaba|son|están|eran|estaban|parece|parecen)$/.test(nl2)) {
+        var at = W[i + 3], al = at.t.toLowerCase(), gn2 = nounGender(singularOf(nl) || nl), pl2 = !!singularOf(nl);
+        if (gn2 && al.length >= 4 && !/^(solo|sólo|mucho|poco|todo|tanto|medio|demasiado)$/.test(al) && /[oa]s?$/.test(al) && kn(al) && !VERBISH.test(al) && !CARACT.test('x')) {
+          var want2 = (gn2 === 'f' ? 'a' : 'o') + (pl2 ? 's' : ''), alt2 = al.replace(/[oa]s?$/, want2);
+          if (alt2 !== al && four(al)) add(nx2, at, 'Accord : « ' + nl + ' » est ' + (gn2 === 'f' ? 'féminin' : 'masculin') + (pl2 ? ' pluriel' : '') + ' → « ' + alt2 + ' ».');
+        }
+      }
+      // article + possessif
+      if ((lw === 'el' || lw === 'la' || lw === 'los' || lw === 'las') && POSS[nl] && adj(t, nx)) add(t, nx, 'On ne met pas d\'article devant « ' + nl + ' » : écris seulement « ' + nl + ' … ».');
+      // possessif + nom : nombre
+      if (POSS[lw] && nx && adj(t, nx) && nx.w && kn(nl) && !NOT_NOUN[nl] && !proper) {
+        var sgp = singularOf(nl);
+        if (POSS[lw] === 's' && sgp) add(t, nx, 'Accord : nom au pluriel → « ' + lw + 's ' + nl + ' ».');
+        if (POSS[lw] === 'p' && !sgp && INVAR[nl] === undefined && pluralOf(nl)) add(t, nx, 'Accord : « ' + lw + ' » est au pluriel → « ' + lw.slice(0, -1) + ' ' + nl + ' » ou « ' + lw + ' ' + pluralOf(nl) + ' ».');
+      }
+      // sujet + verbe
+      if (SUBJ[lw] && SUBJ[lw] !== '2s?' && nx && adj(t, nx)) {
+        var j = i + 1; while (W[j] && SKIP_AFTER_SUBJ[W[j].t.toLowerCase()] && adj(W[j - 1], W[j])) j++;
+        var v = W[j];
+        if (v && v.w && adj(W[j - 1], v) && !STOP_AFTER_SUBJ[v.t.toLowerCase()] && kn(v.t) && v.t[0] === v.t[0].toLowerCase()) {
+          var vp = personOf(v.t), sp = SUBJ[lw];
+          if (vp && vp !== sp && !(sp === '1s' && vp === '3s' && !EL_ONLY[v.t.toLowerCase()] && !/[ae]$/.test(v.t.toLowerCase())) && !(sp === '3s' && vp === '1s' && /^(he|era|iba|había|podía|tenía|quería|estaba|fui)$/.test(v.t.toLowerCase())) && !(sp === '1s' && vp === '3s' && /(ía|aba)$/.test(v.t.toLowerCase())))
+            add(t, v, 'Le verbe ne correspond pas au sujet « ' + lw + ' » : il faut la forme de « ' + PERS_FR[sp] + ' » (ici : ' + PERS_FR[vp] + ').');
+        }
+      }
+      // ser / estar
+      if (ESTARF[lw] && nx && adj(t, nx) && CARACT.test(nl) && !ESTADO.test(nl)) add(t, nx, 'Une caractéristique (nationalité, profession, description) → ser, pas estar.');
+      if (SER[lw] && nx && adj(t, nx) && ESTADO.test(nl)) add(t, nx, 'Un état passager (cansado, enfermo, contento…) → estar, pas ser.');
+      if (SER[lw] && nx && nx.n && nx2 && /^años?$/.test(nl2) && adj(nx, nx2)) add(t, nx2, 'L\'âge : on dit « tener … años » (tengo 15 años), pas ser.');
+      // hay + article défini
+      if (lw === 'hay' && nx && adj(t, nx) && /^(el|la|los|las)$/.test(nl)) add(t, nx, 'Après « hay », pas d\'article défini : « hay un / una / unos… » ou « hay » + nom.');
+      // double négation mal placée
+      if (/^(nadie|nunca|tampoco|nada|ninguno|ninguna|jamás)$/.test(lw) && nl === 'no' && adj(t, nx) && (!pv || /[.!?¿¡\n]/.test(text.slice(pv.e, t.s)) || !adj(pv, t) || /^(y|pero|que)$/.test(pl))) add(t, nx, 'Quand « ' + lw + ' » est avant le verbe, on n\'ajoute pas « no ».');
+      // más mejor
+      if (lw === 'más' && /^(mejor|mejores|peor|peores|mayor|mayores|menor|menores)$/.test(nl) && adj(t, nx)) add(t, nx, 'On ne dit pas « más ' + nl + ' » : « ' + nl + ' » suffit.');
+      // mucho + adjectif
+      if (/^(mucho|mucha)$/.test(lw) && nx && adj(t, nx) && ADJ_MUY.test(nl)) add(t, nx, 'Devant un adjectif : « muy » (muy ' + nl + '), pas « ' + lw + ' ».');
+      // la gente son
+      if (lw === 'gente' && nx && adj(t, nx) && /^(son|están|tienen|van|hacen|piensan|creen|dicen|viven|quieren)$/.test(nl)) add(t, nx, '« La gente » est singulier : le verbe aussi (« ' + ({ son: 'es', 'están': 'está', tienen: 'tiene', van: 'va', hacen: 'hace', piensan: 'piensa', creen: 'cree', dicen: 'dice', viven: 'vive', quieren: 'quiere' }[nl]) + ' »).');
+    }
+    return out;
+  }
+  window.SV_syntaxe = syntaxe;
+  if (!MIRROR || true) {
+    if (K.getA) {
+      var _an = K.getA();
+      K.setA(function (text) {
+        var base = _an(text) || [];
+        var extra = [];
+        try { extra = syntaxe(text); } catch (e) { extra = []; }
+        extra.forEach(function (x) { if (!base.some(function (b) { return x.s < b.e && b.s < x.e; })) base.push(x); });
+        base.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+        var res = [], lastE = -1; base.forEach(function (x) { if (x.s >= lastE) { res.push(x); lastE = x.e; } });
+        return res;
+      });
+    }
+    if (K.getL) {
+      var _lc = K.getL();
+      K.setL(function (i) {
+        _lc(i);
+        $$('.prod[data-p="' + i + '"] .ptext textarea').forEach(function (t) { var tx = t.value; renderHL(t, tx.trim() && K.getA ? K.getA()(tx) : []); });
+        var box = document.querySelector('[data-cbox="' + i + '"]');
+        if (box) { var ok = box.querySelector('.fb.ok'); if (ok) ok.innerHTML = '✅ Je ne vois pas d\'erreur. Relis quand même ton texte : je repère les fautes fréquentes (orthographe, accents, accords, sujet-verbe, ser/estar…), pas toutes.'; }
+      });
+      $$('.prod').forEach(function (p) { try { K.getL()(p.dataset.p); } catch (e) {} });
+    }
+  }
+  // légende : ajouter « syntaxe »
+  $$('.prod').forEach(function (p) {
+    var g = $('.e-gr', p);
+    if (g && !$('.e-sx', g.parentNode)) { var s = document.createElement('span'); s.className = 'e-sx'; s.textContent = 'syntaxe (accords, ordre des mots)'; g.parentNode.insertBefore(document.createTextNode(' '), g.nextSibling); g.parentNode.insertBefore(s, g.nextSibling.nextSibling); }
+  });
+
+  /* =====================================================================
+     2. Encadré « En clase (brouillon) »
+     ===================================================================== */
+  var DD = K.D || null;
+  var strip = function (h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+  function pistes() {
+    var L = [];
+    if (DD && DD.cons && DD.cons.length) L.push('Relis la consigne : <i>' + esc(strip(DD.cons[DD.cons.length - 1].es)) + '</i> Qui parle ? À qui ? Combien de phrases ?');
+    if (DD && DD.gram && DD.gram.es) L.push('Utilise la grammaire exigée : <b>' + esc(strip(DD.gram.es)) + '</b>');
+    var starts = [];
+    if (DD && DD.tools) DD.tools.forEach(function (g) { (g.items || []).forEach(function (x) { if (starts.length < 6) starts.push(Array.isArray(x) ? x[0] : (x.es || x)); }); });
+    if (starts.length) L.push('Des débuts de phrases pour t\'aider : ' + starts.map(function (s) { return '<span class="ec-start">« ' + esc(strip(s)) + ' »</span>'; }).join(' · '));
+    var voc = [];
+    if (DD && DD.vocab) DD.vocab.forEach(function (set) { (set.cats || []).forEach(function (c) { (c.items || []).forEach(function (it) { voc.push(it.es); }); }); });
+    if (voc.length) { var pick = []; for (var k = 0; k < voc.length && pick.length < 4; k += Math.max(1, Math.floor(voc.length / 4))) pick.push(voc[k]); L.push('Place au moins 3 mots du vocabulaire de l\'Etapa, par exemple : <b>' + pick.map(esc).join(', ') + '</b>.'); }
+    L.push('Relis-toi à voix haute avec 🔊 : est-ce que chaque phrase a un sujet et un verbe conjugué ?');
+    return L;
+  }
+  /* ---------- outils d'écriture : lettres espagnoles + stylos de couleur ---------- */
+  var PENS = lsGet('sv-pens-' + FID, {}); // { key: [{t, n, c}] }
+  function savePens() { lsSet('sv-pens-' + FID, PENS); }
+  function penRanges(key, tx) {
+    var out = [];
+    (PENS[key] || []).forEach(function (m) { var r = markRange(m, tx); if (r) out.push({ s: r[0], e: r[1], c: m.c }); });
+    return out;
+  }
+  function renderHL(ta, issues) {
+    var hl = ta.previousElementSibling; if (!hl || !hl.classList.contains('hl')) return;
+    var tx = ta.value, key = ta.dataset.k, iss = issues || [], pens = penRanges(key, tx);
+    var cuts = [0, tx.length]; iss.concat(pens).forEach(function (r) { cuts.push(r.s, r.e); });
+    cuts = cuts.filter(function (x, i, a) { return x >= 0 && x <= tx.length && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+    var h = '';
+    for (var i = 0; i < cuts.length - 1; i++) {
+      var s0 = cuts[i], e0 = cuts[i + 1], cl = [];
+      iss.forEach(function (r) { if (r.s <= s0 && r.e >= e0) cl.push('e-' + r.type); });
+      pens.forEach(function (r) { if (r.s <= s0 && r.e >= e0) cl.push('pen-' + r.c); });
+      var seg = esc(tx.slice(s0, e0));
+      h += cl.length ? '<span class="' + cl.join(' ') + '">' + seg + '</span>' : seg;
+    }
+    hl.innerHTML = h + '\n';
+  }
+  function wordAt(tx, s, e) {
+    var L = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/;
+    if (e > s) { while (s < e && /\s/.test(tx[s])) s++; while (e > s && /\s/.test(tx[e - 1])) e--; while (s > 0 && L.test(tx[s - 1]) && L.test(tx[s])) s--; while (e < tx.length && L.test(tx[e]) && L.test(tx[e - 1])) e++; return e > s ? [s, e] : null; }
+    var a = s, b = s;
+    while (a > 0 && L.test(tx[a - 1])) a--; while (b < tx.length && L.test(tx[b])) b++;
+    return b > a ? [a, b] : null;
+  }
+  function markRange(m, tx) { var f = 0, k = -1, i2 = -1; while (k < m.n) { i2 = tx.indexOf(m.t, f); if (i2 < 0) return null; k++; f = i2 + 1; } return [i2, i2 + m.t.length]; }
+  function applyPen(ta, c) {
+    var tx = ta.value, r = wordAt(tx, ta.selectionStart, ta.selectionEnd), key = ta.dataset.k;
+    if (!r) { toast(c === 'x' ? 'Place le curseur dans un mot coloré pour l\'effacer.' : 'Sélectionne d\'abord un mot (ou place le curseur dedans), puis touche le stylo.'); return; }
+    var t = tx.slice(r[0], r[1]), n = 0, from = 0, idx;
+    while ((idx = tx.indexOf(t, from)) >= 0 && idx < r[0]) { n++; from = idx + 1; }
+    PENS[key] = (PENS[key] || []).filter(function (m) { var mr = markRange(m, tx); return !(mr && mr[0] < r[1] && r[0] < mr[1]); });
+    if (c !== 'x') PENS[key].push({ t: t, n: n, c: c });
+    savePens(); renderHLfor(ta); changed(); renderOblig();
+    try { ta.focus(); ta.setSelectionRange(r[1], r[1]); } catch (e) {}
+  }
+  function renderHLfor(ta) {
+    if (ta.classList.contains('enclase-t')) renderHL(ta);
+    else { var p = ta.closest('.prod'); if (p && K.getL) { try { K.getL()(p.dataset.p); } catch (e) {} } else renderHL(ta); }
+  }
+  function writingTools(ta) {
+    if (MIRROR || ta._svTools) return; ta._svTools = 1;
+    var bar = document.createElement('div'); bar.className = 'sv-wt';
+    bar.innerHTML = '<span class="sv-acc">' + ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'].map(function (c) { return '<button type="button" data-ch="' + c + '">' + c + '</button>'; }).join('') + '</span>' +
+      '<span class="sv-pens"><button type="button" data-pen="v" class="pv" title="Surligner un verbe">🖍️ Verbe</button><button type="button" data-pen="g" class="pg" title="Surligner la grammaire obligatoire">🖍️ Grammaire</button><button type="button" data-pen="x" title="Effacer la couleur d\'un mot">🧽</button></span>';
+    var wrap = ta.closest('.hlwrap') || ta; wrap.parentNode.insertBefore(bar, wrap);
+    $$('button', bar).forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('touchstart', function (e) { e.preventDefault(); b.click(); }, { passive: false });
+      b.onclick = function () {
+        if (b.dataset.ch) { var s0 = ta.selectionStart, e0 = ta.selectionEnd; ta.value = ta.value.slice(0, s0) + b.dataset.ch + ta.value.slice(e0); ta.selectionStart = ta.selectionEnd = s0 + 1; ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        else applyPen(ta, b.dataset.pen);
+      };
+    });
+  }
+
+  function buildEnClase() {
+    if ($('.box.enclase')) return;
+    var anchor = ($('#app .gx') || {}).closest ? $('#app .gx').closest('.box') : null;
+    if (!anchor && $('#app .two.clase')) { anchor = $('#app .two.clase'); var nx = anchor.nextElementSibling; while (nx && /\b(ej|ej2)\b/.test(nx.className)) { anchor = nx; nx = nx.nextElementSibling; } }
+    if (!anchor) anchor = $('#tarea');
+    if (!anchor) { var pr = $('#app .prod'); if (pr && pr.previousElementSibling) anchor = pr.previousElementSibling; }
+    if (!anchor) anchor = $('#app .box.obj');
+    if (!anchor || !$('#app')) return;
+    var P = pistes();
+    var box = document.createElement('div');
+    box.className = 'box enclase'; box.id = 'enclase';
+    box.innerHTML = '<b>✍️ En clase (brouillon)</b><div class="ec-note">Écris ici ta réponse à la consigne <b>En clase</b>. Ici, pas de correction : tu écris librement. Ton texte est gardé, même si tu fermes la fiche.</div>' +
+      '<div class="sv-oblig" hidden></div>' +
+      '<div class="hlwrap"><div class="hl" aria-hidden="true"></div><textarea class="draft enclase-t" data-k="enclase" rows="7" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="Escribe aquí…"></textarea></div>' +
+      '<div class="toolbar" style="margin-top:8px"><button class="btn sec" type="button" data-ec="listen">🔊 Écouter ce que j\'ai écrit</button><button class="btn sec" type="button" data-ec="piste">💡 Une piste</button><span class="sv-muted" data-ec="cnt"></span></div>' +
+      '<ol class="ec-pistes"></ol>';
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    var ta = $('textarea', box), ol = $('.ec-pistes', box), shown = 0;
+    ta.value = sget('enclase') || '';
+    var cnt = function () { var n = (ta.value.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; $('[data-ec="cnt"]', box).textContent = n ? n + ' mot' + (n > 1 ? 's' : '') : ''; };
+    var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(230, ta.scrollHeight + 4) + 'px'; };
+    cnt(); setTimeout(function () { grow(); renderHL(ta); }, 50);
+    ta.addEventListener('input', function () { if (MIRROR) { cnt(); grow(); renderHL(ta); return; } sset('enclase', ta.value); cnt(); grow(); renderHL(ta); changed(); renderOblig(); });
+    writingTools(ta);
+    $('[data-ec="listen"]', box).onclick = function () { if (ta.value.trim()) speak(ta.value); else toast('Écris d\'abord quelque chose 🙂'); };
+    $('[data-ec="piste"]', box).onclick = function () {
+      if (shown >= P.length) { toast('Tu as vu toutes les pistes : à toi de jouer !'); return; }
+      var li = document.createElement('li'); li.innerHTML = P[shown++]; ol.appendChild(li);
+      $$('.ec-start', li).forEach(function (s) { s.style.cursor = 'pointer'; s.onclick = function () { speak(s.textContent.replace(/[«»]/g, '')); }; });
+      if (shown >= P.length) this.textContent = '💡 Toutes les pistes sont affichées';
+    };
+  }
+  if (DD) buildEnClase();
+  $$('.prod .ptext textarea').forEach(function (t) { writingTools(t); });
+  $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
+
+  /* ---------- mots et grammaire obligatoires (attribués par le professeur) ---------- */
+  var OBL = lsGet('sv-obl-' + FID, null); // {v:[...], g:[[label,n]], to:'...'}
+  var noAcc = function (w) { return (w || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  function vocUsed(es, text) {
+    var T = noAcc(text);
+    var toks = T.match(/[a-zñ]+/g) || [];
+    return es.split(/\s*(?:\/|→|=)\s*/).some(function (alt) {
+      var w = noAcc(alt).replace(/\([^)]*\)/g, ' ').replace(/\b(el|la|los|las|un|una|unos|unas)\b/g, ' ').replace(/\+.*$/, '').replace(/\s+/g, ' ').trim();
+      if (!w) return false;
+      var ws = w.split(' ');
+      if (ws.length === 1 && /(ar|er|ir|arse|erse|irse)$/.test(ws[0]) && ws[0].length > 4) {
+        var stem = ws[0].replace(/(arse|erse|irse|ar|er|ir)$/, '');
+        return toks.some(function (t) { return t.indexOf(stem.slice(0, Math.max(3, stem.length - 1))) === 0 && t.length - stem.length <= 6; });
+      }
+      if (ws.length === 1) { var base = ws[0].replace(/(es|s)$/, ''); return toks.some(function (t) { return t === ws[0] || t.replace(/(es|s)$/, '') === base; }); }
+      return T.indexOf(w) >= 0;
+    });
+  }
+  function allText() { return $$('textarea.draft, textarea.enclase-t').map(function (t) { return t.value; }).join('\n'); }
+  function renderOblig() {
+    var box = $('.sv-oblig'); if (!box) return;
+    if (!OBL || (!(OBL.v || []).length && !(OBL.g || []).length)) { box.hidden = true; return; }
+    box.hidden = false;
+    var tx = allText(), nv = 0;
+    var blue = 0; Object.keys(PENS).forEach(function (k) { (PENS[k] || []).forEach(function (m) { if (m.c === 'g') blue++; }); });
+    var gtot = (OBL.g || []).reduce(function (a, x) { return a + (+x[1] || 1); }, 0);
+    var vh = (OBL.v || []).map(function (w) { var ok = vocUsed(w, tx); if (ok) nv++; return '<span class="sv-chip' + (ok ? ' ok' : '') + '" data-say="' + esc(w) + '">' + (ok ? '✔ ' : '') + esc(w) + '</span>'; }).join('');
+    var gh = (OBL.g || []).map(function (x) { return '<span class="sv-chip g">' + esc(x[0]) + (x[1] > 1 ? ' × ' + x[1] : '') + '</span>'; }).join('');
+    box.innerHTML = '<b>📌 Obligatoire' + (OBL.to ? ' (' + esc(OBL.to) + ')' : '') + '</b>' +
+      ((OBL.v || []).length ? '<div class="sv-ol"><span>📚 Vocabulaire <small>' + nv + ' / ' + OBL.v.length + '</small> :</span> ' + vh + '</div>' : '') +
+      ((OBL.g || []).length ? '<div class="sv-ol"><span>🧩 Grammaire :</span> ' + gh + ' <small class="sv-muted">— surligne-la avec le stylo bleu : ' + blue + ' / ' + gtot + '</small></div>' : '');
+    $$('[data-say]', box).forEach(function (c) { c.onclick = function () { speak(c.dataset.say); }; });
+  }
+
+  /* ---------- consignes : lire à voix haute + traduire chaque mot ---------- */
+  var SRC_DIR = (function () { var sc = document.currentScript || $$('script[src*="fiche-classe"]')[0]; return sc ? sc.src.replace(/[^\/]*$/, '') : BASE + 'classe/'; })();
+  var GLOSS = null;
+  function loadGloss() { if (GLOSS) return Promise.resolve(GLOSS); return fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GLOSS = g; return g; }).catch(function () { GLOSS = {}; return GLOSS; }); }
+  var tipEl = document.createElement('div'); tipEl.className = 'sv-tip'; document.body.appendChild(tipEl);
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.svw')) tipEl.style.display = 'none'; }, true);
+  function showTip(el) {
+    loadGloss().then(function (G) {
+      var w = el.textContent, lw = w.toLowerCase(), tr = G[lw] || G[noAcc(lw)] || '';
+      if (!tr) { var hit = Object.keys(G).filter(function (k) { return noAcc(k) === noAcc(lw); })[0]; if (hit) tr = G[hit]; }
+      tipEl.innerHTML = '<b>' + esc(w) + '</b>' + (tr ? ' → ' + esc(tr) : (w[0] !== lw[0] ? ' <i>(nom propre)</i>' : ' <i>(regarde le vocabulaire de l\'Etapa)</i>'));
+      var r = el.getBoundingClientRect(); tipEl.style.display = 'block';
+      tipEl.style.left = Math.max(8, Math.min(window.innerWidth - 280, r.left + window.scrollX)) + 'px'; tipEl.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    });
+    speak(el.textContent);
+  }
+  function wrapWords(root, skipSel) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var p = n.parentElement; if (!p || (skipSel && p.closest(skipSel)) || p.closest('.svw,button,.tr,.hint,b.t')) return;
+      if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(n.nodeValue)) return;
+      var f = document.createDocumentFragment(), re = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/g, last = 0, m, t = n.nodeValue;
+      while ((m = re.exec(t))) { if (m.index > last) f.appendChild(document.createTextNode(t.slice(last, m.index))); var sp = document.createElement('span'); sp.className = 'svw'; sp.textContent = m[1]; f.appendChild(sp); last = m.index + m[1].length; }
+      if (last < t.length) f.appendChild(document.createTextNode(t.slice(last)));
+      p.replaceChild(f, n);
+    });
+  }
+  function readerButton(img, getText) {
+    if (!img || img._svr) return; img._svr = 1;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sv-read'; b.title = 'Écouter la consigne';
+    img.parentNode.insertBefore(b, img); b.appendChild(img); b.insertAdjacentHTML('beforeend', '<span>🔊</span>');
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); speak(getText()); });
+  }
+  function textOf(el) { var c = el.cloneNode(true); $$('.tr,.hint,b.t,button,.sv-read', c).forEach(function (x) { x.remove(); }); return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function consignes() {
+    var tb = $('#tarea');
+    if (tb) {
+      var tdiv = !tb.classList.contains('two') && tb.querySelector('.tr') ? tb.querySelector('.tr').previousElementSibling : null;
+      if (tdiv) { readerButton(tb.querySelector('img.ic'), function () { return textOf(tdiv); }); wrapWords(tdiv); }
+    }
+    $$('#app .two').forEach(function (tw) {
+      var ct = tw.querySelector('.ct'); if (!ct) return;
+      readerButton(tw.querySelector('.lab img.ic'), function () { return textOf(ct); });
+      wrapWords(ct);
+    });
+    $$('#app p.cons').forEach(function (pc) {
+      if (pc._svr) return; pc._svr = 1;
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sv-read'; bt.title = 'Écouter la consigne'; bt.innerHTML = '<span>🔊</span>';
+      bt.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); speak(textOf(pc)); });
+      pc.insertBefore(bt, pc.firstChild); wrapWords(pc);
+    });
+    $$('#app .ej2').forEach(function (d) { wrapWords(d, '.el'); });
+    $$('#app .gram2').forEach(function (g) {
+      readerButton(g.querySelector(':scope > img.ic'), function () { var c = g.cloneNode(true); $$('.toolbar,.card,.grid,.gl,.rep,div', c).forEach(function (x) { x.remove(); }); return (c.textContent || '').replace(/\s+/g, ' ').trim(); });
+      wrapWords(g, '.toolbar,.card,.grid,.gl,.rep');
+    });
+    var gx = $('#app .gx'), cb = gx ? gx.closest('.box') : null;
+    if (cb) {
+      Array.prototype.forEach.call(cb.children, function (d) {
+        if (d.classList.contains('ej')) { wrapWords(d, 'b'); return; }
+        if (d.classList.contains('gx')) { readerButton(d.querySelector('img.ic'), function () { return textOf(d).replace(/^Gramática exigida\s*:?\s*/, ''); }); wrapWords(d, 'b'); return; }
+        var img = d.querySelector(':scope > img.ic');
+        if (img) { readerButton(img, function () { return textOf(d); }); wrapWords(d); }
+      });
+    }
+    document.addEventListener('click', function (e) { var w = e.target.closest && e.target.closest('.svw'); if (w) { e.stopPropagation(); showTip(w); } }, true);
+  }
+  if (DD && !MIRROR) consignes();
+
+  /* ---------- minuteur (lancé par le professeur) ---------- */
+  var TIMER = null, timerEl = null, timerDone = false;
+  function beep() { try { var C = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(function (d) { var o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.25, C.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + d + .3); o.start(C.currentTime + d); o.stop(C.currentTime + d + .3); }); } catch (e) {} }
+  function setTimer(d) {
+    TIMER = d && d.total ? d : null; timerDone = false;
+    if (!timerEl) { timerEl = document.createElement('div'); timerEl.className = 'sv-timer'; document.body.appendChild(timerEl); }
+    tickTimer();
+  }
+  function tickTimer() {
+    if (!timerEl) return;
+    if (!TIMER) { timerEl.style.display = 'none'; return; }
+    var left = TIMER.paused ? TIMER.left : Math.max(0, Math.round((TIMER.end - Date.now()) / 1000));
+    var mm = Math.floor(left / 60), ss = left % 60;
+    timerEl.style.display = 'block';
+    timerEl.className = 'sv-timer' + (left <= 60 ? ' low' : '') + (left === 0 ? ' end' : '') + (TIMER.paused ? ' pause' : '');
+    timerEl.innerHTML = left === 0 ? '⏰ Temps écoulé !' : '⏱️ ' + mm + ':' + String(ss).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
+    if (left === 0 && !timerDone && !TIMER.paused) { timerDone = true; beep(); }
+  }
+  setInterval(tickTimer, 250);
+
+  /* =====================================================================
+     3. Textes de la fiche, identité, sauvegarde en ligne
+     ===================================================================== */
+  function collect() { var o = {}; $$('textarea.draft, textarea.enclase-t').forEach(function (t) { if (t.dataset.k && t.value) o[t.dataset.k] = t.value; }); if (Object.keys(PENS).some(function (k) { return PENS[k] && PENS[k].length; })) o.__pens = JSON.stringify(PENS); if (OBL) o.__oblig = JSON.stringify(OBL); return o; }
+  var APPLYING = false;
+  function applyTexts(o) {
+    APPLYING = true;
+    if (o.__pens) { try { PENS = JSON.parse(o.__pens) || {}; if (!MIRROR) savePens(); } catch (e) {} }
+    if (o.__oblig) { try { OBL = JSON.parse(o.__oblig); if (!MIRROR) lsSet('sv-obl-' + FID, OBL); } catch (e) {} }
+    $$('textarea.draft, textarea.enclase-t').forEach(function (t) {
+      var k = t.dataset.k; if (!(k in o)) return;
+      if (t.value === o[k]) return;
+      t.value = o[k]; sset(k, o[k]);
+      try { t.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    });
+    $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
+    $$('textarea.enclase-t').forEach(function (t) { renderHL(t); });
+    renderOblig();
+    APPLYING = false;
+  }
+  var ME = lsGet('sv-moi', null); // {c, id, n}
+  var MAJ_KEY = 'sv-maj-' + FID;
+  function localMaj() { return +(lsGet(MAJ_KEY, 0) || 0); }
+  var saveT = null, liveT = null;
+  function changed() {
+    if (MIRROR || APPLYING) return;
+    lsSet(MAJ_KEY, Date.now());
+    clearTimeout(saveT); saveT = setTimeout(cloudSave, 2500);
+    sendState();
+    pill();
+  }
+  if (!MIRROR) document.addEventListener('input', function (e) { if (e.target && e.target.matches && e.target.matches('textarea.draft')) changed(); }, true);
+
+  function apiGet(params) {
+    if (!API) return Promise.reject(new Error('noapi'));
+    var u = API + (API.indexOf('?') < 0 ? '?' : '&') + Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    return fetch(u, { method: 'GET', redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  function apiPost(body) {
+    if (!API) return Promise.reject(new Error('noapi'));
+    return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  var CLOUD = 'off';
+  function cloudSave() {
+    if (!ME || !API || MIRROR) return;
+    CLOUD = 'wait'; pill();
+    apiPost({ a: 'save', e: ME.id, c: ME.c, n: ME.n, f: FID, t: localMaj(), d: collect() })
+      .then(function (r) { CLOUD = r && r.ok ? 'ok' : 'ko'; pill(); })
+      .catch(function () { CLOUD = 'ko'; pill(); });
+  }
+  function cloudLoad() {
+    if (!ME || !API || MIRROR) return;
+    CLOUD = 'wait'; pill();
+    apiGet({ a: 'load', e: ME.id, f: FID }).then(function (r) {
+      if (!r || !r.ok) { CLOUD = 'ko'; pill(); return; }
+      if (r.d && +r.t > localMaj()) { applyTexts(r.d); lsSet(MAJ_KEY, +r.t); toast('☁️ Ton travail a été récupéré.'); CLOUD = 'ok'; }
+      else if (Object.keys(collect()).length && (!r.t || localMaj() > +r.t)) cloudSave();
+      else CLOUD = 'ok';
+      pill();
+    }).catch(function () { CLOUD = 'ko'; pill(); });
+  }
+  var ROSTER = {}; // classe -> [[id, nom]]
+  function loadRoster() {
+    if (Object.keys(ROSTER).length) return Promise.resolve(ROSTER);
+    var cached = lsGet('sv-roster', null);
+    if (cached && cached.t && Date.now() - cached.t < 7 * 864e5) { ROSTER = cached.r; return Promise.resolve(ROSTER); }
+    return apiGet({ a: 'classes' }).then(function (r) { if (r && r.ok) { ROSTER = r.classes; lsSet('sv-roster', { t: Date.now(), r: ROSTER }); } return ROSTER; });
+  }
+
+  /* ---------- fenêtre « Qui es-tu ? » ---------- */
+  var modal = document.createElement('div'); modal.className = 'sv-modal'; modal.innerHTML = '<div class="sv-card"></div>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  function closeModal() { modal.classList.remove('on'); }
+  function openWho(after, rosterOverride) {
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    var classes = rosterOverride ? Object.keys(rosterOverride) : (CLASSES[NIV] || Object.keys(CLASSES).reduce(function (a, k) { return a.concat(CLASSES[k]); }, []));
+    var cur = { c: ME && classes.indexOf(ME.c) >= 0 ? ME.c : (classes.length === 1 ? classes[0] : ''), id: ME ? ME.id : '', mode: ME ? ME.mode || '' : '', g: ME ? ME.g || '' : '' };
+    var groups = (LIVE && LIVE.roster && LIVE.roster.groups && LIVE.roster.groups.length) ? LIVE.roster.groups : ['Groupe 1', 'Groupe 2', 'Groupe 3', 'Groupe 4', 'Groupe 5', 'Groupe 6', 'Groupe 7', 'Groupe 8'];
+    function draw(list, err) {
+      var modeH = '<div style="margin-top:10px"><b>Je travaille :</b><div class="sv-g" data-g="m"><button type="button" data-m="solo" class="' + (cur.mode === 'solo' ? 'sel' : '') + '">👤 Seul(e)</button><button type="button" data-m="groupe" class="' + (cur.mode === 'groupe' ? 'sel' : '') + '">👥 En groupe</button></div>' +
+        (cur.mode === 'groupe' ? '<div class="sv-g" data-g="gr">' + groups.map(function (g) { return '<button type="button" data-gr="' + esc(g) + '" class="' + (g === cur.g ? 'sel' : '') + '">' + esc(g) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+      var ready = cur.mode === 'solo' || (cur.mode === 'groupe' && cur.g);
+      card.innerHTML = '<h3>👤 Qui es-tu ?</h3><div class="sv-muted">Choisis comment tu travailles, puis ta classe et ton prénom. Ton travail est enregistré et tu le retrouves sur un autre appareil (téléphone, tablette, ordinateur).</div>' + modeH +
+        (!ready ? '' : '<div style="margin-top:10px"><b>Ma classe :</b><div class="sv-g" data-g="c">' + classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === cur.c ? 'sel' : '') + '">' + esc(CLS_LABEL[c] || c) + '</button>'; }).join('') + '</div></div>' +
+        (cur.c ? '<div><b>Mon prénom :</b>' + (err ? '<div class="sv-muted" style="color:#c62828">' + err + '</div>' : '') + '<div class="sv-g" data-g="n">' + (list || []).map(function (x) { return '<button type="button" data-id="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" class="' + (x[0] === cur.id ? 'sel' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>' : '')) +
+        '<div class="sv-act">' + (ME ? '<button type="button" class="sv-b2" data-a="out">Ce n\'est pas moi : me déconnecter</button>' : '') + '<button type="button" class="sv-b2" data-a="close">Plus tard</button><button type="button" class="sv-b1" data-a="ok" ' + (cur.id ? '' : 'disabled style="opacity:.5"') + '>C\'est moi ✔</button></div>';
+      $$('[data-g="m"] button', card).forEach(function (b) { b.onclick = function () { cur.mode = b.dataset.m; if (cur.mode === 'solo') cur.g = ''; draw(list, err); }; });
+      $$('[data-g="gr"] button', card).forEach(function (b) { b.onclick = function () { cur.g = b.dataset.gr; draw(list, err); }; });
+      $$('[data-g="c"] button', card).forEach(function (b) { b.onclick = function () { cur.c = b.dataset.c; cur.id = ''; refresh(); }; });
+      $$('[data-g="n"] button', card).forEach(function (b) { b.onclick = function () { cur.id = b.dataset.id; cur.n = b.dataset.n; draw(list); }; });
+      $('[data-a="close"]', card).onclick = closeModal;
+      if ($('[data-a="out"]', card)) $('[data-a="out"]', card).onclick = function () { ME = null; lsSet('sv-moi', null); closeModal(); pill(); toast('Tu es déconnecté(e).'); };
+      $('[data-a="ok"]', card).onclick = function () {
+        if (!cur.id || !cur.mode) return;
+        var nm = cur.n || ((list || []).filter(function (x) { return x[0] === cur.id; })[0] || [])[1];
+        var changedId = !ME || ME.id !== cur.id;
+        ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, g: cur.g || '' }; lsSet('sv-moi', ME); closeModal(); pill();
+        toast('Bonjour ' + nm + ' ! Ton travail est enregistré.');
+        if (changedId) cloudLoad();
+        if (after) after();
+      };
+    }
+    function refresh() {
+      if (!cur.c) { draw([]); return; }
+      if (rosterOverride) { draw(rosterOverride[cur.c] || []); return; }
+      draw(null, '');
+      card.querySelector('[data-g="n"]') && (card.querySelector('[data-g="n"]').innerHTML = '<span class="sv-muted">Chargement…</span>');
+      loadRoster().then(function (R) { draw(R[cur.c] || [], (R[cur.c] || []).length ? '' : 'Liste introuvable.'); })
+        .catch(function () { draw([], API ? 'Pas de connexion à la liste des élèves. Réessaie dans un moment.' : 'La sauvegarde en ligne n\'est pas encore activée par ton professeur.'); });
+    }
+    refresh();
+  }
+
+  /* ---------- pastille en bas à droite ---------- */
+  var pillEl = document.createElement('div'); pillEl.className = 'sv-pill';
+  pillEl.innerHTML = '<button type="button" data-p="who"></button><button type="button" data-p="live"></button>';
+  if (!MIRROR) document.body.appendChild(pillEl);
+  function placePill() { var h = document.querySelector('header'); var b = h ? h.getBoundingClientRect().bottom : 0; document.documentElement.style.setProperty('--svtop', Math.max(8, b + 8) + 'px'); }
+  placePill(); window.addEventListener('scroll', placePill, { passive: true }); window.addEventListener('resize', placePill);
+  function pill() {
+    var b1 = $('[data-p="who"]', pillEl), b2 = $('[data-p="live"]', pillEl);
+    var dot = CLOUD === 'ok' ? 'ok' : CLOUD === 'wait' ? 'wait' : CLOUD === 'ko' ? 'ko' : '';
+    b1.innerHTML = ME ? '<span class="sv-dot ' + dot + '"></span>' + (ME.mode === 'groupe' ? '👥 ' : '👤 ') + esc(ME.n) + (ME.g ? ' · ' + esc(ME.g) : '') : '👤 Me connecter';
+    b1.title = ME ? (CLOUD === 'ok' ? 'Travail enregistré en ligne' : CLOUD === 'ko' ? 'Pas de connexion : ton travail reste sur cet appareil' : 'Enregistrement…') : 'Choisir ma classe et mon prénom';
+    reminders();
+    b2.className = LIVE ? 'live' : '';
+    b2.innerHTML = LIVE ? '<span class="sv-dot ' + (LIVE.st === 'on' ? 'ok' : LIVE.st === 'wait' ? 'wait' : 'ko') + '" style="background:#fff"></span>Séance ' + esc(LIVE.code) : '🎓 Séance en classe';
+  }
+  $('[data-p="who"]', pillEl).onclick = function () { openWho(); };
+  // rappel dans la Tarea en casa : se connecter pour la retrouver en classe
+  function reminders() {
+    if (MIRROR) return;
+    $$('.prod, #transBox').forEach(function (p) {
+      var r = $('.sv-remind', p);
+      if (!r) { r = document.createElement('div'); r.className = 'sv-remind'; p.insertBefore(r, p.children[1] || null); }
+      if (ME) r.innerHTML = '<span class="sv-dot ok"></span>Connecté(e) : <b>' + esc(ME.n) + '</b>. Ta Tarea est enregistrée : tu la retrouveras en classe.';
+      else { r.innerHTML = '🔐 <b>Connecte-toi (classe + prénom)</b> pour retrouver ta Tarea en classe, sur n\'importe quel appareil. <button type="button" class="btn sec">👤 Me connecter</button>'; $('button', r).onclick = function () { openWho(); }; }
+      r.classList.toggle('on', !ME);
+    });
+  }
+  $('[data-p="live"]', pillEl).onclick = function () { if (LIVE) openLiveInfo(); else openJoin(); };
+
+  /* =====================================================================
+     4. Séance en direct (élève)
+     ===================================================================== */
+  var LIVE = null; // {code, link, st, watched}
+  function loadLibs() {
+    if (window.Peer && window.mqtt) return Promise.resolve();
+    if (window.SV_TEST_BUS) return Promise.resolve();
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = LIBS; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function topic(code, dir) { return 'sv-fiches/' + code.toLowerCase() + '/' + dir; }
+  function Link(code, myId, onMsg, onStatus) {
+    var self = this; this.code = code; this.id = myId; this.mode = null; this.queue = []; this.onMsg = onMsg; this.onStatus = onStatus; this.tries = 0;
+    if (window.SV_TEST_BUS) { var bc = new BroadcastChannel('svbus-' + code); this.bc = bc; bc.onmessage = function (e) { var d = e.data; if (d.dir === 'down' && (d.m.to === '*' || d.m.to === self.id)) onMsg(d.m); }; this.mode = 't'; setTimeout(function () { onStatus('on'); }, 30); return; }
+    this.tryPeer();
+  }
+  Link.prototype.tryPeer = function () {
+    var self = this; this.onStatus('wait'); var done = false;
+    var fail = function () { if (done) return; done = true; try { self.peer && self.peer.destroy(); } catch (e) {} self.tryMqtt(); };
+    setTimeout(fail, 9000);
+    try {
+      this.peer = new Peer(undefined, PEER_OPTS);
+      this.peer.on('error', fail);
+      this.peer.on('open', function () {
+        var c = self.peer.connect(NET_PREFIX + self.code.toLowerCase(), { reliable: true });
+        c.on('open', function () { if (done) { try { c.close(); } catch (e) {} return; } done = true; self.conn = c; self.mode = 'p'; self.onStatus('on'); self.flush(); });
+        c.on('data', function (d) { try { var m = typeof d === 'string' ? JSON.parse(d) : d; if (!m.to || m.to === '*' || m.to === self.id) self.onMsg(m); } catch (e) {} });
+        c.on('close', function () { if (self.mode === 'p') { self.mode = null; self.onStatus('off'); setTimeout(function () { self.tryPeer(); }, 2500); } });
+        c.on('error', fail);
+      });
+    } catch (e) { fail(); }
+  };
+  Link.prototype.tryMqtt = function () {
+    var self = this; if (this.mq) return;
+    try {
+      this.mq = mqtt.connect(MQTT_URLS[this.tries++ % 2], { clientId: 'el-' + rid(6), reconnectPeriod: 4000, connectTimeout: 8000 });
+      this.mq.on('connect', function () { self.mq.subscribe(topic(self.code, 'down')); self.mode = 'm'; self.onStatus('on'); self.flush(); });
+      this.mq.on('close', function () { if (self.mode === 'm') self.onStatus('off'); });
+      this.mq.on('error', function () { self.onStatus('off'); });
+      this.mq.on('message', function (t, p) { try { var d = JSON.parse(p.toString()); if (d.to === '*' || d.to === self.id || !d.to) self.onMsg(d); } catch (e) {} });
+    } catch (e) { this.onStatus('off'); }
+  };
+  Link.prototype.send = function (msg) {
+    msg.id = this.id; var s = JSON.stringify(msg);
+    if (this.mode === 't') { this.bc.postMessage({ dir: 'up', m: msg }); return true; }
+    if (this.mode === 'p' && this.conn && this.conn.open) { try { this.conn.send(s); return true; } catch (e) {} }
+    if (this.mode === 'm' && this.mq && this.mq.connected) { this.mq.publish(topic(this.code, 'up'), s); return true; }
+    if (msg.t === 'state') this.queue = this.queue.filter(function (q) { return q.t !== 'state'; });
+    this.queue.push(msg); return false;
+  };
+  Link.prototype.flush = function () { var q = this.queue; this.queue = []; var self = this; q.forEach(function (m) { self.send(m); }); };
+  Link.prototype.close = function () { try { this.peer && this.peer.destroy(); } catch (e) {} try { this.mq && this.mq.end(true); } catch (e) {} try { this.bc && this.bc.close(); } catch (e) {} };
+
+  function anchorInfo() {
+    var els = $$('#app > *, #app .box, #app h2, #app h3'), y = window.scrollY, best = -1, off = 0;
+    for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.top + window.scrollY <= y + 2) { best = i; off = y - (r.top + window.scrollY); } else break; }
+    return { a: best, o: Math.round(off) };
+  }
+  function screenInfo() {
+    var a = document.activeElement, f = a && a.matches && a.matches('textarea, input') ? (a.dataset.k || '') : '';
+    var an = anchorInfo();
+    return { w: window.innerWidth, h: window.innerHeight, y: Math.round(window.scrollY), a: an.a, o: an.o, z: +(getComputedStyle(document.documentElement).getPropertyValue('--zoom') || 1), f: f, flips: $$('.card.flip').map(function (c) { return $$('.card').indexOf(c); }) };
+  }
+  var lastTexts = '';
+  function sendState(force) {
+    if (!LIVE || !LIVE.link) return;
+    clearTimeout(liveT);
+    liveT = setTimeout(function () {
+      var tx = collect(), js = JSON.stringify(tx);
+      var msg = { t: 'state', name: ME ? ME.n : '?', c: ME ? ME.c : '', mode: ME ? ME.mode || 'solo' : '', g: ME ? ME.g || '' : '', fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title, scr: screenInfo() };
+      if (js !== lastTexts || force) { msg.texts = tx; lastTexts = js; }
+      LIVE.link.send(msg);
+    }, force ? 0 : (LIVE.link.mode === 'm' ? 1200 : 400));
+  }
+  if (!MIRROR) {
+    window.addEventListener('scroll', function () { if (LIVE) sendState(); }, { passive: true });
+    window.addEventListener('resize', function () { if (LIVE) sendState(); });
+    document.addEventListener('click', function () { if (LIVE) setTimeout(sendState, 500); }, true);
+    document.addEventListener('focusin', function () { if (LIVE) sendState(); }, true);
+    setInterval(function () { if (LIVE) sendState(true); }, 8000);
+  }
+  function onLiveMsg(d) {
+    if (d.t === 'roster') { LIVE.roster = d; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
+    else if (d.t === 'hello?') { hello(); }
+    else if (d.t === 'msg') { toast('💬 Professeur : ' + d.text, 9000); }
+    else if (d.t === 'watch') { document.body.classList.toggle('sv-watched', !!d.on); }
+    else if (d.t === 'end') { toast('La séance est terminée. Ton travail reste enregistré.'); setTimer(null); leaveLive(); }
+    else if (d.t === 'timer') { setTimer(d.timer); }
+    else if (d.t === 'oblig') { OBL = d.o || null; lsSet('sv-obl-' + FID, OBL); renderOblig(); if (OBL && !d.quiet) { toast('📌 Ton professeur t\'a donné du vocabulaire et de la grammaire obligatoires.'); var bx = $('.sv-oblig'); if (bx) bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); } sendState(true); }
+    else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; ME.mode = d.g ? 'groupe' : 'solo'; lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(d.g ? '👥 Ton professeur t\'a mis(e) dans le ' + d.g + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
+  }
+  function hello() { if (LIVE && LIVE.link && ME) { LIVE.link.send({ t: 'hello', name: ME.n, c: ME.c, mode: ME.mode || 'solo', g: ME.g || '', fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title }); sendState(true); } }
+  function whoForLive() {
+    var R = LIVE.roster && LIVE.roster.classes;
+    if (R && Object.keys(R).length) {
+      if (ME && R[ME.c] && R[ME.c].some(function (x) { return x[0] === ME.id; })) { hello(); return; }
+      openWho(function () { hello(); }, R);
+    } else openWho(function () { hello(); });
+  }
+  function joinLive(code) {
+    code = (code || '').trim().toUpperCase(); if (!code) return;
+    if (LIVE) leaveLive();
+    var tmpId = ME ? ME.id : 'anon-' + rid(6);
+    LIVE = { code: code, st: 'wait' }; pill();
+    lsSet('sv-live', { code: code, t: Date.now() });
+    loadLibs().then(function () {
+      LIVE.link = new Link(code, tmpId, onLiveMsg, function (st) {
+        LIVE.st = st; pill();
+        if (st === 'on') { LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' }); if (ME) hello(); else { LIVE.pendingWho = true; setTimeout(function () { if (LIVE && LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }, 2500); } }
+      });
+    }).catch(function () { LIVE.st = 'off'; pill(); toast('Impossible de se connecter à la séance (réseau).'); });
+  }
+  // quand l'élève choisit son nom pendant une séance, son identifiant de connexion change
+  var _setMe = function () { if (LIVE && LIVE.link && ME) { LIVE.link.id = ME.id; hello(); } };
+  var _who = openWho; openWho = function (after, r) { _who(function () { _setMe(); if (after) after(); }, r); };
+  function leaveLive() { if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); }
+  function openJoin() {
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    card.innerHTML = '<h3>🎓 Séance en classe</h3><div class="sv-muted">Écris le code donné par ton professeur.</div><div style="margin:12px 0"><input class="sv-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"></div>' +
+      '<div class="sv-act"><button type="button" class="sv-b2" data-a="close">Annuler</button><button type="button" class="sv-b1" data-a="go">Rejoindre</button></div>';
+    var inp = $('input', card); setTimeout(function () { inp.focus(); }, 50);
+    $('[data-a="close"]', card).onclick = closeModal;
+    var go = function () { var c = inp.value.trim(); if (c.length < 3) { inp.focus(); return; } closeModal(); joinLive(c); };
+    $('[data-a="go"]', card).onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+  function openLiveInfo() {
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    card.innerHTML = '<h3>🎓 Séance ' + esc(LIVE.code) + '</h3><div>' + (LIVE.st === 'on' ? '✅ Connecté(e) à ton professeur.' : '⏳ Connexion en cours…') + '</div><div class="sv-muted" style="margin-top:6px">Ton professeur peut voir ta fiche pendant la séance.' + (ME ? ' Tu es <b>' + esc(ME.n) + '</b>.' : '') + '</div>' +
+      '<div class="sv-act"><button type="button" class="sv-b3" data-a="leave">Quitter la séance</button>' + (ME ? '' : '<button type="button" class="sv-b2" data-a="who">Choisir mon prénom</button>') + '<button type="button" class="sv-b1" data-a="close">OK</button></div>';
+    $('[data-a="close"]', card).onclick = closeModal;
+    $('[data-a="leave"]', card).onclick = function () { closeModal(); leaveLive(); };
+    if ($('[data-a="who"]', card)) $('[data-a="who"]', card).onclick = function () { whoForLive(); };
+  }
+
+  /* =====================================================================
+     5. Mode miroir (dans le tableau de bord du professeur)
+     ===================================================================== */
+  if (MIRROR) {
+    var lastScr = null;
+    var applyMirror = function (d) {
+      if (d.texts) applyTexts(d.texts);
+      var sc = d.scr; if (!sc) return; lastScr = sc;
+      if (sc.z) { try { document.documentElement.style.setProperty('--zoom', sc.z); } catch (e) {} }
+      $$('.card').forEach(function (c, i) { c.classList.toggle('flip', (sc.flips || []).indexOf(i) >= 0); });
+      $$('textarea').forEach(function (t) { t.classList.toggle('sv-watch', !!sc.f && t.dataset.k === sc.f); });
+      requestAnimationFrame(function () {
+        var els = $$('#app > *, #app .box, #app h2, #app h3'), el = els[sc.a];
+        var y = sc.a < 0 ? (sc.y || 0) : el ? el.getBoundingClientRect().top + window.scrollY + (sc.o || 0) : sc.y;
+        window.scrollTo(0, Math.max(0, y));
+      });
+    };
+    window.addEventListener('message', function (e) { var d = e.data; if (d && d.sv === 'state') applyMirror(d); });
+    document.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); }, true);
+    document.addEventListener('keydown', function (e) { e.preventDefault(); }, true);
+    try { parent.postMessage({ sv: 'ready', fiche: FID }, '*'); } catch (e) {}
+  }
+
+  /* ---------- démarrage ---------- */
+  renderOblig();
+  if (!MIRROR) {
+    pill();
+    if (ME) cloudLoad();
+    var qcode = QS.get('code') || QS.get('seance');
+    var prev = lsGet('sv-live', null);
+    if (qcode) joinLive(qcode);
+    else if (prev && prev.code && Date.now() - prev.t < 3 * 3600e3) joinLive(prev.code);
+    window.addEventListener('pagehide', function () { if (saveT) { clearTimeout(saveT); cloudSave(); } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); cloudSave(); } });
+  }
+  window.SV_CLASSE = { joinLive: joinLive, leaveLive: leaveLive, collect: collect, applyTexts: applyTexts, me: function () { return ME; }, syntaxe: syntaxe, setApi: function (u) { API = u; lsSet('sv-api', u); } };
+})();
