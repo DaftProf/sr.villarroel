@@ -3,7 +3,7 @@
    Les messages sont gardés dans le Google Sheets « Messagerie Bachelor » du professeur.
    ===================================================================== */
 (function () {
-  var MSG_API = '__MSG_API__';   // adresse de l'application Google Apps Script
+  var MSG_API = 'https://script.google.com/macros/s/AKfycbzcSIIuJijsK9_aZdcRzJtv0L9DDwl0ZZUVE7Ts2WZCd61u4V8io3Rku5C1YNYGC0E9/exec';   // adresse de l'application Google Apps Script
   if (!/^https?:\/\//.test(MSG_API)) return;
 
   var K_ME = 'msg-bachelor-moi', K_CLE = 'msg-bachelor-cleprof', K_CACHE = 'msg-bachelor-cache';
