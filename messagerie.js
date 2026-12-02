@@ -50,6 +50,7 @@
     '#msg-box .vide{color:#888;font-style:italic;text-align:center;margin:auto}#msg-box .bandeau{background:#fff3bf;padding:8px 12px;font-size:13.5px}' +
     '#msg-top{position:relative;background:#e03131!important;color:#fff!important;border:0;border-radius:999px;padding:6px 14px;font:600 14px system-ui,sans-serif;cursor:pointer;margin-left:6px}#msg-top .msg-pastille{top:-8px;right:-8px;background:#fff;color:#e03131;box-shadow:0 0 0 2px #e03131}' +
     '#msg-carte{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #1D3557;border-radius:18px;padding:14px 18px;margin:16px auto;max-width:1100px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.08);font-family:system-ui,sans-serif;position:relative}#msg-carte .ic{font-size:38px}#msg-carte b{font-size:19px;color:#1D3557;display:block}#msg-carte span.s{color:#556}#msg-carte .msg-pastille{top:-10px;right:-10px}' +
+    '#msg-box .outils{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0;background:#fff;border-top:1px solid #ddd}#msg-box .outils button{background:#fff;color:#222;border:1px solid #c9cfdb;border-radius:7px;padding:3px 0;min-width:32px;font-size:16px;line-height:1.2}#msg-box .outils button.emo-btn{min-width:40px}#msg-box .emos{display:none;flex-wrap:wrap;gap:4px;padding:6px 10px 0;background:#fff}#msg-box .emos.on{display:flex}#msg-box .emos button{background:#fff;border:0;font-size:22px;padding:2px 4px;color:#000}#msg-box .ecrire{border-top:0}' +
     '@media(max-width:700px){#msg-box .liste{width:100%}#msg-box.prof.conv-ouverte .liste{display:none}#msg-box.prof:not(.conv-ouverte) .conv{display:none}}';
   document.head.appendChild(css);
 
@@ -85,6 +86,31 @@
     } else if (!ici && carte) carte.remove();
   }
   if (window.MutationObserver) { var appEl = document.getElementById('app'); if (appEl) new MutationObserver(function () { if (!document.getElementById('msg-carte') && /^#\/?niveau\/(B|P-B)/.test(location.hash)) majFab(); }).observe(appEl, { childList: true }); }
+
+  /* ---------- caractères espagnols et emojis ---------- */
+  var CARS = ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡', 'Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ'];
+  var EMOS = ['😊', '🙂', '😉', '😂', '😅', '🤔', '😮', '😢', '👍', '👏', '🙏', '💪', '👋', '❤️', '🎉', '🔥', '✅', '❌', '⚠️', '📚', '✍️', '📅', '⏰', '🇪🇸', '🇫🇷'];
+  function barreOutils(zone) {
+    var ta = zone.querySelector('textarea');
+    var bar = document.createElement('div'); bar.className = 'outils';
+    bar.innerHTML = CARS.map(function (c) { return '<button type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '<button type="button" class="emo-btn" title="Emojis">😊</button>';
+    var emos = document.createElement('div'); emos.className = 'emos';
+    emos.innerHTML = EMOS.map(function (c) { return '<button type="button" data-c="' + c + '">' + c + '</button>'; }).join('');
+    zone.parentNode.insertBefore(bar, zone); zone.parentNode.insertBefore(emos, zone);
+    function inserer(c) {
+      var a = ta.selectionStart, b = ta.selectionEnd;
+      ta.value = ta.value.slice(0, a) + c + ta.value.slice(b);
+      ta.selectionStart = ta.selectionEnd = a + c.length; ta.focus();
+    }
+    [bar, emos].forEach(function (el) {
+      el.addEventListener('mousedown', function (e) { if (e.target.tagName === 'BUTTON') e.preventDefault(); });
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.classList.contains('emo-btn')) { emos.classList.toggle('on'); ta.focus(); return; }
+        inserer(b.dataset.c);
+      });
+    });
+  }
 
   /* =========================== ÉTUDIANT =========================== */
   var cache = get(K_CACHE, { msgs: [], depuis: 0 });
@@ -136,6 +162,7 @@
     P.querySelector('.out').onclick = function () { if (confirm('Se déconnecter de la messagerie sur cet appareil ?')) { localStorage.removeItem(K_ME); localStorage.removeItem(K_CACHE); cache = { msgs: [], depuis: 0 }; pastille(0); vueEtu(); } };
     var perm = P.querySelector('#mg-perm'); if (perm) perm.onclick = function () { Notification.requestPermission().then(function () { vueEtu(); pastille(nonLus); }); };
     var ta = P.querySelector('textarea'), env = P.querySelector('.env');
+    barreOutils(P.querySelector('.ecrire'));
     env.onclick = function () {
       var t = ta.value.trim(); if (!t) return; env.disabled = true;
       api({ a: 'envoyer', id: m.id, pin: m.pin, texte: t, depuis: cache.depuis }, function (r) { env.disabled = false; if (r.err) { alert('Message non envoyé : vérifie ta connexion.'); return; } ta.value = ''; ta.focus(); fusion(r.msgs); dessinerFil(); });
@@ -218,6 +245,7 @@
       '<div class="fil"></div><div class="ecrire"><textarea placeholder="' + (tous ? 'Annonce pour tous les étudiants…' : 'Écrire à ' + esc(e.nom) + '…') + '"></textarea><button class="env">➤</button></div>';
     remplirFil();
     var ta = c.querySelector('textarea'), env = c.querySelector('.env');
+    barreOutils(c.querySelector('.ecrire'));
     c.querySelector('.retour').onclick = function () { PR.sel = null; box.classList.remove('conv-ouverte'); dessinerListe(); dessinerConv(); };
     env.onclick = function () {
       var t = ta.value.trim(); if (!t) return; env.disabled = true;
