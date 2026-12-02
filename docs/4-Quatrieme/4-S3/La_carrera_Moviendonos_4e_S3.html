@@ -1749,5 +1749,182 @@ async function botTick() {
 if (QS.get('code')) { $('#go-el').click(); $('#j-code').value = QS.get('code'); }
 
 </script>
+<script>
+/* ===== MODES À LA MAISON : seul(e) ou avec des amis ===== */
+(function () {
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+
+  /* ---- accueil : 2 nouveaux boutons, les boutons de classe passent en dessous ---- */
+  const card = $('#home .card'), row = card.querySelector('.row');
+  card.querySelector('.sub').innerHTML = '4ème · Séquence 3 · estar + gérondif, gustar / encantar, réagir… Réussis les défis pour avancer sur la place !<br><b>À la maison</b>, joue seul(e) ou avec tes amis. <b>En classe</b>, entre le code donné par ton professeur.';
+  const rowH = document.createElement('div'); rowH.className = 'row'; rowH.style.justifyContent = 'center';
+  rowH.innerHTML = '<button class="big b-green" id="go-solo">🏠 Jouer seul(e)</button><button class="big b-yel" id="go-amis">👫 Jouer avec des amis</button>';
+  row.before(rowH);
+  const lab = document.createElement('p'); lab.className = 'sub'; lab.style.margin = '18px 0 6px'; lab.textContent = 'En classe :';
+  row.before(lab);
+  $('#go-el').textContent = '🎒 J\'ai un code de course'; $('#go-el').classList.remove('big');
+  $('#go-pr').classList.remove('big');
+  document.querySelector('#j1 .sub').textContent = 'Tape le code de la course (donné par ton professeur ou par ton ami·e).';
+
+  document.body.insertAdjacentHTML('beforeend', `
+<div id="solo" class="scr hide"><div class="card">
+  <h2>🏠 Jouer seul(e)</h2>
+  <div id="s-resume"></div>
+  <p class="sub">Écris ton prénom puis lance ta course. Ta partie est enregistrée sur cet appareil : tu peux t'arrêter et la reprendre plus tard.</p>
+  <div class="row"><input id="s-name" maxlength="30" placeholder="Ton prénom" autocomplete="off"><button class="big b-green" id="s-go">C'est parti ! 🏁</button></div>
+  <p class="sub" id="s-best" style="margin-top:12px"></p>
+  <div class="err" id="s-err"></div>
+  <button class="b-grey" style="margin-top:8px" onclick="location.reload()">⬅ Retour</button>
+</div></div>
+<div id="amis" class="scr hide"><div class="card">
+  <h2>👫 Jouer avec des amis</h2>
+  <p class="sub">Chacun joue sur son ordinateur, sa tablette ou son téléphone, chez soi. Une personne crée la course et donne le code aux autres.</p>
+  <div class="row" style="justify-content:center"><button class="big b-yel" id="a-new">➕ Créer une course</button><button class="big b-blue" id="a-join">🔑 J'ai un code</button></div>
+  <div id="a-create" class="hide" style="margin-top:14px">
+    <p class="sub" style="margin:0 0 6px">Ton prénom :</p>
+    <div class="row"><input id="a-name" maxlength="30" placeholder="Ton prénom" autocomplete="off"><button class="big b-green" id="a-go">Créer la course 🏁</button></div>
+  </div>
+  <div class="err" id="a-err"></div>
+  <button class="b-grey" style="margin-top:8px" onclick="location.reload()">⬅ Retour</button>
+</div></div>`);
+  const only = (id) => ['#home', '#join', '#psetup', '#solo', '#amis'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  const hideAll = () => ['#solo', '#amis'].forEach(s => $(s).classList.add('hide'));
+
+  /* ================= SEUL(E) ================= */
+  const SOLO_ST = 'car_st_SOLO_0';
+  function bestTxt() { const b = LS('car_solo_best'); return b ? `🏆 Ton record : <b>${fmtT(b.t)}</b> (${b.ok} réussites, ${b.ko} erreurs)` : ''; }
+  $('#go-solo').onclick = () => {
+    only('#solo');
+    const sv = LS('car_solo'), st = LS(SOLO_ST);
+    if (sv && sv.name) $('#s-name').value = sv.name;
+    if (sv && st && !sv.fin && (st.p > 0 || sv.started)) {
+      $('#s-resume').innerHTML = `<div class="row" style="margin-bottom:12px"><button class="big b-blue" id="s-cont">▶️ Reprendre ma course (case ${st.p}/${LAST})</button></div><p class="sub" style="margin:0 0 6px">ou commence une nouvelle course :</p>`;
+      $('#s-cont').onclick = () => soloStart(sv.name, true);
+    }
+    $('#s-best').innerHTML = bestTxt();
+    $('#s-name').focus();
+  };
+  $('#s-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#s-go').click(); });
+  $('#s-go').onclick = () => { const n = $('#s-name').value.trim(); if (n.length < 2) { $('#s-err').textContent = 'Écris ton prénom.'; return; } soloStart(n, false); };
+
+  function soloStart(name, resume) {
+    let sv = resume ? LS('car_solo') : null;
+    if (!sv) { sv = { name, seed: Math.floor(Math.random() * 1e9), started: 0, fin: 0, pa: 0, lp: -1 }; LS(SOLO_ST, null); }
+    G.solo = sv; LS('car_solo', sv);
+    G.code = 'SOLO'; G.cid = 'solo';
+    G.soloCfg = { n: 1, names: [sv.name], seed: sv.seed, started: sv.started || 0, ended: 0, solo: 1 };
+    hideAll();
+    enterRace({ seat: 0, seats: [0], cfg: G.soloCfg, myName: sv.name, full: null, pos: null });
+  }
+  function soloGo() {
+    if (!G.solo || G.soloCfg.started) return;
+    G.soloCfg.started = G.solo.started = now(); LS('car_solo', G.solo);
+    G.cfg = G.soloCfg; poll();
+  }
+
+  /* ================= AVEC DES AMIS ================= */
+  $('#go-amis').onclick = () => only('#amis');
+  $('#a-join').onclick = () => { only('#join'); $('#j-code').focus(); };
+  $('#a-new').onclick = () => { $('#a-create').classList.remove('hide'); $('#a-name').focus(); };
+  $('#a-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#a-go').click(); });
+  $('#a-go').onclick = async () => {
+    const n = $('#a-name').value.trim(); $('#a-err').textContent = '';
+    if (n.length < 2) { $('#a-err').textContent = 'Écris ton prénom.'; return; }
+    $('#a-go').disabled = true;
+    try {
+      const r = await api({ op: 'create', n: 8, names: [] });
+      if (!r.ok) { $('#a-err').textContent = 'Erreur : ' + r.err; return; }
+      await fb('PATCH', roomPath(r.code) + '/pub/cfg', { amis: 1, host: n });
+      localStorage.setItem('car_host_' + r.code, r.key);
+      G.code = r.code; G.cfg = Object.assign(r.cfg, { amis: 1, host: n });
+      G.cid = rid(12); localStorage.setItem('car_cid_' + r.code, G.cid);
+      const c = await api({ op: 'claim', code: G.code, cid: G.cid, seat: null, name: n });
+      if (!c.ok) { $('#a-err').textContent = 'Erreur : ' + c.err; return; }
+      c.myName = n; hideAll(); enterRace(c);
+    } catch (e) { $('#a-err').textContent = '⚠️ Impossible de joindre le serveur. Vérifie la connexion Internet.'; }
+    finally { $('#a-go').disabled = false; }
+  };
+  async function amisGo() {
+    const b = $('#l-start'); if (b) { b.disabled = true; b.textContent = '⏳ Départ…'; }
+    try { await api({ op: 'prof', code: G.code, key: G.hostKey, cmd: { t: 'start' } }); } catch (e) { toast('⚠️ Connexion impossible. Réessaie.'); }
+    poll();
+  }
+
+  /* ================= branchements sur le jeu ================= */
+  const api0 = api;
+  api = async function (body) {
+    if (G.solo && body.code === 'SOLO') {
+      if (body.op === 'poll') {
+        const sv = G.solo, np = Object.assign({}, body.pos || {}), t = now();
+        if (sv.lp !== np.p) { sv.lp = np.p; sv.pa = t; }
+        if (np.done && !sv.fin) sv.fin = t;
+        np.at = t; np.on = true; np.pa = sv.pa; np.fin = sv.fin || 0;
+        LS('car_solo', sv);
+        return { ok: true, cfg: G.soloCfg, pos: [np], now: t };
+      }
+      return { ok: true, cfg: G.soloCfg };
+    }
+    return api0(body);
+  };
+
+  const enter0 = enterRace;
+  enterRace = function (r) {
+    enter0(r);
+    G.hostKey = localStorage.getItem('car_host_' + G.code) || '';
+    if (G.solo) { $('#rank').classList.add('hide'); $('#h-rank').classList.add('hide'); }
+  };
+
+  const onState0 = onState;
+  onState = function () {
+    onState0();
+    const cfg = G.cfg; if (!cfg || cfg.started) return;
+    const st = G.st, L = $('#lobby');
+    if (G.solo) {
+      if (!L.querySelector('#l-go')) {
+        L.innerHTML = `<div style="font-size:1.5rem;font-weight:800">🏁 Prêt(e), ${esc(st.name)} ?</div><div>Réussis les défis pour traverser la place jusqu'à la <b>meta</b>.<br>Le chrono démarre quand tu cliques sur « Partir ».</div>${bestTxt() ? '<div style="margin-top:6px">' + bestTxt() + '</div>' : ''}<div style="margin-top:12px"><button class="big b-green" id="l-go">🏁 ¡Vamos! Partir</button></div>`;
+        $('#l-go').onclick = soloGo;
+      }
+    } else if (cfg.amis) {
+      const pl = G.pos.filter(Boolean).map(p => esc(p.n));
+      if (!pl.length) pl.push(esc(st.name));
+      const host = !!G.hostKey;
+      const sig = pl.join('|') + host;
+      if (L.dataset.sig === sig && L.querySelector('.amis')) return;
+      L.dataset.sig = sig;
+      L.innerHTML = `<div class="amis"><div style="font-size:1.4rem;font-weight:800">🏁 Prêt(e), ${esc(st.name)} ?</div>
+        <div style="margin-top:6px">Code de la course : <span style="font-size:1.9rem;font-weight:900;letter-spacing:.25em;color:#c0392b">${esc(G.code)}</span></div>
+        <div style="color:#555;font-size:.95rem">Tes amis ouvrent le jeu, choisissent « 👫 Jouer avec des amis » → « 🔑 J'ai un code » et tapent ce code.</div>
+        <div style="margin-top:8px"><b>Joueurs (${pl.length}) :</b> ${pl.join(' · ')}</div>
+        ${host ? '<div style="margin-top:12px"><button class="big b-green" id="l-start">▶️ Lancer la course</button></div><div style="color:#666;font-size:.9rem;margin-top:4px">Attends que tous tes amis soient là, puis lance la course.</div>'
+               : `<div style="margin-top:8px;color:#666">La course commence quand ${esc(cfg.host || 'l\'organisateur')} la lance.</div>`}</div>`;
+      if (host) $('#l-start').onclick = amisGo;
+    }
+  };
+
+  const finish0 = finish;
+  finish = function () {
+    finish0();
+    const st = G.st, mb = $('#m-b');
+    if (G.solo) {
+      const t = (st.fin || now()) - (st.t0 || G.solo.started || now());
+      let rec = '';
+      if (st.fin) {
+        const b = LS('car_solo_best');
+        if (!b || t < b.t) { LS('car_solo_best', { t, ok: st.ok, ko: st.ko }); rec = b ? ' · 🎉 Nouveau record !' : ''; }
+        else rec = ' · Record : ' + fmtT(b.t);
+      }
+      const p = mb.querySelector('p'); if (p) p.innerHTML = `⏱ Temps : ${fmtT(t)}${rec} · ✅ ${st.ok} réussites · ❌ ${st.ko} erreurs · 💡 ${st.h} pistes`;
+    }
+    const row = mb.querySelector('.row');
+    if (row && (G.solo || (G.cfg && G.cfg.amis))) {
+      const b = document.createElement('button'); b.className = 'b-yel';
+      b.textContent = G.solo ? '🔁 Rejouer' : '🏠 Accueil';
+      b.onclick = () => { if (G.solo) { LS('car_solo', null); LS(SOLO_ST, null); } location.href = location.pathname; };
+      row.appendChild(b);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
