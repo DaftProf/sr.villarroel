@@ -22,7 +22,8 @@
   function acces() { try { return JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]'); } catch (e) { return []; } }
   var param = /[?&]msgprof=1/.test(location.search);
   function estProf() { return !!get(K_CLE, ''); }
-  function visible() { var a = acces(); return estProf() || param || get(K_ME, null) || a.indexOf('B') >= 0 || a.indexOf('PROF') >= 0; }
+  function dansBachelor() { return /^#\/?niveau\/(B|P-B)(\/|$)/.test(location.hash); }
+  function visible() { var a = acces(); return ouvert || param || (dansBachelor() && (estProf() || get(K_ME, null) || a.indexOf('B') >= 0 || a.indexOf('PROF') >= 0)); }
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');
@@ -72,9 +73,7 @@
   function majFab() {
     var vis = visible(); fab.hidden = !vis;
     // bouton bien visible en haut du site
-    var zone = document.getElementById('liens-externes'), tb = document.getElementById('msg-top');
-    if (vis && zone && !tb) { tb = document.createElement('button'); tb.id = 'msg-top'; tb.onclick = ouvrir; zone.appendChild(tb); pastille(nonLus); }
-    if (tb) tb.hidden = !vis;
+    var tb = document.getElementById('msg-top'); if (tb) tb.remove();
     // encadré en haut de l'espace Bachelor (élèves) et de l'espace prof Bachelor
     var h = location.hash.replace(/^#\/?/, ''), app = document.getElementById('app');
     var ici = vis && /^niveau\/(B|P-B)(\/|$)/.test(h);
@@ -139,7 +138,7 @@
     var ta = P.querySelector('textarea'), env = P.querySelector('.env');
     env.onclick = function () {
       var t = ta.value.trim(); if (!t) return; env.disabled = true;
-      api({ a: 'envoyer', id: m.id, pin: m.pin, texte: t, depuis: cache.depuis }, function (r) { env.disabled = false; if (r.err) { alert('Message non envoyé : vérifie ta connexion.'); return; } ta.value = ''; fusion(r.msgs); dessinerFil(); });
+      api({ a: 'envoyer', id: m.id, pin: m.pin, texte: t, depuis: cache.depuis }, function (r) { env.disabled = false; if (r.err) { alert('Message non envoyé : vérifie ta connexion.'); return; } ta.value = ''; ta.focus(); fusion(r.msgs); dessinerFil(); });
     };
     ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); env.onclick(); } };
     dessinerFil(); marquerLu(); syncEtu();
@@ -200,31 +199,34 @@
     var tous = PR.sel === 'tous';
     if (!tous && !e) { PR.sel = null; c.innerHTML = '<p class="vide">Choisis un étudiant à gauche.</p>'; return; }
     var ms = PR.msgs.filter(function (m) { return tous ? m.pour === 'tous' : (m.de === PR.sel || m.pour === PR.sel || m.pour === 'tous'); });
-    var garde = c.querySelector('textarea') ? c.querySelector('textarea').value : '';
-    var memeConv = c.dataset.sel === PR.sel;
+    var memeConv = c.dataset.sel === PR.sel && c.querySelector('textarea');
+    function remplirFil() {
+      var fil = c.querySelector('.fil'), bas = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60;
+      fil.innerHTML = ms.map(function (m) {
+        var cl = m.pour === 'tous' ? 'ann' : m.de === 'prof' ? 'moi' : 'lui';
+        var vu = !tous && m.de === 'prof' && m.pour !== 'tous' && e.luEtu >= m.ts ? ' · ✓ lu' : '';
+        return '<div class="m ' + cl + '">' + (m.pour === 'tous' && !tous ? '📢 ' : '') + lien(m.t) + '<small>' + heure(m.ts) + vu + '</small></div>';
+      }).join('') || '<p class="vide">Pas encore de message.</p>';
+      if (bas || !memeConv) fil.scrollTop = 1e7;
+      var vuEl = c.querySelector('.vuetu'); if (vuEl && e) vuEl.textContent = e.vu ? 'vu sur le site : ' + heure(e.vu) : '';
+      if (!tous && e.nonLus) { var last = 0; ms.forEach(function (m) { if (m.ts > last) last = m.ts; }); e.nonLus = 0; syncProf({ a: 'pLu', pour: e.id, ts: last }); }
+    }
+    if (memeConv) { remplirFil(); return; }   // on ne touche pas à la zone d'écriture : le curseur reste en place
     c.dataset.sel = PR.sel;
     c.innerHTML = '<div class="tete"><button class="g retour">←</button><b style="flex:1">' + (tous ? '📢 Annonces à toute la classe' : esc(e.nom)) + '</b>' +
-      (tous ? '' : '<span style="font-size:12px;color:#667">' + (e.vu ? 'vu sur le site : ' + heure(e.vu) : '') + '</span><button class="g mdp" title="Donner un nouveau mot de passe">🔑</button><button class="g sup" title="Supprimer ce compte">🗑️</button>') + '</div>' +
+      (tous ? '' : '<span class="vuetu" style="font-size:12px;color:#667"></span><button class="g mdp" title="Donner un nouveau mot de passe">🔑</button><button class="g sup" title="Supprimer ce compte">🗑️</button>') + '</div>' +
       '<div class="fil"></div><div class="ecrire"><textarea placeholder="' + (tous ? 'Annonce pour tous les étudiants…' : 'Écrire à ' + esc(e.nom) + '…') + '"></textarea><button class="env">➤</button></div>';
-    var fil = c.querySelector('.fil');
-    fil.innerHTML = ms.map(function (m) {
-      var cl = m.pour === 'tous' ? 'ann' : m.de === 'prof' ? 'moi' : 'lui';
-      var vu = !tous && m.de === 'prof' && m.pour !== 'tous' && e.luEtu >= m.ts ? ' · ✓ lu' : '';
-      return '<div class="m ' + cl + '">' + (m.pour === 'tous' && !tous ? '📢 ' : '') + lien(m.t) + '<small>' + heure(m.ts) + vu + '</small></div>';
-    }).join('') || '<p class="vide">Pas encore de message.</p>';
-    fil.scrollTop = 1e7;
+    remplirFil();
     var ta = c.querySelector('textarea'), env = c.querySelector('.env');
-    if (memeConv) ta.value = garde;
     c.querySelector('.retour').onclick = function () { PR.sel = null; box.classList.remove('conv-ouverte'); dessinerListe(); dessinerConv(); };
     env.onclick = function () {
       var t = ta.value.trim(); if (!t) return; env.disabled = true;
-      syncProf({ a: 'pEnvoyer', pour: PR.sel, texte: t }, function () { ta.value = ''; dessinerConv(); });
+      syncProf({ a: 'pEnvoyer', pour: PR.sel, texte: t }, function () { env.disabled = false; ta.value = ''; ta.focus(); });
     };
     ta.onkeydown = function (ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); env.onclick(); } };
     if (!tous) {
       c.querySelector('.sup').onclick = function () { if (confirm('Supprimer le compte de ' + e.nom + ' ? (ses messages restent dans ton Google Sheets)')) { PR.sel = null; syncProf({ a: 'pSupprimer', pour: e.id }); } };
       c.querySelector('.mdp').onclick = function () { var n = prompt('Nouveau mot de passe pour ' + e.nom + ' (4 caractères minimum) :'); if (n && n.length >= 4) syncProf({ a: 'pMdp', pour: e.id, pin: n }, function () { alert('Mot de passe changé. Donne-le à ' + e.nom + '.'); }); };
-      if (e.nonLus) { var last = 0; ms.forEach(function (m) { if (m.ts > last) last = m.ts; }); e.nonLus = 0; syncProf({ a: 'pLu', pour: e.id, ts: last }); }
     }
     if (focus) ta.focus();
   }
