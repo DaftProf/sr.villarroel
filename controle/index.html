@@ -215,6 +215,18 @@ ol.steps li{margin-bottom:8px}
 .oeuvre{margin:10px 0 4px;text-align:center}.oeuvre img{max-width:100%;max-height:380px;border-radius:8px;border:1px solid var(--line)}.oeuvre .legende{font-size:13.5px;color:#57606a;font-style:italic;margin-top:4px}
 
 .oralbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.oralbox div{border:1.5px solid #1f2328;border-radius:6px;padding:6px 10px;display:flex;align-items:baseline;gap:8px}.oralbox span{font-weight:600;font-size:11pt}.oralbox b{font-size:15pt}.oralbox b.vide{flex:1;border-bottom:1px dotted #888;min-height:1.3em}.oralbox em{font-style:normal;font-size:13pt;font-weight:600}
+
+.ov.large .modal,.large .modal{max-width:1180px;width:96vw}
+.livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.livecard{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;font-size:14px}
+.livecard .etat{font-weight:700;margin:4px 0 2px}
+.livecard.run{border-color:#7cc48f}.livecard.run .etat{color:#1e7b3c}
+.livecard.red{border-color:#d9534f;background:#fff1f0}.livecard.red .etat{color:#b3261e}
+.livecard.warn{border-color:#f0ad4e;background:#fff8ec}.livecard.warn .etat{color:#a35c00}
+.livecard.ok{border-color:#c9d6e3;background:#f6f9fc}.livecard.ok .etat{color:#2b5a85}
+.livecard.no{opacity:.6}
+.livetxt{margin-top:6px;font-size:13px;line-height:1.35;white-space:pre-wrap;color:#333;max-height:280px;overflow:auto;border-top:1px dashed var(--line);padding-top:6px}
+.pill.warn{background:#fff4e2;color:#a35c00}
 </style>
 </head>
 <body>
@@ -66598,11 +66610,14 @@ Réponds UNIQUEMENT avec ce JSON :
     const envoyerB = keep => {
       if (E.rendu || !E.enCours) return;
       let b; try { b = lire(); } catch (e) { return; }
-      const j = JSON.stringify(b); if (j === dernier) return; dernier = j;
+      // signal de vie pour le suivi en direct du professeur : page visible ou non, sorties, heure
+      b = Object.assign({}, b, { vie: { t: Date.now(), dehors: !!document.hidden || !document.hasFocus(), sorties: E.sorties || 0 } });
+      dernier = JSON.stringify(b);
       const body = JSON.stringify({ action: 'brouillon', examId: E.exam.id, eleveId: E.eleve.id, brouillon: b });
       try { fetch(urlScript(), { method: 'POST', body, keepalive: !!keep && body.length < 60000 }).catch(() => { dernier = ''; }); } catch (e) { dernier = ''; }
     };
-    E.sauvTimer = setInterval(envoyerB, 45000 + Math.random() * 30000);
+    E.sauvTimer = setInterval(envoyerB, 20000 + Math.random() * 10000);
+    setTimeout(envoyerB, 3000 + Math.random() * 4000);
     E.sauverMaintenant = envoyerB;
   }
   window.addEventListener('pagehide', () => { if (E.sauverMaintenant) E.sauverMaintenant(true); });
@@ -66686,7 +66701,8 @@ Réponds UNIQUEMENT avec ce JSON :
       if (ban) { ban.style.display = 'block'; ban.textContent = '⚠️ Tu as quitté la page (' + E.sorties + ' fois). Ton professeur le verra sur ta copie.' + (+E.exam.sortiesMax ? ' Au bout de ' + E.exam.sortiesMax + ', ta copie sera rendue automatiquement.' : ''); }
       if (+E.exam.sortiesMax && E.sorties >= +E.exam.sortiesMax) rendre('sorties');
     };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) out(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) out(); else if (E.sauverMaintenant && E.enCours) setTimeout(() => E.sauverMaintenant(), 400); });
+    window.addEventListener('focus', () => { if (E.sauverMaintenant && E.enCours && Date.now() - lastOut < 600000) setTimeout(() => E.sauverMaintenant(), 400); });
     window.addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus()) out(); }, 300));
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && E.enCours && !E.rendu && E.exam.pleinEcran !== false) {
@@ -67157,7 +67173,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const moy = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null;
     const enCours = rows.filter(r => !r.c && r.s).length;
     $('#rt').innerHTML = `<div class="stats"><div><b>${notes.length} / ${el.length}</b><span>copies rendues</span></div><div><b>${enCours}</b><span>en cours</span></div><div><b>${moy != null ? moy.toFixed(1).replace('.', ',') : '—'}</b><span>moyenne / 20</span></div><div><b>${notes.length ? fmt(Math.min(...notes)) + ' – ' + fmt(Math.max(...notes)) : '—'}</b><span>note la plus basse – la plus haute</span></div>
-      <div class="row" style="margin-left:auto"><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
+      <div class="row" style="margin-left:auto"><button class="btn primary" id="live">👀 Suivi en direct</button><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
       <div class="scroll"><table class="list"><thead><tr><th>Nom</th><th>Prénom</th>${co ? '' : '<th>Liste</th>'}<th>État</th>${co ? '<th>Points</th>' : fmtEE === 'projet' ? '<th>Voc.</th><th>Gram.</th><th>Langue</th>' : '<th>Voc.</th><th>Gram.</th><th>Ortho.</th><th>Syntaxe</th>'}<th>Note /${co ? (x.sur20 === false ? 'pts' : '20') : (fmtEE === 'projet' ? '15' : '20')}</th><th>Sorties</th><th>Rendue à</th></tr></thead><tbody>
       ${rows.map((r, i) => {
       const sc = r.c && r.c.resultat && r.c.resultat.scores;
@@ -67168,6 +67184,7 @@ Réponds UNIQUEMENT avec ce JSON :
         <td class="num big">${r.note != null ? fmt(r.note) + (r.c && r.c.noteFinale != null ? '*' : '') : ''}</td><td class="num" style="color:${sorties ? 'var(--red)' : 'inherit'}">${sorties || ''}</td><td class="small">${r.c ? fmtHeure(r.c.rendueLe) : r.s ? 'commencée à ' + fmtHeure(r.s.debut) : ''}</td></tr>`;
     }).join('')}</tbody></table></div><p class="muted small">Cliquez sur un élève pour voir sa copie (corrigée, en cours de correction ou brouillon). * = note modifiée par vous. ${modeLocal() ? '' : 'Actualisation automatique toutes les 20 secondes.'}</p>`;
     $$('tr.click').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.r]; if (r.c && r.c.resultat) detailCopie(r.c); else if (r.c) detailBrute(r.c); else detailSuivi(r); });
+    $('#live').onclick = () => suiviDirect();
     $('#prAll').onclick = () => { const cs = rows.filter(r => r.c && r.c.resultat && r.c.eleveId !== 'apercu-professeur').map(r => r.c); if (!cs.length) return toast('Aucune copie corrigée.'); apercuCopies(cs); };
     const S = r => r.c && r.c.resultat ? r.c.resultat.scores : null;
     const lignes = rows.map(r => co ? [r.e.nom, r.e.prenom, '', S(r) ? fmt(S(r).points) + ' / ' + fmt(S(r).total) : '', '', '', '', r.note != null ? fmt(r.note) : (r.c ? 'en correction' : 'non rendue'), r.c ? r.c.sorties : '']
@@ -67196,6 +67213,51 @@ Réponds UNIQUEMENT avec ce JSON :
       else Object.assign(c, { texte: b.texte || '', surlignages: b.surlignages || [], consigne: x.consigne, niveau: x.niveau || '4ème (niveau A1-A2)', sujet: suj, bareme: x.bareme, connecteurs: x.connecteurs, exigerSurlignage: !!x.exigerSurlignage });
       try { await api('rendre', { copie: c }); toast('Copie rendue : elle va être corrigée'); P.recharger && P.recharger(); } catch (er) { toast(er.message); }
     };
+  }
+  function suiviDirect() {
+    const x = P.exam, co = x.type === 'co';
+    const ov = modal('<div id="liveBox"></div>');
+    ov.classList.add('large');
+    let ouvert = {}, timer = null, derniere = Date.now();
+    const depuis = t => { if (!t) return ''; const d = Math.max(0, Math.round((Date.now() - t) / 1000)); return d < 60 ? 'il y a ' + d + ' s' : 'il y a ' + Math.round(d / 60) + ' min'; };
+    const nbMots = t => ((t || '').match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
+    const rendu = () => {
+      if (!document.body.contains(ov)) { clearInterval(timer); return; }
+      const el = parseEleves(x.eleves); const ids = new Set(el.map(e => e.id));
+      P.suivi.filter(s => !ids.has(s.eleveId)).forEach(s => el.push({ id: s.eleveId, nom: s.eleveId, prenom: '' }));
+      el.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
+      let nE = 0, nD = 0, nR = 0, nS = 0;
+      const cartes = el.map(e => {
+        const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
+        const b = s && s.brouillon, vie = b && b.vie, t = Math.max(vie ? vie.t : 0, s ? s.brouillonMaj || 0 : 0);
+        const sorties = Math.max(c ? c.sorties || 0 : 0, s ? s.sorties || 0 : 0, vie ? vie.sorties || 0 : 0);
+        let cls = 'no', etat = 'Pas commencé';
+        if (c) { cls = 'ok'; etat = '✅ Copie rendue'; nR++; }
+        else if (s) {
+          const age = t ? Date.now() - t : 1e9;
+          if (vie && vie.dehors && age < 90000) { cls = 'red'; etat = '⚠️ Hors de la page'; nD++; }
+          else if (age > 90000) { cls = 'warn'; etat = '⏳ Plus de signal ' + (t ? depuis(t) : ''); nS++; }
+          else { cls = 'run'; etat = '✍️ En train d\'écrire'; nE++; }
+        }
+        const texte = c ? (c.texte || '') : b ? (b.texte || '') : '';
+        const rep = co && b && b.reponses ? Object.values(b.reponses).filter(v => String(v || '').trim()).length : null;
+        const info = co ? (rep != null ? rep + ' / ' + (x.questions || []).length + ' réponses' : '') : (texte ? nbMots(texte) + ' mots' : '');
+        const apercu = co ? '' : texte ? (ouvert[e.id] ? esc(texte) : esc(texte.length > 220 ? '…' + texte.slice(-220) : texte)) : '<span class="muted">Rien d\'écrit pour l\'instant.</span>';
+        return `<div class="livecard ${cls}" data-id="${esc(e.id)}"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(e.nom)} ${esc(e.prenom)}</b>${sorties ? '<span class="pill red">' + sorties + ' sortie' + (sorties > 1 ? 's' : '') + '</span>' : ''}</div>
+          <div class="etat">${etat}</div><div class="small muted">${[info, s && !c && t ? 'dernier signal ' + depuis(t) : '', c ? 'rendue à ' + fmtHeure(c.rendueLe) : ''].filter(Boolean).join(' · ')}</div>
+          ${co ? '' : '<div class="livetxt">' + apercu + '</div>'}</div>`;
+      }).join('');
+      $('#liveBox', ov).innerHTML = `<div class="row" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px">
+        <h2 style="margin:0">👀 Suivi en direct · ${esc(x.classe)}</h2>
+        <div class="row small"><span class="pill run">✍️ ${nE} écrivent</span><span class="pill red">⚠️ ${nD} hors de la page</span><span class="pill warn">⏳ ${nS} sans signal</span><span class="pill ok">✅ ${nR} rendues</span><span class="muted">mis à jour ${depuis(derniere)}</span><button class="btn" id="liveCl">Fermer</button></div></div>
+        <div class="livegrid">${cartes}</div>
+        <p class="muted small" style="margin-top:10px">Mise à jour automatique toutes les 15 secondes. Chaque élève envoie un signal toutes les 20 à 30 secondes et dès qu'il quitte ou retrouve la page. « Hors de la page » : il a changé d'onglet, d'application ou de fenêtre. « Plus de signal » : page fermée, iPad mis en veille ou application quittée. Cliquez sur un élève pour voir tout son texte.</p>`;
+      $('#liveCl', ov).onclick = () => { clearInterval(timer); closeModal(); };
+      $$('.livecard', ov).forEach(k => k.onclick = () => { ouvert[k.dataset.id] = !ouvert[k.dataset.id]; rendu(); });
+    };
+    const charger = async () => { try { const r = await api('copies', { cle: P.cle, examId: x.id }); P.copies = r.copies || []; P.suivi = r.suivi || []; derniere = Date.now(); } catch (e) { } rendu(); };
+    rendu(); charger();
+    timer = setInterval(() => { if (!document.body.contains(ov)) { clearInterval(timer); return; } charger(); }, 15000);
   }
   function apercuCopies(cs) {
     const x = P.exam;
