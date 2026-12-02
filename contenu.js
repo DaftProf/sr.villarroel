@@ -186,27 +186,29 @@ var NIVEAUX = [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S2_G_26-27.pdf" }
           ]},
-          { titre: "Etapa 1", sousTitre: "Découverte du vocabulaire", ressources: [
-            { type: "fiche", titre: "Fiche de l'étapa 1", lien: "" },
-            { type: "vocabulaire", titre: "Tableau de vocabulaire", lien: "" },
-            { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "" }
+          { titre: "Etapa 1", sousTitre: "CE-EE · El horario en España y en Francia", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa1_eleve.html" }
           ]},
-          { titre: "Etapa 2", sousTitre: "Compréhension orale", ressources: [
-            { type: "co", titre: "Vidéo à regarder à la maison", lien: "" },
-            { type: "fiche", titre: "Fiche de compréhension", lien: "" }
+          { titre: "Etapa 2", sousTitre: "CO · Vídeo «Mi rutina diaria»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa2_eleve.html" }
           ]},
-          { titre: "Etapa 3", sousTitre: "Grammaire", ressources: [
-            { type: "grammaire", titre: "Fiche de grammaire", lien: "" },
-            { type: "flashcards", titre: "Flashcards sonores — conjugaison", lien: "" },
-            { type: "jeu", titre: "Jeu en ligne", lien: "" },
-            { type: "kahoot", titre: "Kahoot de révision", lien: "" }
+          { titre: "Etapa 3", sousTitre: "EE · Rafael Nadal y Mireia Belmonte", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa3_eleve.html" }
           ]},
-          { titre: "Etapa 4", sousTitre: "Conversación", ressources: [
-            { type: "fiche", titre: "Fiche de la conversación", lien: "" }
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa4_eleve.html" }
           ]},
-          { titre: "Proyecto final", emoji: "🏆", sousTitre: "Évaluation de fin de séquence", ressources: [
-            { type: "projet", titre: "Consigne du projet", lien: "" },
-            { type: "evaluation", titre: "Grille d'évaluation", lien: "" }
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE (révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "EE · La técnica Pomodoro", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "CO · Audio «La tortilla de patatas»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto · Los secretos de un campeón", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa8_eleve.html" }
           ]}
         ]},
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: [],
@@ -541,6 +543,16 @@ var NIVEAUX = [
           ]}
         ] },
       { id: "P-4", emoji: "🚀", titre: "4ème", sousTitre: "", notions: [], etapas: [
+          { titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", ressources: [
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · El horario en España y en Francia", lien: "docs/Prof/4e_S2_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Vídeo «Mi rutina diaria»", lien: "docs/Prof/4e_S2_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · Rafael Nadal y Mireia Belmonte", lien: "docs/Prof/4e_S2_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S2_Etapa4_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE (révision)", lien: "docs/Prof/4e_S2_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · La técnica Pomodoro", lien: "docs/Prof/4e_S2_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · Audio «La tortilla de patatas»", lien: "docs/Prof/4e_S2_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Los secretos de un campeón", lien: "docs/Prof/4e_S2_Etapa8_prof.html" }
+          ]},
           { titre: "Séquence 3", sousTitre: "¡Moviéndonos!", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_prof.html" },
