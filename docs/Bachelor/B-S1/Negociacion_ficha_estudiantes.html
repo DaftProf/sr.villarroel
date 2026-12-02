@@ -144,6 +144,12 @@ img.doc-img{max-width:100%;height:auto;display:block;margin:6px 0}
 .zoom{display:inline-flex;gap:3px}.zoom button{padding:3px 9px;border-color:#fff}
 
 </style>
+<style>
+.svt{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;background:#1a3a6b;color:#fff;font-weight:800;font-size:28px;padding:5px 18px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;font-family:system-ui,sans-serif}
+.svt small{font-size:14px;font-weight:600}.svt.low{background:#e65100}.svt.end{background:#c62828}.svt.pause{opacity:.75}
+.svtp{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9999;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:12px;display:none;font-family:system-ui,sans-serif}
+.svtp.on{display:block}.svtp button{margin:3px;font:inherit;border:none;border-radius:8px;padding:6px 10px;background:#e8edf5;cursor:pointer}.svtp input{width:60px;font:inherit}
+</style>
 </head>
 <body class="student">
 <header id="top">
@@ -162,7 +168,7 @@ img.doc-img{max-width:100%;height:auto;display:block;margin:6px 0}
 <div id="login" class="modal on"><div class="card">
   <h2>La negociación en español</h2>
   <p class="muted">Fiche pédagogique d’apprentissage – Bachelor RZIE</p>
-  <label>Ton prénom et ton nom<input id="l-name" autocomplete="off" maxlength="40" placeholder="Ex. : Léa Martin"></label>
+  <div id="l-pick"><b>Choisis ton prénom :</b><div id="l-names" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px"></div></div><label id="l-namelab" style="display:none">Ton prénom et ton nom<input id="l-name" autocomplete="off" maxlength="40" placeholder="Ex. : Léa Martin"></label>
   <label>Code de la séance <span class="muted">(donné par le professeur ; laisse vide pour travailler seul)</span><input id="l-code" autocomplete="off" maxlength="8" placeholder="Ex. : K7Q2M" style="text-transform:uppercase"></label>
   <div id="l-err" class="err"></div>
   <button id="l-go" class="big">Entrer</button>
@@ -657,7 +663,17 @@ function sendState(now) {
   clearTimeout(stT);
   stT = setTimeout(function () { LINK.send({ t: 'state', name: ME.name, etapa: CUR, roles: ST.roles, texts: ST.texts, help: HELP, act: ST.act, cards: ST.cards }); }, now ? 0 : (LINK.mode === 'm' ? 2500 : 700));
 }
+
+var SVT = null, SVT_done = false, SVT_el = null;
+function svtLeft() { return !SVT ? 0 : SVT.paused ? SVT.left : Math.max(0, Math.round((SVT.end - Date.now()) / 1000)); }
+function svtTick() { if (!SVT_el) { SVT_el = document.createElement('div'); SVT_el.className = 'svt'; document.body.appendChild(SVT_el); }
+  if (!SVT) { SVT_el.style.display = 'none'; return; } var l = svtLeft(); SVT_el.style.display = 'block';
+  SVT_el.className = 'svt' + (l <= 60 ? ' low' : '') + (l === 0 ? ' end' : '') + (SVT.paused ? ' pause' : '');
+  SVT_el.innerHTML = l === 0 ? '⏰ ¡Tiempo!' : '⏱️ ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + (SVT.paused ? ' ⏸' : '') + (SVT.label ? ' <small>' + SVT.label.replace(/</g, '&lt;') + '</small>' : '');
+  if (l === 0 && !SVT_done && !SVT.paused) { SVT_done = true; try { var C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.value = .25; o.start(); o.stop(C.currentTime + .6); } catch (e) {} } }
+setInterval(svtTick, 300);
 function onMsg(d) {
+  if (d.t === 'timer') { SVT = d.timer || null; SVT_done = false; svtTick(); return; }
   if (d.t === 'msg') { addMsg('prof', d.text); toast('💬 ' + d.text); }
   else if (d.t === 'goto') { show(d.etapa); toast('Le professeur t’envoie à l’Etapa ' + d.etapa); }
   else if (d.t === 'comment') { ST.comments[d.key] = d.text; save(); renderComment(d.key); toast('📝 Nouveau commentaire du professeur'); }
@@ -866,10 +882,10 @@ function start() {
 }
 $('#l-go').onclick = function () {
   var name = $('#l-name').value.trim(), code = $('#l-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (name.length < 2) { $('#l-err').textContent = 'Écris ton prénom et ton nom.'; return; }
+  if (name.length < 2) { $('#l-err').textContent = 'Choisis ton prénom dans la liste.'; return; }
   if (code && code.length < 4) { $('#l-err').textContent = 'Le code a au moins 4 caractères.'; return; }
-  var changed = !ME || ME.code !== code;
-  ME = { id: (ME && ME.id) || rid(10), name: name, code: code }; lsSet('rzie-neg-me', ME);
+  var changed = !ME || ME.code !== code || !!(window.SV_PICK_ID && ME.id !== window.SV_PICK_ID);
+  ME = { id: window.SV_PICK_ID || (ME && ME.id) || rid(10), name: name, code: code }; lsSet('rzie-neg-me', ME);
   if (LINK && changed) { location.reload(); return; }
   if (LINK) { sendHello(); $('#login').classList.remove('on'); $('#me-name').textContent = '👤 ' + ME.name; return; }
   start();
@@ -968,6 +984,25 @@ $('#w-up').onclick = function () { $('#w-file').click(); };
 $('#w-file').onchange = function () { if (this.files[0]) importWork(this.files[0]); this.value = ''; };
 function fixTop() { var t = $('#tabs'); if (t) t.style.top = $('#top').offsetHeight + 'px'; }
 window.addEventListener('resize', fixTop); setTimeout(fixTop, 0); setInterval(fixTop, 2000);
+</script>
+<script>
+/* ===== Choix du prénom dans la liste (Bachelor) ===== */
+(function(){
+  var L=[["Bachelor-elyna-b", "Elyna B."], ["Bachelor-manon-p", "Manon P."], ["Bachelor-eva-m", "Eva M."], ["Bachelor-jose-r", "José R."], ["Bachelor-anthony-d", "Anthony D."]];
+  var box=document.getElementById('l-names'), inp=document.getElementById('l-name');
+  function draw(){
+    var me=null; try{me=JSON.parse(localStorage.getItem('rzie-neg-me')||'null')}catch(e){}
+    box.innerHTML=L.map(function(x){var sel=(window.SV_PICK_ID?window.SV_PICK_ID===x[0]:(me&&(me.id===x[0]||me.name===x[1])));if(sel&&!window.SV_PICK_ID){window.SV_PICK_ID=x[0];inp.value=x[1]}
+      return '<button type="button" data-id="'+x[0]+'" data-n="'+x[1]+'" style="font:inherit;font-size:16px;padding:9px 14px;border-radius:10px;border:2px solid '+(sel?'#1d3557;background:#1d3557;color:#fff':'#c7d6ee;background:#f6f9ff;color:#1d3557')+';cursor:pointer">'+x[1]+'</button>'}).join('')+
+      '<button type="button" data-id="" style="font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:2px dashed #aaa;background:#fff;cursor:pointer">Autre…</button>';
+    Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.onclick=function(){
+      if(!b.dataset.id){window.SV_PICK_ID=null;document.getElementById('l-namelab').style.display='';inp.value='';inp.focus();draw();return}
+      window.SV_PICK_ID=b.dataset.id;inp.value=b.dataset.n;document.getElementById('l-namelab').style.display='none';draw();
+      var c=document.getElementById('l-code');if(c)c.focus();
+    }});
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
