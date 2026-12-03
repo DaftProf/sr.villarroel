@@ -226,6 +226,9 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🏠", titre: "¡Moviéndonos! — La carrera à la maison (seul(e) ou avec des amis)", lien: "docs/4-Quatrieme/4-S3/La_carrera_maison_4e_S3.html" },
             { type: "jeu", emoji: "🏁", titre: "¡Moviéndonos! — La carrera en classe (le professeur crée la course, les élèves la rejoignent avec le code)", lien: "docs/4-Quatrieme/4-S3/La_carrera_Moviendonos_4e_S3.html" }
           ]},
+          { titre: "💬 Jeu : Los mundos de las conversaciones (3D)", sousTitre: "Seul(e) avec des robots, entre amis avec un code, ou en classe avec le professeur", ressources: [
+            { type: "jeu", emoji: "💬", titre: "¡Moviéndonos! — Les 8 mondes en 3D : promène-toi, trouve des joueurs et converse en espagnol", lien: "docs/4-Quatrieme/4-S3/Moviendonos_mundos_3D_4e_S3.html" }
+          ]},
           { titre: "Etapa 1", sousTitre: "Le tableau de Laura Vidra", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa1_eleve.html" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E1-flashcards-vocabulaire.html" },
