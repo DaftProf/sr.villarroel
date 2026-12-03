@@ -30,7 +30,7 @@ button{font-size:1.05rem;font-weight:700;background:#C1440E;color:#fff;border:0;
       .then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM', iv:b64(el.getAttribute('data-iv'))}, k, b64(el.textContent.trim())); })
       .then(function(pt){ return new TextDecoder().decode(pt); });
   }
-  function ecrire(html){ document.open(); document.write(html); document.close(); }
+  function ecrire(html){ function go(){ document.open(); document.write(html); document.close(); } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go,0); }); else setTimeout(go,0); }
   function formulaire(){ w.style.display='none'; f.style.display='block'; document.getElementById('c').focus(); }
   if(!window.crypto || !crypto.subtle){ w.style.display='block'; w.textContent='⚠️ Ce navigateur ne peut pas ouvrir les fiches protégées.'; return; }
   f.onsubmit=function(ev){
