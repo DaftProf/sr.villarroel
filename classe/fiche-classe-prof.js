@@ -87,6 +87,23 @@
     ab.onclick = function () { var s = selection(); if (!s.v.length && !s.g.length) { alert('Choisis d’abord le vocabulaire (glisse les mots) et la grammaire obligatoires dans les encadrés.'); return; } openPanel(); toFrame({ sv: 'sel', sel: s, open: true }); };
   }
 
+  /* ---------- trace écrite : l'envoyer dans la fiche des élèves ---------- */
+  var trBtn = $('#trBtn'), trBox = $('#trBox');
+  if (trBtn && trBox) {
+    var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn'; tb.id = 'trSend';
+    tb.textContent = '📤 Envoyer la trace écrite aux élèves'; tb.title = 'La trace écrite (avec le vocabulaire et la grammaire choisis) apparaît dans la fiche de chaque élève connecté et y reste.';
+    trBtn.parentNode.appendChild(tb);
+    tb.onclick = function () {
+      if (!SESSION) { alert('Ouvre d’abord la séance (bouton « 👥 Élèves »), puis renvoie la trace écrite.'); return; }
+      if (trBox.style.display === 'none') trBtn.click(); // construit la trace avec le choix actuel
+      var h3 = $('h3', trBox), tx = $('p.tx', trBox), lg = $('.legend', trBox);
+      if (!tx || !tx.textContent.trim()) { alert('La trace écrite est vide.'); return; }
+      if (!confirm('Envoyer cette trace écrite à toute la classe ?\nElle apparaîtra dans la fiche de chaque élève et y restera.')) return;
+      toFrame({ sv: 'trace', tr: { title: h3 ? h3.textContent.trim() : '', leg: lg ? lg.innerHTML : '', html: tx.innerHTML, plain: trBox.dataset.plain || tx.textContent, t: Date.now() } });
+      tb.textContent = '✅ Trace écrite envoyée (renvoyer)';
+    };
+  }
+
   /* ---------- minuteur ---------- */
   var TIMER = lsGet('svp-timer', null), done = false;
   var tEl = document.createElement('div'); tEl.className = 'svp-timer'; tEl.title = 'Régler le minuteur'; document.body.appendChild(tEl);
@@ -124,6 +141,7 @@
     if (d.sv === 'session') { SESSION = d; lsSet('svp-session', { code: d.code, c: d.c, t: Date.now() }); codeEl.style.display = 'inline-block'; codeEl.innerHTML = 'Code <b>' + esc(d.code) + '</b>'; if (TIMER) toFrame({ sv: 'timer', timer: TIMER }); }
     else if (d.sv === 'count') { $('.svp-el', bar).textContent = '👥 Élèves · ' + d.on; }
     else if (d.sv === 'timer') { setTimer(d.timer, true); }
+    else if (d.sv === 'tracesent') { var tbx = $('#trSend'); if (tbx) tbx.textContent = '✅ Trace écrite envoyée à ' + d.n + ' élève' + (d.n > 1 ? 's' : '') + ' (renvoyer)'; }
     else if (d.sv === 'getsel') { toFrame({ sv: 'sel', sel: selection(), open: true }); }
     else if (d.sv === 'end') { SESSION = null; lsSet('svp-session', null); codeEl.style.display = 'none'; $('.svp-el', bar).textContent = '👥 Élèves'; }
   });

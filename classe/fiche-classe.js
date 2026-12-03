@@ -84,6 +84,15 @@
     'body.sv-noaide .prod .hl span[class^="e-"]{background:none!important;text-decoration:none!important}',
     '.sv-fine{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(680px,94vw);max-height:75vh;overflow:auto;z-index:10001;background:#fff;border:3px solid #1565c0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:16px;line-height:1.5}',
     '.sv-fine>button{float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}',
+    '.box.sv-trace{border:2px solid #2e7d32;background:#f1f8e9}',
+    '.box.sv-trace h3{margin:6px 0;color:#2e7d32;font-size:17px}',
+    '.box.sv-trace .tx{line-height:1.9;font-size:17px}',
+    '.box.sv-trace .legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font-size:13px}',
+    '.box.sv-trace .legend span{padding:1px 6px}',
+    '.box.sv-trace .tv{background:#ffe0b2;border-radius:3px;padding:0 2px;font-weight:bold}',
+    '.box.sv-trace .tg0{border-bottom:3px solid #2e7dd7}.box.sv-trace .tg1{border-bottom:3px solid #d7432e}.box.sv-trace .tg2{border-bottom:3px solid #8e44ad}.box.sv-trace .tg3{border-bottom:3px solid #2ea44f}.box.sv-trace .tg4{border-bottom:3px solid #e08a00}',
+    '.box.sv-corr{border:2px solid #1565c0;background:#f3f8ff}',
+    '.sv-trace .btn,.sv-corr .btn{font:inherit;font-size:15px;border:1px solid #c7d6ee;border-radius:8px;background:#fff;color:#1a3a6b;font-weight:600;padding:5px 10px;cursor:pointer;margin-top:6px}',
     '.sv-g button.taken{opacity:.45;cursor:not-allowed;text-decoration:line-through}',
     '.sv-g button.taken small{text-decoration:none;font-size:12px}',
     '.sv-g button.pm{border-color:#f9a825!important;background:#fff8e1!important}',
@@ -102,14 +111,14 @@
     '.sv-win div{font-size:110px;animation:svpulse2 1s infinite}',
     '.sv-win small{font-size:18px;opacity:.9}',
     '@keyframes svpulse2{50%{transform:scale(1.15)}}',
-    '.hl .pen-v{background:rgba(229,57,53,.32);border-radius:4px}',
+    '.hl .pen-v{background:rgba(251,140,0,.38);border-radius:4px}',
     '.hl .pen-g{background:rgba(30,136,229,.30);border-radius:4px}',
     '.hl .e-sx{color:transparent}',
     '.sv-wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 2px}',
     '.sv-wt button{font:inherit;font-size:17px;min-width:36px;height:36px;border:1px solid #c7d6ee;border-radius:8px;background:#fff;cursor:pointer;padding:0 8px}',
     '.sv-wt .sv-acc{display:flex;flex-wrap:wrap;gap:3px}',
-    '.sv-wt .sv-pens{display:flex;gap:4px;margin-left:auto}',
-    '.sv-wt .pv{background:#ffebee;border-color:#e57373;font-size:14px}',
+    '.sv-wt .sv-pens{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}',
+    '.sv-wt .pv{background:#fff3e0;border-color:#fb8c00;font-size:14px}',
     '.sv-wt .pg{background:#e3f2fd;border-color:#64b5f6;font-size:14px}',
     '.box.enclase .hlwrap .hl,.box.enclase .hlwrap textarea{min-height:230px}',
     '.box.enclase .hlwrap textarea.draft{width:100%;box-sizing:border-box;background:transparent;outline:none}',
@@ -392,7 +401,7 @@
     if (MIRROR || ta._svTools) return; ta._svTools = 1;
     var bar = document.createElement('div'); bar.className = 'sv-wt';
     bar.innerHTML = '<span class="sv-acc">' + ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'].map(function (c) { return '<button type="button" data-ch="' + c + '">' + c + '</button>'; }).join('') + '</span>' +
-      '<span class="sv-pens"><button type="button" data-pen="v" class="pv" title="Surligner un verbe">🖍️ Verbe</button><button type="button" data-pen="g" class="pg" title="Surligner la grammaire obligatoire">🖍️ Grammaire</button><button type="button" data-pen="x" title="Effacer la couleur d\'un mot">🧽</button></span>';
+      '<span class="sv-pens"><button type="button" data-pen="v" class="pv" title="Surligner en orange un mot du vocabulaire obligatoire">🖍️ Vocabulaire obligatoire</button><button type="button" data-pen="g" class="pg" title="Surligner en bleu la grammaire obligatoire">🖍️ Grammaire obligatoire</button><button type="button" data-pen="x" title="Effacer la couleur d\'un mot">🧽</button></span>';
     var wrap = ta.closest('.hlwrap') || ta; wrap.parentNode.insertBefore(bar, wrap);
     $$('button', bar).forEach(function (b) {
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -643,10 +652,49 @@
     else r.score = Math.round(prodScore * 10) / 10;
     return r;
   }
+  /* ---------- trace écrite envoyée par le professeur (gardée dans la fiche) ---------- */
+  var TRACE = lsGet('sv-trace-' + FID, null), MYFINE = lsGet('sv-fine-' + FID, null);
+  function cleanHTML(h) { // seulement du texte mis en forme : <span class="tv|tgN">, <b>, <i>, <br>
+    var t = document.createElement('template'); t.innerHTML = String(h || ''); var out = '';
+    (function walk(n) { [].forEach.call(n.childNodes, function (c) {
+      if (c.nodeType === 3) { out += esc(c.textContent); return; }
+      if (c.nodeType !== 1) return; var tg = c.tagName.toLowerCase();
+      if (tg === 'br') { out += '<br>'; return; }
+      var cl = (c.getAttribute('class') || '').split(/\s+/).filter(function (x) { return /^(tv|tg\d)$/.test(x); }).join(' ');
+      var ok = /^(b|i|em|strong|u|span)$/.test(tg);
+      if (ok) out += '<' + (tg === 'span' ? 'span' + (cl ? ' class="' + cl + '"' : '') : tg) + '>';
+      walk(c); if (ok) out += '</' + tg + '>'; }); })(t.content);
+    return out;
+  }
+  function anchorAfterWork() { return $('#enclase') || $('#app .prod') || $('#tarea') || $('#app .box:last-of-type'); }
+  function placeBox(box) { var a = anchorAfterWork(); if (a && a.parentNode) a.parentNode.insertBefore(box, a.nextSibling); else if ($('#app')) $('#app').appendChild(box); }
+  function showTrace(tr) {
+    var old = $('.box.sv-trace'); if (old) old.remove(); if (!tr || !tr.html) return;
+    var box = document.createElement('div'); box.className = 'box sv-trace'; box.id = 'sv-trace';
+    box.innerHTML = '<b>📝 Trace écrite</b> <span class="sv-muted">(envoyée par ton professeur' + (tr.t ? ' le ' + new Date(tr.t).toLocaleDateString('fr-FR') : '') + ')</span>' +
+      (tr.title ? '<h3>' + esc(tr.title) + '</h3>' : '') + (tr.leg ? '<div class="legend">' + cleanHTML(tr.leg) + '</div>' : '') +
+      '<div class="tx">' + cleanHTML(tr.html) + '</div><button type="button" class="btn">🔊 Leer</button>';
+    $('button', box).onclick = function () { speak(tr.plain || box.querySelector('.tx').textContent); };
+    placeBox(box);
+  }
+  function gotTrace(tr, quiet) {
+    if (!tr || !tr.html) return; var same = TRACE && TRACE.t === tr.t; TRACE = tr; if (!MIRROR) lsSet('sv-trace-' + FID, TRACE); showTrace(TRACE);
+    if (!same && !quiet) { toast('📝 Ton professeur t\'a envoyé la trace écrite : elle reste dans ta fiche.', 5000); var b = $('#sv-trace'); if (b && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (!MIRROR) changed();
+  }
+  function showMyFine(f) {
+    var old = $('.box.sv-corr'); if (old) old.remove(); if (!f || !(f.html || f.txt)) return;
+    var box = document.createElement('div'); box.className = 'box sv-corr'; box.id = 'sv-corr';
+    box.innerHTML = '<b>🧠 Correction de ton professeur</b>' + (f.note ? ' — <b>' + esc(f.note) + '</b>' : '') + '<div>' + (f.html || esc(f.txt || '')) + '</div>';
+    placeBox(box);
+  }
+  if (TRACE) setTimeout(function () { showTrace(TRACE); }, 60);
+  if (MYFINE) setTimeout(function () { showMyFine(MYFINE); }, 60);
   function fineShow(f) {
     if (!f) return; var w = document.createElement('div'); w.className = 'sv-fine';
     w.innerHTML = '<b>📝 Correction de ton professeur</b><button type="button">✕</button><div>' + (f.html || esc(f.txt || '')) + '</div>';
     document.body.appendChild(w); $('button', w).onclick = function () { w.remove(); };
+    MYFINE = f; if (!MIRROR) { lsSet('sv-fine-' + FID, f); changed(); } showMyFine(f);
   }
   function winner(d) {
     var w = document.createElement('div'); w.className = 'sv-win';
@@ -685,12 +733,14 @@
     var L = compInputs(); if (!a || a.length !== L.length) return;
     L.forEach(function (x, i) { if (x.type === 'radio') x.checked = !!a[i]; else if (x.value !== a[i]) x.value = a[i] || ''; });
   }
-  function collect() { var o = {}; var iv = inVals(); if (iv.some(function (v) { return v && v !== 0; })) o.__in = JSON.stringify(iv); $$('textarea.draft, textarea.enclase-t').forEach(function (t) { if (t.dataset.k && t.value) o[t.dataset.k] = t.value; }); if (Object.keys(PENS).some(function (k) { return PENS[k] && PENS[k].length; })) o.__pens = JSON.stringify(PENS); if (OBL) o.__oblig = JSON.stringify(OBL); return o; }
+  function collect() { var o = {}; var iv = inVals(); if (iv.some(function (v) { return v && v !== 0; })) o.__in = JSON.stringify(iv); $$('textarea.draft, textarea.enclase-t').forEach(function (t) { if (t.dataset.k && t.value) o[t.dataset.k] = t.value; }); if (Object.keys(PENS).some(function (k) { return PENS[k] && PENS[k].length; })) o.__pens = JSON.stringify(PENS); if (OBL) o.__oblig = JSON.stringify(OBL); if (TRACE) o.__trace = JSON.stringify(TRACE); if (MYFINE) o.__fine = JSON.stringify(MYFINE); return o; }
   var APPLYING = false;
   function applyTexts(o) {
     APPLYING = true;
     if (o.__pens) { try { PENS = JSON.parse(o.__pens) || {}; if (!MIRROR) savePens(); } catch (e) {} }
     if (o.__oblig) { try { OBL = JSON.parse(o.__oblig); if (!MIRROR) lsSet('sv-obl-' + FID, OBL); } catch (e) {} }
+    if (o.__trace) { try { var tr = JSON.parse(o.__trace); if (!TRACE || TRACE.t !== tr.t) { TRACE = tr; if (!MIRROR) lsSet('sv-trace-' + FID, TRACE); showTrace(TRACE); } } catch (e) {} }
+    if (o.__fine) { try { var fi = JSON.parse(o.__fine); if (JSON.stringify(fi) !== JSON.stringify(MYFINE)) { MYFINE = fi; if (!MIRROR) lsSet('sv-fine-' + FID, MYFINE); showMyFine(MYFINE); } } catch (e) {} }
     if (o.__in) { try { var a = JSON.parse(o.__in); setInVals(a); if (!MIRROR) lsSet('sv-in-' + FID, a); } catch (e) {} }
     $$('textarea.draft, textarea.enclase-t').forEach(function (t) {
       var k = t.dataset.k; if (!(k in o)) return;
@@ -991,6 +1041,7 @@
     else if (d.t === 'correct') { if (LIVE && LIVE.link) LIVE.link.send({ t: 'report', r: report() }); }
     else if (d.t === 'reveal') { reveal(); }
     else if (d.t === 'fine') { fineShow(d.f); }
+    else if (d.t === 'trace') { gotTrace(d.tr, d.quiet); }
     else if (d.t === 'winner') { winner(d); }
     else if (d.t === 'gom') { gotGom(d.g || {}); }
   }
