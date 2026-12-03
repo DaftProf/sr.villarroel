@@ -14,3 +14,8 @@
 
 ## Listes d'élèves
 - `outils/Grupos_de_clase.html` : listes chiffrées (ENC_LISTES) avec le code professeur. Jamais de nom d'élève en clair.
+
+## Historique réécrit le 3 décembre 2026
+- L'historique a été réécrit pour effacer les anciennes fiches prof en clair.
+- Une copie du dépôt faite **avant** cette date est obsolète : si un `git push` est refusé, **refaire un clone neuf**.
+  Ne jamais fusionner (`git pull`, `merge`, `push --force`) depuis une ancienne copie : cela remettrait les fiches en clair dans l'historique.
