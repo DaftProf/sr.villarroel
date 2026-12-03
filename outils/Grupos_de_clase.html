@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupos de clase</title>
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280; --line:#e4ded4;
+  --accent:#b8412c; --accent-ink:#ffffff; --soft:#f1ebe2; --gold:#c98a00; --goldsoft:#fdf3d6;
+  --ok:#2e8b57; --oksoft:#e3f3e9; --warn:#a15c00; --warnsoft:#fff1dc; --err:#b42318; --errsoft:#fde7e5;
+  --cap:#c98a00; --esc:#2f6fb5; --cp:#b8412c; --c2:#2e8b57; --col:#7a6f86;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:20px;margin:0;font-weight:700}
+header h1 span{color:var(--accent)}
+header .sub{color:var(--muted);font-size:13px;margin-right:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.pill i{width:9px;height:9px;border-radius:50%;background:#bbb;display:inline-block}
+.pill.on i{background:var(--ok)}
+.wrap{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 56px)}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px;overflow:auto}
+main{padding:18px 24px;overflow:auto}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--soft);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.titlebox{display:flex;gap:10px}
+.titlebox label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.titlebox input{width:100%;font-size:22px;font-weight:700;text-align:center;padding:8px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.titlebox input:focus{outline:none;border-color:var(--accent)}
+.titlebox input:disabled{background:var(--soft);color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:20px;cursor:pointer;color:var(--ink)}
+.stepper .val{font-size:26px;font-weight:700;min-width:34px;text-align:center}
+.stepper .lbl{color:var(--muted);font-size:14px}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0;cursor:pointer}
+.opt input{margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:10px 15px;font-size:14.5px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.gold{background:var(--gold);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.full{width:100%;justify-content:center;margin-top:14px;padding:14px}
+.btn svg{width:17px;height:17px}
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list li{user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.list li:last-child{border-bottom:none}
+.list li:hover{background:var(--soft)}
+.list li.abs{color:#a3a3a3;text-decoration:line-through;background:#faf8f5}
+.list li .tag{font-size:11px;font-weight:700;color:#fff;background:#a3a3a3;border-radius:6px;padding:2px 6px;display:none}
+.list li.abs .tag{display:inline}
+.count{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;padding:10px 14px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .title{margin-right:auto}
+.toolbar .title b{font-size:22px;display:block}
+.toolbar .title small{color:var(--muted);font-size:13px}
+.msg{border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:none;line-height:1.45}
+.msg.show{display:block}
+.msg.ok{background:var(--oksoft);color:#1d5e3a}
+.msg.warn{background:var(--warnsoft);color:var(--warn)}
+.msg.err{background:var(--errsoft);color:var(--err)}
+.msg.info{background:var(--soft);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px 10px;position:relative}
+.card.win{border-color:var(--gold);background:linear-gradient(#fffaf0,#fff)}
+.card h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3 small{color:var(--muted);font-weight:500;font-size:12px;margin-right:auto}
+.trophy{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:5px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.trophy svg{width:16px;height:16px}
+.card.win .trophy{background:var(--gold);border-color:var(--gold);color:#fff}
+.sentbadge{font-size:12px;font-weight:700;color:var(--ok);display:inline-flex;align-items:center;gap:4px}
+.undo{border:none;background:none;color:var(--muted);text-decoration:underline;font-size:12px;cursor:pointer;padding:0 0 0 6px}
+.mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.mem:first-of-type{border-top:none}
+.ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+.ico svg{width:18px;height:18px}
+.ico.cap{background:#fbefd0;color:var(--cap)}
+.ico.esc{background:#dde9f7;color:var(--esc)}
+.ico.cp{background:#f7dfda;color:var(--cp)}
+.ico.c2{background:#dcefe3;color:var(--c2)}
+.ico.col{background:#ebe7ef;color:var(--col)}
+.mem .nm{font-weight:600;font-size:15px;line-height:1.2}
+.mem .rl{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:60px 20px;font-size:16px;border:2px dashed var(--line);border-radius:16px}
+.day{margin:0 0 18px}
+.day h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
+.day h4::first-letter{text-transform:uppercase}
+.entry{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;flex-wrap:wrap}
+.entry .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:44px}
+.entry .d{margin-right:auto}
+.entry .d b{font-size:15px}
+.entry .d div{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 7px}
+.badge.w{background:var(--goldsoft);color:var(--warn)}
+.badge.s{background:var(--oksoft);color:#1d5e3a}
+.entry.cur{border-color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.box{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.box textarea{width:100%;height:46vh;font-family:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.box input[type=text]{width:100%;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.box ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.55}
+.box .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.printhead{display:none}
+.mem[data-g]{cursor:grab;border-radius:9px;touch-action:none;user-select:none;-webkit-user-select:none}
+.mem[data-g]:hover{background:#faf6ef}
+.mem.slot{border:2px dashed #d8cfc1;border-radius:10px;margin:4px 0;padding:6px 8px;background:#fcfaf6}
+.mem.slot .nm{color:#a39a8c;font-weight:500;font-style:italic;font-size:13.5px}
+.mem.slot .ico{opacity:.55}
+.mem.over, .list.over{outline:3px solid var(--accent);outline-offset:1px;background:#fff4ef}
+.mem.lift{opacity:.35}
+.dragghost{position:fixed;z-index:50;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:translate(-50%,-120%);white-space:nowrap}
+body.dragging, body.dragging *{cursor:grabbing!important;user-select:none!important}
+.list li.placed{color:var(--muted)}
+.list li .gin{width:44px;margin-left:8px;text-align:center;font-weight:700;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 2px;background:#fff;color:var(--ink);font-family:inherit}
+.list li .gin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #f6d9d2}
+.list li.placed .gin{background:var(--soft)}
+.card h3[data-cardh]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.cardover{outline:3px solid var(--accent);outline-offset:2px}
+.card.lift{opacity:.4}
+.delgroup{border:none;background:none;cursor:pointer;font-size:15px;padding:2px 4px;color:var(--muted);border-radius:6px}
+.delgroup:hover{background:var(--errsoft);color:var(--err)}
+.list li .gtag{font-size:11px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+body.manual .list li:not(.abs){touch-action:none;cursor:grab}
+.slotbtns{display:flex;gap:6px;margin-top:8px}
+.slotbtns button{border:1px dashed #cfc5b6;background:none;border-radius:8px;padding:4px 10px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.addgroup{border:2px dashed #d8cfc1;border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:120px;color:var(--muted);font-weight:700;cursor:pointer;background:none;font-size:15px}
+.btn.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+body.big .grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+body.big .mem .nm{font-size:22px}
+body.big .mem .rl{font-size:15px}
+body.big .card h3{font-size:22px}
+body.big .ico{width:42px;height:42px;flex-basis:42px}
+body.big .ico svg{width:26px;height:26px}
+body.big .legend{font-size:17px}
+body.big aside, body.big header, body.big .tabs, body.big .slotbtns, body.big .addgroup{display:none}
+body.big .wrap{grid-template-columns:1fr}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}aside{border-right:none;border-bottom:1px solid var(--line)}}
+@media print{
+  header,aside,.tabs,.toolbar,.msg,.trophy,.undo,.slotbtns,.addgroup,.delgroup{display:none!important}
+  .printhead{display:block;font-size:18px;font-weight:700;margin-bottom:10px}
+  .wrap{display:block} body{background:#fff} main{padding:0}
+  .card{break-inside:avoid}
+  .ico,.card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grupos <span>de clase</span></h1>
+  <div class="sub">Binômes et groupes avec rôles</div>
+  <button class="pill" id="drivePill"><i></i><span>Drive : non connecté</span></button>
+</header>
+<div class="wrap">
+  <aside>
+    <h2>Classe</h2>
+    <div class="chips" id="classes"></div>
+
+    <h2>Titre du tirage</h2>
+    <div class="titlebox">
+      <label>Secuencia<input id="seq" type="number" min="1" max="9" inputmode="numeric" placeholder="–"></label>
+      <label>Etapa<input id="etapa" type="number" min="1" max="9" inputmode="numeric" placeholder="–"></label>
+    </div>
+    <label class="opt" style="margin-top:8px"><input type="checkbox" id="activite"> Mettre le point dans la colonne « Activité »</label>
+    <p class="hint" id="titleHint">Le point des gagnants ira dans la colonne de cette Etapa, dans cette séquence.</p>
+
+    <h2>Élèves par groupe</h2>
+    <div class="stepper">
+      <button id="minus" aria-label="Moins">−</button>
+      <div class="val" id="size">2</div>
+      <button id="plus" aria-label="Plus">+</button>
+      <div class="lbl" id="sizeLbl">binômes</div>
+    </div>
+
+    <h2>Élèves en trop</h2>
+    <label class="opt"><input type="radio" name="rest" value="spread" checked> Les répartir dans les autres groupes</label>
+    <label class="opt"><input type="radio" name="rest" value="small"> Faire un groupe plus petit</label>
+
+    <button class="btn full" id="go">Faire les groupes au hasard</button>
+    <button class="btn full alt" id="manual" style="margin-top:8px">Préparer des groupes vides</button>
+    <p class="hint">Pour placer un élève : glissez-le vers une place, ou tapez le numéro du groupe dans la case à côté de son nom puis Entrée. Glissez un élève sur un autre pour les échanger (et changer leur rôle). Glissez le titre d'un groupe sur un autre groupe pour échanger leurs places. Dans un groupe, 🔀 tire au hasard les places et les rôles ; 🗑️ supprime le groupe.</p>
+
+    <h2>📌 Groupes fixes</h2>
+    <div class="chips" id="fixes"></div>
+    <div id="fixeTools" class="slotbtns" style="display:none"><button id="fixeRen">✏️ Renommer</button><button id="fixeDel">🗑️ Supprimer</button></div>
+    <button class="btn full alt" id="saveFixe" style="margin-top:8px">📌 Garder ces groupes comme groupes fixes</button>
+    <p class="hint" id="fixeHint">Faites des groupes (au hasard ou à la main), arrangez-les, puis gardez-les. Ils sont enregistrés dans le Drive : vous les retrouvez sur tous vos appareils.</p>
+
+    <h2>Élèves présents <span style="text-transform:none;letter-spacing:0">(cliquer = absent)</span></h2>
+    <ul class="list" id="students"></ul>
+    <p class="count" id="count"></p>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn ghost" id="allPresent">Tous présents</button>
+      <button class="btn ghost" id="edit">Modifier la liste</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button class="tab on" data-v="draw">Tirage</button>
+      <button class="tab" data-v="hist">Historique</button>
+    </div>
+
+    <section id="viewDraw">
+      <div class="toolbar">
+        <div class="title"><b id="mainTitle">Choisissez une classe</b><small id="mainSub"></small></div>
+        <button class="btn gold" id="updFixe" style="display:none"></button>
+        <button class="btn ghost" id="fill" style="display:none">Compléter au hasard</button>
+        <button class="btn ghost" id="again">Mélanger à nouveau</button>
+        <button class="btn gold" id="send" disabled></button>
+        <button class="btn ghost" id="big">Mode projection</button>
+        <button class="btn ghost" id="print">Imprimer</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="printhead" id="printhead"></div>
+      <div class="legend" id="legend"></div>
+      <div id="out"><div class="empty">Choisissez une classe, remplissez la séquence et l'étapa, puis cliquez sur « Faire les groupes ».</div></div>
+    </section>
+
+    <section id="viewHist" style="display:none">
+      <div class="toolbar">
+        <div class="title"><b>Historique des tirages</b><small>Classé par date · cliquer sur « Ouvrir » pour revoir un tirage</small></div>
+        <button class="btn ghost" id="sync">Synchroniser avec le Drive</button>
+      </div>
+      <div class="msg" id="hmsg"></div>
+      <div id="hist"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <strong id="modalTitle">Modifier la liste</strong>
+    <p class="hint" style="margin:0">Un élève par ligne, écrit comme dans le tableau Notas (NOM Prénom). La liste modifiée est gardée sur cet ordinateur.</p>
+    <textarea id="ta"></textarea>
+    <div class="row">
+      <button class="btn ghost" id="reset">Revenir à la liste d'origine</button>
+      <button class="btn ghost" id="cancel">Annuler</button>
+      <button class="btn" id="save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dmodal">
+  <div class="box">
+    <strong>Connexion au tableau Notas_2026_2027 (Google Drive)</strong>
+    <ol>
+      <li>Ouvrez <b>Notas_2026_2027</b> dans Google Sheets, puis <b>Extensions › Apps Script</b>.</li>
+      <li>Effacez tout, collez le contenu du fichier <b>Script_Notas.gs</b>, puis enregistrez.</li>
+      <li><b>Déployer › Nouveau déploiement</b> › type <b>Application Web</b> · Exécuter en tant que : <b>Moi</b> · Accès : <b>Tout le monde</b> › Déployer › Autoriser.</li>
+      <li>Copiez l'<b>URL de l'application Web</b> (elle finit par /exec) et collez-la ci-dessous.</li>
+    </ol>
+    <input type="text" id="url" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="msg" id="dmsg"></div>
+    <div class="row">
+      <button class="btn ghost" id="dclose">Fermer</button>
+      <button class="btn ghost" id="dtest">Tester la connexion</button>
+      <button class="btn" id="dsave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var ENC_LISTES = {salt:"0/s4FKDVLkRRZDHFdkefEw==",iv:"KEzRCgTSHRuxwB1G",data:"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"};
+var DEFAULT_CLASSES = (function(){ try{ var d = localStorage.getItem('grupos-listes-v2'); if(d && localStorage.getItem('grupos-enc') === ENC_LISTES.iv && localStorage.getItem('grupos-url')) return JSON.parse(d); }catch(e){} return null; })();
+if(!DEFAULT_CLASSES){
+  DEFAULT_CLASSES = {};
+  document.addEventListener('DOMContentLoaded', function(){});
+  (function(){
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(31,36,48,.92);display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Calibri,Arial,sans-serif';
+    ov.innerHTML = '<form style="background:#fff;border-radius:16px;padding:26px;width:min(380px,92vw);text-align:center"><div style="font-size:44px">🔒</div><h2 style="margin:6px 0 4px">Grupos de clase</h2><p style="color:#6b7280;margin:0 0 14px">Les listes d\'élèves sont protégées. Tape ton code professeur (une fois sur cet appareil, et après chaque mise à jour des listes).</p><input type="password" autocomplete="off" style="width:100%;font-size:22px;text-align:center;padding:9px;border:2px solid #e4ded4;border-radius:10px;box-sizing:border-box"><button type="submit" style="margin-top:12px;border:none;border-radius:10px;padding:11px 24px;font-size:16px;font-weight:700;background:#b8412c;color:#fff;cursor:pointer">Déverrouiller</button><p class="e" style="color:#b42318;font-weight:700;min-height:1.2em;margin:10px 0 0"></p></form>';
+    document.body.appendChild(ov);
+    var f = ov.querySelector('form'), i = ov.querySelector('input'), e = ov.querySelector('.e'); i.focus();
+    function ub(b){ var s = atob(b), u = new Uint8Array(s.length); for(var k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return u; }
+    f.onsubmit = function(ev){
+      ev.preventDefault(); e.textContent = '⏳'; var code = i.value.trim().toLowerCase();
+      crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']).then(function(b){
+        return crypto.subtle.deriveKey({ name:'PBKDF2', salt:ub(ENC_LISTES.salt), iterations:150000, hash:'SHA-256' }, b, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+      }).then(function(k){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:ub(ENC_LISTES.iv) }, k, ub(ENC_LISTES.data)); }).then(function(pl){
+        var P = JSON.parse(new TextDecoder().decode(pl)); localStorage.setItem('grupos-listes-v2', JSON.stringify(P.c || P)); if(P.u) localStorage.setItem('grupos-url', P.u); localStorage.setItem('grupos-enc', ENC_LISTES.iv);
+        try{ var a = JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []; if(a.indexOf('PROF') < 0){ a.push('PROF'); localStorage.setItem('profe-espagnol-acces', JSON.stringify(a)); } }catch(x){}
+        location.reload();
+      }).catch(function(){ e.textContent = 'Code incorrect'; i.value = ''; i.focus(); });
+    };
+  })();
+}
+/* ---------- noms des classes : 1BC s'appelle maintenant 1D ---------- */
+var CLASS_RENAME = { '1BC': '1D' };
+var SHEET_OF = { '1D': '1BC' }; /* nom de l'onglet correspondant dans le tableau Notas */
+function normCls(c){ return CLASS_RENAME[c] || c; }
+function sheetOf(c){ return SHEET_OF[c] || c; }
+(function(){
+  var out = {}, k;
+  for(k in DEFAULT_CLASSES) out[normCls(k)] = DEFAULT_CLASSES[k];
+  DEFAULT_CLASSES = out;
+  try{
+    for(k in CLASS_RENAME){
+      var v = localStorage.getItem('grupos-list-' + k);
+      if(v && !localStorage.getItem('grupos-list-' + CLASS_RENAME[k])) localStorage.setItem('grupos-list-' + CLASS_RENAME[k], v);
+    }
+  }catch(e){}
+})();
+var DEFAULT_URL = '';
+var KEY = 'j6WmCi4-DZlrmIdFnRWOEhcd';
+
+var ICONS = {
+  cap: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>',
+  esc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 000-1.42l-2.33-2.33a1 1 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+  cp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5l2 2 3.5-4"/></svg>',
+  c2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  col: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V17h3v2H8v-2h3v-2.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3V3zm0 4H6v1a2 2 0 001.2 1.8A5 5 0 017 9V7zm10 0v2c0 .3 0 .6-.1.8A2 2 0 0018 8V7h-1z"/><rect x="7" y="20" width="10" height="2" rx="1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+var ROLE = { cap:'El/La capitán', esc:'El/La escribano/a', esc1:'Escribano/a 1', esc2:'Escribano/a 2', cp:'Corrector/a principal', c2:'Corrector/a 2', col:'Colaborador/a' };
+
+function rolesFor(n){
+  if(n === 1) return [['cap', ROLE.cap]];
+  if(n === 2) return [['cap', ROLE.cap], ['cp', ROLE.cp]];
+  if(n === 3) return [['cap', ROLE.cap], ['esc', ROLE.esc], ['cp', ROLE.cp]];
+  if(n === 4) return [['cap', ROLE.cap], ['esc', ROLE.esc], ['c2', ROLE.c2], ['cp', ROLE.cp]];
+  var r = [['cap', ROLE.cap], ['esc', ROLE.esc1], ['c2', ROLE.c2], ['esc', ROLE.esc2]];
+  for(var i = 4; i < n - 1; i++) r.push(['col', ROLE.col]);
+  r.push(['cp', ROLE.cp]);
+  return r;
+}
+
+/* ---------- stockage local (protégé) ---------- */
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
+function loadJSON(k, d){ var s = store(k); if(!s) return d; try{ return JSON.parse(s); }catch(e){ return d; } }
+
+var classes = {};
+for(var k in DEFAULT_CLASSES){ classes[k] = loadJSON('grupos-list-' + k, null) || DEFAULT_CLASSES[k].slice(); }
+var draws = loadJSON('grupos-history', []);
+function saveHistoryLocal(){ store('grupos-history', JSON.stringify(draws)); }
+var fixes = loadJSON('grupos-fixes', []);
+function saveFixesLocal(){ store('grupos-fixes', JSON.stringify(fixes)); }
+(function(){
+  var ch = false, i;
+  for(i = 0; i < draws.length; i++) if(normCls(draws[i].cls) !== draws[i].cls){ draws[i].cls = normCls(draws[i].cls); ch = true; }
+  if(ch) saveHistoryLocal();
+  ch = false;
+  for(i = 0; i < fixes.length; i++) if(normCls(fixes[i].cls) !== fixes[i].cls){ fixes[i].cls = normCls(fixes[i].cls); ch = true; }
+  if(ch) saveFixesLocal();
+})();
+function driveUrl(){ return store('grupos-url') || DEFAULT_URL || ''; }
+
+var state = { cls:null, size:2, absent:{}, cur:null };
+(function(){ var s = parseInt(store('grupos-size'), 10); if(s >= 2 && s <= 8) state.size = s; })();
+
+/* ---------- utilitaires ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function display(name){
+  var parts = String(name).trim().split(/\s+/), up = [], low = [];
+  for(var i = 0; i < parts.length; i++){ var p = parts[i]; if(/[A-Za-zÀ-ÿ]/.test(p) && p === p.toUpperCase()) up.push(p); else low.push(p); }
+  if(!low.length || !up.length) return name;
+  return low.join(' ') + ' ' + up.join(' ');
+}
+function isBach(c){ return /^bach/i.test(c || ''); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function fmtTime(iso){ var d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtDay(iso){
+  var d = new Date(iso);
+  try{ return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }); }
+  catch(e){ return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+}
+function dayKey(iso){ var d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function entryTitle(e){
+  var t = e.cls;
+  if(e.seq) t += ' · Secuencia ' + e.seq;
+  if(e.etapa) t += ' · Etapa ' + e.etapa;
+  if(e.activite) t += ' (Activité)';
+  return t;
+}
+function word(e){ return e.size === 2 ? 'Pareja' : 'Grupo'; }
+function contains(arr, v){ for(var i = 0; i < arr.length; i++) if(arr[i] === v) return true; return false; }
+function without(arr, v){ var r = []; for(var i = 0; i < arr.length; i++) if(arr[i] !== v) r.push(arr[i]); return r; }
+function showMsg(id, kind, html){ var m = $(id); m.className = 'msg show ' + kind; m.innerHTML = html; }
+function hideMsg(id){ $(id).className = 'msg'; }
+
+/* ---------- appel au Google Sheets (JSONP, marche aussi hors serveur) ---------- */
+var cbn = 0;
+function callDrive(action, data, cb){
+  var url = driveUrl();
+  if(!url){ cb('Le Drive n\'est pas encore connecté (bouton « Drive » en haut à droite).'); return; }
+  var name = 'grpcb' + (++cbn) + '_' + Date.now();
+  var s = document.createElement('script'), done = false;
+  var timer = setTimeout(function(){ finish('Pas de réponse du Drive (connexion Internet ?).'); }, 25000);
+  function finish(err, res){
+    if(done) return; done = true; clearTimeout(timer);
+    try{ delete window[name]; }catch(e){ window[name] = undefined; }
+    if(s.parentNode) s.parentNode.removeChild(s);
+    cb(err, res);
+  }
+  window[name] = function(res){ if(res && res.ok) finish(null, res); else finish((res && res.error) || 'Erreur inconnue'); };
+  s.onerror = function(){ finish('Impossible de joindre le Drive (vérifiez l\'URL et la connexion Internet).'); };
+  s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=' + action + '&key=' + encodeURIComponent(KEY) +
+          '&callback=' + name + (data ? '&data=' + encodeURIComponent(JSON.stringify(data)) : '');
+  document.body.appendChild(s);
+}
+function pushEntry(e){
+  if(!driveUrl()) return;
+  callDrive('save', e, function(err){ if(!err){ e.synced = true; saveHistoryLocal(); } });
+}
+
+/* ---------- rendu panneau gauche ---------- */
+function renderClasses(){
+  var h = '';
+  for(var k in classes) h += '<button class="chip' + (k === state.cls ? ' on' : '') + '" data-c="' + esc(k) + '">' + esc(k) + '</button>';
+  $('classes').innerHTML = h;
+  $('titleHint').innerHTML = isBach(state.cls)
+    ? 'Bachelor : <b>Secuencia</b> = n° du tableau (1, 2, 3…), <b>Etapa</b> = 1 ou 2 (1re ou 2e colonne Expression).'
+    : 'Le point des gagnants ira dans la colonne de cette Etapa (1 à 7), dans cette séquence.';
+}
+function renderStudents(){
+  var ul = $('students');
+  if(!state.cls){ ul.innerHTML = ''; $('count').textContent = ''; return; }
+  var list = classes[state.cls], h = '', pres = 0;
+  for(var i = 0; i < list.length; i++){
+    var a = !!state.absent[list[i]]; if(!a) pres++;
+    var w = (!a && state.cur && state.cur.cls === state.cls) ? whereIs(state.cur, list[i]) : null;
+    var canType = !a && state.cur && state.cur.cls === state.cls;
+    h += '<li class="' + (a ? 'abs' : (w ? 'placed' : '')) + '" data-n="' + esc(list[i]) + '"><span style="margin-right:auto">' + esc(display(list[i])) + '</span>' +
+         (canType ? '<input class="gin" data-gin="' + esc(list[i]) + '" value="' + (w ? (w[0] + 1) : '') + '" placeholder="G" inputmode="numeric" maxlength="3" title="Écrire le numéro du groupe puis Entrée">' : '') +
+         '<span class="tag">absent</span></li>';
+  }
+  ul.innerHTML = h;
+  var txt = pres + ' présent' + (pres > 1 ? 's' : '') + ' sur ' + list.length;
+  if(state.cur && state.cur.cls === state.cls){
+    var placed = 0; for(var j = 0; j < list.length; j++) if(!state.absent[list[j]] && whereIs(state.cur, list[j])) placed++;
+    if(placed < pres) txt += ' · ' + (pres - placed) + ' sans groupe';
+  }
+  $('count').textContent = txt;
+}
+function renderSize(){ $('size').textContent = state.size; $('sizeLbl').textContent = state.size === 2 ? 'binômes' : 'groupes de ' + state.size; }
+function renderDrivePill(){
+  var on = !!driveUrl();
+  $('drivePill').className = 'pill' + (on ? ' on' : '');
+  $('drivePill').lastChild.textContent = on ? 'Drive : connecté' : 'Drive : non connecté';
+}
+function lockTitle(){
+  var e = state.cur, locked = !!(e && ((e.sent && e.sent.length) || e.everSent));
+  $('seq').disabled = locked; $('etapa').disabled = locked; $('activite').disabled = locked;
+}
+
+/* ---------- tirage ---------- */
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function presentList(){
+  var list = classes[state.cls], pres = [];
+  for(var i = 0; i < list.length; i++) if(!state.absent[list[i]]) pres.push(list[i]);
+  return pres;
+}
+function groupSizes(n, size){
+  var sizes = [];
+  if(!n) return sizes;
+  var mode = document.querySelector('input[name="rest"]:checked').value;
+  if(mode === 'small' || n < size || (n % size) > Math.floor(n / size)){
+    for(var j = 0; j < n; j += size) sizes.push(Math.min(size, n - j));
+  }else{
+    var count = Math.floor(n / size), base = Math.floor(n / count), extra = n % count;
+    for(var g = 0; g < count; g++) sizes.push(base + (g < extra ? 1 : 0));
+  }
+  return sizes;
+}
+function buildGroups(empty){
+  var pres = shuffle(presentList()), sizes = groupSizes(pres.length, state.size), groups = [], p = 0;
+  for(var g = 0; g < sizes.length; g++){
+    var grp = [];
+    for(var i = 0; i < sizes[g]; i++) grp.push(empty ? null : pres[p++]);
+    groups.push(grp);
+  }
+  return groups;
+}
+function members(grp){ var r = []; for(var i = 0; i < grp.length; i++) if(grp[i]) r.push(grp[i]); return r; }
+function whereIs(e, name){
+  for(var g = 0; g < e.groups.length; g++) for(var i = 0; i < e.groups[g].length; i++) if(e.groups[g][i] === name) return [g, i];
+  return null;
+}
+function emptyCount(e){ var c = 0; for(var g = 0; g < e.groups.length; g++) for(var i = 0; i < e.groups[g].length; i++) if(!e.groups[g][i]) c++; return c; }
+function changed(){ var e = state.cur; saveHistoryLocal(); pushEntry(e); renderDraw(); renderStudents(); }
+function readTitle(){
+  return { seq: parseInt($('seq').value, 10) || null, etapa: parseInt($('etapa').value, 10) || null, activite: $('activite').checked };
+}
+function newDraw(manual){
+  if(!state.cls){ $('out').innerHTML = '<div class="empty">Choisissez d\'abord une classe à gauche.</div>'; return; }
+  var t = readTitle();
+  var absList = []; for(var a in state.absent) absList.push(a);
+  var e = { id: 'g' + Date.now() + Math.floor(Math.random() * 1000), date: new Date().toISOString(), cls: state.cls,
+            seq: t.seq, etapa: t.etapa, activite: t.activite, size: state.size, groups: buildGroups(manual === true), manual: manual === true,
+            absents: absList, winners: [], sent: [] };
+  draws.unshift(e); state.cur = e; saveHistoryLocal(); pushEntry(e);
+  hideMsg('msg'); lockTitle(); renderDraw(); renderStudents();
+}
+function reshuffle(){
+  var e = state.cur;
+  if(!e || e.fixeId){ newDraw(); return; }
+  if(e.sent.length || e.everSent){ newDraw(); showMsg('msg', 'info', 'Les points du tirage précédent ont déjà été envoyés : un nouveau tirage a été créé.'); return; }
+  if(e.cls !== state.cls){ newDraw(); return; }
+  e.groups = buildGroups(); e.winners = []; e.size = state.size; e.date = new Date().toISOString();
+  saveHistoryLocal(); pushEntry(e); hideMsg('msg'); renderDraw(); renderStudents();
+}
+function titleChanged(){
+  var e = state.cur;
+  if(e && !e.sent.length && !e.everSent && e.cls === state.cls){
+    var t = readTitle(); e.seq = t.seq; e.etapa = t.etapa; e.activite = t.activite;
+    saveHistoryLocal(); pushEntry(e);
+    $('mainTitle').textContent = entryTitle(e);
+    $('printhead').textContent = entryTitle(e) + ' — ' + fmtDay(e.date);
+  }
+}
+
+function titleChangedSoft(){
+  var e = state.cur;
+  if(e && !e.sent.length && !e.everSent && e.cls === state.cls){ var t = readTitle(); e.seq = t.seq; e.etapa = t.etapa; $('mainTitle').textContent = entryTitle(e); saveHistoryLocal(); }
+}
+
+/* ---------- rendu des groupes ---------- */
+function renderLegend(e){
+  var items = [['cap', ROLE.cap], ['esc', ROLE.esc], ['c2', ROLE.c2], ['cp', ROLE.cp]];
+  if(e){ for(var g = 0; g < e.groups.length; g++) if(e.groups[g].length > 5){ items.push(['col', ROLE.col]); break; } }
+  var h = '';
+  for(var i = 0; i < items.length; i++) h += '<span><span class="ico ' + items[i][0] + '">' + ICONS[items[i][0]] + '</span>' + items[i][1] + '</span>';
+  h += '<span><span class="ico cap">' + ICONS.trophy + '</span>Groupe gagnant</span>';
+  $('legend').innerHTML = h;
+}
+function renderDraw(){
+  var e = state.cur;
+  renderLegend(e);
+  if(!e){ updateSend(); return; }
+  $('mainTitle').textContent = entryTitle(e);
+  $('mainSub').textContent = fmtDay(e.date) + ' · ' + fmtTime(e.date) + ' · ' + e.groups.length + ' ' + (e.size === 2 ? 'binômes' : 'groupes');
+  var empt = emptyCount(e);
+  $('fill').style.display = empt ? '' : 'none';
+  renderFixes();
+  document.body.className = document.body.className.replace(/\s*manual/g, '') + (e.manual ? ' manual' : '');
+  $('printhead').textContent = entryTitle(e) + ' — ' + fmtDay(e.date);
+  if(!e.groups.length && !e.manual){ $('out').innerHTML = '<div class="empty">Aucun élève présent.</div>'; updateSend(); return; }
+  var h = '<div class="grid">';
+  for(var g = 0; g < e.groups.length; g++){
+    var grp = e.groups[g], roles = rolesFor(grp.length), win = contains(e.winners, g), sent = contains(e.sent, g);
+    h += '<div class="card' + (win ? ' win' : '') + '" data-card="' + g + '"><h3 data-cardh="' + g + '" title="Glisser pour changer le groupe de place">' + word(e) + ' ' + (g + 1) + '<small>' + members(grp).length + '/' + grp.length + ' élèves</small>';
+    if(sent) h += '<span class="sentbadge">' + ICONS.check.replace('<svg', '<svg width="14" height="14"') + ' Point envoyé</span><button class="undo" data-undo="' + g + '">annuler</button>';
+    else h += '<button class="trophy" data-win="' + g + '">' + ICONS.trophy + (win ? 'Ganador · point non envoyé' : 'Gagnant ? +1') + '</button><button class="delgroup" data-shufgroup="' + g + '" title="Mélanger les rôles dans ce groupe">🔀</button><button class="delgroup" data-delgroup="' + g + '" title="Supprimer ce groupe">🗑️</button>';
+    h += '</h3>';
+    for(var i = 0; i < grp.length; i++){
+      var attrs = sent ? '' : ' data-g="' + g + '" data-i="' + i + '"';
+      if(grp[i]) h += '<div class="mem"' + attrs + '><span class="ico ' + roles[i][0] + '">' + ICONS[roles[i][0]] + '</span><div><div class="nm">' + esc(display(grp[i])) + '</div><div class="rl">' + roles[i][1] + '</div></div></div>';
+      else h += '<div class="mem slot"' + attrs + '><span class="ico ' + roles[i][0] + '">' + ICONS[roles[i][0]] + '</span><div><div class="nm">Glisser un élève ici</div><div class="rl">' + roles[i][1] + '</div></div></div>';
+    }
+    if(!sent) h += '<div class="slotbtns"><button data-addslot="' + g + '">+ une place</button>' +
+                   (grp.length > 1 ? '<button data-delslot="' + g + '">− une place</button>' : '') + '</div>';
+    h += '</div>';
+  }
+  h += '<button class="addgroup" id="addgroup">+ Ajouter un ' + (e.size === 2 ? 'binôme' : 'groupe') + '</button>';
+  $('out').innerHTML = h + '</div>';
+  updateSend();
+}
+function pending(e){ var r = []; if(!e) return r; for(var i = 0; i < e.winners.length; i++) if(!contains(e.sent, e.winners[i])) r.push(e.winners[i]); return r; }
+function updateSend(){
+  var p = pending(state.cur), b = $('send');
+  b.disabled = !p.length;
+  b.innerHTML = ICONS.trophy + (p.length ? 'Reporter le point (' + p.length + ' groupe' + (p.length > 1 ? 's' : '') + ')' : 'Reporter les points');
+}
+
+/* ---------- envoi des points ---------- */
+function validTitle(e){
+  if(!e.seq) return 'Remplissez le numéro de la séquence (à gauche) avant de reporter les points.';
+  if(!e.etapa) return 'Remplissez le numéro de l\'étapa (à gauche) avant de reporter les points.';
+  if(isBach(e.cls)){ if(e.etapa !== 1 && e.etapa !== 2) return 'Bachelor : l\'Etapa doit être 1 ou 2 (colonne Expression).'; return null; }
+  if(e.etapa < 1 || e.etapa > 7) return 'L\'Etapa doit être un nombre de 1 à 7.';
+  if(e.etapa === 5 && !e.activite) return 'L\'Etapa 5 est l\'évaluation : cochez « Mettre le point dans la colonne Activité ».';
+  return null;
+}
+function sendPoints(){
+  var e = state.cur, p = pending(e);
+  if(!p.length) return;
+  var err = validTitle(e); if(err){ showMsg('msg', 'warn', err); return; }
+  var students = [];
+  for(var i = 0; i < p.length; i++) students = students.concat(members(e.groups[p[i]]));
+  $('send').disabled = true;
+  showMsg('msg', 'info', 'Envoi au tableau Notas…');
+  callDrive('points', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, students:students }, function(er, res){
+    if(er){ showMsg('msg', 'err', 'Le point n\'a pas été reporté : ' + esc(er)); updateSend(); return; }
+    for(var i = 0; i < p.length; i++) if(!contains(e.sent, p[i])) e.sent.push(p[i]);
+    e.everSent = true;
+    saveHistoryLocal(); pushEntry(e); lockTitle(); renderDraw();
+    var html = '+1 point pour ' + res.done.length + ' élève' + (res.done.length > 1 ? 's' : '') + ' dans la colonne « ' + esc(res.column) + ' » (' + esc(e.cls) + ', S' + e.seq + ').';
+    if(res.missing.length) showMsg('msg', 'warn', html + '<br>Introuvables dans le tableau : <b>' + esc(res.missing.join(', ')) + '</b> (vérifiez l\'orthographe du nom).');
+    else showMsg('msg', 'ok', html);
+  });
+}
+function undoPoint(g){
+  var e = state.cur;
+  if(!confirmBox('Retirer le point du ' + word(e).toLowerCase() + ' ' + (g + 1) + ' dans le tableau Notas ?')) return;
+  showMsg('msg', 'info', 'Retrait du point…');
+  callDrive('undo', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, students:members(e.groups[g]) }, function(er, res){
+    if(er){ showMsg('msg', 'err', 'Le point n\'a pas été retiré : ' + esc(er)); return; }
+    e.sent = without(e.sent, g); e.winners = without(e.winners, g);
+    saveHistoryLocal(); pushEntry(e); lockTitle(); renderDraw();
+    showMsg('msg', 'ok', 'Point retiré pour le ' + word(e).toLowerCase() + ' ' + (g + 1) + '.');
+  });
+}
+function confirmBox(t){ try{ return window.confirm(t); }catch(e){ return true; } }
+
+/* ---------- historique ---------- */
+function renderHistory(){
+  var box = $('hist');
+  if(!draws.length){ box.innerHTML = '<div class="empty">Aucun tirage pour l\'instant.</div>'; return; }
+  var sorted = draws.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var h = '', lastDay = '';
+  for(var i = 0; i < sorted.length; i++){
+    var e = sorted[i], dk = dayKey(e.date);
+    if(dk !== lastDay){ if(lastDay) h += '</div>'; h += '<div class="day"><h4>' + esc(fmtDay(e.date)) + '</h4>'; lastDay = dk; }
+    h += '<div class="entry' + (state.cur && state.cur.id === e.id ? ' cur' : '') + '"><span class="t">' + fmtTime(e.date) + '</span>' +
+         '<div class="d"><b>' + esc(entryTitle(e)) + '</b><div>' + (e.fixeNom ? '📌 ' + esc(e.fixeNom) + ' · ' : (e.manual ? 'Groupes faits à la main · ' : '')) + e.groups.length + ' ' + (e.size === 2 ? 'binômes' : 'groupes de ' + e.size) +
+         (e.absents && e.absents.length ? ' · ' + e.absents.length + ' absent' + (e.absents.length > 1 ? 's' : '') : '') + '</div></div>';
+    if(e.sent.length) h += '<span class="badge s">Point envoyé · ' + e.sent.length + ' gagnant' + (e.sent.length > 1 ? 's' : '') + '</span>';
+    else if(e.winners.length) h += '<span class="badge w">' + e.winners.length + ' gagnant' + (e.winners.length > 1 ? 's' : '') + ' (non envoyé)</span>';
+    h += '<button class="btn ghost" data-open="' + e.id + '">Ouvrir</button><button class="btn ghost" data-del="' + e.id + '">Supprimer</button></div>';
+  }
+  box.innerHTML = h + '</div>';
+}
+function findEntry(id){ for(var i = 0; i < draws.length; i++) if(draws[i].id === id) return draws[i]; return null; }
+function openEntry(id){
+  var e = findEntry(id); if(!e) return;
+  state.cur = e; state.cls = e.cls; state.size = e.size; state.absent = {};
+  if(e.absents) for(var i = 0; i < e.absents.length; i++) state.absent[e.absents[i]] = true;
+  $('seq').value = e.seq || ''; $('etapa').value = e.etapa || ''; $('activite').checked = !!e.activite;
+  renderClasses(); renderStudents(); renderSize(); lockTitle(); hideMsg('msg'); renderDraw(); showView('draw');
+}
+function deleteEntry(id){
+  var e = findEntry(id); if(!e) return;
+  var warn = e.sent.length ? '\n(Les points déjà reportés restent dans le tableau Notas.)' : '';
+  if(!confirmBox('Supprimer ce tirage de l\'historique ?' + warn)) return;
+  draws = without(draws, e); saveHistoryLocal();
+  if(state.cur === e){ state.cur = null; $('out').innerHTML = '<div class="empty">Tirage supprimé.</div>'; $('mainTitle').textContent = state.cls || 'Choisissez une classe'; $('mainSub').textContent = ''; lockTitle(); updateSend(); }
+  if(driveUrl()) callDrive('delete', { id:id }, function(){});
+  renderHistory();
+}
+function syncHistory(){
+  showMsg('hmsg', 'info', 'Synchronisation…');
+  callDrive('history', null, function(er, res){
+    if(er){ showMsg('hmsg', 'err', esc(er)); return; }
+    var added = 0;
+    for(var i = 0; i < res.entries.length; i++){
+      var r = res.entries[i];
+      if(r.cls) r.cls = normCls(r.cls);
+      if(r.fixe) continue;
+      var l = findEntry(r.id);
+      if(!l){ r.synced = true; draws.push(r); added++; }
+      else if((r.sent || []).length > (l.sent || []).length){ l.sent = r.sent; l.winners = r.winners; }
+    }
+    var pushed = 0;
+    for(var j = 0; j < draws.length; j++) if(!draws[j].synced){ pushEntry(draws[j]); pushed++; }
+    mergeFixes(res.entries);
+    saveHistoryLocal(); renderHistory();
+    showMsg('hmsg', 'ok', 'Historique à jour : ' + added + ' tirage' + (added > 1 ? 's' : '') + ' récupéré' + (added > 1 ? 's' : '') + ' du Drive, ' + pushed + ' envoyé' + (pushed > 1 ? 's' : '') + ' vers le Drive.');
+  });
+}
+function showView(v){
+  var tabs = document.querySelectorAll('.tab');
+  for(var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-v') === v ? ' on' : '');
+  $('viewDraw').style.display = v === 'draw' ? '' : 'none';
+  $('viewHist').style.display = v === 'hist' ? '' : 'none';
+  if(v === 'hist') renderHistory();
+}
+
+/* ---------- glisser-déposer (souris, écran tactile, TBI) ---------- */
+var drag = null, justDragged = false;
+function srcFrom(el){
+  if(el && el.tagName === 'INPUT') return null;
+  while(el && el !== document.body){
+    if(el.getAttribute && el.getAttribute('data-cardh') !== null) return { type:'card', g:+el.getAttribute('data-cardh'), el:el.parentNode };
+    if(el.getAttribute && el.getAttribute('data-g') !== null && el.getAttribute('data-i') !== null)
+      return { type:'slot', g:+el.getAttribute('data-g'), i:+el.getAttribute('data-i'), el:el };
+    if(el.tagName === 'LI' && el.getAttribute('data-n') !== null) return { type:'list', name:el.getAttribute('data-n'), el:el };
+    el = el.parentNode;
+  }
+  return null;
+}
+function targetAt(x, y, kind){
+  var el = document.elementFromPoint(x, y);
+  if(kind === 'card'){
+    while(el && el !== document.body){ if(el.getAttribute && el.getAttribute('data-card') !== null) return { type:'card', g:+el.getAttribute('data-card'), el:el }; el = el.parentNode; }
+    return null;
+  }
+  while(el && el !== document.body){
+    if(el.getAttribute && el.getAttribute('data-g') !== null && el.getAttribute('data-i') !== null)
+      return { type:'slot', g:+el.getAttribute('data-g'), i:+el.getAttribute('data-i'), el:el };
+    if(el.id === 'students' || el.tagName === 'ASIDE') return { type:'list', el:$('students') };
+    el = el.parentNode;
+  }
+  return null;
+}
+document.addEventListener('pointerdown', function(ev){
+  if(ev.button !== undefined && ev.button !== 0) return;
+  var e = state.cur; if(!e || e.cls !== state.cls) return;
+  var s = srcFrom(ev.target); if(!s) return;
+  if(s.type === 'list' && (state.absent[s.name])) return;
+  if(s.type === 'slot' && !e.groups[s.g][s.i]) return;
+  if(s.type === 'card' && ev.target.closest && ev.target.closest('button')) return;
+  drag = { src:s, x:ev.clientX, y:ev.clientY, on:false, over:null };
+});
+document.addEventListener('pointermove', function(ev){
+  if(!drag) return;
+  if(!drag.on){
+    if(Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 8) return;
+    drag.on = true;
+    var label = drag.src.type === 'card' ? word(state.cur) + ' ' + (drag.src.g + 1)
+              : display(drag.src.type === 'list' ? drag.src.name : state.cur.groups[drag.src.g][drag.src.i]);
+    drag.ghost = document.createElement('div'); drag.ghost.className = 'dragghost'; drag.ghost.textContent = label;
+    document.body.appendChild(drag.ghost); document.body.classList.add('dragging');
+    if(drag.src.type !== 'list') drag.src.el.classList.add('lift');
+  }
+  ev.preventDefault();
+  drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+  var edge = 60, vh = window.innerHeight;
+  if(ev.clientY < edge) window.scrollBy(0, -18); else if(ev.clientY > vh - edge) window.scrollBy(0, 18);
+  var asd = document.querySelector('aside');
+  if(asd && asd.scrollHeight > asd.clientHeight && ev.clientX < asd.getBoundingClientRect().right){
+    if(ev.clientY < edge) asd.scrollTop -= 18; else if(ev.clientY > vh - edge) asd.scrollTop += 18;
+  }
+  var t = targetAt(ev.clientX, ev.clientY, drag.src.type);
+  if(drag.over && (!t || t.el !== drag.over)) drag.over.classList.remove('over', 'cardover');
+  drag.over = null;
+  if(t && !(t.type === 'list' && drag.src.type === 'list') && !(t.type === 'card' && t.g === drag.src.g)){ t.el.classList.add(t.type === 'card' ? 'cardover' : 'over'); drag.over = t.el; }
+}, { passive:false });
+function endDrag(ev, cancel){
+  if(!drag) return;
+  var d = drag; drag = null;
+  if(!d.on) return;
+  justDragged = true; setTimeout(function(){ justDragged = false; }, 50);
+  if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  document.body.classList.remove('dragging');
+  if(d.over) d.over.classList.remove('over', 'cardover');
+  if(d.src.el) d.src.el.classList.remove('lift');
+  if(cancel) return;
+  var t = targetAt(ev.clientX, ev.clientY, d.src.type); if(!t) return;
+  if(d.src.type === 'card'){ if(t.type === 'card') swapGroups(d.src.g, t.g); return; }
+  doMove(d.src, t);
+}
+document.addEventListener('pointerup', function(ev){ endDrag(ev, false); });
+document.addEventListener('pointercancel', function(ev){ endDrag(ev, true); });
+function doMove(src, dst){
+  var e = state.cur; if(!e) return;
+  if(dst.type === 'slot' && contains(e.sent, dst.g)) return;
+  if(src.type === 'list'){
+    if(dst.type !== 'slot') return;
+    var name = src.name, old = whereIs(e, name), prev = e.groups[dst.g][dst.i];
+    if(old && old[0] === dst.g && old[1] === dst.i) return;
+    if(old){ if(contains(e.sent, old[0])) return; e.groups[old[0]][old[1]] = prev || null; }
+    e.groups[dst.g][dst.i] = name;
+  }else{
+    if(dst.type === 'list'){ e.groups[src.g][src.i] = null; }
+    else{
+      if(src.g === dst.g && src.i === dst.i) return;
+      var a = e.groups[src.g][src.i]; e.groups[src.g][src.i] = e.groups[dst.g][dst.i] || null; e.groups[dst.g][dst.i] = a;
+    }
+  }
+  hideMsg('msg'); changed();
+}
+
+/* ---------- opérations sur les groupes ---------- */
+function swapGroups(a, b){
+  var e = state.cur; if(!e || a === b) return;
+  var t = e.groups[a]; e.groups[a] = e.groups[b]; e.groups[b] = t;
+  function m(arr){ var r = []; for(var i = 0; i < arr.length; i++) r.push(arr[i] === a ? b : (arr[i] === b ? a : arr[i])); return r; }
+  e.winners = m(e.winners); e.sent = m(e.sent);
+  hideMsg('msg'); changed();
+}
+function shuffleGroup(g){
+  var e = state.cur; if(!e) return;
+  if(contains(e.sent, g)){ showMsg('msg', 'warn', 'Le point de ce groupe a déjà été envoyé : les rôles ne peuvent plus changer.'); return; }
+  var grp = e.groups[g], pos = [], who = [], i;
+  for(i = 0; i < grp.length; i++) if(grp[i]){ pos.push(i); who.push(grp[i]); }
+  if(who.length < 2) return;
+  var before = who.join('|'), tries = 0;
+  do { shuffle(who); tries++; } while(who.join('|') === before && tries < 10);
+  for(i = 0; i < pos.length; i++) grp[pos[i]] = who[i];
+  hideMsg('msg'); changed();
+  var card = document.querySelector('.card[data-card="' + g + '"]');
+  if(card && card.animate) card.animate([{ transform:'rotate(-1.5deg)' }, { transform:'rotate(1.5deg)' }, { transform:'none' }], { duration:300 });
+}
+function deleteGroup(g){
+  var e = state.cur; if(!e) return;
+  if(contains(e.sent, g)){ showMsg('msg', 'warn', 'Le point de ce groupe a déjà été envoyé : annulez d\'abord le point pour pouvoir le supprimer.'); return; }
+  var n = members(e.groups[g]).length;
+  if(n && !confirmBox('Supprimer le ' + word(e).toLowerCase() + ' ' + (g + 1) + ' ?\nSes ' + n + ' élève' + (n > 1 ? 's' : '') + ' retourne' + (n > 1 ? 'nt' : '') + ' dans la liste.')) return;
+  e.groups.splice(g, 1);
+  function m(arr){ var r = []; for(var i = 0; i < arr.length; i++){ if(arr[i] === g) continue; r.push(arr[i] > g ? arr[i] - 1 : arr[i]); } return r; }
+  e.winners = m(e.winners); e.sent = m(e.sent);
+  hideMsg('msg'); changed();
+}
+function placeInGroup(name, txt){
+  var e = state.cur; if(!e || e.cls !== state.cls) return false;
+  var raw = String(txt || '').replace(/[^0-9]/g, ''), old = whereIs(e, name);
+  if(old && contains(e.sent, old[0])){ showMsg('msg', 'warn', 'Le point du groupe de cet élève a déjà été envoyé : il ne peut plus changer de groupe.'); renderStudents(); return false; }
+  if(!raw){ if(old){ e.groups[old[0]][old[1]] = null; changed(); } return true; }
+  var n = parseInt(raw, 10);
+  if(!(n >= 1) || n > 40){ showMsg('msg', 'warn', 'Numéro de groupe incorrect.'); renderStudents(); return false; }
+  if(old && old[0] === n - 1) return true;
+  if(contains(e.sent, n - 1)){ showMsg('msg', 'warn', 'Le point du ' + word(e).toLowerCase() + ' ' + n + ' a déjà été envoyé : on ne peut plus y ajouter d\'élève.'); renderStudents(); return false; }
+  while(e.groups.length < n){ var ng = []; for(var k = 0; k < e.size; k++) ng.push(null); e.groups.push(ng); }
+  if(old) e.groups[old[0]][old[1]] = null;
+  var grp = e.groups[n - 1], idx = -1;
+  for(var i = 0; i < grp.length; i++) if(!grp[i]){ idx = i; break; }
+  if(idx < 0){ grp.push(name); } else grp[idx] = name;
+  hideMsg('msg'); changed(); return true;
+}
+function focusGin(name, next){
+  var ins = document.querySelectorAll('#students .gin'), i;
+  for(i = 0; i < ins.length; i++) if(ins[i].getAttribute('data-gin') === name){
+    var t = next ? ins[i + 1] : ins[i];
+    if(t){ t.focus(); try{ t.select(); }catch(x){} }
+    return;
+  }
+}
+$('students').addEventListener('keydown', function(ev){
+  var t = ev.target; if(!t.classList || !t.classList.contains('gin')) return;
+  if(ev.key === 'Enter'){
+    ev.preventDefault();
+    var name = t.getAttribute('data-gin'); t.setAttribute('data-done', '1');
+    placeInGroup(name, t.value); focusGin(name, true);
+  }
+});
+$('students').addEventListener('input', function(ev){ if(ev.target.removeAttribute) ev.target.removeAttribute('data-done'); });
+$('students').addEventListener('change', function(ev){
+  var t = ev.target; if(!t.classList || !t.classList.contains('gin')) return;
+  if(t.getAttribute('data-done')) return;
+  placeInGroup(t.getAttribute('data-gin'), t.value);
+});
+
+/* ---------- groupes fixes ---------- */
+function findFixe(id){ for(var i = 0; i < fixes.length; i++) if(fixes[i].id === id) return fixes[i]; return null; }
+function copyGroups(gs){ var r = []; for(var g = 0; g < gs.length; g++) r.push(gs[g].slice()); return r; }
+function curFixe(){ var e = state.cur; return (e && e.fixeId && e.cls === state.cls) ? findFixe(e.fixeId) : null; }
+function renderFixes(){
+  var box = $('fixes'), h = '', f = curFixe();
+  if(!state.cls){ box.innerHTML = '<span class="hint">Choisissez une classe.</span>'; }
+  else{
+    for(var i = 0; i < fixes.length; i++) if(fixes[i].cls === state.cls)
+      h += '<button class="chip' + (f && f.id === fixes[i].id ? ' on' : '') + '" data-f="' + esc(fixes[i].id) + '">📌 ' + esc(fixes[i].nom) + '</button>';
+    box.innerHTML = h || '<span class="hint">Aucun groupe fixe pour cette classe.</span>';
+  }
+  $('fixeTools').style.display = f ? '' : 'none';
+  var e = state.cur, ok = !!(e && e.cls === state.cls && e.groups.length);
+  $('saveFixe').disabled = !ok;
+  $('saveFixe').textContent = f ? '📌 Garder aussi comme nouveaux groupes fixes' : '📌 Garder ces groupes comme groupes fixes';
+  $('updFixe').style.display = f ? '' : 'none';
+  if(f) $('updFixe').textContent = '💾 Enregistrer les changements dans « ' + f.nom + ' »';
+}
+function pushFixe(f){
+  if(!driveUrl()) return;
+  callDrive('save', f, function(err){ if(!err){ f.synced = true; saveFixesLocal(); } });
+}
+function mergeFixes(entries){
+  var remote = {};
+  for(var i = 0; i < entries.length; i++){
+    var r = entries[i]; if(!r.fixe) continue;
+    if(r.cls) r.cls = normCls(r.cls);
+    remote[r.id] = true;
+    var l = findFixe(r.id);
+    if(!l){ r.synced = true; fixes.push(r); }
+    else if((r.date || '') > (l.date || '')){ l.nom = r.nom; l.size = r.size; l.groups = r.groups; l.date = r.date; l.synced = true; }
+  }
+  var keep = [];
+  for(var j = 0; j < fixes.length; j++){
+    var f = fixes[j];
+    if(remote[f.id]) keep.push(f);
+    else if(!f.synced){ keep.push(f); pushFixe(f); }
+  }
+  fixes = keep; saveFixesLocal(); renderFixes();
+}
+function syncFixes(){
+  if(!driveUrl()) return;
+  callDrive('history', null, function(er, res){ if(!er && res && res.entries) mergeFixes(res.entries); });
+}
+function openFixe(id){
+  var f = findFixe(id); if(!f || f.cls !== state.cls) return;
+  var list = classes[state.cls], t = readTitle(), absList = [], groups = [];
+  for(var a in state.absent) absList.push(a);
+  for(var g = 0; g < f.groups.length; g++){
+    var grp = [];
+    for(var i = 0; i < f.groups[g].length; i++){ var n = f.groups[g][i]; grp.push(n && contains(list, n) && !state.absent[n] ? n : null); }
+    groups.push(grp);
+  }
+  var e = { id: 'g' + Date.now() + Math.floor(Math.random() * 1000), date: new Date().toISOString(), cls: state.cls,
+            seq: t.seq, etapa: t.etapa, activite: t.activite, size: f.size, groups: groups, manual: true,
+            fixeId: f.id, fixeNom: f.nom, absents: absList, winners: [], sent: [] };
+  state.size = f.size; store('grupos-size', String(f.size)); renderSize();
+  draws.unshift(e); state.cur = e; saveHistoryLocal(); pushEntry(e);
+  lockTitle(); renderDraw(); renderStudents();
+  var free = 0; for(var k = 0; k < list.length; k++) if(!state.absent[list[k]] && !whereIs(e, list[k])) free++;
+  if(free) showMsg('msg', 'warn', free + ' élève' + (free > 1 ? 's' : '') + ' sans groupe (nouveau ?) : glissez-le' + (free > 1 ? 's' : '') + ' dans un groupe, puis cliquez sur « Enregistrer les changements ».');
+  else showMsg('msg', 'ok', 'Groupes fixes « ' + esc(f.nom) + ' » ouverts. Vous pouvez les modifier en glissant les élèves.');
+}
+function saveAsFixe(){
+  var e = state.cur; if(!e || e.cls !== state.cls || !e.groups.length) return;
+  var n = 0; for(var i = 0; i < fixes.length; i++) if(fixes[i].cls === state.cls) n++;
+  var nom = null;
+  try{ nom = window.prompt('Nom de ces groupes fixes ?\n(par exemple : Groupes de projet, Îlots, Binômes de l\'année…)', 'Groupes fixes ' + (n + 1)); }catch(x){ nom = 'Groupes fixes ' + (n + 1); }
+  if(nom === null) return;
+  nom = nom.trim() || ('Groupes fixes ' + (n + 1));
+  var f = { id: 'fixe-' + Date.now() + Math.floor(Math.random() * 1000), fixe: true, nom: nom, cls: e.cls, size: e.size,
+            groups: copyGroups(e.groups), date: new Date().toISOString(), winners: [], sent: [], absents: [] };
+  fixes.push(f); saveFixesLocal(); pushFixe(f);
+  e.fixeId = f.id; e.fixeNom = nom; saveHistoryLocal(); pushEntry(e);
+  renderDraw();
+  showMsg('msg', 'ok', 'Groupes fixes « ' + esc(nom) + ' » gardés' + (driveUrl() ? ' (dans le Drive : vous les retrouvez sur tous vos appareils).' : ' sur cet appareil (Drive non connecté).') +
+    (e.absents && e.absents.length ? '<br>Les absents du jour ne sont dans aucun groupe : ajoutez-les la prochaine fois et enregistrez les changements.' : ''));
+}
+function updateFixe(){
+  var e = state.cur, f = curFixe(); if(!f) return;
+  var groups = copyGroups(e.groups), abs = {};
+  for(var a in state.absent) abs[a] = true;
+  if(e.absents) for(var b = 0; b < e.absents.length; b++) abs[e.absents[b]] = true;
+  for(var g = 0; g < f.groups.length; g++) for(var i = 0; i < f.groups[g].length; i++){
+    var n = f.groups[g][i];
+    if(!n || !abs[n] || whereIs({ groups: groups }, n)) continue;
+    if(groups[g]){ if(i < groups[g].length && !groups[g][i]) groups[g][i] = n; else groups[g].push(n); }
+    else groups.push([n]);
+  }
+  f.groups = groups; f.size = e.size; f.date = new Date().toISOString(); f.synced = false;
+  saveFixesLocal(); pushFixe(f);
+  showMsg('msg', 'ok', 'Groupes fixes « ' + esc(f.nom) + ' » mis à jour' + (driveUrl() ? ' (aussi dans le Drive).' : '.') + ' Les absents du jour restent dans leur groupe.');
+}
+$('fixes').onclick = function(ev){
+  var b = ev.target; while(b && b !== this && !b.getAttribute('data-f')) b = b.parentNode;
+  if(b && b !== this) openFixe(b.getAttribute('data-f'));
+};
+$('saveFixe').onclick = saveAsFixe;
+$('updFixe').onclick = updateFixe;
+$('fixeRen').onclick = function(){
+  var f = curFixe(); if(!f) return;
+  var nom = null; try{ nom = window.prompt('Nouveau nom :', f.nom); }catch(x){}
+  if(!nom || !nom.trim()) return;
+  f.nom = nom.trim(); f.date = new Date().toISOString(); state.cur.fixeNom = f.nom;
+  saveFixesLocal(); pushFixe(f); saveHistoryLocal(); renderFixes();
+};
+$('fixeDel').onclick = function(){
+  var f = curFixe(); if(!f) return;
+  if(!confirmBox('Supprimer les groupes fixes « ' + f.nom + ' » ?\n(Les tirages déjà faits restent dans l\'historique.)')) return;
+  fixes = without(fixes, f); saveFixesLocal();
+  if(driveUrl()) callDrive('delete', { id: f.id }, function(){});
+  state.cur.fixeId = null; saveHistoryLocal(); renderFixes();
+  showMsg('msg', 'ok', 'Groupes fixes supprimés.');
+};
+
+/* ---------- événements ---------- */
+$('classes').onclick = function(ev){
+  var c = ev.target.getAttribute('data-c'); if(!c) return;
+  state.cls = c; state.absent = {}; state.cur = null; lockTitle(); hideMsg('msg');
+  $('out').innerHTML = '<div class="empty">Remplissez la séquence et l\'étapa, puis cliquez sur « Faire les groupes ».</div>';
+  $('mainTitle').textContent = c; $('mainSub').textContent = '';
+  renderClasses(); renderStudents(); renderLegend(null); updateSend(); renderFixes(); showView('draw');
+};
+$('students').onclick = function(ev){
+  if(ev.target.tagName === 'INPUT') return;
+  var li = ev.target; while(li && li.tagName !== 'LI') li = li.parentNode;
+  if(!li) return;
+  if(justDragged){ justDragged = false; return; }
+  var n = li.getAttribute('data-n');
+  if(state.absent[n]) delete state.absent[n];
+  else{
+    state.absent[n] = true;
+    var e = state.cur, w = e && e.cls === state.cls ? whereIs(e, n) : null;
+    if(w && !contains(e.sent, w[0])){
+      e.groups[w[0]][w[1]] = null;
+      if(!e.absents) e.absents = [];
+      if(!contains(e.absents, n)) e.absents.push(n);
+      changed(); return;
+    }
+  }
+  renderStudents();
+};
+$('allPresent').onclick = function(){ state.absent = {}; renderStudents(); };
+$('minus').onclick = function(){ if(state.size > 2){ state.size--; renderSize(); store('grupos-size', String(state.size)); } };
+$('plus').onclick = function(){ if(state.size < 8){ state.size++; renderSize(); store('grupos-size', String(state.size)); } };
+$('go').onclick = function(){ newDraw(false); };
+$('manual').onclick = function(){ newDraw(true); if(state.cur) showMsg('msg', 'info', 'Faites glisser les élèves de la liste (à gauche) vers les places vides. Glissez un élève sur un autre pour les échanger.'); };
+$('fill').onclick = function(){
+  var e = state.cur; if(!e) return;
+  var free = []; var pres = presentList();
+  for(var i = 0; i < pres.length; i++) if(!whereIs(e, pres[i])) free.push(pres[i]);
+  shuffle(free);
+  for(var g = 0; g < e.groups.length && free.length; g++){
+    if(contains(e.sent, g)) continue;
+    for(var k = 0; k < e.groups[g].length && free.length; k++) if(!e.groups[g][k]) e.groups[g][k] = free.shift();
+  }
+  if(free.length) showMsg('msg', 'warn', free.length + ' élève' + (free.length > 1 ? 's' : '') + ' sans place : ajoutez des places ou un groupe.');
+  changed();
+};
+$('again').onclick = function(){ if(state.cls) reshuffle(); };
+$('send').onclick = sendPoints;
+$('seq').onchange = titleChanged; $('etapa').onchange = titleChanged; $('activite').onchange = titleChanged;
+$('seq').oninput = titleChangedSoft; $('etapa').oninput = titleChangedSoft;
+$('out').onclick = function(ev){
+  if(justDragged){ justDragged = false; return; }
+  var e = state.cur; if(!e) return;
+  var b = ev.target; while(b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+  if(b && b !== this){
+    if(b.getAttribute('data-shufgroup') !== null){ shuffleGroup(+b.getAttribute('data-shufgroup')); return; }
+    if(b.getAttribute('data-delgroup') !== null){ deleteGroup(+b.getAttribute('data-delgroup')); return; }
+    if(b.id === 'addgroup'){ var ng = []; for(var k = 0; k < e.size; k++) ng.push(null); e.groups.push(ng); changed(); return; }
+    if(b.getAttribute('data-addslot') !== null){ e.groups[+b.getAttribute('data-addslot')].push(null); changed(); return; }
+    if(b.getAttribute('data-delslot') !== null){
+      var gg = e.groups[+b.getAttribute('data-delslot')], idx = -1;
+      for(var q = gg.length - 1; q >= 0; q--) if(!gg[q]){ idx = q; break; }
+      if(idx < 0){ showMsg('msg', 'info', 'Retirez d\'abord un élève de ce groupe (glissez-le vers la liste à gauche).'); return; }
+      gg.splice(idx, 1); changed(); return;
+    }
+  }
+  var t = ev.target; while(t && t !== this && !t.getAttribute('data-win') && !t.getAttribute('data-undo')) t = t.parentNode;
+  if(!t || t === this) return;
+  if(t.getAttribute('data-win') !== null){
+    var g = parseInt(t.getAttribute('data-win'), 10);
+    if(contains(e.winners, g)){ e.winners = without(e.winners, g); saveHistoryLocal(); pushEntry(e); renderDraw(); hideMsg('msg'); return; }
+    e.winners.push(g);
+    saveHistoryLocal(); pushEntry(e); renderDraw();
+    /* un seul clic : le point part tout de suite vers le tableau Notas */
+    var why = validTitle(e);
+    if(why){ showMsg('msg', 'warn', why + '<br>Le groupe reste marqué gagnant : le point partira quand vous cliquerez sur « Reporter le point ».'); return; }
+    if(!driveUrl()){ showMsg('msg', 'warn', 'Le Drive n\'est pas connecté : le point n\'a pas pu être envoyé.'); return; }
+    sendPoints();
+  }else{
+    undoPoint(parseInt(t.getAttribute('data-undo'), 10));
+  }
+};
+$('print').onclick = function(){ window.print(); };
+$('big').onclick = function(){
+  var on = document.body.classList.toggle('big');
+  $('big').textContent = on ? 'Quitter la projection' : 'Mode projection';
+  try{
+    if(on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    if(!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  }catch(e){}
+};
+document.addEventListener('fullscreenchange', function(){
+  if(!document.fullscreenElement && document.body.classList.contains('big')){ document.body.classList.remove('big'); $('big').textContent = 'Mode projection'; }
+});
+var tabs = document.querySelectorAll('.tab');
+for(var ti = 0; ti < tabs.length; ti++) tabs[ti].onclick = function(){ showView(this.getAttribute('data-v')); };
+$('hist').onclick = function(ev){
+  var o = ev.target.getAttribute('data-open'), d = ev.target.getAttribute('data-del');
+  if(o) openEntry(o); else if(d) deleteEntry(d);
+};
+$('sync').onclick = syncHistory;
+
+$('edit').onclick = function(){
+  if(!state.cls){ $('out').innerHTML = '<div class="empty">Choisissez d\'abord une classe à gauche.</div>'; return; }
+  $('modalTitle').textContent = 'Modifier la liste · ' + state.cls;
+  $('ta').value = classes[state.cls].join('\n');
+  $('modal').className = 'modal show';
+};
+$('cancel').onclick = function(){ $('modal').className = 'modal'; };
+$('save').onclick = function(){
+  var lines = $('ta').value.split('\n'), list = [];
+  for(var i = 0; i < lines.length; i++){ var t = lines[i].trim(); if(t) list.push(t); }
+  classes[state.cls] = list; store('grupos-list-' + state.cls, JSON.stringify(list));
+  state.absent = {}; $('modal').className = 'modal'; renderStudents();
+};
+$('reset').onclick = function(){
+  classes[state.cls] = DEFAULT_CLASSES[state.cls].slice(); store('grupos-list-' + state.cls, null);
+  $('ta').value = classes[state.cls].join('\n');
+};
+
+$('drivePill').onclick = function(){ $('url').value = driveUrl(); hideMsg('dmsg'); $('dmodal').className = 'modal show'; };
+$('dclose').onclick = function(){ $('dmodal').className = 'modal'; };
+$('dsave').onclick = function(){
+  var u = $('url').value.trim();
+  store('grupos-url', u || null); renderDrivePill();
+  showMsg('dmsg', 'ok', u ? 'Adresse enregistrée sur cet ordinateur.' : 'Connexion retirée.');
+};
+$('dtest').onclick = function(){
+  var u = $('url').value.trim(); if(!u){ showMsg('dmsg', 'warn', 'Collez d\'abord l\'adresse /exec.'); return; }
+  var old = store('grupos-url'); store('grupos-url', u);
+  showMsg('dmsg', 'info', 'Test en cours…');
+  callDrive('ping', null, function(er, res){
+    if(er){ store('grupos-url', old || null); showMsg('dmsg', 'err', 'Échec : ' + esc(er)); }
+    else { renderDrivePill(); showMsg('dmsg', 'ok', 'Connecté au tableau « ' + esc(res.name) + ' ». L\'adresse est enregistrée.'); }
+  });
+};
+
+renderClasses(); renderSize(); renderLegend(null); renderDrivePill(); updateSend(); renderFixes(); syncFixes();
+</script>
+</body>
+</html>
