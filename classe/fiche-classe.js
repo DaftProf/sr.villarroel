@@ -736,6 +736,7 @@
   function closeModal() { modal.classList.remove('on'); }
   var WHO_REDRAW = null;
   function orgCheck() {
+    return;
     if (!ME || !LIVE || !LIVE.teams || modal.classList.contains('on')) return;
     var o = LIVE.teams.org, m = ME.mode;
     var bad = (o === 'solo' && m !== 'solo') || (o === 'binome' && m !== 'binome') || ((o === 'groupe3' || o === 'groupe4') && m !== 'groupe');
@@ -746,22 +747,22 @@
     var classes = rosterOverride ? Object.keys(rosterOverride) : (CLASSES[NIV] || Object.keys(CLASSES).reduce(function (a, k) { return a.concat(CLASSES[k]); }, []));
     var cur = { c: ME && classes.indexOf(ME.c) >= 0 ? ME.c : (classes.length === 1 ? classes[0] : ''), id: ME ? ME.id : '', n: ME ? ME.n : '',
       mode: ME && /^(solo|binome|groupe)$/.test(ME.mode || '') ? ME.mode : '', w: ME && ME.w ? ME.w.slice() : [] };
-    var ORGN = LIVE && LIVE.teams ? LIVE.teams.org : 'libre';
+    var ORGN = 'libre'; // les élèves choisissent toujours : seul, binôme (2) ou groupe (3 à 8)
     var MODES = { libre: ['solo', 'binome', 'groupe'], solo: ['solo'], binome: ['binome'], groupe3: ['groupe'], groupe4: ['groupe'], prof: ['solo'] }[ORGN] || ['solo', 'binome', 'groupe'];
     if (MODES.indexOf(cur.mode) < 0) cur.mode = MODES.length === 1 ? MODES[0] : '';
-    var MAXW = function () { return cur.mode === 'binome' ? 1 : cur.mode === 'groupe' ? (ORGN === 'groupe3' ? 2 : 3) : 0; };
+    var MAXW = function () { return cur.mode === 'binome' ? 1 : cur.mode === 'groupe' ? 7 : 0; };
     var lastList = null, lastErr = '';
     WHO_REDRAW = function () { if (modal.classList.contains('on') && lastList) draw(lastList, lastErr); };
-    function takenInfo(id) { var T = LIVE && LIVE.teams && LIVE.teams.taken; var t = T && T[id]; if (!t) return null; if (t.w && t.w.indexOf(cur.id) >= 0) return null; if (cur.mode === 'groupe' && t.team && t.mode === 'groupe' && t.n < MAXW() + 1) return null; return t; }
+    function takenInfo(id) { var T = LIVE && LIVE.teams && LIVE.teams.taken; var t = T && T[id]; if (!t) return null; if (t.w && t.w.indexOf(cur.id) >= 0) return null; if (cur.mode === 'groupe' && t.mode === 'groupe' && (!t.team || t.n < MAXW() + 1)) return null; return t; }
     function pickedMe(id) { var T = LIVE && LIVE.teams && LIVE.teams.taken; var t = T && T[cur.id]; return !!(t && t.w && t.w.indexOf(id) >= 0); }
     function draw(list, err) {
       list = list || []; lastList = list; lastErr = err || '';
       var modeH = '<div style="margin-top:10px"><b>1. Je travaille :</b><div class="sv-g" data-g="m">' +
-        [['solo', ORGN === 'prof' ? '👥 Mon professeur fait les groupes' : '👤 Seul(e)'], ['binome', '👥 En binôme'], ['groupe', ORGN === 'groupe3' ? '👨‍👩‍👧 En groupe de 3' : '👨‍👩‍👧 En groupe (3 ou 4)']].filter(function (m) { return MODES.indexOf(m[0]) >= 0; }).map(function (m) { return '<button type="button" data-m="' + m[0] + '" class="' + (cur.mode === m[0] ? 'sel' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
+        [['solo', ORGN === 'prof' ? '👥 Mon professeur fait les groupes' : '👤 Seul(e)'], ['binome', '👥 En binôme'], ['groupe', '👨‍👩‍👧 En groupe (3 à 8)']].filter(function (m) { return MODES.indexOf(m[0]) >= 0; }).map(function (m) { return '<button type="button" data-m="' + m[0] + '" class="' + (cur.mode === m[0] ? 'sel' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
       var clsH = !cur.mode ? '' : '<div style="margin-top:10px"><b>2. Ma classe :</b><div class="sv-g" data-g="c">' + classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === cur.c ? 'sel' : '') + '">' + esc(CLS_LABEL[c] || c) + '</button>'; }).join('') + '</div></div>';
       var nameH = !(cur.mode && cur.c) ? '' : '<div><b>3. Mon prénom :</b>' + (err ? '<div class="sv-muted" style="color:#c62828">' + err + '</div>' : '') + '<div class="sv-g" data-g="n">' + list.map(function (x) { return '<button type="button" data-id="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" class="' + (x[0] === cur.id ? 'sel' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
       var mx = MAXW();
-      var withH = !(mx && cur.id) ? '' : '<div><b>4. ' + (mx === 1 ? 'Mon binôme (touche son prénom) :' : 'Mes camarades de groupe (' + (mx === 2 ? '2' : '2 ou 3') + ') :') + '</b> <span class="sv-muted">Chacun écrit sur sa propre tablette. Les camarades déjà pris sont grisés.</span><div class="sv-g" data-g="w">' +
+      var withH = !(mx && cur.id) ? '' : '<div><b>4. ' + (mx === 1 ? 'Mon binôme (touche son prénom) :' : 'Mes camarades de groupe (2 à 7) :') + '</b> <span class="sv-muted">Chacun écrit sur sa propre tablette. Les camarades déjà pris sont grisés.</span><div class="sv-g" data-g="w">' +
         list.filter(function (x) { return x[0] !== cur.id; }).map(function (x) { var t = takenInfo(x[0]), sel = cur.w.indexOf(x[0]) >= 0, pm = pickedMe(x[0]);
           return '<button type="button" data-id="' + esc(x[0]) + '" class="' + (sel ? 'sel' : '') + (t && !sel ? ' taken' : '') + (pm && !sel ? ' pm' : '') + '"' + (t && !sel ? ' disabled title="' + esc(t.lab) + '"' : '') + '>' + (pm && !sel ? '⭐ ' : '') + esc(x[1]) + (t && !sel ? '<small> · ' + esc(t.lab) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
         (list.some(function (x) { return pickedMe(x[0]); }) ? '<div class="sv-muted">⭐ = ce camarade t\'a déjà choisi(e).</div>' : '') + '</div>';
