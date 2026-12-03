@@ -87,6 +87,13 @@
     '.sv-g button.taken{opacity:.45;cursor:not-allowed;text-decoration:line-through}',
     '.sv-g button.taken small{text-decoration:none;font-size:12px}',
     '.sv-g button.pm{border-color:#f9a825!important;background:#fff8e1!important}',
+    '.sv-conv{background:#6a1b9a!important}',
+    '.sv-album{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;max-height:60vh;overflow:auto}',
+    '.sv-gw{text-align:center;font-size:12px;width:96px}',
+    '.sv-gom{width:84px;height:84px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe082 60%,#ffb300);border:4px solid #fff;box-shadow:0 0 0 3px #f9a825,0 3px 8px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-6deg)}',
+    '.sv-gom span{font-size:36px;line-height:1}',
+    '.sv-gom small{font-size:9.5px;font-weight:800;color:#5d4037;max-width:74px;line-height:1.05;margin-top:2px}',
+    '.sv-pill [data-p="gom"]{background:#fff3c4;color:#7a5200}',
     '.sv-lock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;background:#c62828;color:#fff;font-weight:800;font-size:19px;padding:10px 20px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}',
     'textarea.sv-locked{background:#f2f2f2!important;cursor:not-allowed}',
     '.sv-win{position:fixed;inset:0;z-index:10002;background:rgba(10,20,40,.75);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:28px;gap:10px;cursor:pointer}',
@@ -427,7 +434,8 @@
       if (shown >= P.length) this.textContent = '💡 Toutes les pistes sont affichées';
     };
   }
-  if (DD) buildEnClase();
+  var CONV = /Conversaci/i.test(((K.D && K.D.etapa) || '') + ' ' + (($('#app .etapa, #app .etapaT') || {}).textContent || ''));
+  if (DD && !CONV) buildEnClase();
   $$('.prod .ptext textarea').forEach(function (t) { writingTools(t); });
   if (!MIRROR) {
     var _iv = lsGet('sv-in-' + FID, null); if (_iv) setInVals(_iv);
@@ -556,7 +564,19 @@
 
   /* ---------- en classe (séance) : pas d'aides, puis correction ---------- */
   var REVEAL = false;
-  function noAide() { if (MIRROR) { document.body.classList.add('sv-noaide'); return; } document.body.classList.toggle('sv-noaide', !!(LIVE && !REVEAL)); }
+  var convEl = null;
+  function noAide() {
+    if (MIRROR) { document.body.classList.add('sv-noaide'); return; }
+    document.body.classList.toggle('sv-noaide', !!(LIVE && !REVEAL));
+    if (CONV) {
+      var ro = !!LIVE;
+      $$('textarea.draft, #app input.gap').forEach(function (t) { if (!LOCK) { t.readOnly = ro; t.classList.toggle('sv-locked', ro); } });
+      $$('.sv-wt').forEach(function (w) { w.style.display = ro || LOCK ? 'none' : ''; });
+      if (!convEl) { convEl = document.createElement('div'); convEl.className = 'sv-lock sv-conv'; document.body.appendChild(convEl); }
+      convEl.style.display = ro && !LOCK ? 'block' : 'none';
+      convEl.innerHTML = '🗣️ Jour de conversation : tu peux relire ton brouillon, mais pas écrire.';
+    }
+  }
   function reveal() {
     REVEAL = true; noAide();
     compInputs().forEach(function (x) {
@@ -614,7 +634,7 @@
     if (vT || gT) consigne = 10 * ((vT ? vU / vT : 1) * (gT ? 0.6 : 1) + (gT ? Math.min(1, gD / gT) * (vT ? 0.4 : 1) : 0));
     else consigne = Math.min(10, words / 4);
     var C = compReport();
-    var r = { words: words, f: F, comp: C, task: taskText(), name: ME ? ME.n : '', id: ME ? ME.id : '', c: ME ? ME.c : '', fiche: FID, title: document.title, wf: Math.round(wf * 10) / 10, vU: vU, vT: vT, gD: Math.min(gD, gT), gT: gT, langue: Math.round(langue * 10) / 10, consigne: Math.round(consigne * 10) / 10, src: ec ? 'enclase' : 'tarea', text: tx.slice(0, 4000) };
+    var r = { act: CONV ? 'EO' : words && !C ? 'EE' : C ? ($('#app video') ? 'CO' : 'CE') : 'EE', words: words, f: F, comp: C, task: taskText(), name: ME ? ME.n : '', id: ME ? ME.id : '', c: ME ? ME.c : '', fiche: FID, title: document.title, wf: Math.round(wf * 10) / 10, vU: vU, vT: vT, gD: Math.min(gD, gT), gT: gT, langue: Math.round(langue * 10) / 10, consigne: Math.round(consigne * 10) / 10, src: ec ? 'enclase' : 'tarea', text: tx.slice(0, 4000) };
     var prodScore = r.langue + r.consigne;
     if (C && words) r.score = Math.round((prodScore / 2 + C.pts / C.tot * 10) * 10) / 10;
     else if (C) r.score = Math.round(C.pts / C.tot * 200) / 10;
@@ -786,7 +806,7 @@
         ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, w: cur.mode === 'solo' ? [] : cur.w.slice(), wn: cur.mode === 'solo' ? [] : wn, g: '' };
         lsSet('sv-moi', ME); WHO_REDRAW = null; closeModal(); pill();
         toast('Bonjour ' + nm + ' !' + (wn.length ? ' Tu travailles avec ' + wn.join(', ') + '.' : '') + ' Ton travail est enregistré.');
-        if (changedId) cloudLoad();
+        if (changedId) { cloudLoad(); GOM = null; loadGoms(); }
         if (LIVE) { hello(); }
         if (after) after();
       };
@@ -802,9 +822,38 @@
     refresh();
   }
 
+  /* ---------- gommettes (gardées pour toujours, dans le tableau Google) ---------- */
+  var GOMS = [['sol','☀️','El sol'],['guitarra','🎸','La guitarra'],['pinata','🪅','La piñata'],['toro','🐂','El toro'],['paella','🥘','La paella'],['cactus','🌵','El cactus'],['llama','🦙','La llama'],['baile','💃','El baile'],['taco','🌮','El taco'],['castillo','🏰','El castillo'],['gol','⚽','¡Gol!'],['loro','🦜','El loro'],['chile','🌶️','El chile'],['naranja','🍊','La naranja'],['artista','🎨','El artista'],['sabio','🦉','El sabio'],['estrella','⭐','La estrella'],['cohete','🚀','El cohete'],['voz','🎤','La voz de oro'],['oido','🎧','El buen oído'],['pluma','✍️','La pluma de oro'],['lector','📖','El gran lector'],['equipo','🤝','El buen equipo'],['esfuerzo','💪','El esfuerzo'],['campeon','🏆','El campeón'],['corona','👑','La corona'],['diamante','💎','El diamante'],['dragon','🐉','El dragón']];
+  window.SV_GOMS = GOMS;
+  var ACT_LAB = { EE: 'Expression écrite', EO: 'Expression orale', CO: 'Compréhension orale', CE: 'Compréhension écrite', '': '' };
+  var GOM = lsGet('sv-gom', null); // {id, l:[[g,act,fiche,t]]}
+  function gomInfo(id) { return GOMS.filter(function (x) { return x[0] === id; })[0] || ['?', '🏅', 'Gommette']; }
+  function myGoms() { return GOM && ME && GOM.id === ME.id ? GOM.l : []; }
+  function loadGoms() {
+    if (!ME || !API || MIRROR) return;
+    apiGet({ a: 'gom', e: ME.id }).then(function (r) { if (r && r.ok) { GOM = { id: ME.id, l: r.g || [] }; lsSet('sv-gom', GOM); pill(); } }).catch(function () {});
+  }
+  function gomHTML(g, big) { var i = gomInfo(g[0]); return '<div class="sv-gom' + (big ? ' big' : '') + '" title="' + esc(i[2]) + '"><span>' + i[1] + '</span><small>' + esc(i[2]) + '</small></div>'; }
+  function openAlbum() {
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    var L = myGoms().slice().sort(function (a, b) { return b[3] - a[3]; });
+    card.innerHTML = '<h3>🏅 Mes gommettes (' + L.length + ')</h3>' + (L.length ? '<div class="sv-album">' + L.map(function (g) {
+      var d = g[3] ? new Date(g[3]).toLocaleDateString('fr-FR') : '';
+      return '<div class="sv-gw">' + gomHTML(g) + '<div class="sv-muted">' + esc(d) + (g[1] ? '<br>' + esc(ACT_LAB[g[1]] || g[1]) : '') + '</div></div>'; }).join('') + '</div>' : '<p class="sv-muted">Tu n\'as pas encore de gommette. Travaille bien en classe : ton professeur en donne aux meilleurs !</p>') +
+      '<div class="sv-act"><button type="button" class="sv-b1" data-a="close">Fermer</button></div>';
+    $('[data-a="close"]', card).onclick = closeModal;
+  }
+  function gotGom(g) {
+    if (!ME) return; if (!GOM || GOM.id !== ME.id) GOM = { id: ME.id, l: [] };
+    GOM.l.push([g.id, g.act || '', FID, g.t || Date.now()]); lsSet('sv-gom', GOM); pill();
+    var i = gomInfo(g.id), w = document.createElement('div'); w.className = 'sv-win';
+    w.innerHTML = '<div>' + i[1] + '</div><b>¡Enhorabuena! Nouvelle gommette : ' + esc(i[2]) + '</b><small>Elle reste dans ton album 🏅 pour toujours.</small>';
+    document.body.appendChild(w); w.onclick = function () { w.remove(); }; setTimeout(function () { w.remove(); }, 8000);
+  }
+
   /* ---------- pastille en bas à droite ---------- */
   var pillEl = document.createElement('div'); pillEl.className = 'sv-pill';
-  pillEl.innerHTML = '<button type="button" data-p="who"></button><button type="button" data-p="live"></button>';
+  pillEl.innerHTML = '<button type="button" data-p="gom" hidden></button><button type="button" data-p="who"></button><button type="button" data-p="live"></button>';
   if (!MIRROR) document.body.appendChild(pillEl);
   function placePill() { var h = document.querySelector('header'); var b = h ? h.getBoundingClientRect().bottom : 0; document.documentElement.style.setProperty('--svtop', Math.max(8, b + 8) + 'px'); }
   placePill(); window.addEventListener('scroll', placePill, { passive: true }); window.addEventListener('resize', placePill);
@@ -815,10 +864,12 @@
     b1.title = ME ? (CLOUD === 'ok' ? 'Travail enregistré en ligne' : CLOUD === 'ko' ? 'Pas de connexion : ton travail reste sur cet appareil' : 'Enregistrement…') : 'Choisir ma classe et mon prénom';
     reminders();
     noAide();
+    var bg = $('[data-p="gom"]', pillEl), ng = myGoms().length; bg.hidden = !ME; bg.innerHTML = '🏅 ' + ng; bg.title = 'Mes gommettes';
     b2.className = LIVE ? 'live' : '';
     b2.innerHTML = LIVE ? '<span class="sv-dot ' + (LIVE.st === 'on' ? 'ok' : LIVE.st === 'wait' ? 'wait' : 'ko') + '" style="background:#fff"></span>Séance ' + esc(LIVE.code) : '🎓 Séance en classe';
   }
   $('[data-p="who"]', pillEl).onclick = function () { openWho(); };
+  $('[data-p="gom"]', pillEl).onclick = function () { openAlbum(); };
   // rappel dans la Tarea en casa : se connecter pour la retrouver en classe
   function reminders() {
     if (MIRROR) return;
@@ -937,6 +988,7 @@
     else if (d.t === 'reveal') { reveal(); }
     else if (d.t === 'fine') { fineShow(d.f); }
     else if (d.t === 'winner') { winner(d); }
+    else if (d.t === 'gom') { gotGom(d.g || {}); }
   }
   function hello() { if (LIVE && LIVE.link && ME) { LIVE.link.send({ t: 'hello', name: ME.n, c: ME.c, mode: ME.mode || 'solo', g: ME.g || '', w: ME.w || [], wn: ME.wn || [], fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title }); sendState(true); } }
   function whoForLive() {
@@ -1007,7 +1059,7 @@
   /* ---------- démarrage ---------- */
   renderOblig();
   if (!MIRROR) {
-    pill();
+    pill(); setTimeout(loadGoms, 1500);
     if (ME) cloudLoad();
     var qcode = QS.get('code') || QS.get('seance');
     var prev = lsGet('sv-live', null);
