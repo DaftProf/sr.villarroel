@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>%%TITRE%%</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF7EC;color:#2b2b2b;display:flex;min-height:100vh;align-items:center;justify-content:center}
+form{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:28px 26px;max-width:360px;width:90%;text-align:center}
+h1{font-size:1.3rem;margin:.3em 0}.gros{font-size:2.6rem}
+input{width:100%;box-sizing:border-box;font-size:1.1rem;padding:12px;border:2px solid #ddd;border-radius:12px;margin:10px 0}
+button{font-size:1.05rem;font-weight:700;background:#C1440E;color:#fff;border:0;border-radius:12px;padding:12px 22px;cursor:pointer}
+#e{color:#b00020;min-height:1.3em;margin:.6em 0 0}#w{display:none;color:#555}
+</style></head>
+<body data-chiffre-prof="1">
+<p id="w">⏳ Ouverture de la fiche…</p>
+<form id="f" autocomplete="off" style="display:none"><div class="gros">👨‍🏫</div><h1>Espace prof</h1><p>Tape ton code professeur pour ouvrir cette fiche.</p>
+<input id="c" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code professeur" aria-label="Code professeur">
+<button type="submit">🔓 Ouvrir</button><p id="e"></p></form>
+<script type="application/octet-stream" id="enc" data-sel="%%SEL%%" data-iv="%%IV%%">%%DATA%%</script>
+<script>
+(function(){
+  var K='profe-cle-prof', el=document.getElementById('enc'), f=document.getElementById('f'), w=document.getElementById('w');
+  function b64(s){ var b=atob(s), n=b.length, u=new Uint8Array(n); for(var i=0;i<n;i++) u[i]=b.charCodeAt(i); return u; }
+  function enB64(u){ var s=''; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); }
+  function derive(code){
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(code.trim().toLowerCase()), 'PBKDF2', false, ['deriveBits'])
+      .then(function(m){ return crypto.subtle.deriveBits({name:'PBKDF2', salt:b64(el.getAttribute('data-sel')), iterations:200000, hash:'SHA-256'}, m, 256); })
+      .then(function(b){ return new Uint8Array(b); });
+  }
+  function ouvrir(raw){
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+      .then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM', iv:b64(el.getAttribute('data-iv'))}, k, b64(el.textContent.trim())); })
+      .then(function(pt){ return new TextDecoder().decode(pt); });
+  }
+  function ecrire(html){ document.open(); document.write(html); document.close(); }
+  function formulaire(){ w.style.display='none'; f.style.display='block'; document.getElementById('c').focus(); }
+  if(!window.crypto || !crypto.subtle){ w.style.display='block'; w.textContent='⚠️ Ce navigateur ne peut pas ouvrir les fiches protégées.'; return; }
+  f.onsubmit=function(ev){
+    ev.preventDefault();
+    var code=document.getElementById('c').value, e=document.getElementById('e');
+    if(!code.trim()) return;
+    e.textContent='⏳ Vérification…';
+    derive(code).then(function(raw){
+      return ouvrir(raw).then(function(html){ try{ localStorage.setItem(K, enB64(raw)); }catch(x){} ecrire(html); });
+    }).catch(function(){ e.textContent='❌ Ce n\'est pas le bon code.'; });
+  };
+  var st=null; try{ st=localStorage.getItem(K); }catch(x){}
+  if(st){ w.style.display='block'; ouvrir(b64(st)).then(ecrire).catch(function(){ try{ localStorage.removeItem(K); }catch(x){} formulaire(); }); }
+  else formulaire();
+})();
+</script>
+</body></html>

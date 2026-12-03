@@ -40,6 +40,17 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     return m ? m[1] : "";
   }
   function estExterne(lien) { return /^https?:\/\//i.test(lien); }
+  /* Clé de déchiffrement des fiches prof, tirée du code professeur (rien n'est écrit en clair dans le site) */
+  function memoriserCleProf(code) {
+    try {
+      if (!window.crypto || !crypto.subtle || !SITE.selProf) return;
+      var sel = Uint8Array.from(atob(SITE.selProf), function (c) { return c.charCodeAt(0); });
+      crypto.subtle.importKey("raw", new TextEncoder().encode(String(code).trim().toLowerCase()), "PBKDF2", false, ["deriveBits"])
+        .then(function (m) { return crypto.subtle.deriveBits({ name: "PBKDF2", salt: sel, iterations: 200000, hash: "SHA-256" }, m, 256); })
+        .then(function (b) { var u = new Uint8Array(b), t = ""; for (var i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); localStorage.setItem("profe-cle-prof", btoa(t)); })
+        .catch(function () {});
+    } catch (e) {}
+  }
 
   /* ---------- Accès par code (mémorisé sur l'appareil) ---------- */
   var memoire = [];
@@ -211,7 +222,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
       var acces = lireAcces();
       if (emp && emp === SITE.codeProf) {
         if (acces.indexOf("PROF") < 0) acces.push("PROF");
-        ecrireAcces(acces); afficher();
+        ecrireAcces(acces); memoriserCleProf(champ.value); afficher();
       } else if (emp && emp === n.code) {
         if (acces.indexOf(n.id) < 0) acces.push(n.id);
         ecrireAcces(acces); afficher();

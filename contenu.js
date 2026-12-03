@@ -17,7 +17,9 @@ var SITE = {
   },
   // Empreinte du code professeur (ouvre tous les niveaux).
   // Pour la changer : ouvrir changer-code.html.
-  codeProf: "6dbe00cf06c8affce8c398eae3a5ad7bce9d2d7d320b642c73172532f58f624e"
+  codeProf: "4607024a29e3ebe6983e1c4171285064b12a41912cdfc8203a77d563a3be3365",
+  // Sel du chiffrement des fiches prof (outils/chiffrer_prof.py). Ne pas modifier.
+  selProf: "jh45R21ULVSc69xKrTqgmw=="
 };
 
 /* ---------------------------------------------------------------------

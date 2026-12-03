@@ -2299,7 +2299,7 @@ $('#t-view').onclick = () => { if (!world) return; if (world.mode === 'follow') 
    ============================================================ */
 const P = { code: '', key: '', cfg: null, pos: [], claimed: [], spy: -1, spyLive: null, polling: false, bots: [] };
 /* ---------- accès professeur : même code que l'Espace prof du site ---------- */
-const PROF_HASH = '6dbe00cf06c8affce8c398eae3a5ad7bce9d2d7d320b642c73172532f58f624e';
+const PROF_HASH = '4607024a29e3ebe6983e1c4171285064b12a41912cdfc8203a77d563a3be3365';
 function profOk() { try { return (JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []).indexOf('PROF') >= 0; } catch (e) { return false; } }
 async function hashCode(c) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('profe|' + String(c || '').trim().toLowerCase())); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
 function askProf() {

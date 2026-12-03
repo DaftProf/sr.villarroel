@@ -649,7 +649,7 @@ function showHome(){ROLE=null;$('home').hidden=false;$('dash').hidden=true;$('to
   api({op:'info',code:'XXXXX'},function(){});}
 
 /* ====== ACCÈS PROFESSEUR (même code que l'Espace prof du site) ====== */
-var PROF_HASH='6dbe00cf06c8affce8c398eae3a5ad7bce9d2d7d320b642c73172532f58f624e';
+var PROF_HASH='4607024a29e3ebe6983e1c4171285064b12a41912cdfc8203a77d563a3be3365';
 function profOk(){var a=lsGet('profe-espagnol-acces');return !!(a&&a.indexOf&&a.indexOf('PROF')>=0);}
 async function hashCode(c){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('profe|'+String(c||'').trim().toLowerCase()));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
 function profGate(next){if(profOk()){next();return;}
