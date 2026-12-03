@@ -78,6 +78,21 @@
     '.sv-toast.on{display:block}',
     '.sv-watch{outline:4px solid #f9a825!important;outline-offset:2px}',
     'body.sv-mirror .sv-pill{display:none}',
+    'body.sv-noaide #app input.gap.ok,body.sv-noaide #app input.gap.ko,body.sv-noaide #app input.gap.acc{background:#fff!important;border-color:#b8c7e0!important;color:inherit!important}',
+    'body.sv-noaide #app .fb,body.sv-noaide #app .vfr,body.sv-noaide #app [data-score],body.sv-noaide .prod .corr,body.sv-noaide .prod .legend{visibility:hidden!important}',
+    'body.sv-noaide .prod .hl span:not(.pen-v):not(.pen-g){background:none!important;border:0!important;text-decoration:none!important}',
+    'body.sv-noaide .prod .hl span[class^="e-"]{background:none!important;text-decoration:none!important}',
+    '.sv-fine{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(680px,94vw);max-height:75vh;overflow:auto;z-index:10001;background:#fff;border:3px solid #1565c0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:16px;line-height:1.5}',
+    '.sv-fine>button{float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}',
+    '.sv-g button.taken{opacity:.45;cursor:not-allowed;text-decoration:line-through}',
+    '.sv-g button.taken small{text-decoration:none;font-size:12px}',
+    '.sv-g button.pm{border-color:#f9a825!important;background:#fff8e1!important}',
+    '.sv-lock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;background:#c62828;color:#fff;font-weight:800;font-size:19px;padding:10px 20px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}',
+    'textarea.sv-locked{background:#f2f2f2!important;cursor:not-allowed}',
+    '.sv-win{position:fixed;inset:0;z-index:10002;background:rgba(10,20,40,.75);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:28px;gap:10px;cursor:pointer}',
+    '.sv-win div{font-size:110px;animation:svpulse2 1s infinite}',
+    '.sv-win small{font-size:18px;opacity:.9}',
+    '@keyframes svpulse2{50%{transform:scale(1.15)}}',
     '.hl .pen-v{background:rgba(229,57,53,.32);border-radius:4px}',
     '.hl .pen-g{background:rgba(30,136,229,.30);border-radius:4px}',
     '.hl .e-sx{color:transparent}',
@@ -335,8 +350,8 @@
     var h = '';
     for (var i = 0; i < cuts.length - 1; i++) {
       var s0 = cuts[i], e0 = cuts[i + 1], cl = [];
-      iss.forEach(function (r) { if (r.s <= s0 && r.e >= e0) cl.push('e-' + r.type); });
       pens.forEach(function (r) { if (r.s <= s0 && r.e >= e0) cl.push('pen-' + r.c); });
+      if (!document.body.classList.contains('sv-noaide') || !ta.closest('.prod')) iss.forEach(function (r) { if (r.s <= s0 && r.e >= e0) cl.push('e-' + r.type); });
       var seg = esc(tx.slice(s0, e0));
       h += cl.length ? '<span class="' + cl.join(' ') + '">' + seg + '</span>' : seg;
     }
@@ -414,6 +429,11 @@
   }
   if (DD) buildEnClase();
   $$('.prod .ptext textarea').forEach(function (t) { writingTools(t); });
+  if (!MIRROR) {
+    var _iv = lsGet('sv-in-' + FID, null); if (_iv) setInVals(_iv);
+    var onIn = function (e) { var x = e.target; if (!x || !x.matches || !x.matches('#app input.gap, #app table.vf input[type=radio]') || x.closest('#qz') || APPLYING) return; lsSet('sv-in-' + FID, inVals()); changed(); };
+    document.addEventListener('input', onIn, true); document.addEventListener('change', onIn, true);
+  }
   $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
 
   /* ---------- mots et grammaire obligatoires (attribués par le professeur) ---------- */
@@ -520,11 +540,104 @@
   }
   if (DD && !MIRROR) consignes();
 
+  /* ---------- verrouillage de la saisie (fin de l'exercice) ---------- */
+  var LOCK = false, LOCKFINAL = false, lockEl = null;
+  function setLock(on, fin) {
+    if (MIRROR) return;
+    LOCK = !!on; LOCKFINAL = !!(on && fin);
+    $$('textarea.draft, textarea.enclase-t, .prod input, .prod textarea, #app input.gap').forEach(function (t) { t.readOnly = LOCK; t.classList.toggle('sv-locked', LOCK); });
+    compInputs().forEach(function (x) { if (x.type === 'radio') x.disabled = LOCK; });
+    $$('.sv-wt').forEach(function (w) { w.style.display = LOCK ? 'none' : ''; });
+    if (!lockEl) { lockEl = document.createElement('div'); lockEl.className = 'sv-lock'; document.body.appendChild(lockEl); }
+    lockEl.style.display = LOCK ? 'block' : 'none';
+    lockEl.innerHTML = LOCKFINAL ? '🔒 Exercice terminé : on ne peut plus écrire.' : '⏰ Temps écoulé : on pose les stylos !';
+    if (LOCK) { try { document.activeElement && document.activeElement.blur(); } catch (e) {} }
+  }
+
+  /* ---------- en classe (séance) : pas d'aides, puis correction ---------- */
+  var REVEAL = false;
+  function noAide() { if (MIRROR) { document.body.classList.add('sv-noaide'); return; } document.body.classList.toggle('sv-noaide', !!(LIVE && !REVEAL)); }
+  function reveal() {
+    REVEAL = true; noAide();
+    compInputs().forEach(function (x) {
+      if (x.type === 'radio') { if (x.checked) try { x.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} return; }
+      if (!x.value) return;
+      if (x._run) { try { x._run(); } catch (e) {} } else { try { x.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    });
+    $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
+  }
+  var nrm = function (v) { return (v || '').trim().replace(/\s+/g, ' ').replace(/[.!?¿¡,;:«»"]/g, '').trim(); };
+  function gapScore(v, ans) {
+    v = nrm(v); if (!v) return 0;
+    for (var i = 0; i < ans.length; i++) { var a = nrm(ans[i]); if (v === a) return 1; if (v.toLowerCase() === a.toLowerCase()) return 0.75; if (noAcc(v) === noAcc(a)) return 0.5; }
+    return 0;
+  }
+  function mustScore(v, must) {
+    v = (v || '').trim(); if (!v) return 0;
+    var lw = (v.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).map(function (w) { return w.toLowerCase(); }), acc = false, miss = false;
+    (must || []).forEach(function (alts) { alts = [].concat(alts); if (alts.some(function (a) { return lw.indexOf(a.toLowerCase()) >= 0; })) return; if (alts.some(function (a) { return lw.map(noAcc).indexOf(noAcc(a)) >= 0; })) acc = true; else miss = true; });
+    return miss ? 0 : acc ? 0.5 : 1;
+  }
+  function compReport() {
+    var pts = 0, tot = 0, det = [];
+    $$('#app input.gap[data-a]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var g = gapScore(x.value, x.dataset.a.split('/')); pts += g; det.push([x.value, x.dataset.a.split('/')[0], g]); });
+    $$('#app input[data-must]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var must = []; try { must = JSON.parse(x.dataset.must); } catch (e) {} var g = mustScore(x.value, must); pts += g; det.push([x.value, '', g]); });
+    $$('#app table.vf tbody tr').forEach(function (tr) {
+      var a = tr.dataset.a, ch = tr.querySelector('input[type=radio]:checked'), ok = ch && ch.value === a;
+      if (a === 'F') { tot++; var must = []; try { must = JSON.parse(tr.dataset.must || '[]'); } catch (e) {} var inp = tr.querySelector('input.gap'); var g = (ok ? 0.5 : 0) + (ok && must.length ? mustScore(inp ? inp.value : '', must) * 0.5 : ok ? 0.5 : 0); pts += g; det.push([(ch ? ch.value : '–') + (inp && inp.value ? ' : ' + inp.value : ''), 'F', g]); }
+      else { tot++; pts += ok ? 1 : 0; det.push([ch ? ch.value : '–', 'V', ok ? 1 : 0]); }
+    });
+    return tot ? { pts: Math.round(pts * 10) / 10, tot: tot, det: det } : null;
+  }
+  function taskText() {
+    var ec = $('.box.enclase'); var cb = $('#app .gx') ? $('#app .gx').closest('.box') : null;
+    var t = '';
+    if (cb) t = textOf(cb).slice(0, 700);
+    else if ($('#app .two.clase .ct')) t = textOf($('#app .two.clase .ct')).slice(0, 700);
+    return t;
+  }
+
+  /* ---------- rapport de correction (calculé sur la tablette de l'élève) ---------- */
+  function report() {
+    var ec = $$('textarea.enclase-t').map(function (t) { return t.value; }).join('\n').trim();
+    var tx = ec || $$('.prod textarea.draft').map(function (t) { return t.value; }).join('\n').trim();
+    var words = (tx.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
+    var iss = []; try { iss = tx && K.getA ? K.getA()(tx) || [] : []; } catch (e) { iss = []; }
+    if (!iss.some(function (x) { return x.type === 'sx'; })) { try { iss = iss.concat(syntaxe(tx) || []); } catch (e) {} }
+    var F = {}; iss.forEach(function (x) { F[x.type] = (F[x.type] || 0) + 1; });
+    var W = { sx: 2, gr: 2, sp: 1, ac: 1, pu: 0.5 }, wf = 0; Object.keys(F).forEach(function (k) { wf += F[k] * (W[k] == null ? 1 : W[k]); });
+    var vT = OBL && OBL.v ? OBL.v.length : 0, vU = vT ? OBL.v.filter(function (w) { return vocUsed(w, tx); }).length : 0;
+    var gT = OBL && OBL.g ? OBL.g.reduce(function (a, x) { return a + (+x[1] || 1); }, 0) : 0, gD = 0;
+    Object.keys(PENS).forEach(function (k) { if (ec ? k === 'enclase' : k !== 'enclase') (PENS[k] || []).forEach(function (m) { if (m.c === 'g') gD++; }); });
+    var langue = words ? Math.max(0, 10 - wf * 10 / Math.max(4, words / 5)) : 0;
+    var consigne;
+    if (vT || gT) consigne = 10 * ((vT ? vU / vT : 1) * (gT ? 0.6 : 1) + (gT ? Math.min(1, gD / gT) * (vT ? 0.4 : 1) : 0));
+    else consigne = Math.min(10, words / 4);
+    var C = compReport();
+    var r = { words: words, f: F, comp: C, task: taskText(), name: ME ? ME.n : '', id: ME ? ME.id : '', c: ME ? ME.c : '', fiche: FID, title: document.title, wf: Math.round(wf * 10) / 10, vU: vU, vT: vT, gD: Math.min(gD, gT), gT: gT, langue: Math.round(langue * 10) / 10, consigne: Math.round(consigne * 10) / 10, src: ec ? 'enclase' : 'tarea', text: tx.slice(0, 4000) };
+    var prodScore = r.langue + r.consigne;
+    if (C && words) r.score = Math.round((prodScore / 2 + C.pts / C.tot * 10) * 10) / 10;
+    else if (C) r.score = Math.round(C.pts / C.tot * 200) / 10;
+    else r.score = Math.round(prodScore * 10) / 10;
+    return r;
+  }
+  function fineShow(f) {
+    if (!f) return; var w = document.createElement('div'); w.className = 'sv-fine';
+    w.innerHTML = '<b>📝 Correction de ton professeur</b><button type="button">✕</button><div>' + (f.html || esc(f.txt || '')) + '</div>';
+    document.body.appendChild(w); $('button', w).onclick = function () { w.remove(); };
+  }
+  function winner(d) {
+    var w = document.createElement('div'); w.className = 'sv-win';
+    w.innerHTML = '<div>🏆</div><b>' + (d.self ? '¡Enhorabuena! Ta copie a gagné !' : '¡Enhorabuena! La copie de ton équipe a gagné !') + '</b>' + (d.names ? '<small>' + esc(d.names) + '</small>' : '');
+    document.body.appendChild(w); w.onclick = function () { w.remove(); }; setTimeout(function () { w.remove(); }, 9000);
+  }
+
   /* ---------- minuteur (lancé par le professeur) ---------- */
   var TIMER = null, timerEl = null, timerDone = false;
   function beep() { try { var C = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(function (d) { var o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.25, C.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + d + .3); o.start(C.currentTime + d); o.stop(C.currentTime + d + .3); }); } catch (e) {} }
   function setTimer(d) {
     TIMER = d && d.total ? d : null; timerDone = false;
+    if (TIMER && !LOCKFINAL && (TIMER.paused ? TIMER.left > 0 : TIMER.end > Date.now())) setLock(false);
     if (!timerEl) { timerEl = document.createElement('div'); timerEl.className = 'sv-timer'; document.body.appendChild(timerEl); }
     tickTimer();
   }
@@ -536,19 +649,26 @@
     timerEl.style.display = 'block';
     timerEl.className = 'sv-timer' + (left <= 60 ? ' low' : '') + (left === 0 ? ' end' : '') + (TIMER.paused ? ' pause' : '');
     timerEl.innerHTML = left === 0 ? '⏰ Temps écoulé !' : '⏱️ ' + mm + ':' + String(ss).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
-    if (left === 0 && !timerDone && !TIMER.paused) { timerDone = true; beep(); }
+    if (left === 0 && !timerDone && !TIMER.paused) { timerDone = true; beep(); if (TIMER.lock !== false) { setLock(true); sendState(true); } }
   }
   setInterval(tickTimer, 250);
 
   /* =====================================================================
      3. Textes de la fiche, identité, sauvegarde en ligne
      ===================================================================== */
-  function collect() { var o = {}; $$('textarea.draft, textarea.enclase-t').forEach(function (t) { if (t.dataset.k && t.value) o[t.dataset.k] = t.value; }); if (Object.keys(PENS).some(function (k) { return PENS[k] && PENS[k].length; })) o.__pens = JSON.stringify(PENS); if (OBL) o.__oblig = JSON.stringify(OBL); return o; }
+  function compInputs() { return $$('#app input.gap, #app table.vf input[type=radio]').filter(function (x) { return !x.closest('#qz'); }); }
+  function inVals() { return compInputs().map(function (x) { return x.type === 'radio' ? (x.checked ? 1 : 0) : x.value; }); }
+  function setInVals(a) {
+    var L = compInputs(); if (!a || a.length !== L.length) return;
+    L.forEach(function (x, i) { if (x.type === 'radio') x.checked = !!a[i]; else if (x.value !== a[i]) x.value = a[i] || ''; });
+  }
+  function collect() { var o = {}; var iv = inVals(); if (iv.some(function (v) { return v && v !== 0; })) o.__in = JSON.stringify(iv); $$('textarea.draft, textarea.enclase-t').forEach(function (t) { if (t.dataset.k && t.value) o[t.dataset.k] = t.value; }); if (Object.keys(PENS).some(function (k) { return PENS[k] && PENS[k].length; })) o.__pens = JSON.stringify(PENS); if (OBL) o.__oblig = JSON.stringify(OBL); return o; }
   var APPLYING = false;
   function applyTexts(o) {
     APPLYING = true;
     if (o.__pens) { try { PENS = JSON.parse(o.__pens) || {}; if (!MIRROR) savePens(); } catch (e) {} }
     if (o.__oblig) { try { OBL = JSON.parse(o.__oblig); if (!MIRROR) lsSet('sv-obl-' + FID, OBL); } catch (e) {} }
+    if (o.__in) { try { var a = JSON.parse(o.__in); setInVals(a); if (!MIRROR) lsSet('sv-in-' + FID, a); } catch (e) {} }
     $$('textarea.draft, textarea.enclase-t').forEach(function (t) {
       var k = t.dataset.k; if (!(k in o)) return;
       if (t.value === o[k]) return;
@@ -614,32 +734,59 @@
   document.body.appendChild(modal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   function closeModal() { modal.classList.remove('on'); }
+  var WHO_REDRAW = null;
+  function orgCheck() {
+    if (!ME || !LIVE || !LIVE.teams || modal.classList.contains('on')) return;
+    var o = LIVE.teams.org, m = ME.mode;
+    var bad = (o === 'solo' && m !== 'solo') || (o === 'binome' && m !== 'binome') || ((o === 'groupe3' || o === 'groupe4') && m !== 'groupe');
+    if (bad && o !== 'prof') { toast('Ton professeur a changé l\'organisation : choisis avec qui tu travailles.'); openWho(); }
+  }
   function openWho(after, rosterOverride) {
     var card = $('.sv-card', modal); modal.classList.add('on');
     var classes = rosterOverride ? Object.keys(rosterOverride) : (CLASSES[NIV] || Object.keys(CLASSES).reduce(function (a, k) { return a.concat(CLASSES[k]); }, []));
-    var cur = { c: ME && classes.indexOf(ME.c) >= 0 ? ME.c : (classes.length === 1 ? classes[0] : ''), id: ME ? ME.id : '', mode: ME ? ME.mode || '' : '', g: ME ? ME.g || '' : '' };
-    var groups = (LIVE && LIVE.roster && LIVE.roster.groups && LIVE.roster.groups.length) ? LIVE.roster.groups : ['Groupe 1', 'Groupe 2', 'Groupe 3', 'Groupe 4', 'Groupe 5', 'Groupe 6', 'Groupe 7', 'Groupe 8'];
+    var cur = { c: ME && classes.indexOf(ME.c) >= 0 ? ME.c : (classes.length === 1 ? classes[0] : ''), id: ME ? ME.id : '', n: ME ? ME.n : '',
+      mode: ME && /^(solo|binome|groupe)$/.test(ME.mode || '') ? ME.mode : '', w: ME && ME.w ? ME.w.slice() : [] };
+    var ORGN = LIVE && LIVE.teams ? LIVE.teams.org : 'libre';
+    var MODES = { libre: ['solo', 'binome', 'groupe'], solo: ['solo'], binome: ['binome'], groupe3: ['groupe'], groupe4: ['groupe'], prof: ['solo'] }[ORGN] || ['solo', 'binome', 'groupe'];
+    if (MODES.indexOf(cur.mode) < 0) cur.mode = MODES.length === 1 ? MODES[0] : '';
+    var MAXW = function () { return cur.mode === 'binome' ? 1 : cur.mode === 'groupe' ? (ORGN === 'groupe3' ? 2 : 3) : 0; };
+    var lastList = null, lastErr = '';
+    WHO_REDRAW = function () { if (modal.classList.contains('on') && lastList) draw(lastList, lastErr); };
+    function takenInfo(id) { var T = LIVE && LIVE.teams && LIVE.teams.taken; var t = T && T[id]; if (!t) return null; if (t.w && t.w.indexOf(cur.id) >= 0) return null; if (cur.mode === 'groupe' && t.team && t.mode === 'groupe' && t.n < MAXW() + 1) return null; return t; }
+    function pickedMe(id) { var T = LIVE && LIVE.teams && LIVE.teams.taken; var t = T && T[cur.id]; return !!(t && t.w && t.w.indexOf(id) >= 0); }
     function draw(list, err) {
-      var modeH = '<div style="margin-top:10px"><b>Je travaille :</b><div class="sv-g" data-g="m"><button type="button" data-m="solo" class="' + (cur.mode === 'solo' ? 'sel' : '') + '">👤 Seul(e)</button><button type="button" data-m="groupe" class="' + (cur.mode === 'groupe' ? 'sel' : '') + '">👥 En groupe</button></div>' +
-        (cur.mode === 'groupe' ? '<div class="sv-g" data-g="gr">' + groups.map(function (g) { return '<button type="button" data-gr="' + esc(g) + '" class="' + (g === cur.g ? 'sel' : '') + '">' + esc(g) + '</button>'; }).join('') + '</div>' : '') + '</div>';
-      var ready = cur.mode === 'solo' || (cur.mode === 'groupe' && cur.g);
-      card.innerHTML = '<h3>👤 Qui es-tu ?</h3><div class="sv-muted">Choisis comment tu travailles, puis ta classe et ton prénom. Ton travail est enregistré et tu le retrouves sur un autre appareil (téléphone, tablette, ordinateur).</div>' + modeH +
-        (!ready ? '' : '<div style="margin-top:10px"><b>Ma classe :</b><div class="sv-g" data-g="c">' + classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === cur.c ? 'sel' : '') + '">' + esc(CLS_LABEL[c] || c) + '</button>'; }).join('') + '</div></div>' +
-        (cur.c ? '<div><b>Mon prénom :</b>' + (err ? '<div class="sv-muted" style="color:#c62828">' + err + '</div>' : '') + '<div class="sv-g" data-g="n">' + (list || []).map(function (x) { return '<button type="button" data-id="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" class="' + (x[0] === cur.id ? 'sel' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>' : '')) +
-        '<div class="sv-act">' + (ME ? '<button type="button" class="sv-b2" data-a="out">Ce n\'est pas moi : me déconnecter</button>' : '') + '<button type="button" class="sv-b2" data-a="close">Plus tard</button><button type="button" class="sv-b1" data-a="ok" ' + (cur.id ? '' : 'disabled style="opacity:.5"') + '>C\'est moi ✔</button></div>';
-      $$('[data-g="m"] button', card).forEach(function (b) { b.onclick = function () { cur.mode = b.dataset.m; if (cur.mode === 'solo') cur.g = ''; draw(list, err); }; });
-      $$('[data-g="gr"] button', card).forEach(function (b) { b.onclick = function () { cur.g = b.dataset.gr; draw(list, err); }; });
-      $$('[data-g="c"] button', card).forEach(function (b) { b.onclick = function () { cur.c = b.dataset.c; cur.id = ''; refresh(); }; });
-      $$('[data-g="n"] button', card).forEach(function (b) { b.onclick = function () { cur.id = b.dataset.id; cur.n = b.dataset.n; draw(list); }; });
-      $('[data-a="close"]', card).onclick = closeModal;
+      list = list || []; lastList = list; lastErr = err || '';
+      var modeH = '<div style="margin-top:10px"><b>1. Je travaille :</b><div class="sv-g" data-g="m">' +
+        [['solo', ORGN === 'prof' ? '👥 Mon professeur fait les groupes' : '👤 Seul(e)'], ['binome', '👥 En binôme'], ['groupe', ORGN === 'groupe3' ? '👨‍👩‍👧 En groupe de 3' : '👨‍👩‍👧 En groupe (3 ou 4)']].filter(function (m) { return MODES.indexOf(m[0]) >= 0; }).map(function (m) { return '<button type="button" data-m="' + m[0] + '" class="' + (cur.mode === m[0] ? 'sel' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
+      var clsH = !cur.mode ? '' : '<div style="margin-top:10px"><b>2. Ma classe :</b><div class="sv-g" data-g="c">' + classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === cur.c ? 'sel' : '') + '">' + esc(CLS_LABEL[c] || c) + '</button>'; }).join('') + '</div></div>';
+      var nameH = !(cur.mode && cur.c) ? '' : '<div><b>3. Mon prénom :</b>' + (err ? '<div class="sv-muted" style="color:#c62828">' + err + '</div>' : '') + '<div class="sv-g" data-g="n">' + list.map(function (x) { return '<button type="button" data-id="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" class="' + (x[0] === cur.id ? 'sel' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
+      var mx = MAXW();
+      var withH = !(mx && cur.id) ? '' : '<div><b>4. ' + (mx === 1 ? 'Mon binôme (touche son prénom) :' : 'Mes camarades de groupe (' + (mx === 2 ? '2' : '2 ou 3') + ') :') + '</b> <span class="sv-muted">Chacun écrit sur sa propre tablette. Les camarades déjà pris sont grisés.</span><div class="sv-g" data-g="w">' +
+        list.filter(function (x) { return x[0] !== cur.id; }).map(function (x) { var t = takenInfo(x[0]), sel = cur.w.indexOf(x[0]) >= 0, pm = pickedMe(x[0]);
+          return '<button type="button" data-id="' + esc(x[0]) + '" class="' + (sel ? 'sel' : '') + (t && !sel ? ' taken' : '') + (pm && !sel ? ' pm' : '') + '"' + (t && !sel ? ' disabled title="' + esc(t.lab) + '"' : '') + '>' + (pm && !sel ? '⭐ ' : '') + esc(x[1]) + (t && !sel ? '<small> · ' + esc(t.lab) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+        (list.some(function (x) { return pickedMe(x[0]); }) ? '<div class="sv-muted">⭐ = ce camarade t\'a déjà choisi(e).</div>' : '') + '</div>';
+      var ok = cur.id && cur.mode && (cur.mode === 'solo' || (cur.mode === 'binome' && cur.w.length === 1) || (cur.mode === 'groupe' && cur.w.length >= 2 && cur.w.length <= MAXW()));
+      card.innerHTML = '<h3>👤 Qui es-tu ?</h3><div class="sv-muted">Ton travail est enregistré et tu le retrouves sur un autre appareil (téléphone, tablette, ordinateur).</div>' + modeH + clsH + nameH + withH +
+        '<div class="sv-act">' + (ME ? '<button type="button" class="sv-b2" data-a="out">Ce n\'est pas moi : me déconnecter</button>' : '') + '<button type="button" class="sv-b2" data-a="close">Plus tard</button><button type="button" class="sv-b1" data-a="ok" ' + (ok ? '' : 'disabled style="opacity:.5"') + '>C\'est moi ✔</button></div>';
+      $$('[data-g="m"] button', card).forEach(function (b) { b.onclick = function () { cur.mode = b.dataset.m; var m = MAXW(); if (cur.w.length > m) cur.w = cur.w.slice(0, m); draw(list, err); }; });
+      $$('[data-g="c"] button', card).forEach(function (b) { b.onclick = function () { cur.c = b.dataset.c; cur.id = ''; cur.w = []; refresh(); }; });
+      $$('[data-g="n"] button', card).forEach(function (b) { b.onclick = function () { cur.id = b.dataset.id; cur.n = b.dataset.n; cur.w = cur.w.filter(function (x) { return x !== cur.id; }); draw(list, err); }; });
+      $$('[data-g="w"] button', card).forEach(function (b) { b.onclick = function () {
+        var id = b.dataset.id, k = cur.w.indexOf(id); if (b.disabled) return;
+        if (k >= 0) cur.w.splice(k, 1); else { if (MAXW() === 1) cur.w = [id]; else if (cur.w.length < MAXW()) cur.w.push(id); else toast('Ton groupe est complet (' + (MAXW() + 1) + ' élèves).'); }
+        draw(list, err); }; });
+      $('[data-a="close"]', card).onclick = function () { WHO_REDRAW = null; closeModal(); };
       if ($('[data-a="out"]', card)) $('[data-a="out"]', card).onclick = function () { ME = null; lsSet('sv-moi', null); closeModal(); pill(); toast('Tu es déconnecté(e).'); };
       $('[data-a="ok"]', card).onclick = function () {
-        if (!cur.id || !cur.mode) return;
-        var nm = cur.n || ((list || []).filter(function (x) { return x[0] === cur.id; })[0] || [])[1];
+        if (!ok) return;
+        var nm = cur.n || (list.filter(function (x) { return x[0] === cur.id; })[0] || [])[1];
+        var wn = cur.w.map(function (id) { return (list.filter(function (x) { return x[0] === id; })[0] || [])[1] || id; });
         var changedId = !ME || ME.id !== cur.id;
-        ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, g: cur.g || '' }; lsSet('sv-moi', ME); closeModal(); pill();
-        toast('Bonjour ' + nm + ' ! Ton travail est enregistré.');
+        ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, w: cur.mode === 'solo' ? [] : cur.w.slice(), wn: cur.mode === 'solo' ? [] : wn, g: '' };
+        lsSet('sv-moi', ME); WHO_REDRAW = null; closeModal(); pill();
+        toast('Bonjour ' + nm + ' !' + (wn.length ? ' Tu travailles avec ' + wn.join(', ') + '.' : '') + ' Ton travail est enregistré.');
         if (changedId) cloudLoad();
+        if (LIVE) { hello(); }
         if (after) after();
       };
     }
@@ -663,9 +810,10 @@
   function pill() {
     var b1 = $('[data-p="who"]', pillEl), b2 = $('[data-p="live"]', pillEl);
     var dot = CLOUD === 'ok' ? 'ok' : CLOUD === 'wait' ? 'wait' : CLOUD === 'ko' ? 'ko' : '';
-    b1.innerHTML = ME ? '<span class="sv-dot ' + dot + '"></span>' + (ME.mode === 'groupe' ? '👥 ' : '👤 ') + esc(ME.n) + (ME.g ? ' · ' + esc(ME.g) : '') : '👤 Me connecter';
+    b1.innerHTML = ME ? '<span class="sv-dot ' + dot + '"></span>' + (ME.mode === 'groupe' ? '👨‍👩‍👧 ' : ME.mode === 'binome' ? '👥 ' : '👤 ') + esc(ME.n) + (ME.g ? ' · ' + esc(ME.g) : (ME.wn && ME.wn.length ? ' + ' + esc(ME.wn.join(', ')) : '')) : '👤 Me connecter';
     b1.title = ME ? (CLOUD === 'ok' ? 'Travail enregistré en ligne' : CLOUD === 'ko' ? 'Pas de connexion : ton travail reste sur cet appareil' : 'Enregistrement…') : 'Choisir ma classe et mon prénom';
     reminders();
+    noAide();
     b2.className = LIVE ? 'live' : '';
     b2.innerHTML = LIVE ? '<span class="sv-dot ' + (LIVE.st === 'on' ? 'ok' : LIVE.st === 'wait' ? 'wait' : 'ko') + '" style="background:#fff"></span>Séance ' + esc(LIVE.code) : '🎓 Séance en classe';
   }
@@ -746,12 +894,22 @@
     return { w: window.innerWidth, h: window.innerHeight, y: Math.round(window.scrollY), a: an.a, o: an.o, z: +(getComputedStyle(document.documentElement).getPropertyValue('--zoom') || 1), f: f, flips: $$('.card.flip').map(function (c) { return $$('.card').indexOf(c); }) };
   }
   var lastTexts = '';
+  var AWAY = false, AWAYN = 0;
+  function setAway(on) {
+    if (MIRROR || !LIVE || !LIVE.link || AWAY === on) return;
+    AWAY = on; if (on) AWAYN++;
+    try { LIVE.link.send({ t: 'state', away: AWAY, awayN: AWAYN, name: ME ? ME.n : '?', c: ME ? ME.c : '' }); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { setAway(document.hidden); });
+  window.addEventListener('pagehide', function () { setAway(true); });
+  window.addEventListener('blur', function () { setTimeout(function () { if (!document.hasFocus() && !(document.activeElement && document.activeElement.tagName === 'IFRAME')) setAway(true); }, 300); });
+  window.addEventListener('focus', function () { setAway(false); });
   function sendState(force) {
     if (!LIVE || !LIVE.link) return;
     clearTimeout(liveT);
     liveT = setTimeout(function () {
       var tx = collect(), js = JSON.stringify(tx);
-      var msg = { t: 'state', name: ME ? ME.n : '?', c: ME ? ME.c : '', mode: ME ? ME.mode || 'solo' : '', g: ME ? ME.g || '' : '', fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title, scr: screenInfo() };
+      var msg = { t: 'state', name: ME ? ME.n : '?', c: ME ? ME.c : '', mode: ME ? ME.mode || 'solo' : '', g: ME ? ME.g || '' : '', w: ME ? ME.w || [] : [], wn: ME ? ME.wn || [] : [], lock: LOCK, away: AWAY, awayN: AWAYN, fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title, scr: screenInfo() };
       if (js !== lastTexts || force) { msg.texts = tx; lastTexts = js; }
       LIVE.link.send(msg);
     }, force ? 0 : (LIVE.link.mode === 'm' ? 1200 : 400));
@@ -764,16 +922,22 @@
     setInterval(function () { if (LIVE) sendState(true); }, 8000);
   }
   function onLiveMsg(d) {
-    if (d.t === 'roster') { LIVE.roster = d; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
+    if (d.t === 'roster') { LIVE.roster = d; LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
+    else if (d.t === 'teams') { LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (WHO_REDRAW) WHO_REDRAW(); orgCheck(); }
     else if (d.t === 'hello?') { hello(); }
     else if (d.t === 'msg') { toast('💬 Professeur : ' + d.text, 9000); }
     else if (d.t === 'watch') { document.body.classList.toggle('sv-watched', !!d.on); }
-    else if (d.t === 'end') { toast('La séance est terminée. Ton travail reste enregistré.'); setTimer(null); leaveLive(); }
+    else if (d.t === 'end') { toast('La séance est terminée. Ton travail reste enregistré.'); setTimer(null); setLock(false); leaveLive(); REVEAL = false; noAide(); }
     else if (d.t === 'timer') { setTimer(d.timer); }
     else if (d.t === 'oblig') { OBL = d.o || null; lsSet('sv-obl-' + FID, OBL); renderOblig(); if (OBL && !d.quiet) { toast('📌 Ton professeur t\'a donné du vocabulaire et de la grammaire obligatoires.'); var bx = $('.sv-oblig'); if (bx) bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); } sendState(true); }
-    else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; ME.mode = d.g ? 'groupe' : 'solo'; lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(d.g ? '👥 Ton professeur t\'a mis(e) dans le ' + d.g + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
+    else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; if (d.w) { ME.w = d.w; ME.wn = d.wn || []; ME.mode = !d.w.length ? 'solo' : d.w.length === 1 ? 'binome' : 'groupe'; } lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(ME.wn && ME.wn.length ? '👥 Ton professeur t\'a mis(e) avec ' + ME.wn.join(', ') + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
+    else if (d.t === 'lock') { setLock(!!d.on, d.final); sendState(true); }
+    else if (d.t === 'correct') { if (LIVE && LIVE.link) LIVE.link.send({ t: 'report', r: report() }); }
+    else if (d.t === 'reveal') { reveal(); }
+    else if (d.t === 'fine') { fineShow(d.f); }
+    else if (d.t === 'winner') { winner(d); }
   }
-  function hello() { if (LIVE && LIVE.link && ME) { LIVE.link.send({ t: 'hello', name: ME.n, c: ME.c, mode: ME.mode || 'solo', g: ME.g || '', fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title }); sendState(true); } }
+  function hello() { if (LIVE && LIVE.link && ME) { LIVE.link.send({ t: 'hello', name: ME.n, c: ME.c, mode: ME.mode || 'solo', g: ME.g || '', w: ME.w || [], wn: ME.wn || [], fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title }); sendState(true); } }
   function whoForLive() {
     var R = LIVE.roster && LIVE.roster.classes;
     if (R && Object.keys(R).length) {
