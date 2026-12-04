@@ -302,6 +302,7 @@ body.mesure .cmp-main{grid-template-columns:1.05fr 1fr}
  .pcopy .cmp .legend{display:flex!important;font-size:7pt}
  .cmp-obl,.cmp-main{grid-template-columns:1fr 1fr}.cmp-main{grid-template-columns:1.05fr 1fr}
  .copiebar,.filebar{display:none!important}
+ main.wrap{padding:0!important;max-width:none!important}
  body.solo .pcopy:not(.cible){display:none!important}
  body.solo .pcopy.cible{border:none!important;margin:0!important;padding:0!important;break-before:auto!important}
 }
@@ -67027,7 +67028,7 @@ Réponds UNIQUEMENT avec ce JSON :
   function ajusteA4(racine) {
     racine = racine || document;
     var mm = document.createElement('div'); mm.className = 'a4mesure'; document.body.appendChild(mm);
-    var hMax = mm.offsetHeight * 0.96, px = mm.offsetHeight / 277; mm.remove();
+    var hMax = mm.offsetHeight * 0.95, px = mm.offsetHeight / 277; mm.remove();
     document.body.classList.add('mesure');
     racine.querySelectorAll('.pcopy').forEach(function (p) {
       p.style.zoom = ''; p.style.width = '190mm'; p.style.maxWidth = 'none';
@@ -67041,6 +67042,8 @@ Réponds UNIQUEMENT avec ce JSON :
       }
       z = Math.max(0.5, z);
       p.style.width = (190 / z) + 'mm';
+      // vérification finale : on réduit encore un peu tant que la copie dépasse la page
+      for (var k = 0; k < 15 && z > 0.5 && p.offsetHeight * z > hMax; k++) { z = Math.max(0.5, z * 0.98); p.style.width = (190 / z) + 'mm'; }
       if (z < 1) p.style.zoom = z.toFixed(3);
     });
     document.body.classList.remove('mesure');
