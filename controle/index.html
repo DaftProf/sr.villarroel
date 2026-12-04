@@ -243,6 +243,54 @@ ol.steps li{margin-bottom:8px}
 .voile.red{background:rgba(217,83,79,.92);color:#fff}.voile.warn{background:rgba(240,173,78,.92);color:#fff}.voile.ok{background:rgba(43,90,133,.85);color:#fff}.voile.no{inset:0;display:flex;align-items:center;justify-content:center;background:rgba(245,242,236,.85);color:#888}
 .ecran.plein .voile{position:static;border-radius:8px;margin-bottom:6px}
 .grandecran{border:2px solid #1f2328;border-radius:14px;padding:12px;margin-bottom:14px;background:#fcfbf8}
+/* ===== correction compacte : une page A4 par élève ===== */
+.cmp{font-size:13.5px;line-height:1.35}
+.cmp-head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px;flex-wrap:wrap}
+.cmp-id .t{font-size:11.5px;color:var(--mute)}.cmp-id .nm{font-size:19px;font-weight:800;margin:1px 0}.cmp-id .d{font-size:11.5px;color:var(--mute)}
+.cmp-notes{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap}
+.cmp-notes .b{border:1px solid #cfc7b9;border-radius:7px;padding:2px 7px;text-align:center;min-width:64px;max-width:118px}
+.cmp-notes .b span{display:block;font-size:10px;color:var(--mute);line-height:1.15}
+.cmp-notes .b b{font-size:15px}
+.cmp-notes .b.tot{border:2px solid var(--red)}.cmp-notes .b.tot b{font-size:22px;color:var(--red)}
+.cmp-notes .b.vide{border:1.5px solid var(--ink)}.cmp-notes .b.vide b{display:inline-block;min-width:30px;border-bottom:1px dotted #888;color:transparent}
+.cmp-notes .b em{font-style:normal;font-weight:700}
+.cmp-obl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.cmp table.t{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+.cmp table.t th,.cmp table.t td{border:1px solid var(--line);padding:2px 5px;vertical-align:top;text-align:left}
+.cmp table.t th{background:#f7f4ee;font-size:10.5px;text-transform:uppercase;letter-spacing:.2px}
+.cmp table.t td.pt{white-space:nowrap;text-align:right;width:1%}
+.cmp table.t td.ic{width:14px;text-align:center;padding:2px 2px}
+.cmp table.t td.nc{width:18px;text-align:center;padding:2px 2px}
+.cmp h4{margin:4px 0 3px;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px}
+.cmp-main{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;align-items:start}
+.cmp .copie{font-size:13.5px;line-height:1.95;padding:5px 8px;border-radius:8px}
+.cmp .propre-c{margin-top:6px}
+.cmp .propre-c .copie{line-height:1.45;background:#fcfbf8}
+.cmp .nn{display:inline-block;min-width:16px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:10px;text-align:center;padding:0 3px;line-height:16px}
+.cmp .nn.s{background:var(--orange)}.cmp .nn.m{background:#6a3fb5}
+.cmp td .w{color:var(--red2);text-decoration:line-through}.cmp td .g{color:var(--green);font-weight:700}
+.cmp .hc{color:var(--mute);font-size:10px}
+.cmp .legend{font-size:10.5px;margin:0 0 3px;gap:8px}
+.cmp .ok{color:var(--green);font-weight:800}.cmp .no{color:var(--red);font-weight:800}.cmp .mid{color:var(--orange);font-weight:800}
+.cmp .ban{font-size:11.5px;padding:3px 8px;border-radius:6px;margin:4px 0;background:#fff4e2;color:#8a4a00;border:1px solid #f3d39f}
+@media(max-width:760px){.cmp-obl,.cmp-main{grid-template-columns:1fr}}
+.copiebar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 6px}
+.a4mesure{position:absolute;visibility:hidden;height:277mm;width:1px;left:0;top:0}
+body.mesure #print{display:block!important;position:absolute;left:0;top:0;visibility:hidden}
+body.mesure .copiebar{display:none!important}
+@media print{
+ .cmp{font-size:8.4pt;line-height:1.3}
+ .cmp .copie{font-size:9.4pt;line-height:1.8;padding:2px 5px}
+ .cmp .propre-c .copie{line-height:1.35}
+ .cmp table.t{font-size:7.9pt}.cmp table.t th{font-size:7pt}
+ .cmp-id .nm{font-size:13pt}.cmp-notes .b b{font-size:11pt}.cmp-notes .b.tot b{font-size:16pt}.cmp-notes .b span{font-size:6.8pt}
+ .cmp h4{font-size:8.4pt}
+ .pcopy .cmp .legend{display:flex!important;font-size:7pt}
+ .cmp-obl,.cmp-main{grid-template-columns:1fr 1fr}.cmp-main{grid-template-columns:1.05fr 1fr}
+ .copiebar,.filebar{display:none!important}
+ body.solo .pcopy:not(.cible){display:none!important}
+ body.solo .pcopy.cible{border:none!important;margin:0!important;padding:0!important;break-before:auto!important}
+}
 </style>
 </head>
 <body>
@@ -66900,10 +66948,83 @@ Réponds UNIQUEMENT avec ce JSON :
     }
     return (out + t.slice(pos)).replace(/[ \t]{2,}/g, ' ');
   }
+  // --- ajuste chaque copie pour qu'elle tienne sur une page A4 (190 × 277 mm) ---
+  function ajusteA4(racine) {
+    racine = racine || document;
+    var mm = document.createElement('div'); mm.className = 'a4mesure'; document.body.appendChild(mm);
+    var hMax = mm.offsetHeight * 0.97, px = mm.offsetHeight / 277; mm.remove();
+    document.body.classList.add('mesure');
+    racine.querySelectorAll('.pcopy').forEach(function (p) {
+      p.style.zoom = ''; p.style.width = '190mm'; p.style.maxWidth = 'none';
+      var z = 1;
+      for (var i = 0; i < 5; i++) {
+        p.style.width = (190 / z) + 'mm';
+        var h = p.offsetHeight; if (!h) break;
+        var zn = Math.min(1, hMax / h);
+        if (Math.abs(zn - z) < 0.005) { z = zn; break; }
+        z = zn;
+      }
+      z = Math.max(0.5, z);
+      p.style.width = (190 / z) + 'mm';
+      if (z < 1) p.style.zoom = z.toFixed(3);
+    });
+    document.body.classList.remove('mesure');
+  }
+  function annuleA4(racine) { (racine || document).querySelectorAll('.pcopy').forEach(function (p) { p.style.zoom = ''; p.style.width = ''; p.style.maxWidth = ''; }); }
+  // correction compacte (impression, aperçu professeur, fichier) : tout sur une page
+  function htmlCorrectionCompacte(copie, opts) {
+    if (copie.type === 'co' || (copie.resultat && copie.resultat.type === 'co')) return htmlCorrectionCO(copie, opts || {});
+    const r = copie.resultat, s = r.scores, d = r.details;
+    const nf = copie.noteFinale != null && copie.noteFinale !== '' ? +copie.noteFinale : null;
+    const note = nf != null ? nf : s.note;
+    const nfa = n => n + ' faute' + (n > 1 ? 's' : '');
+    const nS = (d.nSyn || 0) + (d.nSens || 0);
+    const bx = (lib, val, extra) => `<div class="b"><span>${lib}</span><b>${val}</b>${extra ? '<span>' + extra + '</span>' : ''}</div>`;
+    let crits;
+    if (s.format === 'projet') crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Langue', fmt(s.langue) + ' / 5', nfa((d.nLang || 0) + nS) + ' · ' + r.nbMots + ' mots');
+    else if (s.format === 'complet') crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Orthographe', fmt(s.orthographe) + ' / 5', nfa(d.nLang || 0)) + bx('Syntaxe', fmt(s.syntaxe) + ' / 5', nfa(nS));
+    else crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Langue', fmt(s.langue) + ' / 5') + bx('Expression', fmt(s.expression) + ' / 5');
+    const prof = opts.impression || opts.fichier;
+    const total = `<div class="b tot"><span>${s.format === 'projet' ? 'Écrit' : 'Note'}</span><b>${fmt(note)}</b><span>/ ${s.sur || 20}</span></div>` +
+      (prof && s.format === 'projet' ? '<div class="b vide"><span>Oral</span><b>00</b><em> / 5</em></div><div class="b vide"><span>Total</span><b>00</b><em> / 20</em></div>' : '');
+    const ic = st => st === 'ok' ? '<span class="ok">✔</span>' : st === 'partiel' ? '<span class="mid">◐</span>' : '<span class="no">✘</span>';
+    const ligne = it => `<tr><td class="ic">${ic(it.statut)}</td><td><b>${esc(it.label)}</b>${it.remarque ? ' <span class="hc">— ' + esc(it.remarque) + '</span>' : ''}</td><td class="pt">${fmt(it.gagne)} / ${it.max > 1 ? fmt(it.pts * it.max) : fmt(it.pts)}</td></tr>`;
+    const tabObl = (titre, l) => `<div><table class="t"><tr><th colspan="3">${titre}</th></tr>${l.map(ligne).join('') || '<tr><td colspan="3" class="hc">—</td></tr>'}</table></div>`;
+    const errs = (r.erreurs || []).filter(e => e.n != null).slice().sort((a, b) => a.n - b.n);
+    const cls = { syntaxe: 's', sens: 'm' };
+    const lErr = e => `<tr><td class="nc"><span class="nn ${cls[e.cat] || ''}">${e.n}</span></td><td>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span>' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? ' → <span class="g">' + esc(e.fix) + '</span>' : ''}</td><td>${esc(e.msg || '')}${e.horsCompte ? ' <span class="hc">(déjà compté)</span>' : ''}</td></tr>`;
+    const tabErr = errs.length ? `<table class="t"><tr><th></th><th>Erreur → correction</th><th>Pourquoi</th></tr>${errs.map(lErr).join('')}</table>` : '<p class="muted" style="margin:4px 0">Aucune erreur trouvée. ¡Muy bien!</p>';
+    const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur.' }[copie.raison] || '';
+    const tc = texteCorrige(r);
+    return `<div class="cmp">
+      <div class="cmp-head"><div class="cmp-id"><div class="t">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div>
+        <div class="nm">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(copie.classe)}</span></div>
+        <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && !prof ? ' · sorties de page : ' + (copie.sorties || 0) + (copie.tt ? ' · tiers-temps' : '') : ''}</div></div>
+        <div class="cmp-notes">${crits}${total}</div></div>
+      ${nf != null && nf !== s.note ? '<div class="hc">Note modifiée par le professeur (auto : ' + fmt(s.note) + ').</div>' : ''}
+      ${r.simplifiee ? '<div class="ban">Correction simplifiée (sans Claude) : le sens n\'est pas vérifié.</div>' : ''}
+      ${d.facteurLongueur < 1 ? `<div class="ban">Texte court : ${r.nbMots} mots sur ${d.longueurRef} attendus. Les notes de langue et d'expression sont réduites.</div>` : ''}
+      <div class="cmp-obl">${tabObl('Vocabulaire obligatoire', r.vocab)}${tabObl('Grammaire obligatoire', r.grammaire)}</div>
+      <div class="cmp-main"><div><h4>Ta copie corrigée</h4>
+        <div class="legend"><span><i></i>langue</span><span><i class="s"></i>syntaxe</span><span><i class="m"></i>sens</span><span><i class="o"></i>obligatoire trouvé</span></div>
+        <div class="copie">${htmlCopie(r)}</div></div>
+        <div><h4>Corrections (${errs.length})</h4>${tabErr}</div></div>
+      ${tc ? `<div class="propre-c"><h4>Mon texte corrigé <span class="hc" style="text-transform:none;letter-spacing:0">— c'est cette version que tu apprends</span></h4><div class="copie">${esc(tc)}</div></div>` : ''}
+    </div>`;
+  }
   // fichier HTML autonome (correction téléchargée)
   function fichierCorrection(copies, titre) {
     const css = ($('style') || {}).textContent || '';
-    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(titre) + '</title><style>' + css + '\n.pcopy+.pcopy{border-top:3px dashed #ccc;margin-top:28px;padding-top:28px}@media print{.pcopy+.pcopy{break-before:page;border:none;margin:0;padding:0}}</style></head><body><main class="wrap">' + copies.map(c => '<section class="pcopy">' + htmlCorrection(c, { fichier: true }) + '</section>').join('') + '</main></body></html>';
+    const plusieurs = copies.length > 1;
+    const script = 'var ajusteA4=' + ajusteA4.toString() + ';var annuleA4=' + annuleA4.toString() + ';' +
+      'window.addEventListener("beforeprint",function(){ajusteA4()});' +
+      'window.addEventListener("afterprint",function(){annuleA4();document.body.classList.remove("solo");document.querySelectorAll(".pcopy.cible").forEach(function(p){p.classList.remove("cible")})});' +
+      'function imprimerUne(b){var p=b.closest(".pcopy");document.querySelectorAll(".pcopy.cible").forEach(function(q){q.classList.remove("cible")});p.classList.add("cible");document.body.classList.add("solo");setTimeout(function(){window.print()},30)}' +
+      'function imprimerTout(){document.body.classList.remove("solo");setTimeout(function(){window.print()},30)}';
+    const barre = plusieurs ? `<div class="filebar noprint row" style="justify-content:space-between;margin-bottom:14px"><b>${copies.length} copies</b><button class="btn primary" onclick="imprimerTout()">🖨️ Imprimer toutes les copies</button></div>` : '';
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(titre) + '</title><style>' + css + '\n.pcopy+.pcopy{border-top:3px dashed #ccc;margin-top:28px;padding-top:28px}@media print{.pcopy+.pcopy{break-before:page;border:none;margin:0;padding:0}}</style></head><body><main class="wrap">' + barre +
+      copies.map(c => '<section class="pcopy">' + (plusieurs ? '<div class="copiebar noprint"><button class="btn" onclick="imprimerUne(this)">🖨️ Imprimer cette copie</button></div>' : '') + htmlCorrectionCompacte(c, { fichier: true }) + '</section>').join('') +
+      '</main><script>' + script + '<\/script></body></html>';
   }
   function telecharger(nom, contenu, type) {
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type: type || 'text/html;charset=utf-8' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); return true; }
@@ -67317,10 +67438,12 @@ Réponds UNIQUEMENT avec ce JSON :
   function apercuCopies(cs) {
     const x = P.exam;
     const ov = modal(`<div class="row noprint" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px"><h2 style="margin:0">${cs.length} copie${cs.length > 1 ? 's' : ''} · ${esc(x.classe)}</h2>
-      <div class="row"><button class="btn primary" id="pr">Imprimer</button><button class="btn" id="dl">Télécharger (fichier)</button><button class="btn" id="cl">Fermer</button></div></div>` +
-      cs.map(c => '<section class="pcopy">' + htmlCorrection(c, { prof: true }) + '</section>').join('<hr style="border:none;border-top:3px dashed #ccc;margin:28px 0">'));
+      <div class="row"><button class="btn primary" id="pr">🖨️ Imprimer toutes</button><button class="btn" id="dl">⬇️ Télécharger toutes (fichier)</button><button class="btn" id="cl">Fermer</button></div></div>` +
+      cs.map((c, i) => '<section class="pcopy"><div class="copiebar noprint"><button class="btn" data-pr1="' + i + '">🖨️ Imprimer cette copie</button><button class="btn" data-dl1="' + i + '">⬇️ Télécharger cette copie</button></div>' + htmlCorrectionCompacte(c, { prof: true }) + '</section>').join('<hr style="border:none;border-top:3px dashed #ccc;margin:28px 0">'));
     $('#cl', ov).onclick = closeModal;
     $('#pr', ov).onclick = () => imprimer(cs);
+    $$('[data-pr1]', ov).forEach(b => b.onclick = () => imprimer([cs[+b.dataset.pr1]]));
+    $$('[data-dl1]', ov).forEach(b => b.onclick = () => { const c = cs[+b.dataset.dl1]; telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + c.prenom + ' ' + c.nom)); });
     $('#dl', ov).onclick = () => telecharger('copies_' + slug(x.classe + '_' + x.titre).slice(0, 50) + '.html', fichierCorrection(cs, 'Copies – ' + x.classe + ' – ' + x.titre));
   }
   function detailBrute(c) {
@@ -67365,7 +67488,8 @@ Réponds UNIQUEMENT avec ce JSON :
   // --- impression (professeur) : une page par élève ---
   function imprimer(copies) {
     let zone = $('#print'); if (!zone) { zone = document.createElement('div'); zone.id = 'print'; document.body.appendChild(zone); }
-    zone.innerHTML = copies.map(c => '<section class="pcopy">' + htmlCorrection(c, { prof: true, impression: true }) + '</section>').join('');
+    zone.innerHTML = copies.map(c => '<section class="pcopy">' + htmlCorrectionCompacte(c, { prof: true, impression: true }) + '</section>').join('');
+    ajusteA4(zone);
     document.body.classList.add('printing');
     const fin = () => { document.body.classList.remove('printing'); zone.innerHTML = ''; window.removeEventListener('afterprint', fin); };
     window.addEventListener('afterprint', fin);
