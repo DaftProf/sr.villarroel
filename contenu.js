@@ -493,7 +493,12 @@ var NIVEAUX = [
             { type: "jeu", emoji: "✉️", titre: "Atelier lettre de motivation", lien: "docs/Orientation/Atelier_Lettre_Motivation_4e.html" }
           ]}
         ]},
-      { id: "O-4", emoji: "🎓", titre: "Après la 3ème", sousTitre: "Lycée général, technologique ou professionnel", notions: [], etapas: [] },
+      { id: "O-4", emoji: "🎓", titre: "De la 4e à l'après 3e", sousTitre: "Stages, 3e prépa-métiers, lycée", notions: [],
+        etapas: [
+          { titre: "Mon parcours d'orientation", sousTitre: "Un dossier interactif à parcourir sur l'ordinateur", ressources: [
+            { type: "jeu", emoji: "🧭", titre: "Mon parcours : mes 2 stages de 4e, quelle 3e, l'année de 3e, après la 3e (+ carnet de stage et quiz)", lien: "docs/Orientation/Mon_parcours_orientation_4e.html" }
+          ]}
+        ]},
       { id: "O-3", emoji: "🔗", titre: "Liens utiles", sousTitre: "Sites officiels", notions: [],
         etapas: [
           { titre: "Sites officiels", sousTitre: "Pour se renseigner", ressources: [

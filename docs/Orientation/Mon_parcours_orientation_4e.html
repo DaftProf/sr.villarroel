@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon parcours d'orientation – de la 4e à l'après 3e</title>
+<style>
+:root{--ink:#1c2635;--ui:#eef2f6;--panel:#fff;--line:#d5dbe3;--go:#235b8c;--c1:#2a9d8f;--c2:#e9a23b;--c3:#e76f51;--c4:#6a4c93;--c5:#3a86ff;--ok:#2e7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Atkinson Hyperlegible",Arial,sans-serif;background:var(--ui);color:var(--ink);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:30}
+.bar h1{font-size:19px}.bar h1 small{font-weight:400;opacity:.7;margin-left:6px}
+.bar .sp{flex:1}
+.prog{display:flex;align-items:center;gap:8px;font-size:14px}
+.prog .track{width:140px;height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden}
+.prog .fill{height:100%;background:#7bd389;width:0;transition:width .4s}
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 52px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:12px;margin-bottom:4px;font-weight:600}
+nav button .e{font-size:22px;width:30px;text-align:center}
+nav button .t small{display:block;font-weight:400;font-size:13px;opacity:.7}
+nav button.on{background:#e3eefb}
+nav button .v{margin-left:auto;color:var(--ok);font-weight:800;visibility:hidden}
+nav button.seen .v{visibility:visible}
+main{padding:22px 28px 90px;max-width:980px}
+.chap{display:none;animation:fade .35s}
+.chap.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{border-radius:20px;padding:22px 24px;color:#fff;margin-bottom:18px;position:relative;overflow:hidden}
+.hero h2{font-size:26px;margin-bottom:6px}.hero p{opacity:.95;max-width:640px}
+.hero .big{position:absolute;right:18px;top:6px;font-size:86px;opacity:.25}
+h3{font-size:20px;margin:22px 0 10px}
+p+p{margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tip{background:#fff7dc;border:1px solid #f0d27a;border-radius:14px;padding:12px 14px;margin:12px 0}
+.tip b:first-child{margin-right:4px}
+.next{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;background:var(--go);color:#fff}
+.btn.alt{background:#fff;color:var(--go);border:2px solid var(--go)}
+.btn.small{padding:7px 12px;font-size:14px}
+/* frise */
+.tl{position:relative;margin:8px 0 6px;padding-left:28px}
+.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:4px;border-radius:3px;background:linear-gradient(var(--c1),var(--c2),var(--c3),var(--c4))}
+.tl .st{position:relative;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.tl .st:before{content:"";position:absolute;left:-24px;top:16px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--c1)}
+.tl .st .h{display:flex;gap:10px;align-items:center;font-weight:700}
+.tl .st .h .when{margin-left:auto;font-size:13px;font-weight:600;background:#eef2f6;border-radius:20px;padding:2px 10px}
+.tl .st .d{display:none;margin-top:8px}
+.tl .st.open .d{display:block}
+/* cartes à retourner */
+.flip{perspective:900px;height:170px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:16px;padding:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center}
+.flip .f{color:#fff;font-weight:700;font-size:18px;text-align:center;align-items:center}
+.flip .f .e{font-size:40px;margin-bottom:4px}
+.flip .b{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);font-size:15px}
+/* listes à cocher */
+.check label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px}
+.check label:hover{background:#f6f8fb}
+.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.check input:checked+span{text-decoration:line-through;opacity:.6}
+/* carnet */
+.tabs2{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tabs2 button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-weight:700}
+.tabs2 button.on{border-color:var(--c3);background:#fdeee9}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+.field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fbfcfd}
+.field textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:26px;filter:grayscale(1);opacity:.5}.stars button.on{filter:none;opacity:1}
+.saved{font-size:13px;color:var(--ok);margin-left:8px;opacity:0;transition:opacity .3s}.saved.on{opacity:1}
+/* schéma */
+.sch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.box{border-radius:16px;padding:12px 14px;color:#fff;cursor:pointer;transition:transform .15s}
+.box:hover{transform:translateY(-2px)}
+.box h4{font-size:18px}.box small{opacity:.9}
+.box .sub{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.box .sub div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;font-weight:600}
+.detail{display:none}.detail.on{display:block}
+.pill{display:inline-block;background:#eef2f6;border-radius:20px;padding:2px 10px;font-size:14px;font-weight:600;margin:2px 4px 2px 0}
+/* quiz */
+.q{margin-bottom:14px}.q .opts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.q .opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;font-weight:700}
+.q .opts button.good{border-color:var(--ok);background:#e4f4e8}.q .opts button.bad{border-color:var(--c3);background:#fdeee9}
+.q .ex{display:none;margin-top:8px;font-size:15px;background:#f6f8fb;border-radius:10px;padding:8px 10px}.q.done .ex{display:block}
+.score{font-size:20px;font-weight:800}
+a{color:var(--go)}
+.links a{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.links a:hover{border-color:var(--go)}.links .e{font-size:28px}.links small{display:block;opacity:.7}
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static;height:auto;display:flex;overflow-x:auto;gap:6px;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  nav button{flex:none;width:auto;margin:0}nav button .t small{display:none}
+  main{padding:16px 14px 80px}.two,.sch{grid-template-columns:1fr}.prog .track{width:70px}
+}
+@media print{
+  .bar,nav,.next,.tabs2,.noprint,.chap{display:none!important}
+  .chap.print{display:block!important}
+  body{background:#fff}main{padding:0}.card{border:1px solid #999;break-inside:avoid}
+  .field input,.field textarea{border:1px solid #999;background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🧭 Mon parcours d'orientation <small>de la 4e à l'après 3e</small></h1>
+  <span class="sp"></span>
+  <div class="prog" title="Chapitres découverts"><span id="pt">0 / 7</span><div class="track"><div class="fill" id="pf"></div></div></div>
+</div>
+<div class="wrap">
+<nav id="nav"></nav>
+<main>
+
+<!-- 1 -->
+<section class="chap" data-c="carte" data-e="🗺️" data-t="Mon chemin" data-s="De la 4e au lycée">
+  <div class="hero" style="background:linear-gradient(135deg,#235b8c,#2a9d8f)"><span class="big">🗺️</span>
+    <h2>Ton orientation commence maintenant !</h2>
+    <p>Choisir un métier, ça ne se fait pas en un jour. Tu as <b>trois années</b> pour découvrir, essayer et choisir : la 4e, la 3e… et même après. Clique sur chaque étape pour en savoir plus.</p>
+  </div>
+  <div class="tl" id="tl1">
+    <div class="st"><div class="h">🔍 4e – Je découvre<span class="when">cette année</span></div>
+      <div class="d">Tu apprends à te connaître (la <a href="Ma_Boussole_Orientation_4e.html">Boussole</a>), tu fais tes <b>deux stages</b> en entreprise, tu prépares ton CV et ta lettre de motivation. Au collège, tu as aussi des heures d'accompagnement à l'orientation (12 h en 4e).</div></div>
+    <div class="st"><div class="h">🤔 Fin de 4e – Je choisis ma 3e<span class="when">3e trimestre</span></div>
+      <div class="d">Tu continues en <b>3e « classique »</b> ou, si tu es déjà attiré(e) par un métier manuel ou technique, tu peux demander une <b>3e prépa-métiers</b>. Voir le chapitre 3.</div></div>
+    <div class="st"><div class="h">🏢 3e – J'observe et je me renseigne<span class="when">l'an prochain</span></div>
+      <div class="d">Un <b>stage d'observation obligatoire</b> de 5 jours, les portes ouvertes des lycées, des rendez-vous avec ton professeur principal et la psychologue de l'Éducation nationale (Psy-EN).</div></div>
+    <div class="st"><div class="h">✍️ Printemps de 3e – Je fais mes vœux<span class="when">mars – mai</span></div>
+      <div class="d">Avec ta famille, tu demandes la ou les formations que tu veux après la 3e, sur le service en ligne Orientation.</div></div>
+    <div class="st"><div class="h">🎓 Après la 3e – J'entre au lycée<span class="when">septembre</span></div>
+      <div class="d">Voie générale et technologique, ou voie professionnelle (au lycée ou en apprentissage). Voir le chapitre 5.</div></div>
+  </div>
+  <div class="tip"><b>💡</b> Il n'y a pas de « mauvaise » voie. Il y a la voie qui <b>te correspond</b>, et on peut changer de route plus tard grâce aux passerelles.</div>
+</section>
+
+<!-- 2 -->
+<section class="chap" data-c="stages" data-e="🏢" data-t="Mes 2 stages de 4e" data-s="Préparer, observer, bilan">
+  <div class="hero" style="background:linear-gradient(135deg,#e76f51,#e9a23b)"><span class="big">🏢</span>
+    <h2>Mes deux stages de 4e</h2>
+    <p>En 4e, tu fais deux stages pour découvrir le monde du travail. L'idée : choisir <b>deux univers différents</b> pour comparer (par exemple un métier manuel et un métier de bureau, ou un commerce et un hôpital).</p>
+  </div>
+  <h3>✅ Avant le stage</h3>
+  <div class="card check" id="avant">
+    <label><input type="checkbox"><span>Je choisis un ou deux domaines qui m'intéressent (aide-toi de ta Boussole).</span></label>
+    <label><input type="checkbox"><span>Je cherche des entreprises : famille, voisins, commerces du quartier, la plateforme <a href="https://1eleve1stage.education.gouv.fr" target="_blank" rel="noopener">1élève1stage</a>.</span></label>
+    <label><input type="checkbox"><span>Je prépare mon <a href="Atelier_CV_4e.html">CV</a> et ma <a href="Atelier_Lettre_Motivation_4e.html">lettre de motivation</a>.</span></label>
+    <label><input type="checkbox"><span>Je contacte l'entreprise (en personne, par téléphone ou par mail) en me présentant poliment.</span></label>
+    <label><input type="checkbox"><span>Je rapporte la <b>convention de stage</b> signée par l'entreprise, ma famille et le collège <b>avant</b> le premier jour.</span></label>
+    <label><input type="checkbox"><span>Je connais l'adresse, l'horaire d'arrivée, le nom de mon tuteur ou de ma tutrice et la tenue à porter.</span></label>
+  </div>
+  <div class="tip"><b>📞</b> Pour téléphoner : « Bonjour, je m'appelle … , je suis en 4e au collège … Je cherche un stage d'observation du … au … Est-ce que je pourrais parler à la personne qui s'occupe des stagiaires ? »</div>
+  <h3>👀 Pendant le stage : je joue au détective</h3>
+  <div class="grid">
+    <div class="flip"><div class="in"><div class="f" style="background:var(--c1)"><span class="e">🧑‍🔧</span>Les métiers</div><div class="b">Quels métiers différents existent dans l'entreprise ? Demande à 2 ou 3 personnes de t'expliquer leur travail.</div></div></div>
+    <div class="flip"><div class="in"><div class="f" style="background:var(--c5)"><span class="e">🎓</span>Les études</div><div class="b">Quelles études ont-ils faites ? CAP, bac pro, bac, BTS, université ? Est-ce qu'ils ont changé de voie ?</div></div></div>
+    <div class="flip"><div class="in"><div class="f" style="background:var(--c4)"><span class="e">⏰</span>Une journée type</div><div class="b">Horaires, pauses, travail dehors ou dedans, seul ou en équipe, debout ou assis… Note tout !</div></div></div>
+    <div class="flip"><div class="in"><div class="f" style="background:var(--c3)"><span class="e">💪</span>Les qualités</div><div class="b">Quelles qualités faut-il pour ce métier ? Patience, précision, force, sens du contact, créativité ?</div></div></div>
+  </div>
+  <p style="font-size:14px;opacity:.7;margin-top:6px">👆 Touche une carte pour la retourner.</p>
+  <h3>📓 Mon carnet de stage</h3>
+  <p>Remplis ton carnet pendant et après chaque stage. Il est enregistré <b>sur cet appareil</b>. Pense à l'imprimer pour ton dossier.</p>
+  <div class="tabs2 noprint" id="ctabs"><button data-s="1" class="on">🏢 Stage 1</button><button data-s="2">🏬 Stage 2</button><button data-s="cmp">⚖️ Je compare</button></div>
+  <div class="card" id="carnet"></div>
+  <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="printC">🖨️ Imprimer mon carnet</button><span class="saved" id="saved">✔ enregistré</span></div>
+</section>
+
+<!-- 3 -->
+<section class="chap" data-c="fin4" data-e="🔀" data-t="Fin de 4e : quelle 3e ?" data-s="3e classique ou prépa-métiers">
+  <div class="hero" style="background:linear-gradient(135deg,#6a4c93,#3a86ff)"><span class="big">🔀</span>
+    <h2>À la fin de la 4e : quelle 3e pour moi ?</h2>
+    <p>Après tes stages, tu sais un peu mieux ce que tu aimes. Deux 3e sont possibles. Compare-les !</p>
+  </div>
+  <div class="grid">
+    <div class="card"><h3 style="margin-top:0">📘 La 3e « classique »</h3>
+      <p>Tu continues au collège avec toutes les matières. Tu fais le <b>stage d'observation de 3e</b> (5 jours) et tu prépares le brevet.</p>
+      <p>👉 Pour toi si tu hésites encore, ou si tu vises plutôt la <b>seconde générale et technologique</b>… mais toutes les voies restent ouvertes !</p></div>
+    <div class="card"><h3 style="margin-top:0">🛠️ La 3e prépa-métiers</h3>
+      <p>Pour les élèves <b>volontaires</b> qui veulent construire un projet vers la <b>voie professionnelle</b> ou l'apprentissage.</p>
+      <p><span class="pill">180 h de découverte des métiers</span><span class="pill">1 à 4 semaines de stages</span><span class="pill">2 h de français et maths en plus</span></p>
+      <p>Elle existe dans des collèges, des lycées professionnels ou des lycées polyvalents.</p></div>
+  </div>
+  <h3>❓ Les questions qu'on se pose</h3>
+  <div class="tl" id="tl2">
+    <div class="st"><div class="h">Comment je demande une 3e prépa-métiers ?</div><div class="d">On en parle tôt avec ton <b>professeur principal de 4e</b>, la Psy-EN et ta famille. Un <b>dossier</b> est préparé pendant l'année, et la demande se fait au moment des <b>vœux définitifs du conseil de classe du 3e trimestre</b> de 4e. Une commission étudie ensuite les candidatures.</div></div>
+    <div class="st"><div class="h">Est-ce que je passe le brevet ?</div><div class="d">Oui ! Les élèves de 3e prépa-métiers passent le <b>brevet (DNB)</b>, dans la série de leur choix : <b>professionnelle ou générale</b>.</div></div>
+    <div class="st"><div class="h">Et si je change d'avis ?</div><div class="d">C'est une 3e comme les autres pour le socle commun : on peut <b>revenir en 3e classique</b>. Après la 3e prépa-métiers, tu fais les <b>mêmes démarches d'orientation</b> que tous les élèves de 3e.</div></div>
+    <div class="st"><div class="h">C'est pour les élèves en difficulté ?</div><div class="d">Non : c'est pour les élèves <b>motivés par un projet</b> et prêts à s'investir pour découvrir des métiers. Ce n'est pas une punition, c'est un choix !</div></div>
+  </div>
+  <div class="tip"><b>🗣️</b> Tu te poses la question ? Parles-en à ton professeur principal <b>dès le 2e trimestre</b> : le dossier se prépare à l'avance.</div>
+</section>
+
+<!-- 4 -->
+<section class="chap" data-c="troisieme" data-e="📅" data-t="Mon année de 3e" data-s="Stage, portes ouvertes, vœux">
+  <div class="hero" style="background:linear-gradient(135deg,#2a9d8f,#7bd389)"><span class="big">📅</span>
+    <h2>L'année de 3e, étape par étape</h2>
+    <p>Voici les grands rendez-vous. Les dates exactes de l'année sont données par le collège.</p>
+  </div>
+  <div class="tl" id="tl3">
+    <div class="st"><div class="h">🏢 Le stage d'observation<span class="when">1er ou 2e trimestre</span></div><div class="d"><b>Obligatoire</b>, il dure 5 jours. Grâce à tes stages de 4e, tu sauras mieux quoi chercher !</div></div>
+    <div class="st"><div class="h">🏫 Portes ouvertes et mini-stages<span class="when">janvier – avril</span></div><div class="d">Visite les lycées (généraux, technologiques, professionnels) et les CFA. Certains lycées pro proposent des <b>mini-stages</b> d'une demi-journée ou d'une journée.</div></div>
+    <div class="st"><div class="h">📝 Les vœux provisoires<span class="when">2e trimestre</span></div><div class="d">Tu indiques la voie que tu envisages. Le conseil de classe donne un <b>avis provisoire</b> d'orientation.</div></div>
+    <div class="st"><div class="h">💻 Les vœux définitifs<span class="when">printemps</span></div><div class="d">Avec ta famille, tu fais tes demandes sur le <b>service en ligne Orientation</b> : la voie choisie puis les formations et les lycées souhaités.</div></div>
+    <div class="st"><div class="h">⚖️ La décision d'orientation<span class="when">3e trimestre</span></div><div class="d">Le conseil de classe du 3e trimestre se prononce. Seules les demandes qui correspondent à la décision d'orientation sont étudiées pour l'affectation.</div></div>
+    <div class="st"><div class="h">📬 Affectation et inscription<span class="when">fin juin – juillet</span></div><div class="d">Tu découvres le lycée où tu es admis(e)… et ta famille doit <b>t'inscrire</b> rapidement pour garder ta place !</div></div>
+  </div>
+  <div class="tip"><b>🧑‍💼</b> Tu n'es pas seul(e) : ton professeur principal, la Psy-EN (au collège ou au CIO) et le référent orientation sont là pour t'aider.</div>
+</section>
+
+<!-- 5 -->
+<section class="chap" data-c="apres3" data-e="🎓" data-t="Après la 3e" data-s="Les voies du lycée">
+  <div class="hero" style="background:linear-gradient(135deg,#e9a23b,#e76f51)"><span class="big">🎓</span>
+    <h2>Après la 3e : deux grandes voies</h2>
+    <p>Clique sur une case pour découvrir la formation.</p>
+  </div>
+  <div class="sch">
+    <div class="box" style="background:var(--c5)" data-d="gt"><h4>📚 Voie générale et technologique</h4><small>au lycée général et technologique</small>
+      <div class="sub"><div data-d="2gt">2de générale et technologique</div><div data-d="bg">Bac général</div><div data-d="bt">Bac technologique</div></div></div>
+    <div class="box" style="background:var(--c3)" data-d="pro"><h4>🛠️ Voie professionnelle</h4><small>au lycée professionnel ou en apprentissage</small>
+      <div class="sub"><div data-d="cap">CAP (2 ans)</div><div data-d="bp">Bac pro (3 ans)</div><div data-d="app">L'apprentissage</div></div></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="dz">
+    <div class="detail on" data-k="none">👆 Choisis une case ci-dessus.</div>
+    <div class="detail" data-k="gt"><h3 style="margin-top:0">📚 La voie générale et technologique</h3><p>Trois ans de lycée : la seconde, puis la 1re et la terminale. Elle mène surtout à des <b>études après le bac</b> (BTS, BUT, université, écoles…).</p></div>
+    <div class="detail" data-k="2gt"><h3 style="margin-top:0">2de générale et technologique</h3><p>Une année commune avec toutes les matières générales, pour découvrir et choisir ensuite entre le bac général et un bac technologique. En fin de 2de, il y a aussi un stage.</p></div>
+    <div class="detail" data-k="bg"><h3 style="margin-top:0">Le bac général</h3><p>En 1re et terminale, tu choisis des <b>spécialités</b> (maths, SES, langues, SVT, histoire-géo…). Pour tester des combinaisons : <a href="https://www.onisep.fr/horizons21" target="_blank" rel="noopener">Horizons21</a>.</p></div>
+    <div class="detail" data-k="bt"><h3 style="margin-top:0">Le bac technologique</h3><p>Des études plus concrètes, organisées par grands domaines : gestion (STMG), santé-social (ST2S), industrie (STI2D), laboratoire (STL), design (STD2A), hôtellerie (STHR), agronomie (STAV)…</p></div>
+    <div class="detail" data-k="pro"><h3 style="margin-top:0">🛠️ La voie professionnelle</h3><p>On apprend un métier avec beaucoup de <b>pratique</b> et des <b>périodes en entreprise</b>. On peut travailler après le diplôme… ou continuer ses études (par exemple en BTS après un bac pro).</p></div>
+    <div class="detail" data-k="cap"><h3 style="margin-top:0">Le CAP</h3><p>En <b>2 ans</b>, un diplôme pour exercer un métier précis : cuisinier, coiffeuse, électricien, fleuriste, mécanicien… Ensuite, on peut travailler ou préparer un bac pro.</p></div>
+    <div class="detail" data-k="bp"><h3 style="margin-top:0">Le bac pro</h3><p>En <b>3 ans</b> (2de pro, 1re pro, terminale pro), dans un domaine (commerce, soins, bâtiment, numérique…). En 2de pro, on commence souvent par une <b>famille de métiers</b> avant de choisir une spécialité.</p></div>
+    <div class="detail" data-k="app"><h3 style="margin-top:0">L'apprentissage</h3><p>On prépare un CAP ou un bac pro <b>en alternance</b> : une partie du temps dans un centre de formation (CFA), une partie dans une entreprise, avec un <b>contrat de travail et un salaire</b>. Il faut trouver son employeur.</p></div>
+  </div>
+  <div class="tip"><b>🔁</b> Des passerelles existent : on peut passer d'une voie à l'autre si son projet change.</div>
+</section>
+
+<!-- 6 -->
+<section class="chap" data-c="quiz" data-e="🧩" data-t="Quiz" data-s="Vrai ou faux ?">
+  <div class="hero" style="background:linear-gradient(135deg,#6a4c93,#e76f51)"><span class="big">🧩</span>
+    <h2>Vrai ou faux ?</h2><p>Vérifie que tu as tout compris.</p></div>
+  <div id="qz"></div>
+  <div class="card"><span class="score" id="qs"></span> <button class="btn small alt noprint" id="qr">Recommencer</button></div>
+</section>
+
+<!-- 7 -->
+<section class="chap" data-c="liens" data-e="🔗" data-t="Liens officiels" data-s="Pour aller plus loin">
+  <div class="hero" style="background:linear-gradient(135deg,#1c2635,#235b8c)"><span class="big">🔗</span>
+    <h2>Pour aller plus loin</h2><p>Les sites officiels, à explorer seul(e) ou avec ta famille.</p></div>
+  <div class="links">
+    <a href="https://www.onisep.fr/orientation/le-college/l-orientation-au-college" target="_blank" rel="noopener"><span class="e">🧭</span><span><b>L'orientation au collège</b><small>Onisep – de la 5e à la 3e</small></span></a>
+    <a href="https://www.onisep.fr/orientation/le-college/la-3-prepa-metiers" target="_blank" rel="noopener"><span class="e">🛠️</span><span><b>La 3e prépa-métiers</b><small>Onisep</small></span></a>
+    <a href="https://1eleve1stage.education.gouv.fr" target="_blank" rel="noopener"><span class="e">🏢</span><span><b>1élève1stage</b><small>Offres de stage pour la 4e, la 3e et la 2de</small></span></a>
+    <a href="https://www.onisep.fr/orientation/le-college/apres-la-3-telechargez-le-guide-gratuit" target="_blank" rel="noopener"><span class="e">📘</span><span><b>Le guide « Après la 3e »</b><small>Onisep – gratuit</small></span></a>
+    <a href="https://www.onisep.fr/orientation/le-college/calendrier-de-l-orientation-apres-la-classe-de-3" target="_blank" rel="noopener"><span class="e">📅</span><span><b>Le calendrier de l'orientation en 3e</b><small>Onisep</small></span></a>
+    <a href="https://www.onisep.fr/horizons21" target="_blank" rel="noopener"><span class="e">🎛️</span><span><b>Horizons21</b><small>Tester des combinaisons de spécialités au lycée</small></span></a>
+  </div>
+</section>
+
+<div class="next noprint"><button class="btn alt" id="prev">← Précédent</button><button class="btn" id="nxt">Suivant →</button></div>
+</main>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var K='orientation-parcours-4e';
+  var data={}; try{ data=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){ data={}; }
+  function save(){ try{ localStorage.setItem(K, JSON.stringify(data)); var s=$('#saved'); s.classList.add('on'); clearTimeout(save.t); save.t=setTimeout(function(){ s.classList.remove('on'); },1200); }catch(e){} }
+  data.seen=data.seen||{};
+
+  /* navigation */
+  var chaps=$$('.chap'), nav=$('#nav'), cur=0;
+  chaps.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.innerHTML='<span class="e">'+c.dataset.e+'</span><span class="t">'+(i+1)+'. '+c.dataset.t+'<small>'+c.dataset.s+'</small></span><span class="v">✓</span>';
+    b.onclick=function(){ go(i); }; nav.appendChild(b);
+  });
+  function go(i){
+    cur=Math.max(0,Math.min(chaps.length-1,i));
+    chaps.forEach(function(c,j){ c.classList.toggle('on', j===cur); });
+    $$('#nav button').forEach(function(b,j){ b.classList.toggle('on', j===cur); });
+    data.seen[chaps[cur].dataset.c]=1; data.last=cur; save(); prog();
+    $('#prev').style.visibility = cur ? 'visible' : 'hidden';
+    $('#nxt').textContent = cur===chaps.length-1 ? '🎉 Terminé' : 'Suivant →';
+    window.scrollTo(0,0);
+  }
+  function prog(){
+    var n=0; chaps.forEach(function(c,j){ var s=!!data.seen[c.dataset.c]; if(s) n++; $$('#nav button')[j].classList.toggle('seen', s); });
+    $('#pt').textContent=n+' / '+chaps.length; $('#pf').style.width=(100*n/chaps.length)+'%';
+  }
+  $('#prev').onclick=function(){ go(cur-1); };
+  $('#nxt').onclick=function(){ if(cur<chaps.length-1) go(cur+1); else go(0); };
+
+  /* frises dépliables, cartes à retourner */
+  $$('.tl .st').forEach(function(s){ s.onclick=function(ev){ if(ev.target.tagName==='A') return; s.classList.toggle('open'); }; });
+  $$('.flip').forEach(function(f){ f.onclick=function(){ f.classList.toggle('on'); }; });
+
+  /* liste à cocher */
+  data.avant=data.avant||[];
+  $$('#avant input').forEach(function(c,i){ c.checked=!!data.avant[i]; c.onchange=function(){ data.avant[i]=c.checked; save(); }; });
+
+  /* carnet de stage */
+  var CH={
+    s:[['ent','🏢 Entreprise / organisme'],['lieu','📍 Ville'],['dates','📅 Dates du stage'],['tuteur','🧑‍💼 Mon tuteur / ma tutrice (nom, métier)'],
+       ['metiers','🧑‍🔧 Les métiers que j\'ai découverts','t'],['etudes','🎓 Les études qu\'il faut faire pour ces métiers','t'],
+       ['journee','⏰ Une journée type (horaires, tâches, lieux)','t'],['qualites','💪 Les qualités nécessaires','t'],
+       ['aime','😀 Ce que j\'ai aimé','t'],['pasaime','🙁 Ce que j\'ai moins aimé','t'],['appris','💡 Ce que j\'ai appris sur moi','t']],
+    cmp:[['diff','⚖️ Les grandes différences entre mes deux stages','t'],['prefere','❤️ Le stage que j\'ai préféré, et pourquoi','t'],
+         ['piste','🧭 Mes pistes pour la suite (3e classique ou prépa-métiers, voie générale ou pro, métiers à découvrir)','t'],['questions','❓ Les questions que je veux poser à mon professeur principal ou à la Psy-EN','t']]
+  };
+  var tab='1';
+  function val(k){ return (data.carnet&&data.carnet[k])||''; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function renderCarnet(){
+    var list = tab==='cmp' ? CH.cmp : CH.s, pre = tab==='cmp' ? 'cmp_' : 's'+tab+'_', h='';
+    h+='<h3 style="margin-top:0">'+(tab==='cmp' ? '⚖️ Je compare mes deux stages' : '📓 Stage '+tab)+'</h3>';
+    var short=[]; list.forEach(function(f){ if(!f[2]) short.push(f); });
+    if(short.length){ h+='<div class="two">'; short.forEach(function(f){ h+='<div class="field"><label>'+f[1]+'</label><input data-k="'+pre+f[0]+'" value="'+esc(val(pre+f[0]))+'"></div>'; }); h+='</div>'; }
+    list.forEach(function(f){ if(f[2]) h+='<div class="field"><label>'+f[1]+'</label><textarea data-k="'+pre+f[0]+'">'+esc(val(pre+f[0]))+'</textarea></div>'; });
+    if(tab!=='cmp'){ var n=+val(pre+'note')||0; h+='<div class="field"><label>⭐ Mon avis sur ce stage</label><div class="stars" data-k="'+pre+'note">'; for(var i=1;i<=5;i++) h+='<button type="button" data-n="'+i+'" class="'+(i<=n?'on':'')+'" aria-label="'+i+' étoile(s)">⭐</button>'; h+='</div></div>'; }
+    $('#carnet').innerHTML=h;
+    $$('#carnet [data-k]').forEach(function(el){
+      if(el.classList.contains('stars')){ $$('button',el).forEach(function(b){ b.onclick=function(){ data.carnet=data.carnet||{}; data.carnet[el.dataset.k]=b.dataset.n; save(); renderCarnet(); }; }); return; }
+      el.oninput=function(){ data.carnet=data.carnet||{}; data.carnet[el.dataset.k]=el.value; save(); };
+    });
+  }
+  $$('#ctabs button').forEach(function(b){ b.onclick=function(){ tab=b.dataset.s; $$('#ctabs button').forEach(function(x){ x.classList.toggle('on', x===b); }); renderCarnet(); }; });
+  renderCarnet();
+  $('#printC').onclick=function(){
+    var old=tab, out='';
+    ['1','2','cmp'].forEach(function(t){ tab=t; renderCarnet(); out+='<div class="card">'+$('#carnet').innerHTML+'</div>'; });
+    tab=old; renderCarnet();
+    var w=document.createElement('section'); w.className='chap print'; w.innerHTML='<h2 style="margin-bottom:10px">📓 Mon carnet de stage – 4e</h2>'+out;
+    $$('textarea',w).forEach(function(t){ var d=document.createElement('div'); d.style.cssText='border:1px solid #999;border-radius:8px;padding:6px 8px;min-height:40px;white-space:pre-wrap'; d.textContent=t.value||' '; t.parentNode.replaceChild(d,t); });
+    document.querySelector('main').appendChild(w); window.print(); setTimeout(function(){ w.remove(); }, 500);
+  };
+
+  /* schéma après la 3e */
+  $$('.box, .box .sub div').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); var k=b.dataset.d; $$('#dz .detail').forEach(function(d){ d.classList.toggle('on', d.dataset.k===k); }); $('#dz').scrollIntoView({behavior:'smooth',block:'nearest'}); }; });
+
+  /* quiz */
+  var Q=[
+    ['En 4e, je fais deux stages pour découvrir des métiers différents.',true,'C\'est l\'occasion de comparer deux univers de travail.'],
+    ['La convention de stage peut être signée après le stage.',false,'Non : elle doit être signée par tout le monde AVANT le premier jour.'],
+    ['La 3e prépa-métiers est réservée aux élèves en difficulté.',false,'Non : elle s\'adresse aux élèves volontaires qui ont envie de découvrir des métiers et de construire un projet.'],
+    ['En 3e prépa-métiers, on passe aussi le brevet.',true,'Oui, dans la série professionnelle ou générale.'],
+    ['En 3e, le stage d\'observation est obligatoire.',true,'Il dure 5 jours.'],
+    ['Après un bac pro, on ne peut plus faire d\'études.',false,'Faux : beaucoup d\'élèves continuent, par exemple en BTS.'],
+    ['En apprentissage, on a un contrat de travail et un salaire.',true,'On alterne entre le CFA et l\'entreprise.'],
+    ['Le CAP se prépare en 3 ans.',false,'Le CAP se prépare en 2 ans ; le bac pro en 3 ans.']
+  ];
+  function renderQuiz(){
+    var h=''; Q.forEach(function(q,i){ h+='<div class="card q" data-i="'+i+'"><b>'+(i+1)+'. '+q[0]+'</b><div class="opts"><button data-v="1">✅ Vrai</button><button data-v="0">❌ Faux</button></div><div class="ex"></div></div>'; });
+    $('#qz').innerHTML=h; score();
+    $$('#qz .q').forEach(function(c){ $$('button',c).forEach(function(b){ b.onclick=function(){
+      if(c.classList.contains('done')) return;
+      var q=Q[+c.dataset.i], ok=(b.dataset.v==='1')===q[1];
+      c.classList.add('done'); c.dataset.ok=ok?1:0; b.classList.add(ok?'good':'bad');
+      if(!ok) $$('button',c).forEach(function(x){ if((x.dataset.v==='1')===q[1]) x.classList.add('good'); });
+      $('.ex',c).innerHTML=(ok?'👏 Bravo ! ':'🤔 Pas tout à fait. ')+q[2]; score();
+    }; }); });
+  }
+  function score(){ var d=$$('#qz .q.done'), g=d.filter(function(c){ return c.dataset.ok==='1'; }).length; $('#qs').textContent = d.length ? ('Score : '+g+' / '+Q.length+(d.length===Q.length ? (g===Q.length?' 🏆':' 💪') : '')) : 'Réponds aux questions !'; }
+  $('#qr').onclick=renderQuiz; renderQuiz();
+
+  go(typeof data.last==='number' ? data.last : 0);
+})();
+</script>
+</body>
+</html>
