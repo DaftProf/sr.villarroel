@@ -550,8 +550,9 @@ function renderDraw(){
   for(var g = 0; g < e.groups.length; g++){
     var grp = e.groups[g], roles = rolesFor(grp.length), win = contains(e.winners, g), sent = contains(e.sent, g);
     h += '<div class="card' + (win ? ' win' : '') + '" data-card="' + g + '"><h3 data-cardh="' + g + '" title="Glisser pour changer le groupe de place">' + word(e) + ' ' + (g + 1) + '<small>' + members(grp).length + '/' + grp.length + ' élèves</small>';
-    if(sent) h += '<span class="sentbadge">' + ICONS.check.replace('<svg', '<svg width="14" height="14"') + ' Point envoyé</span><button class="undo" data-undo="' + g + '">annuler</button>';
-    else h += '<button class="trophy" data-win="' + g + '">' + ICONS.trophy + (win ? 'Ganador · point non envoyé' : 'Gagnant ? +1') + '</button><button class="delgroup" data-shufgroup="' + g + '" title="Mélanger les rôles dans ce groupe">🔀</button><button class="delgroup" data-delgroup="' + g + '" title="Supprimer ce groupe">🗑️</button>';
+    var half = isHalf(e, g);
+    if(sent) h += '<span class="sentbadge">' + ICONS.check.replace('<svg', '<svg width="14" height="14"') + (half ? ' ½ point envoyé' : ' Point envoyé') + '</span><button class="undo" data-undo="' + g + '">annuler</button>';
+    else h += '<button class="trophy" data-win="' + g + '">' + ICONS.trophy + (win ? (half ? '½ point · non envoyé' : 'Ganador · point non envoyé') : 'Gagnant ? +1') + '</button>' + (win ? '' : '<button class="trophy" data-half="' + g + '" title="Donner un demi-point (y dans le tableau Notas)">+½</button>') + '<button class="delgroup" data-shufgroup="' + g + '" title="Mélanger les rôles dans ce groupe">🔀</button><button class="delgroup" data-delgroup="' + g + '" title="Supprimer ce groupe">🗑️</button>';
     h += '</h3>';
     for(var i = 0; i < grp.length; i++){
       var attrs = sent ? '' : ' data-g="' + g + '" data-i="' + i + '"';
@@ -566,6 +567,7 @@ function renderDraw(){
   $('out').innerHTML = h + '</div>';
   updateSend();
 }
+function isHalf(e, g){ return !!(e && e.halves && contains(e.halves, g)); }
 function pending(e){ var r = []; if(!e) return r; for(var i = 0; i < e.winners.length; i++) if(!contains(e.sent, e.winners[i])) r.push(e.winners[i]); return r; }
 function updateSend(){
   var p = pending(state.cur), b = $('send');
@@ -586,27 +588,37 @@ function sendPoints(){
   var e = state.cur, p = pending(e);
   if(!p.length) return;
   var err = validTitle(e); if(err){ showMsg('msg', 'warn', err); return; }
-  var students = [];
-  for(var i = 0; i < p.length; i++) students = students.concat(members(e.groups[p[i]]));
+  var lots = [{ mark:'x', g:[] }, { mark:'y', g:[] }];
+  for(var i = 0; i < p.length; i++) lots[isHalf(e, p[i]) ? 1 : 0].g.push(p[i]);
+  lots = lots.filter(function(l){ return l.g.length; });
   $('send').disabled = true;
   showMsg('msg', 'info', 'Envoi au tableau Notas…');
-  callDrive('points', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, students:students }, function(er, res){
-    if(er){ showMsg('msg', 'err', 'Le point n\'a pas été reporté : ' + esc(er)); updateSend(); return; }
-    for(var i = 0; i < p.length; i++) if(!contains(e.sent, p[i])) e.sent.push(p[i]);
-    e.everSent = true;
-    saveHistoryLocal(); pushEntry(e); lockTitle(); renderDraw();
-    var html = '+1 point pour ' + res.done.length + ' élève' + (res.done.length > 1 ? 's' : '') + ' dans la colonne « ' + esc(res.column) + ' » (' + esc(e.cls) + ', S' + e.seq + ').';
-    if(res.missing.length) showMsg('msg', 'warn', html + '<br>Introuvables dans le tableau : <b>' + esc(res.missing.join(', ')) + '</b> (vérifiez l\'orthographe du nom).');
-    else showMsg('msg', 'ok', html);
-  });
+  var msgs = [], warns = [];
+  (function next(k){
+    if(k >= lots.length){
+      e.everSent = true; saveHistoryLocal(); pushEntry(e); lockTitle(); renderDraw();
+      if(warns.length) showMsg('msg', 'warn', msgs.join('<br>') + '<br>Introuvables dans le tableau : <b>' + esc(warns.join(', ')) + '</b> (vérifiez l\'orthographe du nom).');
+      else showMsg('msg', 'ok', msgs.join('<br>'));
+      return;
+    }
+    var l = lots[k], students = [];
+    for(var j = 0; j < l.g.length; j++) students = students.concat(members(e.groups[l.g[j]]));
+    callDrive('points', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, mark:l.mark, students:students }, function(er, res){
+      if(er){ showMsg('msg', 'err', (msgs.length ? msgs.join('<br>') + '<br>' : '') + 'Le point n\'a pas été reporté : ' + esc(er)); saveHistoryLocal(); pushEntry(e); renderDraw(); return; }
+      for(var j = 0; j < l.g.length; j++) if(!contains(e.sent, l.g[j])) e.sent.push(l.g[j]);
+      msgs.push((l.mark === 'y' ? '+½ point (y)' : '+1 point') + ' pour ' + res.done.length + ' élève' + (res.done.length > 1 ? 's' : '') + ' dans la colonne « ' + esc(res.column) + ' » (' + esc(e.cls) + ', S' + e.seq + ').');
+      if(res.missing && res.missing.length) warns = warns.concat(res.missing);
+      next(k + 1);
+    });
+  })(0);
 }
 function undoPoint(g){
   var e = state.cur;
   if(!confirmBox('Retirer le point du ' + word(e).toLowerCase() + ' ' + (g + 1) + ' dans le tableau Notas ?')) return;
   showMsg('msg', 'info', 'Retrait du point…');
-  callDrive('undo', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, students:members(e.groups[g]) }, function(er, res){
+  callDrive('undo', { cls:sheetOf(e.cls), seq:e.seq, etapa:e.etapa, activite:e.activite, mark:(isHalf(e, g) ? 'y' : 'x'), students:members(e.groups[g]) }, function(er, res){
     if(er){ showMsg('msg', 'err', 'Le point n\'a pas été retiré : ' + esc(er)); return; }
-    e.sent = without(e.sent, g); e.winners = without(e.winners, g);
+    e.sent = without(e.sent, g); e.winners = without(e.winners, g); if(e.halves) e.halves = without(e.halves, g);
     saveHistoryLocal(); pushEntry(e); lockTitle(); renderDraw();
     showMsg('msg', 'ok', 'Point retiré pour le ' + word(e).toLowerCase() + ' ' + (g + 1) + '.');
   });
@@ -776,7 +788,7 @@ function swapGroups(a, b){
   var e = state.cur; if(!e || a === b) return;
   var t = e.groups[a]; e.groups[a] = e.groups[b]; e.groups[b] = t;
   function m(arr){ var r = []; for(var i = 0; i < arr.length; i++) r.push(arr[i] === a ? b : (arr[i] === b ? a : arr[i])); return r; }
-  e.winners = m(e.winners); e.sent = m(e.sent);
+  e.winners = m(e.winners); e.sent = m(e.sent); if(e.halves) e.halves = m(e.halves);
   hideMsg('msg'); changed();
 }
 function shuffleGroup(g){
@@ -799,7 +811,7 @@ function deleteGroup(g){
   if(n && !confirmBox('Supprimer le ' + word(e).toLowerCase() + ' ' + (g + 1) + ' ?\nSes ' + n + ' élève' + (n > 1 ? 's' : '') + ' retourne' + (n > 1 ? 'nt' : '') + ' dans la liste.')) return;
   e.groups.splice(g, 1);
   function m(arr){ var r = []; for(var i = 0; i < arr.length; i++){ if(arr[i] === g) continue; r.push(arr[i] > g ? arr[i] - 1 : arr[i]); } return r; }
-  e.winners = m(e.winners); e.sent = m(e.sent);
+  e.winners = m(e.winners); e.sent = m(e.sent); if(e.halves) e.halves = m(e.halves);
   hideMsg('msg'); changed();
 }
 function placeInGroup(name, txt){
@@ -1021,12 +1033,15 @@ $('out').onclick = function(ev){
       gg.splice(idx, 1); changed(); return;
     }
   }
-  var t = ev.target; while(t && t !== this && !t.getAttribute('data-win') && !t.getAttribute('data-undo')) t = t.parentNode;
+  var t = ev.target; while(t && t !== this && !t.getAttribute('data-win') && !t.getAttribute('data-undo') && !t.getAttribute('data-half')) t = t.parentNode;
   if(!t || t === this) return;
-  if(t.getAttribute('data-win') !== null){
-    var g = parseInt(t.getAttribute('data-win'), 10);
-    if(contains(e.winners, g)){ e.winners = without(e.winners, g); saveHistoryLocal(); pushEntry(e); renderDraw(); hideMsg('msg'); return; }
+  if(t.getAttribute('data-win') !== null || t.getAttribute('data-half') !== null){
+    var hf = t.getAttribute('data-half') !== null;
+    var g = parseInt(t.getAttribute(hf ? 'data-half' : 'data-win'), 10);
+    if(!e.halves) e.halves = [];
+    if(contains(e.winners, g)){ e.winners = without(e.winners, g); e.halves = without(e.halves, g); saveHistoryLocal(); pushEntry(e); renderDraw(); hideMsg('msg'); return; }
     e.winners.push(g);
+    if(hf) e.halves.push(g); else e.halves = without(e.halves, g);
     saveHistoryLocal(); pushEntry(e); renderDraw();
     /* un seul clic : le point part tout de suite vers le tableau Notas */
     var why = validTitle(e);
