@@ -278,6 +278,20 @@ ol.steps li{margin-bottom:8px}
 .a4mesure{position:absolute;visibility:hidden;height:277mm;width:1px;left:0;top:0}
 body.mesure #print{display:block!important;position:absolute;left:0;top:0;visibility:hidden}
 body.mesure .copiebar{display:none!important}
+/* mêmes tailles qu'à l'impression pendant la mesure de la page */
+body.mesure .cmp{font-size:8.4pt;line-height:1.3}
+body.mesure .cmp .copie{font-size:9.4pt;line-height:1.8;padding:2px 5px}
+body.mesure .cmp .propre-c .copie{line-height:1.35}
+body.mesure .cmp table.t{font-size:7.9pt}
+body.mesure .cmp table.t th{font-size:7pt}
+body.mesure .cmp-id .nm{font-size:13pt}
+body.mesure .cmp-notes .b b{font-size:11pt}
+body.mesure .cmp-notes .b.tot b{font-size:16pt}
+body.mesure .cmp-notes .b span{font-size:6.8pt}
+body.mesure .cmp h4{font-size:8.4pt}
+body.mesure .pcopy .cmp .legend{display:flex!important;font-size:7pt}
+body.mesure .cmp-obl,body.mesure .cmp-main{grid-template-columns:1fr 1fr}
+body.mesure .cmp-main{grid-template-columns:1.05fr 1fr}
 @media print{
  .cmp{font-size:8.4pt;line-height:1.3}
  .cmp .copie{font-size:9.4pt;line-height:1.8;padding:2px 5px}
@@ -66029,9 +66043,16 @@ ${ponct === true ? '' : ponct === 'signes' ? "- les points, les virgules, le poi
 UN SEUL relevé par endroit du texte : si un mot ou un groupe de mots a plusieurs problèmes (orthographe + majuscule + ponctuation, ou orthographe + sens), fais UNE seule faute, dans la catégorie principale, avec une correction complète qui règle tout. Les extraits de deux fautes ne doivent jamais se chevaucher. Si une faute est répétée à deux endroits différents (même mot faux deux fois), signale chaque endroit.
 
 Pour chaque faute :
-- "extrait" : les mots EXACTS du texte de l'élève, copiés caractère par caractère (même avec la faute), le plus court possible (1 à 6 mots). Pour un mot ou un signe qui MANQUE, prends le mot juste après l'endroit où il manque.
-- "correction" : ce que devient cet extrait une fois corrigé. Garde l'idée de l'élève, n'invente pas d'autre contenu (ex. « pelutche » → « peluche », pas un autre mot ; un mot espagnol existant mal écrit est une faute de "langue", pas de "sens").
-- "explication" : en français, au tutoiement, 15 mots maximum, simple pour un élève de collège (ex. « Avec un nom pluriel : me gustan. »).
+- "extrait" : les mots EXACTS du texte de l'élève, copiés caractère par caractère (même avec la faute), le plus court possible. Pour une faute d'orthographe, d'accent, d'accord ou de conjugaison, l'extrait est SEULEMENT le mot faux (ou les 2 ou 3 mots concernés, ex. « vemos el rey » pour un « a » manquant) : JAMAIS toute la phrase quand un seul mot est faux, sinon l'élève croit que toute sa phrase est fausse. Pour un mot ou un signe qui MANQUE, prends le mot juste après l'endroit où il manque. Seule une faute de "sens" ou de "syntaxe" qui touche toute la phrase peut avoir un extrait plus long (12 mots au plus).
+- "correction" : ce que devient cet extrait une fois corrigé. Elle REMPLACE exactement l'extrait dans le texte : ne répète pas les mots qui sont avant ou après l'extrait (le texte corrigé doit se lire sans mot en double ni mot en trop).
+  · Si la phrase fonctionne et qu'il n'y a qu'une petite faute (orthographe, accent, accord, conjugaison) : corrige seulement ce mot et garde le reste de l'élève tel quel (ex. « pelutche » → « peluche »).
+  · Si la phrase NE fonctionne PAS (connecteur mal employé, verbe ou expression mal choisi, idée incohérente, phrase sans sens) : la correction est une phrase espagnole correcte et naturelle, au niveau de l'élève, qui dit ce que l'élève voulait dire. Ne recopie jamais l'erreur dans la correction : remplace le connecteur faux par le bon (ex. « Sin embargo » sans opposition → « Además » ; « Así que » sans conséquence → « Por eso » ou « porque » selon le sens), le verbe ou l'expression mal choisi par le bon.
+  · Un mot espagnol existant mal écrit est une faute de "langue", pas de "sens" ; n'ajoute pas d'idée que l'élève n'a pas eue.
+- "conjugaison" : true si la faute porte sur la FORME D'UN VERBE (mauvaise personne, mauvais temps, mauvaise terminaison, participe faux, ser/estar, auxiliaire), sinon false. Ces fautes comptent double.
+- "explication" : en français, au tutoiement, 15 mots maximum, simple pour un élève (ex. « Avec un nom pluriel : me gustan. »).
+Si un élément obligatoire est mal employé (connecteur sans le bon lien logique, verbe faux…), relève AUSSI cet endroit dans "fautes" (avec "element") et donne la bonne formulation en "correction", pour que le texte corrigé de l'élève soit juste.
+
+PERTINENCE : note de 0 à 5 (par demi-points) la réponse à la CONSIGNE, sans tenir compte de la langue : l'élève fait-il ce qui est demandé, traite-t-il toutes les parties attendues, ses informations sont-elles justes et en rapport avec le sujet, ses idées sont-elles développées et cohérentes ? 5 = réponse complète et pertinente ; 2,5 = la moitié de ce qui est attendu ; 0 = hors sujet. "remarque" : en français, au tutoiement, 20 mots maximum (ce qui est réussi ou ce qui manque).
 
 Pour chaque élément obligatoire : "utilise" (il apparaît), "correct", "nb_correct" (nombre d'emplois corrects), "extrait" (les mots exacts où il apparaît, ou ""), "remarque" (français, 12 mots maximum, "" si tout va bien).
 RÈGLES pour "correct" (vocabulaire ET grammaire obligatoires) :
@@ -66048,9 +66069,10 @@ PAS DE DOUBLE PÉNALITÉ : quand une faute est sur un élément obligatoire qui 
 
 ${mode === 'obl' ? `Cette fois, NE relève PAS les fautes : évalue SEULEMENT les éléments obligatoires (tous, de ${items.map(i => i.id).join(', ')}).
 Réponds UNIQUEMENT avec ce JSON :
-{"obligatoires":[{"id":"V1","utilise":true,"correct":true,"nb_correct":1,"extrait":"...","remarque":""}]}` : `Réponds UNIQUEMENT avec ce JSON, en commençant par "obligatoires" (un objet pour CHAQUE élément : ${items.map(i => i.id).join(', ')}), puis "fautes" :
+{"obligatoires":[{"id":"V1","utilise":true,"correct":true,"nb_correct":1,"extrait":"...","remarque":""}]}` : `Réponds UNIQUEMENT avec ce JSON, en commençant par "obligatoires" (un objet pour CHAQUE élément : ${items.map(i => i.id).join(', ')}), puis "pertinence", puis "fautes" :
 {"obligatoires":[{"id":"V1","utilise":true,"correct":true,"nb_correct":1,"extrait":"...","remarque":""}],
- "fautes":[{"categorie":"langue","extrait":"...","correction":"...","explication":"...","element":""}]}`}`
+ "pertinence":{"note":4,"remarque":"..."},
+ "fautes":[{"categorie":"langue","extrait":"...","correction":"...","conjugaison":false,"explication":"...","element":""}]}`}`
     };
   }
 
@@ -66070,20 +66092,30 @@ Réponds UNIQUEMENT avec ce JSON :
   }
 
   // Barème du professeur :
-  //  - « projet » (écrit /15, oral à part) : vocabulaire /5 + grammaire /5 + correction de la langue (orthographe et syntaxe) /5
-  //  - « complet » (/20) : vocabulaire /5 + grammaire /5 + orthographe /5 + syntaxe /5
-  //  Langue : 5 × (1 − fautes / mots écrits) ; ex. des fautes sur la moitié des mots → 2,5 / 5.
-  function baremeFormat(B, erreurs, nw, vocab, grammaire) {
-    const lourd = +B.poidsLourd > 0 ? +B.poidsLourd : 1;
-    const n = cat => erreurs.filter(e => cats(cat).includes(e.cat)).reduce((a, e) => a + (cat === 'tout' && e.cat !== 'langue' ? lourd : 1), 0);
-    const cats = k => k === 'tout' ? ['langue', 'syntaxe', 'sens'] : k === 'ortho' ? ['langue'] : ['syntaxe', 'sens'];
+  //  - « projet » (écrit /15, oral à part) : vocabulaire /5 + grammaire /5 + langue /5,
+  //    la langue comprend la pertinence : 80 % exactitude de la langue + 20 % pertinence de la réponse à la consigne
+  //  - « complet » (/20) : vocabulaire /5 + grammaire /5 + langue /5 + pertinence /5
+  //  Exactitude : 1 − fautes pondérées ÷ mots écrits. Orthographe, accent, accord = 1 ;
+  //  conjugaison = 2 ; syntaxe et sens = réglage « poidsLourd » (2 par défaut).
+  const PART_PERTINENCE = 0.2;
+  function poidsFaute(e, B) {
+    const lourd = B && B.poidsLourd != null && +B.poidsLourd > 0 ? +B.poidsLourd : 2;
+    if (e.cat === 'langue') return e.conjugaison ? 2 : 1;
+    return lourd;
+  }
+  function baremeFormat(B, erreurs, nw, vocab, grammaire, pertinence) {
     const fLong = +B.longueur > 0 ? Math.min(1, nw / +B.longueur) : 1;
-    const sur5 = k => nw ? round05(5 * Math.max(0, 1 - Math.min(1, n(k) / nw)) * fLong) : 0;
+    const poids = erreurs.reduce((a, e) => a + poidsFaute(e, B), 0);
+    const exact = nw ? Math.max(0, 1 - Math.min(1, poids / nw)) * fLong : 0;
+    const p = pertinence && pertinence.note != null && pertinence.note !== '' && !isNaN(+pertinence.note) ? clamp(+pertinence.note, 0, 5) : null;
     const v = clamp(vocab.reduce((a, r) => a + r.gagne, 0), 0, +B.maxVocab || 5);
     const g = clamp(grammaire.reduce((a, r) => a + r.gagne, 0), 0, +B.maxGram || 5);
-    if (B.format === 'projet') { const l = sur5('tout'); return { format: 'projet', vocab: v, grammaire: g, langue: l, note: round05(v + g + l), sur: 15 }; }
-    const o = sur5('ortho'), sy = sur5('syntaxe');
-    return { format: 'complet', vocab: v, grammaire: g, orthographe: o, syntaxe: sy, note: round05(v + g + o + sy), sur: 20 };
+    if (B.format === 'projet') {
+      const l = round05(5 * (p == null ? exact : (1 - PART_PERTINENCE) * exact + PART_PERTINENCE * p / 5));
+      return { format: 'projet', vocab: v, grammaire: g, langue: l, pertinence: p == null ? null : round05(p), poids, note: round05(v + g + l), sur: 15 };
+    }
+    const l = round05(5 * exact), pe = p == null ? null : round05(p);
+    return { format: 'complet', vocab: v, grammaire: g, langue: l, pertinence: pe, poids, note: round05(v + g + l + (pe == null ? l : pe)), sur: 20 };
   }
   function noter(c, ia, items) {
     const text = c.texte || '';
@@ -66115,7 +66147,7 @@ Réponds UNIQUEMENT avec ce JSON :
       }
       const loc = locate(text, ex, pos);
       if (loc) pos = loc[1];
-      erreurs.push({ start: loc ? loc[0] : null, end: loc ? loc[1] : null, cat, type: cat, wrong: ex, fix, msg: String(f.explication || '').trim(), element: String(f.element || '').trim() });
+      erreurs.push({ start: loc ? loc[0] : null, end: loc ? loc[1] : null, cat, type: cat, wrong: ex, fix, msg: String(f.explication || '').trim(), element: String(f.element || '').trim(), conjugaison: cat === 'langue' && (f.conjugaison === true || f.conjugaison === 'true') });
     });
     erreurs.sort((a, b) => (a.start == null) - (b.start == null) || (a.start || 0) - (b.start || 0) || ((b.end - b.start) - (a.end - a.start)) || (b.fix.length - a.fix.length));
     // une seule faute par endroit : on écarte les relevés qui chevauchent un relevé déjà retenu
@@ -66158,13 +66190,16 @@ Réponds UNIQUEMENT avec ce JSON :
       if (!el && e.start != null) el = [...vocab, ...grammaire].find(r => r.statut === 'faux' && (r.occurrences || []).some(o => o.start < e.end && o.end > e.start));
       if (el && el.statut !== 'ok') { e.horsCompte = true; e.elementLabel = el.label; }
     });
+    erreurs.forEach(e => e.poids = poidsFaute(e, B));
     const comptees = erreurs.filter(e => !e.horsCompte);
-    const scores = baremeFormat(B, comptees, nw, vocab, grammaire);
+    const pert = ia.pertinence && typeof ia.pertinence === 'object' ? ia.pertinence : null;
+    const scores = baremeFormat(B, comptees, nw, vocab, grammaire, pert);
     const nLang = comptees.filter(e => e.cat === 'langue').length, nSyn = comptees.filter(e => e.cat === 'syntaxe').length, nSens = comptees.filter(e => e.cat === 'sens').length;
     const fLong = +B.longueur > 0 ? Math.min(1, nw / +B.longueur) : 1;
     return {
       texte: text, surlignages: hl, nbMots: nw, erreurs, vocab, grammaire, connecteurs, scores, ia: true,
-      details: { nLang, nSyn, nSens, nMots: nw, format: scores.format, facteurLongueur: fLong, longueurRef: +B.longueur }
+      pertinence: pert ? { note: scores.pertinence, remarque: String(pert.remarque || '').trim() } : null,
+      details: { nLang, nSyn, nSens, nMots: nw, poids: scores.poids, format: scores.format, facteurLongueur: fLong, longueurRef: +B.longueur }
     };
   }
 
@@ -66443,7 +66478,7 @@ Réponds UNIQUEMENT avec ce JSON :
     };
   }
   function vueClasses() {
-    app.innerHTML = `<div class="hero card"><h1>Ta classe</h1><p class="muted">Choisis ta classe.</p><div class="classbtns">${E.exams.map((x, i) => `<button class="btn big" data-i="${i}">${esc(x.classe)}</button>`).join('')}</div><p><button class="btn ghost" id="back">← Retour</button></p></div>`;
+    app.innerHTML = `<div class="hero card"><h1>Ta classe</h1><p class="muted">Choisis ta classe.</p><div class="classbtns">${E.exams.map((x, i) => `<button class="btn big" data-i="${i}">${esc(nomClasse(x.classe))}</button>`).join('')}</div><p><button class="btn ghost" id="back">← Retour</button></p></div>`;
     $$('[data-i]').forEach(b => b.onclick = () => vueNoms(E.exams[+b.dataset.i]));
     $('#back').onclick = () => vueAccueil();
   }
@@ -66610,7 +66645,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const brouillon = E.test ? {} : LS.get(key, {});
     let ecoutes = E.test ? 0 : LS.get(keyE, 0);
     const maxE = +x.ecoutes || 0, pauseOk = x.pauseOk !== false;
-    topbar(`<div class="who"><b>${esc(E.eleve.prenom)} ${esc(E.eleve.nom)}</b><br>${esc(x.classe)}${E.test ? ' · <span class="pill red">aperçu</span>' : ''}</div><div class="timer" id="timer">--:--</div>`);
+    topbar(`<div class="who"><b>${esc(E.eleve.prenom)} ${esc(E.eleve.nom)}</b><br>${esc(nomClasse(x.classe))}${E.test ? ' · <span class="pill red">aperçu</span>' : ''}</div><div class="timer" id="timer">--:--</div>`);
     const q = (x.questions || []);
     const pts = v => (+v || 0) + ' pt' + ((+v || 0) > 1 ? 's' : '');
     app.innerHTML = `<div class="banner red" id="sortieBan" style="display:none"></div>
@@ -66849,7 +66884,7 @@ Réponds UNIQUEMENT avec ce JSON :
   function montrerCopie(c, opts) { if (c.resultat) vueResultat(c, opts); else vueAttente(c, opts); }
   function vueAttente(copie, opts) {
     opts = opts || {}; stopTimer(); E.rendu = true;
-    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(copie.classe)}</div>`);
+    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
     const jeton = Math.random();
     app.innerHTML = `<div class="card center" style="max-width:640px;margin:8vh auto" data-attente="${jeton}">
       <div style="font-size:46px">✅</div><h2>Ta copie est rendue</h2>
@@ -66874,7 +66909,7 @@ Réponds UNIQUEMENT avec ce JSON :
 
   function vueResultat(copie, opts) {
     opts = opts || {}; stopTimer(); E.rendu = true;
-    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(copie.classe)}</div>`);
+    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
     const montrer = !E.exam || E.exam.montrerCorrection !== false || opts.test;
     app.innerHTML = (opts.test ? '<div class="banner info">Aperçu : cette copie n\'est pas enregistrée. <button class="btn" id="retour" style="margin-left:8px">Retour à l\'espace professeur</button></div>' : '') +
       (montrer ? htmlCorrection(copie, {}) : `<div class="card center"><h2>Copie rendue ✔</h2><p>Ton professeur te donnera ta correction.</p></div>`) +
@@ -66934,6 +66969,41 @@ Réponds UNIQUEMENT avec ce JSON :
     if (obOpen) out += '</span>';
     return out + ins(n);
   }
+  // --- les fautes sur les seuls mots faux (jamais toute la phrase pour un mot) ---
+  const nTok = w => String(w).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-zñ0-9]/g, '');
+  const CLASSE_RENOMMEE = { '1BC': '1D' };
+  const nomClasse = c => CLASSE_RENOMMEE[String(c || '').trim()] || c || '';
+  function affiner(r) {
+    if (!r || r._affine || !r.texte) return r;
+    const t = r.texte; let finPrec = 0;
+    const es = (r.erreurs || []).filter(e => e.start != null && e.end != null).sort((a, b) => a.start - b.start);
+    es.forEach(e => {
+      const ok = e.end > e.start && e.fix && e.fix !== '?' && e.fix !== '—';
+      if (ok) {
+        // 1) la correction reprend des mots écrits juste AVANT l'extrait : on agrandit l'extrait (sinon mots en double)
+        const Fn = e.fix.split(/\s+/).map(nTok).filter(Boolean), Wn = t.slice(e.start, e.end).split(/\s+/).map(nTok).filter(Boolean);
+        if (Wn.length && Fn.length > Wn.length && Fn.slice(-Wn.length).join(' ') === Wn.join(' ')) {
+          const extra = Fn.slice(0, Fn.length - Wn.length), avant = [...t.slice(0, e.start).matchAll(/\S+/g)];
+          let i = avant.length - 1, j = extra.length - 1, deb = null;
+          while (j >= 0 && i >= 0) { const x = nTok(avant[i][0]); if (!x) { i--; continue; } if (x !== extra[j]) break; deb = avant[i].index; i--; j--; }
+          if (j < 0 && deb != null && deb >= finPrec) e.start = deb;
+        }
+        // 2) on garde seulement les mots qui changent
+        const seg = t.slice(e.start, e.end), W = [...seg.matchAll(/\S+/g)], F = e.fix.trim().split(/\s+/);
+        if (W.length) {
+          let a = 0; while (a < W.length - 1 && a < F.length - 1 && W[a][0] === F[a]) a++;
+          let b = 0; while (b < W.length - a - 1 && b < F.length - a - 1 && W[W.length - 1 - b][0] === F[F.length - 1 - b]) b++;
+          const base = e.start, dern = W[W.length - 1 - b];
+          e.start = base + W[a].index; e.end = base + dern.index + dern[0].length;
+          e.fix = F.slice(a, F.length - b).join(' ');
+        }
+        e.wrong = t.slice(e.start, e.end);
+      }
+      finPrec = Math.max(finPrec, e.end);
+    });
+    r._affine = true;
+    return r;
+  }
   // texte de l'élève avec toutes les corrections appliquées (à apprendre)
   function texteCorrige(r) {
     const t = r.texte || ''; if (!t.trim()) return '';
@@ -66944,7 +67014,12 @@ Réponds UNIQUEMENT avec ce JSON :
       if (e.start < pos) continue;
       out += t.slice(pos, e.start);
       if (e.end === e.start) { const prev = out.slice(-1), nxt = t.charAt(e.start); out += (e.start === t.length || /[.!?,;:]/.test(e.fix) || /^[¿¡]/.test(e.fix) ? e.fix : (prev && !/\s/.test(prev) ? ' ' : '') + e.fix + (nxt && !/[\s.,;:!?]/.test(nxt) ? ' ' : '')); pos = e.start; }
-      else { out += e.fix; pos = e.end; }
+      else {
+        // « sobria. muestra » corrigé en « y muestra » : la phrase continue, on enlève le point
+        const m1 = /^(y|e|o|u|ni|pero|sino|que|porque|aunque|mientras)\s/.exec(e.fix), w1 = (t.slice(e.start, e.end).trim().split(/\s+/)[0] || '').toLowerCase();
+        if (m1 && w1 !== m1[1] && /\.\s*$/.test(out)) out = out.replace(/\.\s*$/, ' ');
+        out += e.fix; pos = e.end;
+      }
     }
     return (out + t.slice(pos)).replace(/[ \t]{2,}/g, ' ');
   }
@@ -66952,7 +67027,7 @@ Réponds UNIQUEMENT avec ce JSON :
   function ajusteA4(racine) {
     racine = racine || document;
     var mm = document.createElement('div'); mm.className = 'a4mesure'; document.body.appendChild(mm);
-    var hMax = mm.offsetHeight * 0.97, px = mm.offsetHeight / 277; mm.remove();
+    var hMax = mm.offsetHeight * 0.96, px = mm.offsetHeight / 277; mm.remove();
     document.body.classList.add('mesure');
     racine.querySelectorAll('.pcopy').forEach(function (p) {
       p.style.zoom = ''; p.style.width = '190mm'; p.style.maxWidth = 'none';
@@ -66974,14 +67049,15 @@ Réponds UNIQUEMENT avec ce JSON :
   // correction compacte (impression, aperçu professeur, fichier) : tout sur une page
   function htmlCorrectionCompacte(copie, opts) {
     if (copie.type === 'co' || (copie.resultat && copie.resultat.type === 'co')) return htmlCorrectionCO(copie, opts || {});
-    const r = copie.resultat, s = r.scores, d = r.details;
+    const r = affiner(copie.resultat), s = r.scores, d = r.details;
     const nf = copie.noteFinale != null && copie.noteFinale !== '' ? +copie.noteFinale : null;
     const note = nf != null ? nf : s.note;
     const nfa = n => n + ' faute' + (n > 1 ? 's' : '');
     const nS = (d.nSyn || 0) + (d.nSens || 0);
     const bx = (lib, val, extra) => `<div class="b"><span>${lib}</span><b>${val}</b>${extra ? '<span>' + extra + '</span>' : ''}</div>`;
     let crits;
-    if (s.format === 'projet') crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Langue', fmt(s.langue) + ' / 5', nfa((d.nLang || 0) + nS) + ' · ' + r.nbMots + ' mots');
+    if (s.format === 'projet') crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx(s.pertinence != null ? 'Langue et pertinence' : 'Langue', fmt(s.langue) + ' / 5', nfa((d.nLang || 0) + nS) + ' · ' + r.nbMots + ' mots' + (s.pertinence != null ? ' · pertinence ' + fmt(s.pertinence) + '/5' : ''));
+    else if (s.format === 'complet' && s.orthographe == null) crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Langue', fmt(s.langue) + ' / 5', nfa((d.nLang || 0) + nS) + ' · ' + r.nbMots + ' mots') + bx('Pertinence', (s.pertinence != null ? fmt(s.pertinence) : '—') + ' / 5');
     else if (s.format === 'complet') crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Orthographe', fmt(s.orthographe) + ' / 5', nfa(d.nLang || 0)) + bx('Syntaxe', fmt(s.syntaxe) + ' / 5', nfa(nS));
     else crits = bx('Vocabulaire', fmt(s.vocab) + ' / 5') + bx('Grammaire', fmt(s.grammaire) + ' / 5') + bx('Langue', fmt(s.langue) + ' / 5') + bx('Expression', fmt(s.expression) + ' / 5');
     const prof = opts.impression || opts.fichier;
@@ -66992,16 +67068,17 @@ Réponds UNIQUEMENT avec ce JSON :
     const tabObl = (titre, l) => `<div><table class="t"><tr><th colspan="3">${titre}</th></tr>${l.map(ligne).join('') || '<tr><td colspan="3" class="hc">—</td></tr>'}</table></div>`;
     const errs = (r.erreurs || []).filter(e => e.n != null).slice().sort((a, b) => a.n - b.n);
     const cls = { syntaxe: 's', sens: 'm' };
-    const lErr = e => `<tr><td class="nc"><span class="nn ${cls[e.cat] || ''}">${e.n}</span></td><td>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span>' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? ' → <span class="g">' + esc(e.fix) + '</span>' : ''}</td><td>${esc(e.msg || '')}${e.horsCompte ? ' <span class="hc">(déjà compté)</span>' : ''}</td></tr>`;
+    const lErr = e => `<tr><td class="nc"><span class="nn ${cls[e.cat] || ''}">${e.n}</span></td><td>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span>' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? ' → <span class="g">' + esc(e.fix) + '</span>' : ''}</td><td>${esc(e.msg || '')}${e.horsCompte ? ' <span class="hc">(déjà compté)</span>' : e.poids > 1 ? ' <span class="hc">(×2)</span>' : ''}</td></tr>`;
     const tabErr = errs.length ? `<table class="t"><tr><th></th><th>Erreur → correction</th><th>Pourquoi</th></tr>${errs.map(lErr).join('')}</table>` : '<p class="muted" style="margin:4px 0">Aucune erreur trouvée. ¡Muy bien!</p>';
     const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur.' }[copie.raison] || '';
     const tc = texteCorrige(r);
     return `<div class="cmp">
       <div class="cmp-head"><div class="cmp-id"><div class="t">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div>
-        <div class="nm">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(copie.classe)}</span></div>
+        <div class="nm">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(nomClasse(copie.classe))}</span></div>
         <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && !prof ? ' · sorties de page : ' + (copie.sorties || 0) + (copie.tt ? ' · tiers-temps' : '') : ''}</div></div>
         <div class="cmp-notes">${crits}${total}</div></div>
       ${nf != null && nf !== s.note ? '<div class="hc">Note modifiée par le professeur (auto : ' + fmt(s.note) + ').</div>' : ''}
+      ${r.pertinence && r.pertinence.remarque ? '<div class="hc" style="font-size:.9em;margin:2px 0"><b>Pertinence' + (r.pertinence.note != null ? ' ' + fmt(r.pertinence.note) + ' / 5' : '') + ' :</b> ' + esc(r.pertinence.remarque) + '</div>' : ''}
       ${r.simplifiee ? '<div class="ban">Correction simplifiée (sans Claude) : le sens n\'est pas vérifié.</div>' : ''}
       ${d.facteurLongueur < 1 ? `<div class="ban">Texte court : ${r.nbMots} mots sur ${d.longueurRef} attendus. Les notes de langue et d'expression sont réduites.</div>` : ''}
       <div class="cmp-obl">${tabObl('Vocabulaire obligatoire', r.vocab)}${tabObl('Grammaire obligatoire', r.grammaire)}</div>
@@ -67030,7 +67107,7 @@ Réponds UNIQUEMENT avec ce JSON :
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type: type || 'text/html;charset=utf-8' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); return true; }
     catch (e) { toast('Téléchargement impossible ici : ouvrez l\'interface depuis le fichier.'); return false; }
   }
-  const nomFichier = c => slug(('correction ' + c.nom + ' ' + c.prenom + ' ' + (c.classe || '')).trim()).slice(0, 60) + '.html';
+  const nomFichier = c => slug(('correction ' + c.nom + ' ' + c.prenom + ' ' + nomClasse(c.classe)).trim()).slice(0, 60) + '.html';
   // cases de notes selon le format du barème
   function critsEE(s, d, r) {
     const nf = n => n + ' faute' + (n > 1 ? 's' : '');
@@ -67038,7 +67115,12 @@ Réponds UNIQUEMENT avec ce JSON :
     if (s.format === 'projet') return `<div class="crit" style="grid-template-columns:repeat(3,1fr)">
         <div><span>Vocabulaire obligatoire</span><b>${fmt(s.vocab)} / 5</b></div>
         <div><span>Grammaire obligatoire</span><b>${fmt(s.grammaire)} / 5</b></div>
-        <div><span>Correction de la langue (orthographe et syntaxe)</span><b>${fmt(s.langue)} / 5</b><span>${nf((d.nLang || 0) + nS)} pour ${r.nbMots} mots</span></div></div>`;
+        <div><span>Correction de la langue${s.pertinence != null ? ' et pertinence' : ' (orthographe et syntaxe)'}</span><b>${fmt(s.langue)} / 5</b><span>${nf((d.nLang || 0) + nS)} pour ${r.nbMots} mots${s.pertinence != null ? ' · pertinence ' + fmt(s.pertinence) + ' / 5' : ''}</span></div></div>`;
+    if (s.format === 'complet' && s.orthographe == null) return `<div class="crit">
+        <div><span>Vocabulaire obligatoire</span><b>${fmt(s.vocab)} / 5</b></div>
+        <div><span>Grammaire obligatoire</span><b>${fmt(s.grammaire)} / 5</b></div>
+        <div><span>Correction de la langue</span><b>${fmt(s.langue)} / 5</b><span>${nf((d.nLang || 0) + nS)} pour ${r.nbMots} mots</span></div>
+        <div><span>Pertinence (réponse à la consigne)</span><b>${s.pertinence != null ? fmt(s.pertinence) : '—'} / 5</b></div></div>`;
     if (s.format === 'complet') return `<div class="crit">
         <div><span>Vocabulaire obligatoire</span><b>${fmt(s.vocab)} / 5</b></div>
         <div><span>Grammaire obligatoire</span><b>${fmt(s.grammaire)} / 5</b></div>
@@ -67048,23 +67130,24 @@ Réponds UNIQUEMENT avec ce JSON :
   }
   function htmlCorrection(copie, opts) {
     if (copie.type === 'co' || (copie.resultat && copie.resultat.type === 'co')) return htmlCorrectionCO(copie, opts || {});
-    const r = copie.resultat, s = r.scores, d = r.details;
+    const r = affiner(copie.resultat), s = r.scores, d = r.details;
     const nf = copie.noteFinale != null && copie.noteFinale !== '' ? +copie.noteFinale : null;
     const item = it => {
       const ic = it.statut === 'ok' ? '<span class="ic ok">✔</span>' : it.statut === 'partiel' ? '<span class="ic mid">◐</span>' : '<span class="ic no">✘</span>';
       return `<li>${ic}<span class="lab"><b>${esc(it.label)}</b>${it.remarque ? ' <span class="muted small">— ' + esc(it.remarque) + '</span>' : ''}</span><span class="p">${fmt(it.gagne)} / ${it.max > 1 ? fmt(it.pts * it.max) : fmt(it.pts)}</span></li>`;
     };
     const langue = r.erreurs.filter(e => e.cat === 'langue'), syn = r.erreurs.filter(e => e.cat === 'syntaxe'), sens = r.erreurs.filter(e => e.cat === 'sens');
-    const com = e => `<li><span class="n ${{ syntaxe: 's', sens: 'm' }[e.cat] || ''}">${e.n}</span><span>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span> → ' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? '<span class="g">' + esc(e.fix) + '</span> : ' : ''}${esc(e.msg)}${e.horsCompte ? ' <span class="muted small">(déjà compté dans « ' + esc(e.elementLabel) + ' » : pas de point en moins dans la langue)</span>' : ''}</span></li>`;
+    const com = e => `<li><span class="n ${{ syntaxe: 's', sens: 'm' }[e.cat] || ''}">${e.n}</span><span>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span> → ' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? '<span class="g">' + esc(e.fix) + '</span> : ' : ''}${esc(e.msg)}${e.horsCompte ? ' <span class="muted small">(déjà compté dans « ' + esc(e.elementLabel) + ' » : pas de point en moins dans la langue)</span>' : e.poids > 1 ? ' <span class="muted small">(compte double)</span>' : ''}</span></li>`;
     const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur à partir du brouillon enregistré.' }[copie.raison] || '';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><div class="muted small">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(copie.classe)}</span></h2>
+        <div><div class="muted small">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
         ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b>${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur || 20}</small></div>${s.format === 'projet' ? '<div class="muted small">écrit — l\'oral est noté à part sur 5</div>' : ''}${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
       </div>
       ${critsEE(s, d, r)}
+      ${r.pertinence && r.pertinence.remarque ? '<div class="banner info" style="margin-top:12px">Pertinence' + (r.pertinence.note != null ? ' (' + fmt(r.pertinence.note) + ' / 5)' : '') + ' : ' + esc(r.pertinence.remarque) + '</div>' : ''}
       ${opts.impression && s.format === 'projet' ? `<div class="oralbox" style="grid-template-columns:1fr 1fr"><div><span>Expression écrite</span><b>${fmt(nf != null ? nf : s.note)} / ${s.sur || 15}</b></div><div><span>Expression orale</span><b class="vide">&nbsp;</b><em>/ 5</em></div></div>` : ''}
       ${r.simplifiee ? '<div class="banner info" style="margin-top:12px">Correction simplifiée (hors ligne, sans Claude) : le sens n\'est pas vérifié.</div>' : ''}
       ${d.facteurLongueur < 1 ? `<div class="banner warn" style="margin-top:12px">Texte court : ${r.nbMots} mots sur ${d.longueurRef} attendus. Les notes de langue et d'expression sont réduites.</div>` : ''}
@@ -67117,7 +67200,7 @@ Réponds UNIQUEMENT avec ce JSON :
     pv.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Mes contrôles</h2><div class="row"><button class="btn" id="exemple">+ Exemple « El vlog de mi día »</button><button class="btn primary" id="new">+ Expression écrite</button><button class="btn primary" id="newco">+ Compréhension orale</button></div></div>
       ${P.evals.length ? '' : '<div class="card muted">Aucun contrôle pour l\'instant.</div>'}
       ${P.evals.map((x, i) => `<div class="exrow"><div class="excard">
-        <div><div style="font-weight:700">${esc(x.titre)}</div><div class="muted small">${x.type === 'co' ? '🎧 Compréhension orale' : '✍️ Expression écrite'} · ${esc(x.classe)} · ${esc(fmtDate(x.date))} · ${x.duree ? x.duree + ' min' : 'sans limite'} · ${parseEleves(x.eleves).length} élèves · ${x.type === 'co' ? (x.questions || []).length + ' question(s)' : (x.sujets || []).length + ' sujet(s)'}</div>
+        <div><div style="font-weight:700">${esc(x.titre)}</div><div class="muted small">${x.type === 'co' ? '🎧 Compréhension orale' : '✍️ Expression écrite'} · ${esc(nomClasse(x.classe))} · ${esc(fmtDate(x.date))} · ${x.duree ? x.duree + ' min' : 'sans limite'} · ${parseEleves(x.eleves).length} élèves · ${x.type === 'co' ? (x.questions || []).length + ' question(s)' : (x.sujets || []).length + ' sujet(s)'}</div>
         <div class="small" style="margin-top:4px">Code de la séance : <b style="letter-spacing:1px">${esc(x.code)}</b> · <span class="pill ${!x.ouverte ? 'no' : x.consultation ? 'run' : 'ok'}">${!x.ouverte ? 'fermé' : x.consultation ? 'corrections visibles (consultation)' : 'contrôle ouvert'}</span></div></div>
         <div class="row"><select data-etat="${i}" style="width:auto;min-height:42px" title="État du contrôle"><option value="ferme" ${!x.ouverte ? 'selected' : ''}>Fermé</option><option value="ouvert" ${x.ouverte && !x.consultation ? 'selected' : ''}>Contrôle ouvert</option><option value="consultation" ${x.ouverte && x.consultation ? 'selected' : ''}>Consultation des corrections</option></select><button class="btn" data-a="res" data-i="${i}">Résultats</button><button class="btn" data-a="test" data-i="${i}">Aperçu élève</button><button class="btn" data-a="edit" data-i="${i}">Modifier</button><button class="btn" data-a="dup" data-i="${i}">Dupliquer</button><button class="btn danger" data-a="del" data-i="${i}">Supprimer</button></div>
       </div></div>`).join('')}`;
@@ -67172,7 +67255,7 @@ Réponds UNIQUEMENT avec ce JSON :
     pv.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${x.titre ? 'Modifier le contrôle' : 'Nouveau contrôle'} <span class="pill">${co ? '🎧 Compréhension orale' : '✍️ Expression écrite'}</span></h2><div class="row"><button class="btn" id="cancel">Annuler</button><button class="btn primary" id="save">Enregistrer</button></div></div>
     <div class="card"><h2>La séance</h2>
       <div class="grid2"><div><label class="f">Titre</label><input id="titre" value="${esc(x.titre)}"></div><div><label class="f">En-tête (séquence, problématique)</label><textarea id="entete" style="min-height:42px">${esc(x.entete)}</textarea></div></div>
-      <div class="grid2"><div class="grid2"><div><label class="f">Classe</label><input id="classe" value="${esc(x.classe)}" placeholder="4A"></div><div><label class="f">Date</label><input type="date" id="date" value="${esc(x.date)}"></div></div>
+      <div class="grid2"><div class="grid2"><div><label class="f">Classe</label><input id="classe" value="${esc(nomClasse(x.classe))}" placeholder="4A"></div><div><label class="f">Date</label><input type="date" id="date" value="${esc(x.date)}"></div></div>
       <div class="grid2"><div><label class="f">Code de la séance</label><input id="code" value="${esc(x.code)}" placeholder="ex. VLOG" style="text-transform:uppercase"><div class="hint">À écrire au tableau.</div></div><div><label class="f">Durée (minutes)</label><input type="number" min="0" id="duree" value="${esc(x.duree)}"><div class="hint">0 = sans limite. Tiers-temps : +1/3.</div></div></div></div>
       <div class="grid2"><div><label class="f">Niveau des élèves (pour la correction)</label><input id="niveau" value="${esc(x.niveau || '4ème (niveau A1-A2)')}"></div><div></div></div>
       <div style="max-width:360px"><label class="f">État</label><select id="etat"><option value="ferme" ${!x.ouverte ? 'selected' : ''}>Fermé</option><option value="ouvert" ${x.ouverte && !x.consultation ? 'selected' : ''}>Contrôle ouvert (les élèves composent)</option><option value="consultation" ${x.ouverte && x.consultation ? 'selected' : ''}>Consultation des corrections (plus de nouvelle copie)</option></select></div>
@@ -67202,12 +67285,13 @@ Réponds UNIQUEMENT avec ce JSON :
     <div class="card"><h2>Sujets : vocabulaire et grammaire obligatoires</h2><div id="sj"></div></div>
     <div class="card"><h2>Barème</h2>
       <label class="f">Format de la note</label>
-      <select id="format"><option value="projet" ${B.format === 'projet' ? 'selected' : ''}>Projet : écrit sur 15 (vocabulaire 5 + grammaire 5 + langue 5), l'oral est noté à part sur 5</option><option value="complet" ${B.format !== 'projet' ? 'selected' : ''}>Expression écrite complète sur 20 (vocabulaire 5 + grammaire 5 + orthographe 5 + syntaxe 5)</option></select>
+      <select id="format"><option value="projet" ${B.format === 'projet' ? 'selected' : ''}>Projet : écrit sur 15 (vocabulaire 5 + grammaire 5 + langue 5), l'oral est noté à part sur 5</option><option value="complet" ${B.format !== 'projet' ? 'selected' : ''}>Expression écrite sur 20 (vocabulaire 5 + grammaire 5 + langue 5 + pertinence 5)</option></select>
       <div class="hint" style="margin-top:8px">      <b>Vocabulaire et grammaire :</b> <span id="regleObl">${texteRegleObl(B.sensStrict)}</span> Une erreur qui fait perdre ses points à un mot obligatoire n'est pas recomptée dans la langue.<br>
-      <b>Langue (orthographe, syntaxe) :</b> 5 × (1 − nombre de fautes ÷ nombre de mots écrits). Exemple : des fautes sur la moitié des mots → 2,5 / 5. La majuscule en début de phrase compte ; les noms propres en minuscule, les espaces et les formes d'Amérique latine ne comptent jamais.</div>
+      <b>Langue :</b> 5 × (1 − fautes ÷ nombre de mots écrits). Une faute d'orthographe, d'accent ou d'accord compte 1 ; une faute de <b>conjugaison</b> compte 2 ; une faute de syntaxe ou de sens compte selon le réglage ci-dessous. La majuscule en début de phrase compte ; les noms propres en minuscule, les espaces et les formes d'Amérique latine ne comptent jamais.<br>
+      <b>Pertinence</b> (réponse à la consigne : tout ce qui est demandé, informations justes, idées développées) : notée par Claude sur 5. Projet sur 15 : elle compte pour 20 % des 5 points de langue. Expression écrite sur 20 : elle a ses propres 5 points.</div>
       <div class="grid2" style="margin-top:10px">
         <div><label class="f">Ponctuation</label><select id="ponct"><option value="non" ${!B.ponctuation ? 'selected' : ''}>Pas comptée (conseillé en 5ème)</option><option value="signes" ${B.ponctuation === 'signes' ? 'selected' : ''}>Seulement ¿ ? ¡ ! (points et virgules tolérés)</option><option value="tout" ${B.ponctuation === true ? 'selected' : ''}>Toute la ponctuation</option></select></div>
-        <div><label class="f">Fautes de syntaxe et de sens</label><select id="poids"><option value="1" ${!(+B.poidsLourd > 1) ? 'selected' : ''}>Comptent comme une faute d'orthographe</option><option value="2" ${+B.poidsLourd > 1 ? 'selected' : ''}>Comptent double (plus graves que l'orthographe)</option></select></div></div>
+        <div><label class="f">Fautes de syntaxe et de sens</label><select id="poids"><option value="1" ${B.poidsLourd != null && !(+B.poidsLourd > 1) ? 'selected' : ''}>Comptent comme une faute d'orthographe</option><option value="2" ${B.poidsLourd == null || +B.poidsLourd > 1 ? 'selected' : ''}>Comptent double (plus graves que l'orthographe)</option></select></div></div>
       <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="majus" ${B.majuscule !== false ? 'checked' : ''} style="width:auto"> Compter la majuscule oubliée en début de phrase</label>
       <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="sensStrict" ${B.sensStrict ? 'checked' : ''} style="width:auto"> Mots obligatoires : exiger qu'ils aient leur sens dans la phrase (« yo vivo hambre » ne compte pas, « hago el piano » non plus)</label>
       <label class="f">Mots acceptés en plus (noms propres, mots vus en classe)</label><input id="mots" value="${esc(x.motsAcceptes)}" placeholder="Nico, YouTube…">
@@ -67303,7 +67387,7 @@ Réponds UNIQUEMENT avec ce JSON :
     if (!P.exam && P.evals.length) P.exam = P.evals[0];
     if (!P.exam) { pv.innerHTML = '<div class="card muted">Aucun contrôle.</div>'; return; }
     P.exam = P.evals.find(e => e.id === P.exam.id) || P.exam;
-    pv.innerHTML = `<div class="row" style="margin-bottom:12px"><select id="selEx" style="max-width:560px">${P.evals.map(e => `<option value="${esc(e.id)}" ${e.id === P.exam.id ? 'selected' : ''}>${esc(e.classe)} · ${esc(e.titre)} · ${esc(e.date)}</option>`).join('')}</select><button class="btn" id="maj">↻ Actualiser</button></div><div id="rt"><div class="loading"><div class="spin"></div>Chargement…</div></div>`;
+    pv.innerHTML = `<div class="row" style="margin-bottom:12px"><select id="selEx" style="max-width:560px">${P.evals.map(e => `<option value="${esc(e.id)}" ${e.id === P.exam.id ? 'selected' : ''}>${esc(nomClasse(e.classe))} · ${esc(e.titre)} · ${esc(e.date)}</option>`).join('')}</select><button class="btn" id="maj">↻ Actualiser</button></div><div id="rt"><div class="loading"><div class="spin"></div>Chargement…</div></div>`;
     $('#selEx').onchange = e => { P.exam = P.evals.find(x => x.id === e.target.value); ongletResultats(); };
     $('#maj').onclick = () => charger();
     const charger = async () => {
@@ -67387,7 +67471,7 @@ Réponds UNIQUEMENT avec ce JSON :
       const voile = cls === 'red' ? '<div class="voile red">⚠️ Hors de la page</div>' : cls === 'warn' ? '<div class="voile warn">⏳ Plus de signal</div>' : cls === 'ok' ? '<div class="voile ok">✅ Copie rendue</div>' : cls === 'no' ? '<div class="voile no">Pas encore connecté</div>' : '';
       const corps = co ? (x.questions || []).map((q, i) => '<div class="mq"><b>' + (i + 1) + '. ' + esc(q.texte) + '</b><div class="mrep">' + esc(((b && b.reponses) || {})[q.id] || '') + '</div></div>').join('')
         : '<div class="med">' + (surligne(texte, hl) || '<span class="muted">…</span>') + '</div>';
-      return `<div class="ecran${plein ? ' plein' : ''}"><div class="ecran-in"><div class="mtop"><span>🇪🇸 Contrôle d'espagnol</span><span class="mtimer">${reste || ''}</span><span><b>${esc(e.prenom)} ${esc(e.nom)}</b> · ${esc(x.classe)}</span></div>
+      return `<div class="ecran${plein ? ' plein' : ''}"><div class="ecran-in"><div class="mtop"><span>🇪🇸 Contrôle d'espagnol</span><span class="mtimer">${reste || ''}</span><span><b>${esc(e.prenom)} ${esc(e.nom)}</b> · ${esc(nomClasse(x.classe))}</span></div>
         ${plein ? enteteSujet(x, suj, true) : '<div class="mhead">' + esc(x.titre) + (suj.nom ? ' · <b>' + esc(libSujet(suj.nom)) + '</b>' : '') + '<div class="mobl">' + [...(suj.vocab || []), ...(suj.grammaire || [])].map(v => '<span>' + esc(v.label) + '</span>').join('') + '</div></div>'}
         ${corps}</div>${voile}</div>`;
     };
@@ -67421,7 +67505,7 @@ Réponds UNIQUEMENT avec ce JSON :
           ${modeVue === 'ecrans' ? ecran(e, s, c, etat, cls, false) : co ? '' : '<div class="livetxt">' + apercu + '</div>'}</div>`;
       }).join('');
       $('#liveBox', ov).innerHTML = `<div class="row" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px">
-        <h2 style="margin:0">👀 Suivi en direct · ${esc(x.classe)}</h2>
+        <h2 style="margin:0">👀 Suivi en direct · ${esc(nomClasse(x.classe))}</h2>
         <div class="row small"><span class="pill run">✍️ ${nE} écrivent</span><span class="pill red">⚠️ ${nD} hors de la page</span><span class="pill warn">⏳ ${nS} sans signal</span><span class="pill ok">✅ ${nR} rendues</span><span class="muted">mis à jour ${depuis(derniere)}</span><button class="btn" id="liveCl">Fermer</button></div></div>
         <div class="row" style="margin-bottom:10px"><button class="btn ${modeVue === 'ecrans' ? 'primary' : ''}" id="vEcr">🖥️ Écrans des élèves</button><button class="btn ${modeVue === 'liste' ? 'primary' : ''}" id="vLst">📋 Texte seulement</button></div>
         ${grandHtml}<div class="livegrid${modeVue === 'ecrans' ? ' ecrans' : ''}">${cartes}</div>
@@ -67437,14 +67521,14 @@ Réponds UNIQUEMENT avec ce JSON :
   }
   function apercuCopies(cs) {
     const x = P.exam;
-    const ov = modal(`<div class="row noprint" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px"><h2 style="margin:0">${cs.length} copie${cs.length > 1 ? 's' : ''} · ${esc(x.classe)}</h2>
+    const ov = modal(`<div class="row noprint" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px"><h2 style="margin:0">${cs.length} copie${cs.length > 1 ? 's' : ''} · ${esc(nomClasse(x.classe))}</h2>
       <div class="row"><button class="btn primary" id="pr">🖨️ Imprimer toutes</button><button class="btn" id="dl">⬇️ Télécharger toutes (fichier)</button><button class="btn" id="cl">Fermer</button></div></div>` +
       cs.map((c, i) => '<section class="pcopy"><div class="copiebar noprint"><button class="btn" data-pr1="' + i + '">🖨️ Imprimer cette copie</button><button class="btn" data-dl1="' + i + '">⬇️ Télécharger cette copie</button></div>' + htmlCorrectionCompacte(c, { prof: true }) + '</section>').join('<hr style="border:none;border-top:3px dashed #ccc;margin:28px 0">'));
     $('#cl', ov).onclick = closeModal;
     $('#pr', ov).onclick = () => imprimer(cs);
     $$('[data-pr1]', ov).forEach(b => b.onclick = () => imprimer([cs[+b.dataset.pr1]]));
     $$('[data-dl1]', ov).forEach(b => b.onclick = () => { const c = cs[+b.dataset.dl1]; telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + c.prenom + ' ' + c.nom)); });
-    $('#dl', ov).onclick = () => telecharger('copies_' + slug(x.classe + '_' + x.titre).slice(0, 50) + '.html', fichierCorrection(cs, 'Copies – ' + x.classe + ' – ' + x.titre));
+    $('#dl', ov).onclick = () => telecharger('copies_' + slug(nomClasse(x.classe) + '_' + x.titre).slice(0, 50) + '.html', fichierCorrection(cs, 'Copies – ' + nomClasse(x.classe) + ' – ' + x.titre));
   }
   function detailBrute(c) {
     const co = c.type === 'co', x = P.exam;
@@ -67472,7 +67556,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const ic = st => st === 'ok' ? '<span class="ic ok">✔</span>' : st === 'partiel' ? '<span class="ic mid">◐</span>' : st === 'attente' ? '<span class="ic mid">…</span>' : '<span class="ic no">✘</span>';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(copie.classe)}</span></h2>
+        <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
         ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b> · écoutes : ${copie.ecoutes || 0}${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur}</small></div><div class="muted small">${fmt(s.points)} point${s.points > 1 ? 's' : ''} sur ${fmt(s.total)}</div>${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
