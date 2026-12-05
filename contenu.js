@@ -500,6 +500,12 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🏆", titre: "Le jeu : L'Odyssée de l'orientation (5 mondes à parcourir pour tester ce que tu as compris)", lien: "docs/Orientation/Jeu_Odyssee_orientation.html" }
           ]}
         ]},
+      { id: "O-5", emoji: "🛠️", titre: "Choisir ma 3e", sousTitre: "3e classique ou 3e prépa-métiers", notions: [],
+        etapas: [
+          { titre: "3e prépa-métiers", sousTitre: "Les lycées de Bourgogne, le dossier, les dates, les conseils, le quiz", ressources: [
+            { type: "jeu", emoji: "🛠️", titre: "La 3e prépa-métiers en Bourgogne : où, comment, quand ? (+ quiz)", lien: "docs/Orientation/Prepa_metiers_3e.html" }
+          ]}
+        ]},
       { id: "O-3", emoji: "🔗", titre: "Liens utiles", sousTitre: "Sites officiels", notions: [],
         etapas: [
           { titre: "Sites officiels", sousTitre: "Pour se renseigner", ressources: [

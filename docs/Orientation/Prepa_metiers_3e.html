@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="compte.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La 3e prépa-métiers en Bourgogne – où, comment, quand ?</title>
+<style>
+:root{--ink:#1c2635;--ui:#eef2f6;--panel:#fff;--line:#d5dbe3;--go:#235b8c;--c1:#2a9d8f;--c2:#e9a23b;--c3:#e76f51;--c4:#6a4c93;--c5:#3a86ff;--ok:#2e7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Atkinson Hyperlegible",Arial,sans-serif;background:var(--ui);color:var(--ink);font-size:16.5px;line-height:1.5}
+button,input,select{font-family:inherit;font-size:15px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+a{color:var(--go)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:30}
+.bar h1{font-size:19px}.bar h1 small{font-weight:400;opacity:.7;margin-left:6px}.bar .sp{flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0;max-width:1100px;margin:0 auto}
+.tabs button{border:0;border-radius:12px 12px 0 0;padding:10px 16px;font-weight:700;background:#dfe6ee}
+.tabs button.on{background:var(--panel);color:var(--go)}
+main{max-width:1100px;margin:0 auto;padding:0 18px 80px}
+.pane{display:none;background:var(--panel);border-radius:0 16px 16px 16px;padding:22px 24px}
+.pane.on{display:block;animation:f .3s}@keyframes f{from{opacity:0}to{opacity:1}}
+.hero{border-radius:18px;padding:20px 22px;color:#fff;margin-bottom:16px;background:linear-gradient(135deg,#6a4c93,#3a86ff)}
+.hero h2{font-size:25px;margin-bottom:4px}
+h3{font-size:19px;margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fbfcfd}
+.card .e{font-size:28px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;margin:2px 4px 2px 0;background:#eef2f6}
+.pill.pub{background:#e3f1fb;color:#1e5f8f}.pill.pri{background:#fdeee6;color:#a2462a}.pill.int{background:#e4f4e8;color:var(--ok)}.pill.no{background:#f1f1f1;color:#777}
+.tip{background:#fff7dc;border:1px solid #f0d27a;border-radius:14px;padding:12px 14px;margin:12px 0}
+.warn{background:#fdeee9;border:1px solid #f2b7a5;border-radius:14px;padding:12px 14px;margin:12px 0}
+.tl{position:relative;padding-left:30px;margin:6px 0}
+.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:4px;border-radius:3px;background:linear-gradient(var(--c1),var(--c2),var(--c3),var(--c4))}
+.tl .st{position:relative;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.tl .st:before{content:"";position:absolute;left:-25px;top:15px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--c5)}
+.tl .st b.when{float:right;font-size:13px;background:#eef2f6;border-radius:20px;padding:1px 10px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:10px;cursor:pointer}
+.check label:hover{background:#f6f8fb}.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px;background:#f6f8fb;border-radius:14px;padding:10px 12px}
+.filters select,.filters input[type=search]{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.filters label{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14.5px}
+.dep{margin:18px 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.dep span{font-size:13px;font-weight:600;background:#eef2f6;border-radius:20px;padding:1px 10px}
+.et{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.et.aux{border:2.5px solid var(--c2);background:#fffaf0}
+.et h4{font-size:16px}.et .v{font-size:14px;color:#456}
+.et .lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.et .lk a{font-size:13.5px;font-weight:700;text-decoration:none;border:1.5px solid var(--go);border-radius:10px;padding:4px 10px}
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.q .opts button{text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:11px;padding:8px 12px;font-weight:600}
+.q .opts.vf{flex-direction:row}.q .opts.vf button{flex:1;text-align:center}
+.q .opts button.good{border-color:var(--ok);background:#e4f4e8}.q .opts button.bad{border-color:var(--c3);background:#fdeee9}
+.q .ex{display:none;margin-top:8px;font-size:14.5px;background:#f6f8fb;border-radius:10px;padding:8px 10px}.q.done .ex{display:block}
+.score{font-size:20px;font-weight:800}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--go);color:#fff}
+.btn.alt{background:#fff;color:var(--go);border:2px solid var(--go)}
+.src{font-size:13px;color:#678;margin-top:18px}
+@media (max-width:700px){.pane{padding:16px 14px}.tabs button{padding:8px 10px;font-size:14px}}
+@media print{.bar,.tabs,.filters,#orc-badge{display:none!important}.pane{display:block!important;page-break-after:always}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="bar"><h1>🛠️ La 3e prépa-métiers <small>en Bourgogne (académie de Dijon)</small></h1><span class="sp"></span></div>
+<nav class="tabs" id="tabs">
+  <button data-p="quoi" class="on">❓ C'est quoi ?</button>
+  <button data-p="comment">📝 Comment candidater</button>
+  <button data-p="ou">📍 Les établissements</button>
+  <button data-p="quiz">🧩 Quiz</button>
+  <button data-p="liens">🔗 Liens</button>
+</nav>
+<main>
+
+<section class="pane on" id="p-quoi">
+  <div class="hero"><h2>La 3e prépa-métiers, c'est quoi ?</h2><p>Une classe de 3e pour les élèves <b>volontaires</b> qui veulent découvrir les métiers et préparer leur entrée dans la <b>voie professionnelle</b> (CAP ou bac pro, au lycée ou en apprentissage).</p></div>
+  <div class="grid">
+    <div class="card"><div class="e">📚</div><b>Une vraie 3e</b><p>Français, histoire-géo, EMC, maths, langues, sciences, arts, EPS : tu continues à acquérir le socle commun.</p></div>
+    <div class="card"><div class="e">🔧</div><b>180 heures de découverte</b><p>Découverte des métiers et des formations professionnelles, dans au moins deux secteurs différents.</p></div>
+    <div class="card"><div class="e">🏢</div><b>1 à 4 semaines de stages</b><p>Stages d'observation en entreprise, visites, et périodes d'immersion en lycée professionnel ou en CFA.</p></div>
+    <div class="card"><div class="e">➕</div><b>2 h de plus par semaine</b><p>Consolidation en français et en mathématiques.</p></div>
+    <div class="card"><div class="e">🎓</div><b>Le brevet (DNB)</b><p>Tu le passes, dans la série de ton choix : professionnelle ou générale.</p></div>
+    <div class="card"><div class="e">🔁</div><b>Tu peux revenir en arrière</b><p>Retour possible en 3e « classique » : la demande se fait dans les 2 premiers mois après la rentrée.</p></div>
+  </div>
+  <h3>🏫 Où se trouve cette classe ?</h3>
+  <p>Dans un <b>lycée professionnel</b> ou un <b>lycée polyvalent</b> (et parfois un collège ou un CFA). Dans l'académie de Dijon, ce sont surtout des lycées : tu changes donc d'établissement pour ta 3e. Voir l'onglet <b>📍 Les établissements</b>.</p>
+  <h3>➡️ Et après ?</h3>
+  <p>La plupart des élèves continuent en <b>CAP (2 ans)</b> ou en <b>bac pro (3 ans)</b>, au lycée ou en apprentissage. Après la 3e prépa-métiers, tu fais <b>les mêmes vœux d'orientation</b> que tous les élèves de 3e, avec un <b>bonus</b> pour entrer en 2de professionnelle ou en CAP.</p>
+  <div class="warn"><b>⚠️ Ce n'est pas une classe pour « élèves en difficulté ».</b> Elle s'adresse aux élèves <b>motivés</b> par la découverte des métiers et prêts à s'investir.</div>
+</section>
+
+<section class="pane" id="p-comment">
+  <div class="hero" style="background:linear-gradient(135deg,#2a9d8f,#7bd389)"><h2>Comment candidater ?</h2><p>La demande se fait <b>pendant l'année de 4e</b>, avec ta famille, ton professeur principal et la Psy-EN. Le calendrier exact est donné chaque année par le collège.</p></div>
+  <div class="tl">
+    <div class="st"><b class="when">dès le 2e trimestre</b>🗣️ <b>J'en parle</b> à mon professeur principal, à la psychologue de l'Éducation nationale (Psy-EN) et à ma famille.</div>
+    <div class="st"><b class="when">janvier – avril</b>🏫 <b>Je visite</b> les établissements aux <b>portes ouvertes</b> (dates dans l'onglet 📍) et je fais si possible un <b>mini-stage</b> dans le lycée qui m'intéresse.</div>
+    <div class="st"><b class="when">printemps</b>📄 <b>Le dossier de candidature</b> est rempli : mes résultats et mes compétences de 4e, ma motivation, l'avis de ma famille, l'avis de l'équipe pédagogique et la <b>fiche d'évaluation du mini-stage</b>.</div>
+    <div class="st"><b class="when">3e trimestre</b>✍️ <b>Ma famille fait la demande</b> au moment des <b>vœux définitifs</b> pour le passage en 3e. Le conseil de classe donne son avis.</div>
+    <div class="st"><b class="when">mi-mai</b>📬 <b>Le collège envoie le dossier</b> à la direction des services de l'Éducation nationale (DSDEN). En 2026, la date limite était le <b>13 mai</b>.</div>
+    <div class="st"><b class="when">juin</b>⚖️ <b>Une commission</b> étudie les dossiers. Si je suis admis(e), ma famille reçoit une <b>décision d'affectation</b> et m'inscrit dans le lycée. Sinon, je fais ma 3e dans mon collège.</div>
+  </div>
+  <div class="tip"><b>🏷️ Public ou privé ?</b> Le dossier de l'académie concerne les <b>lycées publics</b>. Pour un <b>lycée privé</b>, la famille contacte <b>directement l'établissement</b> (rendez-vous, dossier propre au lycée).</div>
+  <h3>✅ Ma check-list</h3>
+  <div class="check" id="chk">
+    <label><input type="checkbox"><span>J'ai parlé de mon projet à mon professeur principal.</span></label>
+    <label><input type="checkbox"><span>J'ai rencontré la Psy-EN (au collège ou au CIO).</span></label>
+    <label><input type="checkbox"><span>J'ai choisi 1 ou 2 établissements (onglet 📍).</span></label>
+    <label><input type="checkbox"><span>Je suis allé(e) aux portes ouvertes.</span></label>
+    <label><input type="checkbox"><span>J'ai fait un mini-stage et ma fiche d'évaluation est remplie.</span></label>
+    <label><input type="checkbox"><span>J'ai écrit ma motivation : pourquoi cette classe, quels métiers je veux découvrir.</span></label>
+    <label><input type="checkbox"><span>Ma famille a rempli et signé le dossier.</span></label>
+    <label><input type="checkbox"><span>Le dossier a été rendu au collège avant la date limite.</span></label>
+  </div>
+  <h3>💡 Conseils</h3>
+  <div class="grid">
+    <div class="card"><b>✍️ Soigne ta motivation</b><p>Explique avec tes mots ce que tu attends de cette classe et quels secteurs tu veux découvrir (bâtiment, cuisine, commerce, soins…).</p></div>
+    <div class="card"><b>🏢 Appuie-toi sur tes stages</b><p>Tes deux stages de 4e sont des exemples concrets à citer dans ton dossier.</p></div>
+    <div class="card"><b>📏 Pense à la distance</b><p>Le lycée est souvent plus loin que le collège : transport, demi-pension, internat… renseigne-toi.</p></div>
+    <div class="card"><b>🎯 Reste sérieux en 4e</b><p>Ton travail, ton assiduité et ton comportement comptent dans l'avis de l'équipe.</p></div>
+  </div>
+</section>
+
+<section class="pane" id="p-ou">
+  <div class="hero" style="background:linear-gradient(135deg,#e9a23b,#e76f51)"><h2>Les établissements qui proposent la 3e prépa-métiers</h2><p>Académie de Dijon : Yonne, Côte-d'Or, Nièvre, Saône-et-Loire. <b>Les établissements d'Auxerre sont en tête</b>, encadrés en orange.</p></div>
+  <div class="filters">
+    <label>Département <select id="fDep"><option value="">Tous</option><option>Yonne</option><option>Côte-d'Or</option><option>Nièvre</option><option>Saône-et-Loire</option></select></label>
+    <label>Statut <select id="fStat"><option value="">Public et privé</option><option value="public">Public</option><option value="privé">Privé</option></select></label>
+    <label><input type="checkbox" id="fInt"> Avec internat</label>
+    <label>🔎 <input type="search" id="fTxt" placeholder="Ville, lycée…"></label>
+    <span id="nb" style="margin-left:auto;font-weight:700"></span>
+  </div>
+  <div id="liste"></div>
+  <div class="tip"><b>ℹ️ À savoir.</b> L'internat indiqué est celui de l'établissement : demande toujours s'il est <b>ouvert aux élèves de 3e prépa-métiers</b>. Les dates de portes ouvertes sont celles de 2026 ; les nouvelles dates sont publiées sur le site de chaque lycée.</div>
+  <p class="src">Liste établie d'après l'annuaire Onisep des établissements proposant la classe de 3e prépa-métiers (consulté en décembre 2026). Vérifie toujours sur la fiche de l'établissement.</p>
+</section>
+
+<section class="pane" id="p-quiz">
+  <div class="hero" style="background:linear-gradient(135deg,#6a4c93,#e76f51)"><h2>🧩 Quiz : la 3e prépa-métiers</h2><p>Teste ce que tu as compris. Ton score est enregistré dans ton compte.</p></div>
+  <div id="qz"></div>
+  <div class="card"><span class="score" id="qs"></span> <button class="btn alt" id="qr" style="margin-left:10px">🔁 Recommencer</button> <span id="best" style="margin-left:10px;color:#567"></span></div>
+</section>
+
+<section class="pane" id="p-liens">
+  <div class="hero" style="background:linear-gradient(135deg,#1c2635,#235b8c)"><h2>🔗 Pour aller plus loin</h2></div>
+  <div class="grid">
+    <a class="card" style="text-decoration:none;color:inherit" href="https://www.onisep.fr/formation/apres-la-3-la-voie-professionnelle/la-3e-prepa-metiers" target="_blank" rel="noopener"><div class="e">🛠️</div><b>La 3e prépa-métiers</b><p>Onisep</p></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="https://www.onisep.fr/ressources/univers-formation/formations/colleges/classe-de-3e-prepa-metiers" target="_blank" rel="noopener"><div class="e">📍</div><b>Tous les établissements</b><p>Onisep – recherche par ville</p></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="https://www.ac-dijon.fr/affectationenlycee" target="_blank" rel="noopener"><div class="e">🏛️</div><b>Affectation en lycée</b><p>Académie de Dijon</p></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="https://www.bourgognefranchecomte.fr/sites/default/files/2026-04/Apres_la_3e_jai_le_choix_numerique.pdf" target="_blank" rel="noopener"><div class="e">📘</div><b>« Après la 3e, j'ai le choix »</b><p>Guide de la Région Bourgogne-Franche-Comté</p></a>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var K='orientation-prepa-metiers', D={}; try{D=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}}
+
+/* onglets */
+$$('#tabs button').forEach(function(b){b.onclick=function(){$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});$$('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});D.onglet=b.dataset.p;save();window.scrollTo(0,0);};});
+if(D.onglet){var t=$('#tabs button[data-p="'+D.onglet+'"]');if(t)t.click();}
+
+/* check-list */
+D.chk=D.chk||[];
+$$('#chk input').forEach(function(c,i){c.checked=!!D.chk[i];c.onchange=function(){D.chk[i]=c.checked;save();};});
+
+/* établissements (annuaire Onisep, décembre 2026) */
+var O='https://www.onisep.fr/ressources/structures-enseignement/bourgogne-franche-comte/';
+var E=[
+ ['Yonne','Lycée professionnel Vauban','22 rue Faidherbe','Auxerre','public','Internat filles-garçons','','03 86 72 59 80','http://lyc-vauban-auxerre.eclat-bfc.fr','yonne/lycee-professionnel-vauban','Lycée des métiers de l\'hôtellerie-restauration'],
+ ['Yonne','Lycée polyvalent Fourier Saint-Germain','16 rue Raymond Poincaré','Auxerre','public','Internat filles-garçons','','03 86 72 53 10','https://lyceefouriersaintgermain.fr','yonne/lycee-polyvalent-fourier-saint-germain','Bâtiment, industrie, électricité, commerce, gestion…'],
+ ['Yonne','Lycée polyvalent Louis Davier','Avenue Molière','Joigny','public','Internat filles-garçons','07/03/2026','03 86 92 40 00','http://lyceedavier.fr','yonne/lycee-polyvalent-louis-davier',''],
+ ['Yonne','Lycée polyvalent du Parc des Chaumes','14-16 avenue du Parc des Chaumes','Avallon','public','Internat filles-garçons','28/03/2026','03 86 34 92 40','https://cs-parcdeschaumes-avallon.eclat-bfc.fr','yonne/lycee-polyvalent-du-parc-des-chaumes',''],
+ ['Yonne','Lycée professionnel Pierre et Marie Curie','1 place Lech Walesa','Sens','public','Internat filles-garçons','28/02/2026','03 86 95 72 00','https://lyc-janot-curie-sens.eclat-bfc.fr','yonne/lycee-professionnel-pierre-et-marie-curie',''],
+ ['Yonne','Lycée polyvalent privé Saint-Étienne','2 rue Louise et Léon Vernis','Sens','privé','','20/03/2026','03 86 65 82 10','https://groupesaintetienne.fr','yonne/lycee-polyvalent-prive-saint-etienne',''],
+ ['Nièvre','Centre scolaire Notre-Dame (voie professionnelle)','118 rue des Montapins','Nevers','privé','Internat filles-garçons','25/04/2026','03 86 71 65 10','https://www.csnd58.fr','nievre/centre-scolaire-notre-dame-lycee-polyvalent-voie-professionnelle',''],
+ ['Nièvre','Lycée professionnel Jean Rostand','9 boulevard Saint-Exupéry','Nevers','public','','31/01/2026','03 86 60 36 00','https://lyc-jrostand-nevers.eclat-bfc.fr','nievre/lycee-professionnel-jean-rostand',''],
+ ['Nièvre','Lycée professionnel Le Mont Châtelet','Boulevard Saint-Saturnin','Varzy','public','Internat filles-garçons','21/03/2026','03 86 29 43 40','https://lc-lemontchatelet-varzy.eclat-bfc.fr','nievre/lycee-professionnel-le-mont-chatelet',''],
+ ['Nièvre','Lycée professionnel Pierre Bérégovoy (sites Fourchambault et Nevers)','56 rue Gambetta','Fourchambault','public','Internat garçons (filles : internat au lycée Alain Colas)','28/02/2026','03 86 93 93 00','https://lyc-pberegovoy-fourchambault.eclat-bfc.fr','nievre/lycee-professionnel-pierre-beregovoy-sites-fourchambault-et-nevers',''],
+ ['Nièvre','Lycée professionnel François Mitterrand','1 rue Pierre Mendès France','Château-Chinon','public','','14/03/2026','03 86 79 48 00','https://lyc58-fmitterrand.sd.ac-dijon.fr','nievre/lycee-professionel-francois-mitterrand',''],
+ ['Nièvre','Lycée polyvalent Maurice Genevoix','51 route d\'Avril-sur-Loire','Decize','public','Internat filles-garçons','07/03/2026','03 86 77 07 30','https://cs-mgenevoix-decize.eclat-bfc.fr','nievre/lycee-polyvalent-maurice-genevoix',''],
+ ['Nièvre','Lycée polyvalent Pierre-Gilles de Gennes','','Cosne-Cours-sur-Loire','public','','','03 86 28 23 45','https://lyc-pgdegennes-cosne-cours-sur-loire.eclat-bfc.fr','nievre/lycee-polyvalent-pierre-gilles-de-gennes',''],
+ ['Côte-d\'Or','CFA agricole de Quetigny-Plombières (site de Quetigny)','','Quetigny','public','Internat filles-garçons','','03 80 71 80 00','https://www.agro-campus-dijon.fr/cfa-dijon-quetigny','cote-d-or/cfa-agricole-de-quetigny-plombieres-site-de-quetigny',''],
+ ['Côte-d\'Or','Lycée polyvalent régional Anna Judic','','Semur-en-Auxois','public','Internat (prévu pour les élèves de BTS)','','03 80 89 70 00','https://lyc21-annajudic.sd.ac-dijon.fr','cote-d-or/lycee-polyvalent-regional-anna-judic',''],
+ ['Côte-d\'Or','Lycée polyvalent Clos Maire','','Beaune','public','Internat filles-garçons','','03 80 24 40 00','https://lyc-closmaire-beaune.eclat-bfc.fr','cote-d-or/lycee-polyvalent-clos-maire',''],
+ ['Côte-d\'Or','Lycée polyvalent Hippolyte Fontaine','','Dijon','public','Internat filles-garçons','28/02/2026','03 80 38 36 00','https://lyc21-hfontaine.sd.ac-dijon.fr','cote-d-or/lycee-polyvalent-hippolyte-fontaine',''],
+ ['Côte-d\'Or','Lycée polyvalent Les Marcs d\'Or','24 rue du Fort de la Motte Giron','Dijon','public','Internat filles-garçons','','03 80 41 00 60','https://lyc-lesmarcsdor-dijon.eclat-bfc.fr','cote-d-or/lycee-polyvalent-les-marcs-d-or',''],
+ ['Côte-d\'Or','Lycée polyvalent Le Castel','22 rue Daubenton','Dijon','public','','','03 80 76 70 00','https://lyc-lecastel-dijon.eclat-bfc.fr','cote-d-or/lycee-polyvalent-le-castel',''],
+ ['Côte-d\'Or','Lycée professionnel Roland Carraz','','Chenôve','public','Internat filles-garçons','07/03/2026','03 80 52 23 23','','cote-d-or/lycee-professionnel-roland-carraz',''],
+ ['Côte-d\'Or','Lycée polyvalent Désiré Nisard','19 rue de Seine','Châtillon-sur-Seine','public','Internat filles-garçons','','03 80 91 82 82','http://www.lycee-nisard.fr','cote-d-or/lycee-polyvalent-desire-nisard',''],
+ ['Côte-d\'Or','Lycée polyvalent Prieur de la Côte-d\'Or','6 rue Vauban','Auxonne','public','Internat filles-garçons (de la 3e au BTS)','','03 80 27 00 00','http://www.lycee-prieur.fr','cote-d-or/lycee-polyvalent-prieur-de-la-cote-d-or',''],
+ ['Côte-d\'Or','Lycée polyvalent privé Les Arcades','13 rue du Vieux Collège','Dijon','privé','Internat filles-garçons','31/01/2026','03 80 68 48 28','https://stmichel-lesarcades.com/lycee-cfa/presentation/','cote-d-or/lycee-polyvalent-prive-les-arcades',''],
+ ['Côte-d\'Or','Lycée polyvalent Saint-Joseph La Salle','39 rue du Transvaal','Dijon','privé','Internat filles-garçons','25/04/2026','03 80 59 20 20','https://www.stjodijon.com','cote-d-or/lycee-polyvalent-saint-joseph-la-salle','Même réseau La Salle que ton collège'],
+ ['Saône-et-Loire','Lycée polyvalent Niépce Balleure','','Chalon-sur-Saône','public','Internat filles-garçons','','03 85 97 96 00','https://www.cite-niepce-balleure.fr','saone-et-loire/lycee-polyvalent-niepce-balleure',''],
+ ['Saône-et-Loire','Lycée professionnel des métiers Jeannette Guyot','','Chalon-sur-Saône','public','Internat filles-garçons','30 et 31/01/2026','03 85 97 44 00','https://lyc-jguyot-chalon-sur-saone.eclat-bfc.fr','saone-et-loire/lycee-professionnel-des-metiers-jeannette-guyot',''],
+ ['Saône-et-Loire','Lycée privé polyvalent Saint-Charles','','Chalon-sur-Saône','privé','Internat (possible pour les élèves de BTS)','','03 85 45 83 35','https://www.lycee-saintcharles71.fr','saone-et-loire/lycee-prive-polyvalent-saint-charles',''],
+ ['Saône-et-Loire','Lycée professionnel Astier','','Paray-le-Monial','public','Internat filles-garçons','13 et 14/03/2026','03 85 81 02 58','https://lyc-astier-paray-le-monial.eclat-bfc.fr','saone-et-loire/lycee-professionnel-astier',''],
+ ['Saône-et-Loire','Lycée polyvalent privé du Sacré-Cœur','','Paray-le-Monial','privé','Internat (pour les élèves de BTS)','25/03/2026','03 85 81 03 75','https://lasalleparay.fr','saone-et-loire/lycee-polyvalent-prive-du-sacre-coeur','Réseau La Salle'],
+ ['Saône-et-Loire','Lycée polyvalent Bonaparte','','Autun','public','Internat filles-garçons','07/03/2026','03 85 86 52 45','https://lyc-bonaparte-autun.eclat-bfc.fr','saone-et-loire/lycee-polyvalent-bonaparte',''],
+ ['Saône-et-Loire','Lycée professionnel Alexandre Dumaine','','Mâcon','public','Internat filles-garçons','6 et 7/03/2026','03 85 20 51 71','https://lyc-adumaine-macon.eclat-bfc.fr','saone-et-loire/lycee-professionnel-alexandre-dumaine',''],
+ ['Saône-et-Loire','Lycée polyvalent René Cassin','','Mâcon','public','Internat filles-garçons','6 et 7/03/2026','03 85 39 53 50','https://lyc-rcassin-macon.eclat-bfc.fr','saone-et-loire/lycee-polyvalent-rene-cassin',''],
+ ['Saône-et-Loire','Lycée polyvalent privé Frédéric Ozanam','','Mâcon','privé','','','03 85 21 09 80','https://www.notre-dame-ozanam.fr','saone-et-loire/lycee-polyvalent-prive-frederic-ozanam',''],
+ ['Saône-et-Loire','Lycée polyvalent Henri Vincenot','','Louhans','public','','28/02/2026','03 85 76 43 00','https://cs-hvincenot-louhans.eclat-bfc.fr','saone-et-loire/lycee-polyvalent-henri-vincenot',''],
+ ['Saône-et-Loire','Lycée polyvalent Léon Blum','','Le Creusot','public','Internat filles-garçons','','03 85 77 67 00','https://lyc-lblum-le-creusot.eclat-bfc.fr','saone-et-loire/lycee-polyvalent-leon-blum',''],
+ ['Saône-et-Loire','Lycée professionnel Claudie Haigneré','','Blanzy','public','Internat filles-garçons','27 et 28/03/2026','03 85 67 76 20','https://lyc-chaignere-blanzy.eclat-bfc.fr','saone-et-loire/lycee-professionnel-claudie-haignere','']
+];
+var DEPS=['Yonne','Côte-d\'Or','Nièvre','Saône-et-Loire'];
+function rendre(){
+  var dep=$('#fDep').value, st=$('#fStat').value, inte=$('#fInt').checked, q=$('#fTxt').value.trim().toLowerCase(), h='', n=0;
+  DEPS.forEach(function(d){
+    if(dep&&dep!==d)return;
+    var l=E.filter(function(e){return e[0]===d&&(!st||e[4]===st)&&(!inte||/^Internat/.test(e[5]))&&(!q||(e[1]+' '+e[3]).toLowerCase().indexOf(q)>=0);});
+    l.sort(function(a,b){return (b[3]==='Auxerre')-(a[3]==='Auxerre')||a[3].localeCompare(b[3],'fr');});
+    if(!l.length)return; n+=l.length;
+    h+='<div class="dep">'+(d==='Yonne'?'⭐ ':'')+esc(d)+' <span>'+l.length+'</span></div><div class="grid">';
+    l.forEach(function(e){
+      var aux=e[3]==='Auxerre';
+      h+='<div class="et'+(aux?' aux':'')+'"><h4>'+(aux?'📍 ':'')+esc(e[1])+'</h4><div class="v">'+esc((e[2]?e[2]+', ':'')+e[3])+' · ☎️ '+esc(e[7])+'</div>'+
+        '<div><span class="pill '+(e[4]==='public'?'pub':'pri')+'">'+(e[4]==='public'?'🏛️ Public':'✝️ Privé sous contrat')+'</span><span class="pill '+(/^Internat/.test(e[5])?'int':'no')+'">'+(e[5]?'🛏️ '+esc(e[5]):'🚌 Pas d\'internat indiqué')+'</span></div>'+
+        (e[6]?'<div class="v">🚪 Portes ouvertes 2026 : <b>'+esc(e[6])+'</b></div>':'')+(e[10]?'<div class="v">💡 '+esc(e[10])+'</div>':'')+
+        '<div class="lk">'+(e[8]?'<a href="'+esc(e[8])+'" target="_blank" rel="noopener">🌐 Site du lycée</a>':'')+'<a href="'+O+e[9]+'/classe-de-3e-prepa-metiers" target="_blank" rel="noopener">📄 Fiche Onisep</a></div></div>';
+    });
+    h+='</div>';
+  });
+  $('#liste').innerHTML=h||'<p>Aucun établissement ne correspond.</p>'; $('#nb').textContent=n+' établissement'+(n>1?'s':'');
+}
+['fDep','fStat','fInt','fTxt'].forEach(function(i){$('#'+i).addEventListener('input',rendre);$('#'+i).addEventListener('change',rendre);});
+rendre();
+
+/* quiz */
+var Q=[
+ ['vf','La 3e prépa-métiers est réservée aux élèves en grande difficulté.',false,'Non : elle s\'adresse aux élèves volontaires et motivés par la découverte des métiers.'],
+ ['qcm','Combien d\'heures de découverte des métiers et des formations ?',['180 heures','18 heures','1 000 heures','Aucune'],0,'180 heures sur l\'année, dans au moins deux secteurs différents.'],
+ ['qcm','Combien de temps de stages en entreprise ?',['De 1 à 4 semaines','1 jour','6 mois','Aucun stage'],0,'Des stages d\'observation de 1 à 4 semaines, plus des immersions en lycée pro ou en CFA.'],
+ ['vf','En 3e prépa-métiers, on passe le brevet.',true,'Oui, le DNB, dans la série professionnelle ou générale.'],
+ ['qcm','Où se trouve le plus souvent la 3e prépa-métiers dans notre académie ?',['Dans un lycée professionnel ou polyvalent','À l\'université','Dans une école primaire','Seulement à Paris'],0,'Surtout dans des lycées : on change donc d\'établissement.'],
+ ['qcm','Quand la famille fait-elle la demande ?',['Au moment des vœux définitifs pour le passage en 3e (3e trimestre de 4e)','En septembre de la 3e','Après le brevet','En 6e'],0,'Le dossier se prépare avant, avec le professeur principal et la Psy-EN.'],
+ ['qcm','Quelle pièce particulière est jointe au dossier dans l\'académie de Dijon ?',['La fiche d\'évaluation du mini-stage','Le carnet de santé','Le bulletin de CM2','Une lettre du maire'],0,'Le mini-stage dans le lycée permet de vérifier que la classe te convient.'],
+ ['qcm','Combien d\'heures de consolidation en français et en maths en plus chaque semaine ?',['2 heures','10 heures','Aucune','30 minutes'],0,'2 h par semaine pour renforcer les bases.'],
+ ['vf','Après la 3e prépa-métiers, on ne peut faire que de l\'apprentissage.',false,'Faux : CAP ou bac pro au lycée ou en apprentissage, et toutes les voies restent possibles.'],
+ ['vf','Pour un lycée privé, la famille contacte directement l\'établissement.',true,'Oui : le dossier de l\'académie concerne les lycées publics.'],
+ ['qcm','Quel lycée d\'Auxerre est un lycée des métiers de l\'hôtellerie-restauration avec une 3e prépa-métiers ?',['Le lycée professionnel Vauban','Le lycée Jacques Amyot','Le collège Paul Bert','Aucun'],0,'Le lycée Vauban ; à Auxerre, il y a aussi le lycée Fourier Saint-Germain.'],
+ ['vf','On peut revenir en 3e « classique » si la prépa-métiers ne convient pas.',true,'Oui, en faisant la demande dans les 2 premiers mois après la rentrée.']
+];
+function quiz(){
+  var h='';Q.forEach(function(q,i){
+    var opts=q[0]==='vf'?'<div class="opts vf"><button data-v="1">✅ Vrai</button><button data-v="0">❌ Faux</button></div>':'<div class="opts">'+q[2].map(function(o,j){return {o:o,j:j};}).sort(function(){return Math.random()-.5;}).map(function(x){return '<button data-v="'+x.j+'">'+esc(x.o)+'</button>';}).join('')+'</div>';
+    h+='<div class="q" data-i="'+i+'"><b>'+(i+1)+'. '+esc(q[1])+'</b>'+opts+'<div class="ex"></div></div>';
+  });
+  $('#qz').innerHTML=h; score();
+  $$('#qz .q').forEach(function(c){$$('button',c).forEach(function(b){b.onclick=function(){
+    if(c.classList.contains('done'))return;
+    var q=Q[+c.dataset.i], ok=q[0]==='vf'?((b.dataset.v==='1')===q[2]):(+b.dataset.v===q[3]);
+    c.classList.add('done');c.dataset.ok=ok?1:0;b.classList.add(ok?'good':'bad');
+    if(!ok)$$('button',c).forEach(function(x){if(q[0]==='vf'?((x.dataset.v==='1')===q[2]):(+x.dataset.v===q[3]))x.classList.add('good');});
+    $('.ex',c).textContent=(ok?'👏 Bravo ! ':'🤔 Pas tout à fait. ')+(q[0]==='vf'?q[3]:q[4]);score();
+  };});});
+}
+function score(){
+  var d=$$('#qz .q.done'),g=d.filter(function(c){return c.dataset.ok==='1';}).length;
+  $('#qs').textContent=d.length?('Score : '+g+' / '+Q.length+(d.length===Q.length?(g===Q.length?' 🏆':' 💪'):'')):'Réponds aux questions !';
+  if(d.length===Q.length){D.quiz=D.quiz||{};D.quiz.dernier=g;D.quiz.meilleur=Math.max(D.quiz.meilleur||0,g);D.quiz.essais=(D.quiz.essais||0)+1;D.quiz.date=new Date().toISOString().slice(0,10);save();}
+  $('#best').textContent=D.quiz&&D.quiz.meilleur!=null?'🏅 Ton meilleur score : '+D.quiz.meilleur+' / '+Q.length:'';
+}
+$('#qr').onclick=quiz; quiz();
+})();
+</script>
+</body>
+</html>
