@@ -312,6 +312,11 @@ function enRoute(titre) {
   for (var i = 1; i <= 3; i++) h += '<div class="box"><h3>DISCIPLINE ' + i + '</h3><div class="f">' + sel('d' + i, MATIERES) + '</div><div class="f"><label>Moyenne</label><input type="number" min="0" max="20" step="0.1" data-k="d' + i + '_moy"></div><div class="f"><label>Objectif</label><input type="number" min="0" max="20" step="0.1" data-k="d' + i + '_obj"></div>' + ta('d' + i + '_dif', 'Mes difficultés', 2) + ta('d' + i + '_ess', 'Je vais essayer de…', 2) + '</div>';
   return h + '</div>';
 }
+var STORIES = [['Premiers pas à l\'Océarium', 'ebf9f30f55d427fca91556a0abb6ed0f'], ['Aux petits soins pour les requins', '0d8a3c9ffbc39c6888999e823430d1cd'], ['Pas de panne aquatique', 'fddb38eac18c2c6c1f7945309fd3b506']];
+function storiesOcean() {
+  return '<div class="priv noprint">🎧 <b>Pas de casque ?</b> Regarde la vidéo « Sous l\'océan » en trois stories sur la WebApp Métiers 360°. <b>1.</b> Connecte-toi d\'abord avec ton pseudo : <a href="' + METIERS360 + '" target="_blank" rel="noopener">ouvrir la WebApp</a>. <b>2.</b> Clique sur chaque story :' +
+    '<div class="vid" style="margin-top:8px">' + STORIES.map(function (x, i) { return '<a href="https://webapp.metiers360.com/stories/' + x[1] + '" target="_blank" rel="noopener">🐠 ' + (i + 1) + '. ' + x[0] + '</a>'; }).join('') + '</div></div>';
+}
 var RENDU = {
   1: function () { return '<p class="intro">Pour chaque domaine de ta vie, clique sur la case qui montre ton niveau de satisfaction (du centre = 1 vers l\'extérieur = 10).</p><div class="chart"><div data-roue="1"></div></div>' + roueTxt(); },
   5: function () { return '<p class="intro">Refais ta roue maintenant. <b>En pointillés noirs : ta roue de septembre</b>, pour voir ce qui a changé.</p><div class="chart"><div data-roue="5"></div></div>' + roueTxt() + ta('compare', 'Qu\'est-ce qui a changé depuis septembre ?', 3); },
@@ -387,7 +392,7 @@ var RENDU = {
   12: function () {
     var h = '<p class="intro"><b>J\'apprends à me connaître.</b> Les compétences transversales sont des savoir-être ou savoir-faire communs à différents métiers. Savoir communiquer, par exemple, est nécessaire dans presque toutes les situations professionnelles.</p>' +
       step('Activité 1 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » dans un casque de réalité virtuelle et coche les compétences transversales utilisées par chaque professionnel(le).</p>' +
-      '<div class="priv noprint">🎧 <b>Pas de casque ?</b> La vidéo existe dans la <a href="' + METIERS360 + '" target="_blank" rel="noopener">WebApp Métiers 360°</a> en trois stories : « Premiers pas à l\'Océarium », « Aux petits soins pour les requins », « Pas de panne aquatique ».</div>' +
+      storiesOcean() +
       '<table class="t"><tr><th>Compétence transversale</th>' + PROS.map(function (p) { return '<th>' + p + '</th>'; }).join('') + '</tr>';
     var idx = 0;
     COMPETENCES.forEach(function (g) { h += '<tr class="grp"><td colspan="4">' + g[0] + '</td></tr>'; g[1].forEach(function (c) { h += '<tr><td>' + esc(c) + '</td>' + PROS.map(function (p, j) { return '<td class="c"><input type="checkbox" data-k="c' + idx + '_' + j + '" aria-label="' + esc(c + ' – ' + p) + '"></td>'; }).join('') + '</tr>'; idx++; }); });
@@ -398,7 +403,7 @@ var RENDU = {
   13: function () {
     var h = '<p class="intro"><b>J\'apprends à bien me connaître pour bien m\'orienter.</b></p>' + step('Activité 1 – Activité introductive') + '<p class="intro">L\'image ci-dessous correspond à une vidéo que tu vas regarder. Observe-la attentivement et complète.</p><p style="text-align:center"><img src="img/sous_l_ocean.jpg" alt="Image de l\'expérience immersive" style="max-width:420px;width:100%;border-radius:10px"></p><div class="cols3">' +
       inp('titre', 'Titre de l\'expérience immersive (en bas de l\'image)') + inp('stitre', 'Sous-titre (en rose en haut de l\'image)') + '<div>' + inp('im1', 'Ce que j\'imagine voir dans la vidéo') + '<input type="text" data-k="im2" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"><input type="text" data-k="im3" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"></div></div>' +
-      step('Activité 2 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » et coche les bons éléments pour chaque métier présenté.</p>';
+      step('Activité 2 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » dans un casque de réalité virtuelle et coche les bons éléments pour chaque métier présenté.</p>' + storiesOcean();
     for (var m = 1; m <= 3; m++) h += '<div class="box" style="margin-bottom:10px"><div class="f"><label>Métier n°' + m + ' :</label><input type="text" data-k="met' + m + '" data-nom-metier="' + m + '"></div><div class="cols"><div><b>Dans quel environnement peut-on exercer ce métier ?</b>' + cks('env' + m + '_', ENV) + '</div><div><b>Avec qui / quoi les professionnel(le)s sont-ils/elles en interaction ?</b>' + cks('int' + m + '_', INTER) + '</div></div></div>';
     h += step('Et moi…') + '<p class="intro">À qui t\'identifies-tu le plus parmi les trois professionnel(le)s que tu viens de rencontrer ?</p><table class="t"><tr><th></th><th>Professionnel(le) de la vidéo</th><th>Pourquoi ?</th></tr>';
     [['Au regard de mes 3 forces et qualités principales, je m\'identifie à…', 'moi1'], ['Parmi les 3 métiers, celui qui répond le plus à mes centres d\'intérêt est…', 'moi2'], ['Parmi les 3 métiers, celui qui correspond le plus aux conditions indispensables à mon épanouissement est…', 'moi3']].forEach(function (r) {
