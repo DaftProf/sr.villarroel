@@ -213,16 +213,16 @@ function orRoute_(p) {
       return {};
     }
     case 'or_liste': {
-      var lim = lvProf_(p), classe = lim || String(p.classe || '').toUpperCase();
+      prof_(p); var classe = String(p.classe || '').toUpperCase();
       var n = sh.getLastColumn(), v = sh.getDataRange().getValues(), ent = v.shift();
       return { eleves: v.filter(function (r) { return r[0] && (!classe || r[1] === classe); }).map(function (r) {
         var acts = {}; for (var i = 7; i < n; i++) if (ent[i] && r[i] !== '') acts[ent[i]] = String(r[i]);
         return { id: r[0], classe: r[1], nom: r[2], bloque: Number(r[4]) >= LV_ESSAIS_MAX, maj: r[6] ? new Date(r[6]).toISOString() : '', acts: acts };
       }) };
     }
-    case 'or_raz': { var row = lvLigne_(sh, lvProfEleve_(p)); if (!row) throw new Error('Élève introuvable.'); sh.getRange(row, 4, 1, 2).setValues([['RAZ', 0]]); return {}; }
-    case 'or_debloquer': { var row3 = lvLigne_(sh, lvProfEleve_(p)); if (!row3) throw new Error('Élève introuvable.'); sh.getRange(row3, 5).setValue(0); return {}; }
-    case 'or_suppr': { var row2 = lvLigne_(sh, lvProfEleve_(p)); if (!row2) throw new Error('Élève introuvable.'); sh.deleteRow(row2); return {}; }
+    case 'or_raz': { prof_(p); var row = lvLigne_(sh, String(p.id || '')); if (!row) throw new Error('Élève introuvable.'); sh.getRange(row, 4, 1, 2).setValues([['RAZ', 0]]); return {}; }
+    case 'or_debloquer': { prof_(p); var row3 = lvLigne_(sh, String(p.id || '')); if (!row3) throw new Error('Élève introuvable.'); sh.getRange(row3, 5).setValue(0); return {}; }
+    case 'or_suppr': { prof_(p); var row2 = lvLigne_(sh, String(p.id || '')); if (!row2) throw new Error('Élève introuvable.'); sh.deleteRow(row2); return {}; }
   }
   throw new Error('Action inconnue.');
 }

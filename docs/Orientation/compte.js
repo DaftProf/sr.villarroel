@@ -10,8 +10,8 @@
 (function () {
   'use strict';
   var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzPcAltdQ4ZI2W9xwX6hMrESy322fZ770IXH1oNpyIvBLA_3q49C7hE2D4mGegj9az1/exec';
+  var CLASSE = '4OR'; // la classe orientation : une seule classe, élèves de 4e venus de plusieurs classes
   var CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers'];
-  var CLASSES = ['4A', '4B', '4C', '4D', '4E', '4F', '3A', '3B', '3C', '3D', '3E', '3F'];
   var SESSION = 'or-session', DUREE = 3 * 3600 * 1000; // déconnexion automatique après 3 h sans activité
 
   var LS = window.localStorage, setOrig = Storage.prototype.setItem, getOrig = Storage.prototype.getItem, delOrig = Storage.prototype.removeItem;
@@ -83,7 +83,7 @@
 
   function badge() {
     var b = document.createElement('div'); b.id = 'orc-badge';
-    b.innerHTML = '<span>' + (S.demo ? '🧪 Essai professeur' : '👤 ' + esc(S.nom) + ' · ' + esc(S.classe)) + '</span><span class="e ok" id="orc-etat">' + (S.demo ? 'rien n\'est envoyé' : '✔ Enregistré') + '</span><button type="button" id="orc-out">Je me déconnecte</button>';
+    b.innerHTML = '<span>' + '👤 ' + esc(S.nom) + '</span><span class="e ok" id="orc-etat">' + (S.demo ? 'rien n\'est envoyé' : '✔ Enregistré') + '</span><button type="button" id="orc-out">Je me déconnecte</button>';
     document.body.appendChild(b);
     document.getElementById('orc-out').onclick = function () { deconnecter(false); };
   }
@@ -95,15 +95,15 @@
 
   function voile() {
     var mode = 'retrouver', v = document.createElement('div'); v.id = 'orc-voile';
-    v.innerHTML = '<div class="bx"><h2>🧭 Mon espace orientation</h2><p>Connecte-toi pour retrouver tout ce que tu as déjà fait, sur n\'importe quel ordinateur.</p>' +
+    v.innerHTML = '<div class="bx"><h2>🧭 Classe orientation</h2><p>Connecte-toi pour retrouver tout ce que tu as déjà fait, sur n\'importe quel ordinateur.</p>' +
       '<div class="tabs"><button type="button" data-m="retrouver" class="on">📂 Je me connecte</button><button type="button" data-m="creer">✨ Je crée mon compte</button></div>' +
-      '<form id="orc-f" autocomplete="off"><label>Ma classe</label><select id="orc-cl"><option value="">— choisir —</option>' + CLASSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select>' +
+      '<form id="orc-f" autocomplete="off">' +
       '<div class="row"><div><label>Mon prénom</label><input id="orc-pr" maxlength="30"></div><div><label>Initiale du nom</label><input id="orc-in" maxlength="3" placeholder="ex. M"></div></div>' +
       '<label>Mon code secret (3 chiffres + 1 lettre)</label><input id="orc-pin" class="pin" type="password" maxlength="4" placeholder="ex. 472B" autocapitalize="characters">' +
       '<div id="orc-pin2w" hidden><label>Je retape mon code secret</label><input id="orc-pin2" class="pin" type="password" maxlength="4" autocapitalize="characters"></div>' +
-      '<p class="note" id="orc-aide">Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
+      '<p class="note" id="orc-aide">Tape ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
       '<button class="go" type="submit" id="orc-go">📂 Entrer</button><div class="msg" id="orc-msg"></div></form>' +
-      '<details><summary>👨‍🏫 Je suis professeur</summary><p>Tester les activités sans compte (rien n\'est enregistré en ligne) :</p><div class="row"><input id="orc-pc" type="password" placeholder="Code professeur"><button type="button" class="go" id="orc-demo" style="margin:0">🧪 Essai</button></div><div class="msg" id="orc-dmsg"></div></details></div>';
+      '</div>';
     document.body.appendChild(v);
     var $ = function (i) { return document.getElementById(i); };
     Array.prototype.forEach.call(v.querySelectorAll('.tabs button'), function (b) {
@@ -111,14 +111,13 @@
         mode = b.dataset.m; Array.prototype.forEach.call(v.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
         $('orc-pin2w').hidden = mode !== 'creer';
         $('orc-go').textContent = mode === 'creer' ? '✨ Créer mon compte' : '📂 Entrer';
-        $('orc-aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 3 chiffres et 1 lettre (ex. 472B) et note-le dans ton agenda.</b> Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
+        $('orc-aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 3 chiffres et 1 lettre (ex. 472B) et note-le dans ton agenda.</b> Ne le donne à personne.' : 'Tape ton prénom, l\'initiale de ton nom et ton code secret.';
         $('orc-msg').textContent = '';
       };
     });
     $('orc-f').onsubmit = function (e) {
       e.preventDefault();
-      var p = { classe: $('orc-cl').value, prenom: $('orc-pr').value.trim(), initiale: $('orc-in').value.trim(), pin: $('orc-pin').value.trim().toUpperCase() }, m = $('orc-msg');
-      if (!p.classe) return m.textContent = 'Choisis ta classe.';
+      var p = { classe: CLASSE, prenom: $('orc-pr').value.trim(), initiale: $('orc-in').value.trim(), pin: $('orc-pin').value.trim().toUpperCase() }, m = $('orc-msg');
       if (p.prenom.length < 2) return m.textContent = 'Écris ton prénom.';
       if (!p.initiale) return m.textContent = 'Écris l\'initiale de ton nom de famille.';
       if (!/^[0-9A-Z]{4}$/.test(p.pin) || p.pin.replace(/[^0-9]/g, '').length !== 3) return m.textContent = 'Ton code secret doit avoir 3 chiffres et 1 lettre (ex. 472B).';
@@ -129,14 +128,6 @@
         ecrire(SESSION, JSON.stringify({ classe: p.classe, prenom: p.prenom, initiale: p.initiale, pin: p.pin, nom: r.nom, t: Date.now() }));
         location.reload();
       }).catch(function (er) { m.textContent = er.message; $('orc-go').disabled = false; });
-    };
-    $('orc-demo').onclick = function () {
-      var c = $('orc-pc').value.trim(), m = $('orc-dmsg');
-      if (!c) return m.textContent = 'Tapez votre code professeur.';
-      m.textContent = '⏳';
-      api('lv_qui', { cle: c }).then(function () {
-        CLES.forEach(effacer); ecrire(SESSION, JSON.stringify({ demo: true, nom: 'Essai professeur', classe: '', t: Date.now() })); location.reload();
-      }).catch(function (er) { m.textContent = er.message; });
     };
   }
 
