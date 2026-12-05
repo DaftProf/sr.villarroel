@@ -3,6 +3,7 @@
    À ajouter comme fichier « Livret.gs » dans le projet Apps Script des
    Contrôles. Dans Code.gs, au tout début de repondre_(p), ajouter :
      if (String(p.action || '').indexOf('lv_') === 0) return livret_(p);
+     if (String(p.action || '').indexOf('or_') === 0) return orientation_(p);
    Les réponses sont rangées dans l'onglet « VieDeClasse » du classeur.
    Ce fichier ne contient aucun code secret : le code professeur est
    celui des Contrôles (CODE_PROFESSEUR, dans Code.gs).
@@ -160,4 +161,72 @@ function lvRoute_(p) {
     }
   }
   throw new Error('Action inconnue.');
+}
+
+/* =====================================================================
+   🧭 COMPTES ÉLÈVES DE L'ESPACE ORIENTATION (onglet « Orientation »)
+   Mêmes règles que le livret : classe + prénom + initiale + code secret.
+   Une colonne par activité (clé localStorage de la page).
+   ===================================================================== */
+var OR_FEUILLE = 'Orientation';
+var OR_CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers'];
+function orFeuille_() {
+  var sh = feuille_(OR_FEUILLE, ['id', 'classe', 'nom', 'code_empreinte', 'essais', 'cree_le', 'maj'].concat(OR_CLES));
+  var ent = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+  OR_CLES.forEach(function (k) { if (ent.indexOf(k) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(k); ent.push(k); } });
+  return sh;
+}
+function orCol_(sh, k) {
+  var ent = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], i = ent.indexOf(k);
+  if (i < 0) throw new Error('Activité inconnue.');
+  return i + 1;
+}
+function orActs_(sh, row) {
+  var n = sh.getLastColumn(), ent = sh.getRange(1, 1, 1, n).getValues()[0], v = sh.getRange(row, 1, 1, n).getValues()[0], acts = {};
+  for (var i = 7; i < n; i++) if (ent[i] && v[i] !== '') acts[ent[i]] = String(v[i]);
+  return { nom: v[2], acts: acts };
+}
+function orRoute_(p) {
+  var sh = orFeuille_();
+  switch (p.action) {
+    case 'or_creer': {
+      var ident = lvId_(p), pin = lvPin_(p), lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        if (lvLigne_(sh, ident.id)) throw new Error('Ce nom existe déjà dans ta classe. Si c\'est ton compte, clique sur « Je me connecte ». Sinon, ajoute la 2e lettre de ton nom (ex. « Ma »).');
+        var nom = String(p.prenom).trim().slice(0, 30) + ' ' + String(p.initiale).trim().slice(0, 3).toUpperCase() + '.';
+        var ligne = [ident.id, ident.classe, nom, lvEmpreinte_(ident.id, pin), 0, new Date(), new Date()];
+        for (var i = 7; i < sh.getLastColumn(); i++) ligne.push('');
+        sh.appendRow(ligne);
+      } finally { lock.releaseLock(); }
+      return { id: ident.id, nom: nom, acts: {} };
+    }
+    case 'or_ouvrir': {
+      var a = lvAuth_(sh, p), d = orActs_(sh, a.row);
+      return { id: a.id, nom: d.nom, acts: d.acts };
+    }
+    case 'or_sauver': {
+      var a2 = lvAuth_(sh, p), col = orCol_(sh, String(p.cle || '')), val = String(p.val || '');
+      if (val.length > 45000) throw new Error('Texte trop long pour être enregistré.');
+      sh.getRange(a2.row, col).setValue(val);
+      sh.getRange(a2.row, 7).setValue(new Date());
+      return {};
+    }
+    case 'or_liste': {
+      var lim = lvProf_(p), classe = lim || String(p.classe || '').toUpperCase();
+      var n = sh.getLastColumn(), v = sh.getDataRange().getValues(), ent = v.shift();
+      return { eleves: v.filter(function (r) { return r[0] && (!classe || r[1] === classe); }).map(function (r) {
+        var acts = {}; for (var i = 7; i < n; i++) if (ent[i] && r[i] !== '') acts[ent[i]] = String(r[i]);
+        return { id: r[0], classe: r[1], nom: r[2], bloque: Number(r[4]) >= LV_ESSAIS_MAX, maj: r[6] ? new Date(r[6]).toISOString() : '', acts: acts };
+      }) };
+    }
+    case 'or_raz': { var row = lvLigne_(sh, lvProfEleve_(p)); if (!row) throw new Error('Élève introuvable.'); sh.getRange(row, 4, 1, 2).setValues([['RAZ', 0]]); return {}; }
+    case 'or_debloquer': { var row3 = lvLigne_(sh, lvProfEleve_(p)); if (!row3) throw new Error('Élève introuvable.'); sh.getRange(row3, 5).setValue(0); return {}; }
+    case 'or_suppr': { var row2 = lvLigne_(sh, lvProfEleve_(p)); if (!row2) throw new Error('Élève introuvable.'); sh.deleteRow(row2); return {}; }
+  }
+  throw new Error('Action inconnue.');
+}
+function orientation_(p) {
+  try { var r = orRoute_(p) || {}; r.ok = true; return sortie_(r); }
+  catch (err) { return sortie_({ ok: false, error: String(err && err.message || err) }); }
 }
