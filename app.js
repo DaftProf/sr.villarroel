@@ -137,7 +137,16 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
         estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
     });
     h += "</div>";
-    var autres = NIVEAUX.filter(function (n) { return n.horsEspagnol; });
+    var vies = NIVEAUX.filter(function (n) { return n.rubrique === "vie"; });
+    if (vies.length) {
+      h += "<h2>🌿 Vie de classe</h2><p class='intro'>Ton livret de vie de classe : tape le code donné par ton professeur principal.</p>";
+      h += '<div class="grille">';
+      vies.forEach(function (n) {
+        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sousTitre || "", n.couleur, estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
+      });
+      h += "</div>";
+    }
+    var autres = NIVEAUX.filter(function (n) { return n.horsEspagnol && n.rubrique !== "vie"; });
     if (autres.length) {
       h += "<h2>🧭 Orientation</h2><p class='intro'>Pour préparer ton avenir : tape le code donné par ton professeur référent.</p>";
       h += '<div class="grille">';
@@ -310,6 +319,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
       var n = trouver(NIVEAUX.concat(NIVEAUX_PROF), morceaux[1]);
       if (!n) return pageIntrouvable();
       if (!estOuvert(n.id)) return pageCadenas(n);
+      if (!morceaux[2] && n.lien) { location.href = n.lien; return; }
       if (!morceaux[2]) return pageNiveau(n);
       var s = trouver(n.sequences, morceaux[2]);
       if (!s) return pageIntrouvable();

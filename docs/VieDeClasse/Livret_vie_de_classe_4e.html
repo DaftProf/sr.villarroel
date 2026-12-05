@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Livret de vie de classe – 4e</title>
+<style>
+:root{--navy:#2b5797;--leaf:#5f84b5;--pale:#e3eaf3;--paper:#fff;--line:#cfd9e6;--salmon:#f4c6b3;--salmon-d:#b5543a;--teal:#2a9d8f;--ink:#1d2b3e;--ok:#2e7d4f;--p1:#2b5797;--p2:#d9674a;--p3:#1f8a8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--pale)}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.45;min-height:100vh;position:relative}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.deco{position:fixed;pointer-events:none;z-index:0;opacity:.95}
+.deco.hg{top:0;left:0;width:150px}.deco.hd{top:0;right:0;width:190px}.deco.bg{bottom:0;left:0;width:230px}.deco.bd{bottom:0;right:0;width:200px}
+#app{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:16px 18px 80px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border-radius:16px;padding:8px 12px;position:sticky;top:8px;z-index:20;box-shadow:0 2px 10px rgba(43,87,151,.12);margin-bottom:16px}
+.top .who{font-weight:800;color:var(--navy)}
+.top .sp{flex:1}
+.etat{font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;background:#eef3f9;color:#456}
+.etat.ok{background:#e4f4e8;color:var(--ok)}.etat.ko{background:#fde8e2;color:var(--salmon-d)}
+.btn{border:0;border-radius:11px;padding:9px 14px;font-weight:700;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.s{padding:6px 10px;font-size:14px}
+.btn.green{background:var(--ok)}
+.btn:disabled{opacity:.4;cursor:default}
+/* couverture / connexion */
+.cover{max-width:620px;margin:30px auto;background:var(--paper);border-radius:6px;box-shadow:0 0 0 14px rgba(255,255,255,.55),0 10px 30px rgba(43,87,151,.18);padding:30px 34px;text-align:center}
+.cover img.logo{width:190px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.cover h1{font-family:"Segoe UI Black","Arial Black",Arial,sans-serif;font-weight:900;color:var(--navy);font-size:40px;line-height:1.12;margin:18px 0 4px;letter-spacing:.5px}
+.cover .niv{font-size:34px;font-weight:900;color:var(--leaf)}
+.cover .an{font-size:26px;color:var(--leaf);font-weight:600;margin-bottom:16px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:10px 0 14px}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700}
+.tabs button.on{border-color:var(--navy);background:#eaf1fa;color:var(--navy)}
+.form{text-align:left;display:grid;gap:10px;max-width:400px;margin:0 auto}
+.form label{font-weight:700;font-size:14px;color:var(--navy)}
+.form input,.form select{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;background:#fbfcfe}
+.form .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.pin{letter-spacing:8px;font-weight:800;text-align:center}
+.msg{min-height:22px;font-weight:700;color:var(--salmon-d);text-align:center;font-size:15px}
+.note{font-size:13.5px;color:#567;background:#f3f7fb;border-radius:10px;padding:8px 10px}
+/* accueil du livret */
+.hello{display:flex;gap:18px;align-items:center;background:var(--paper);border-radius:18px;padding:16px 20px;margin-bottom:14px}
+.hello img{width:120px}.hello h1{color:var(--navy);font-size:28px;font-weight:900}.hello p{color:#567}
+.part{margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.part h2{font-size:21px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.part .bar{flex:1;height:3px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.sq{position:relative;aspect-ratio:1/1;border:0;border-radius:18px;background:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.08),0 4px 14px rgba(43,87,151,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;transition:transform .15s;border-top:7px solid var(--c)}
+.sq:hover{transform:translateY(-3px)}
+.sq .n{position:absolute;top:8px;left:10px;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px}
+.sq .e{font-size:42px;margin-bottom:6px}
+.sq .t{font-weight:800;font-size:15.5px;line-height:1.2}
+.sq .st{position:absolute;top:10px;right:10px;font-size:18px}
+.sq .lock{position:absolute;bottom:8px;right:10px;font-size:13px;opacity:.7}
+/* activité */
+.sheet{background:var(--paper);border-radius:6px;padding:26px 30px;box-shadow:0 6px 24px rgba(43,87,151,.14)}
+.sheet h1{font-size:24px;font-weight:900;color:var(--ink);text-transform:uppercase;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.sheet h1 .num{background:var(--c);color:#fff;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:18px;flex:none}
+.sheet .partname{font-size:13px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.step{display:inline-block;background:var(--salmon);color:#5a2414;font-weight:800;padding:4px 12px;margin:22px 0 10px;font-size:15px;border-radius:3px}
+.priv{background:#eef3fb;border:2px dashed var(--leaf);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14.5px}
+.intro{margin:8px 0;color:#345}
+.f{margin:8px 0}
+.f>label{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+.f input[type=text],.f input[type=number],.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfcfe}
+.f textarea{min-height:64px;resize:vertical;line-height:1.4}
+.f input[type=number]{width:90px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{border:2px solid #333;border-radius:4px;padding:10px 12px;position:relative}
+.box h3{font-size:15px;font-weight:800;margin-bottom:6px}
+.box .tag{position:absolute;top:-12px;left:12px;background:var(--salmon);font-size:13px;font-weight:800;padding:1px 10px;border-radius:3px}
+.box.tagged{padding-top:16px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:4px 2px;cursor:pointer;border-radius:6px}
+.ck:hover{background:#f4f7fb}
+.ck input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-block;border:2px solid var(--line);border-radius:20px;padding:5px 12px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.chip input:checked+span{background:var(--c,var(--navy));border-color:var(--c,var(--navy));color:#fff}
+.chip input:focus-visible+span{outline:3px solid #f0a500}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th,table.t td{border:1px solid #9aa9bc;padding:5px 7px;vertical-align:middle}
+table.t th{background:#eef3f9;font-size:13.5px}
+table.t td.c{text-align:center;width:62px}
+table.t tr.grp td{background:#dfe7f2;font-weight:800}
+table.t input[type=radio],table.t input[type=checkbox]{width:19px;height:19px;accent-color:var(--navy);cursor:pointer}
+table.t tr.done td{background:#f6fbf7}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.score div{border-radius:12px;padding:10px;text-align:center;color:#fff;font-weight:800}
+.score b{display:block;font-size:30px}
+.chart{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chart svg{max-width:100%;height:auto}
+.legend{font-size:13.5px;color:#456}
+.wheel path.cell{cursor:pointer;stroke:#7a8aa0;stroke-width:.6}
+.wheel path.cell:hover{stroke:#000;stroke-width:1.5}
+.advice{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+.advice div{border:2px solid #333;border-radius:6px;padding:10px;font-weight:800;font-style:italic;text-align:center;font-size:14px;background:#fffaf6}
+.vid{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.vid a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--navy);font-weight:700;border:2px solid var(--navy);border-radius:12px;padding:8px 12px;background:#fff}
+.linkcard{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;text-decoration:none;color:inherit;background:#fbfcfe}
+.linkcard:hover{border-color:var(--c)}
+.linkcard .e{font-size:34px}
+.linkcard small{display:block;color:#567}
+.actbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:22px;align-items:center}
+.actbar .grp{display:flex;gap:8px;flex-wrap:wrap}
+.fin{margin-top:20px;border-radius:14px;padding:12px 14px;background:#f1f7f3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fin.on{background:#dff1e5}
+.readonly .fin,.readonly .noro{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.pv{color:#567;font-style:italic}
+#print{display:none}
+@media (max-width:760px){.cols,.cols3,.score{grid-template-columns:1fr 1fr}.sheet{padding:18px 14px}.deco{display:none}.cover h1{font-size:30px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff}
+  #app,.deco,.toast{display:none!important}
+  #print{display:block}
+  .sheet{box-shadow:none;padding:0;border-radius:0;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  .box,table.t tr,.f{break-inside:avoid}
+  .noprint{display:none!important}
+  .pv{font-style:normal;color:#000;border-bottom:1px dotted #999;display:block;min-height:18px;white-space:pre-wrap}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<img class="deco hg" src="img/f_hg.png" alt=""><img class="deco hd" src="img/f_hd.png" alt=""><img class="deco bg" src="img/f_bg.png" alt=""><img class="deco bd" src="img/f_bd.png" alt="">
+<div id="app"></div>
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+/* ====================== RÉGLAGES ====================== */
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPcAltdQ4ZI2W9xwX6hMrESy322fZ770IXH1oNpyIvBLA_3q49C7hE2D4mGegj9az1/exec';
+var CLASSES = ['4A','4B','4C','4D','4E','4F','4G','4H','4I','4J'];
+var ANNEE = '2026-2027';
+/* Vidéos de l'activité 7 : coller ici l'adresse choisie (YouTube ou Lumni). Vide = bouton de recherche. */
+var VIDEOS = {
+  astuces: { titre: '12 astuces pour retenir efficacement', url: '', cherche: '12 astuces pour retenir efficacement ses leçons' },
+  fiche:   { titre: 'Construire une fiche de révision', url: '', cherche: 'comment faire une fiche de révision collège' }
+};
+var METIERS360 = 'https://webapp.metiers360.com/direct-access/71E0E6';
+
+/* ====================== ACCÈS ====================== */
+var acces = []; try { acces = JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []; } catch (e) {}
+if (acces.indexOf('V') < 0 && acces.indexOf('PROF') < 0) { location.replace('../../index.html#/niveau/V'); return; }
+
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2200); }
+var SS = { get: function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
+
+/* ====================== SERVEUR ====================== */
+function api(action, data, essai) {
+  essai = essai || 0;
+  var body = JSON.stringify(Object.assign({ action: action }, data || {}));
+  return fetch(SCRIPT_URL, { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok) { var e = new Error(j.error || 'Erreur'); e.serveur = true; throw e; }
+    return j;
+  }).catch(function (e) {
+    if (e.serveur || essai >= 2) throw e.serveur ? e : new Error('Pas de connexion au serveur. Réessaie dans un instant.');
+    return new Promise(function (ok) { setTimeout(ok, 1200 * (essai + 1)); }).then(function () { return api(action, data, essai + 1); });
+  });
+}
+
+/* ====================== CHIFFREMENT (activités privées) ====================== */
+function b64(u) { var s = ''; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+var cleCache = null;
+function cle() {
+  if (cleCache) return Promise.resolve(cleCache);
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(S.pin), 'PBKDF2', false, ['deriveKey']).then(function (k) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('livret-vdc|' + S.id), iterations: 150000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }).then(function (k) { cleCache = k; return k; });
+}
+function chiffrer(txt) { var iv = crypto.getRandomValues(new Uint8Array(12)); return cle().then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(txt)); }).then(function (ct) { return JSON.stringify({ enc: b64(iv), ct: b64(ct) }); }); }
+function dechiffrer(s) { var o = JSON.parse(s); return cle().then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.enc) }, k, unb64(o.ct)); }).then(function (b) { return new TextDecoder().decode(b); }); }
+
+/* ====================== DONNÉES DU LIVRET ====================== */
+var MATIERES = ['Français', 'Mathématiques', 'Histoire-géographie', 'Anglais (LV1)', 'LV2', 'SVT', 'Physique-chimie', 'Technologie', 'Arts plastiques', 'Éducation musicale', 'EPS'];
+var AXES = [['FR', 'Français'], ['HG', 'H-G'], ['LV1', 'LV1'], ['TECH', 'Technologie'], ['MATHS', 'Maths'], ['PC', 'PH-CH'], ['SVT', 'SVT'], ['ART', 'Art plastique'], ['EPS', 'EPS']];
+var ROUE = ['Travail scolaire', 'Gestion du temps', 'Organisation', 'Lieux de vie', 'Loisirs', 'Amis', 'Famille', 'Activité physique', 'Santé', 'Sommeil'];
+var ROUE_C = ['#2b5797', '#3a7cc0', '#4f9bd0', '#2a9d8f', '#6cbf84', '#e9c46a', '#f4a261', '#e76f51', '#c8553d', '#8e6cb8'];
+var ESTIME = ['Je me mets facilement en colère', 'Quand je discute avec mes parents, en général j\'ai l\'impression qu\'ils me comprennent', 'Je me décourage facilement quand je ne comprends pas ou que je ne sais pas faire en classe', 'Je pense que les autres me trouvent plutôt bien physiquement', 'Je me sens bien dans ma peau', 'J\'ai l\'impression que les autres doutent de moi', 'Je me sens maladroit(e) et je ne sais pas quoi faire de mes mains', 'Je pense que la majorité de mes professeurs sont satisfaits de moi', 'Je me trouve agité(e), tendu(e), stressé(e)', 'Je suis fidèle dans mes amitiés', 'J\'ai du mal à m\'organiser dans mon travail', 'Je suis plutôt satisfait(e) de mon physique', 'Je suis rarement intimidé(e)', 'Je suis souvent anxieux(se)', 'Je pense que je dors suffisamment pour être efficace dans mes activités quotidiennes', 'Je ne travaille pas suffisamment', 'En général, j\'ai confiance en moi', 'Je tiens compte des compliments et des critiques que les autres me font', 'Pour avoir l\'illusion de me sentir mieux, je consomme des sucreries, du café, du chewing-gum, etc.', 'En classe, je comprends assez vite', 'J\'aime être interrogé(e) en classe', 'Je me trouve trop gros(se) ou trop maigre', 'En général, j\'aime les activités collectives', 'Les mauvais résultats scolaires me découragent facilement', 'J\'accorde de l\'importance à ma présentation et à mon habillement', 'J\'ai une bonne opinion de moi-même', 'Je pense que les autres s\'ennuient avec moi', 'J\'ai confiance en moi quand je commence une nouvelle activité sportive', 'Le plus souvent, je réfléchis avant d\'agir', 'Je me dispute souvent avec les autres', 'En classe, quand je ne comprends pas, je n\'ose pas le dire', 'Je passe facilement du rire aux larmes, ou réciproquement', 'Je suis gêné(e) quand on me regarde pratiquer un sport', 'Je retiens bien ce que j\'apprends', 'Je suis plutôt optimiste', 'Je me sens mieux quand je suis seul(e)', 'J\'ai tendance à me faire trop de souci pour ma santé', 'J\'aime participer activement à un travail en petit groupe', 'J\'ai l\'impression de faire les choses moins bien que les autres', 'J\'aime qu\'on me remarque et qu\'on reconnaisse ma valeur dans un groupe', 'Je manque de méthode dans mon travail', 'Je pense que j\'ai un physique peu attirant', 'Je pense avoir de l\'influence sur les autres', 'Je perds facilement mes moyens quand on me fait des reproches', 'Je préfère prendre peu d\'initiatives dans un groupe', 'Je suis content(e) de la façon dont mon corps se développe', 'Dans un groupe, il m\'arrive d\'éprouver un sentiment d\'isolement', 'Je suis satisfait(e) de mes résultats scolaires'];
+/* grille officielle du livret : numéro de question → réponse qui donne une croix */
+var PLANS = [
+  { k: 'emo', nom: 'Émotionnel', c: '#8e6cb8', q: { 1: 'f', 5: 'v', 9: 'f', 13: 'v', 14: 'f', 17: 'v', 26: 'v', 29: 'v', 32: 'f', 35: 'v', 39: 'f', 44: 'f' } },
+  { k: 'soc', nom: 'Social', c: '#2a9d8f', q: { 2: 'v', 6: 'f', 10: 'v', 18: 'v', 23: 'v', 27: 'f', 30: 'f', 36: 'f', 40: 'v', 43: 'v', 45: 'f', 47: 'f' } },
+  { k: 'phy', nom: 'Physique', c: '#e76f51', q: { 4: 'v', 7: 'f', 12: 'v', 15: 'v', 19: 'f', 22: 'f', 25: 'v', 28: 'v', 33: 'f', 37: 'f', 42: 'f', 46: 'v' } },
+  { k: 'sco', nom: 'Scolaire', c: '#2b5797', q: { 3: 'f', 8: 'v', 11: 'f', 16: 'f', 20: 'v', 21: 'v', 24: 'f', 31: 'f', 34: 'v', 38: 'v', 41: 'f', 48: 'v' } }
+];
+var CLIMAT = ['Le climat de classe est-il agréable ?', 'Le climat de l\'établissement est-il agréable ?', 'Est-ce que tu te sens en sécurité dans la classe ?', 'Est-ce que tu te sens en sécurité dans l\'établissement ?', 'Est-ce que je reçois des commentaires valorisants et des encouragements de la part de mes enseignants ?', 'Et de la part de mes camarades ?', 'Est-ce que tu peux te faire aider par tes camarades quand tu ne comprends pas ?', 'Est-ce que tu te sens libre de donner ton opinion ou de poser des questions ?', 'Est-ce que tu sens que l\'on fait attention à toi ?'];
+var COOP = ['Dans la classe, c\'est « chacun pour soi »', 'Dans la classe, c\'est plutôt « tous pour un et un pour tous »', 'Quand tu as des difficultés, peux-tu demander de l\'aide à un camarade ?', 'Aimes-tu être aidé(e) par un camarade ?', 'Aimes-tu aider tes camarades ?', 'Je peux aider mes camarades dans certains domaines.', 'J\'aime travailler en groupe.', 'Dans la classe, les élèves se respectent et s\'écoutent.'];
+var ESSAYER = ['Avoir davantage confiance en moi', 'Aider régulièrement un camarade en difficulté', 'Régler les conflits de façon pacifique', 'M\'accepter tel(le) que je suis', 'Diminuer le temps passé sur mon téléphone', 'Être plus tolérant(e) avec mon entourage', 'Prendre soin de mon corps', 'Diminuer le temps passé sur les écrans', 'M\'investir dans une activité sportive', 'M\'investir dans une activité culturelle', 'Dormir suffisamment chaque nuit', 'M\'intéresser à mon impact sur l\'environnement', 'Passer plus de temps en famille', 'Prendre des initiatives pour construire mon orientation', 'Rencontrer de nouvelles personnes', 'Lire davantage et me cultiver'];
+var OBJ_SCO = ['Planifier mon temps de travail personnel sur la semaine', 'M\'avancer régulièrement dans mon travail', 'Organiser un planning de révision régulièrement', 'Être attentif(ve) régulièrement en classe', 'Réaliser des fiches de révision', 'M\'investir dans toutes les matières', 'Être à l\'heure en cours', 'Être assidu(e)', 'Rendre mes devoirs dans les temps', 'Respecter les règles au sein de la classe', 'Ne pas utiliser mon téléphone en classe', 'Rendre du travail supplémentaire', 'Participer activement en cours'];
+var INVESTIR = ['Délégué(e) de classe', 'Éco-délégué(e)', 'Association sportive', 'Élève ressource dans la classe'];
+var METHODES = ['Je réussis à rendre tous mes devoirs', 'Je réussis à prendre tous mes cours correctement', 'Je réussis à travailler efficacement chez moi', 'Je suis capable de coopérer pour un projet', 'Je sais m\'organiser pour rechercher de l\'information', 'Je suis capable de communiquer de façon appropriée'];
+var CONSEILS = ['Crée-toi un cadre de travail agréable', 'Demande de l\'aide', 'Range ton téléphone ou tout écran avant de travailler', 'Laisse-toi du temps pour réussir', 'Augmente ton temps de travail par jour petit à petit', 'Reste focalisé(e) sur tes objectifs', 'Espace tes révisions', 'Fais un planning de travail sur ta semaine', 'Accorde-toi des pauses quand tu travailles'];
+var COMPETENCES = [['Organisation', ['Gérer, organiser', 'Agir face à l\'imprévu', 'Coopérer, favoriser la collaboration', 'Gérer des données chiffrées']], ['Communication', ['Communiquer à l\'oral', 'Communiquer à l\'écrit', 'Utiliser le numérique']], ['Réflexion', ['Traiter des informations', 'Assurer les procédures, la qualité', 'Développer des compétences']]];
+var COMP_PLAT = []; COMPETENCES.forEach(function (g) { g[1].forEach(function (c) { COMP_PLAT.push(c); }); });
+var PROS = ['Assistante commerciale', 'Responsable de maintenance', 'Soigneur'];
+var ENV = ['en extérieur', 'en ville', 'dans la nature', 'en intérieur', 'chez soi', 'dans un lieu recevant du public', 'chez des client(e)s', 'dans un bureau', 'dans un atelier', 'dans une usine'];
+var INTER = ['des êtres/organismes vivants', 'des client(e)s', 'des collègues', 'des patient(e)s', 'des plantes', 'des animaux', 'des objets', 'des matériaux', 'des aliments', 'des machines', 'des outils', 'des véhicules'];
+
+var PARTS = [
+  { nom: 'Développement personnel', c: 'var(--p1)', hex: '#2b5797', e: '🌱' },
+  { nom: 'Travail scolaire', c: 'var(--p2)', hex: '#d9674a', e: '📚' },
+  { nom: 'Construire ma démarche d\'orientation', c: 'var(--p3)', hex: '#1f8a8a', e: '🧭' }
+];
+var ACTS = [
+  { n: 1, p: 0, e: '🎡', t: 'La Roue de la Vie n°1', s: 'Septembre' },
+  { n: 2, p: 0, e: '🎯', t: 'Mes objectifs cette année' },
+  { n: 3, p: 0, e: '💎', t: 'Le quadrilatère de l\'estime de soi', priv: true },
+  { n: 4, p: 0, e: '🌤️', t: 'Le climat de classe', priv: true },
+  { n: 5, p: 0, e: '🎡', t: 'La Roue de la Vie n°2', s: 'Mai' },
+  { n: 6, p: 0, e: '🏁', t: 'Bilan de l\'année' },
+  { n: 7, p: 1, e: '🧠', t: 'Méthodes d\'apprentissage' },
+  { n: 8, p: 1, e: '1️⃣', t: 'Bilan du 1er trimestre' },
+  { n: 9, p: 1, e: '2️⃣', t: 'Bilan du 2e trimestre' },
+  { n: 10, p: 1, e: '3️⃣', t: 'Bilan du 3e trimestre' },
+  { n: 11, p: 2, e: '🥽', t: 'Plateformes : Métiers 360° et Avenir' },
+  { n: 12, p: 2, e: '🧩', t: 'Les compétences transversales' },
+  { n: 13, p: 2, e: '🐠', t: 'Quel·le pro seriez-vous ?' }
+];
+
+/* ====================== ÉTAT ====================== */
+var S = SS.get('lv-session');            // { classe, prenom, initiale, pin, id, nom }
+try { var tmp = JSON.parse(localStorage.getItem('lv-prof-tmp') || 'null'); localStorage.removeItem('lv-prof-tmp'); if (tmp && Date.now() - tmp.t < 60000) SS.set('lv-prof', tmp); } catch (e) {}
+var PROF = SS.get('lv-prof');            // { cle, eleve, classe } : lecture seule par le professeur
+var D = {};                              // D[n] = objet de l'activité n
+var sale = {}, minuterie = null, enCours = false;
+
+/* ====================== AIDES DE FORMULAIRE ====================== */
+function ta(k, label, rows) { return '<div class="f"><label>' + label + '</label><textarea data-k="' + k + '" rows="' + (rows || 3) + '"></textarea></div>'; }
+function inp(k, label, ph) { return '<div class="f"><label>' + label + '</label><input type="text" data-k="' + k + '" placeholder="' + esc(ph || '') + '"></div>'; }
+function ck(k, label) { return '<label class="ck"><input type="checkbox" data-k="' + k + '"><span>' + label + '</span></label>'; }
+function cks(prefix, list) { return list.map(function (t, i) { return ck(prefix + i, esc(t)); }).join(''); }
+function chips(prefix, list) { return '<div class="chips">' + list.map(function (t, i) { return '<label class="chip"><input type="checkbox" data-k="' + prefix + i + '"><span>' + esc(t) + '</span></label>'; }).join('') + '</div>'; }
+function sel(k, list, vide) { return '<select data-k="' + k + '"><option value="">' + (vide || '— choisir —') + '</option>' + list.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>'; }
+function step(t) { return '<div class="step">' + t + '</div>'; }
+function box(tag, inner) { return '<div class="box tagged"><span class="tag">' + tag + '</span>' + inner + '</div>'; }
+function radios(k, vals) { return vals.map(function (v) { return '<td class="c"><input type="radio" name="' + k + '" data-k="' + k + '" value="' + v + '" aria-label="' + v + '"></td>'; }).join(''); }
+
+/* ====================== GRAPHIQUES (SVG) ====================== */
+function pt(cx, cy, r, a) { return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+function roueSVG(vals, avant) {
+  var cx = 280, cy = 230, R = 170, n = 10, h = '<svg class="wheel" viewBox="0 0 560 460" width="560" role="img" aria-label="Roue de la vie">';
+  for (var s = 0; s < n; s++) {
+    var a0 = -Math.PI / 2 + s * 2 * Math.PI / n - Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+    for (var r = 1; r <= 10; r++) {
+      var r0 = R * (r - 1) / 10, r1 = R * r / 10, p0 = pt(cx, cy, r0, a0), p1 = pt(cx, cy, r1, a0), p2 = pt(cx, cy, r1, a1), p3 = pt(cx, cy, r0, a1);
+      var on = (vals[s] || 0) >= r;
+      h += '<path class="cell" data-s="' + s + '" data-r="' + r + '" d="M' + p0 + 'L' + p1 + 'A' + r1 + ',' + r1 + ' 0 0 1 ' + p2 + 'L' + p3 + (r0 ? 'A' + r0 + ',' + r0 + ' 0 0 0 ' + p0 : '') + 'Z" fill="' + (on ? ROUE_C[s] : '#fff') + '" fill-opacity="' + (on ? (0.45 + r * 0.05) : 1) + '"><title>' + ROUE[s] + ' : ' + r + '/10</title></path>';
+    }
+    var lp = pt(cx, cy, R + 30, a0 + Math.PI / n);
+    h += '<text x="' + lp[0] + '" y="' + lp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#1d2b3e">' + ROUE[s] + ' <tspan fill="' + ROUE_C[s] + '" font-weight="900">' + (vals[s] || 0) + '</tspan></text>';
+  }
+  if (avant && avant.some(function (v) { return v; })) {
+    var pts = avant.map(function (v, s) { return pt(cx, cy, R * (v || 0) / 10, -Math.PI / 2 + s * 2 * Math.PI / n).join(','); }).join(' ');
+    h += '<polygon points="' + pts + '" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>';
+  }
+  return h + '</svg>';
+}
+function radarSVG(axes, max, series, w) {
+  w = w || 420; var cx = w / 2, cy = w / 2, R = w / 2 - 78, n = axes.length, h = '<svg viewBox="0 0 ' + w + ' ' + w + '" width="' + w + '" role="img" aria-label="Graphique">';
+  for (var g = 1; g <= 4; g++) { var pp = []; for (var i = 0; i < n; i++) pp.push(pt(cx, cy, R * g / 4, -Math.PI / 2 + i * 2 * Math.PI / n).join(',')); h += '<polygon points="' + pp.join(' ') + '" fill="none" stroke="#c8d3e1"/>'; }
+  for (var i2 = 0; i2 < n; i2++) {
+    var a = -Math.PI / 2 + i2 * 2 * Math.PI / n, e = pt(cx, cy, R, a), l = pt(cx, cy, R + 26, a);
+    h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="#8fa1b8"/>';
+    h += '<text x="' + l[0] + '" y="' + l[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="800" fill="#1d2b3e">' + esc(axes[i2]) + '</text>';
+    for (var t = 1; t <= 4; t++) { var tp = pt(cx, cy, R * t / 4, a); if (i2 === 0) h += '<text x="' + (tp[0] + 4) + '" y="' + tp[1] + '" font-size="9" fill="#8899aa">' + (max * t / 4) + '</text>'; }
+  }
+  series.forEach(function (s) {
+    if (!s.v.some(function (x) { return x !== '' && x != null; })) return;
+    var pts = s.v.map(function (v, i) { return pt(cx, cy, R * Math.max(0, Math.min(max, Number(v) || 0)) / max, -Math.PI / 2 + i * 2 * Math.PI / n).join(','); }).join(' ');
+    h += '<polygon points="' + pts + '" fill="' + (s.fill || 'none') + '" fill-opacity=".28" stroke="' + s.c + '" stroke-width="' + (s.dash ? 2 : 3) + '"' + (s.dash ? ' stroke-dasharray="6 4"' : '') + '/>';
+    s.v.forEach(function (v, i) { if (v === '' || v == null) return; var p = pt(cx, cy, R * Math.max(0, Math.min(max, Number(v) || 0)) / max, -Math.PI / 2 + i * 2 * Math.PI / n); h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (s.dash ? 3 : 4.5) + '" fill="' + s.c + '"/>'; });
+  });
+  return h + '</svg>';
+}
+
+/* ====================== LES 13 ACTIVITÉS ====================== */
+function roueTxt() {
+  return '<p class="intro"><b>La vie est un équilibre, tu peux agir pour trouver un meilleur équilibre.</b></p>' +
+    ta('continuer', 'Ce qu\'il faudrait continuer :', 2) + ta('modifier', 'Ce qu\'il faudrait modifier :', 2) + ta('arreter', 'Ce qu\'il faudrait arrêter :', 2);
+}
+function profil(trim) {
+  var h = step('ÉTAPE 1 – Construction de ton profil scolaire') +
+    '<p class="intro">Reporte tes moyennes (sur 20) : ton profil se dessine tout seul.' + (trim > 1 ? ' En pointillés : ton profil du trimestre précédent.' : '') + '</p>' +
+    '<div class="chart"><div data-radar="profil"></div><div><table class="t" style="width:auto">' +
+    AXES.map(function (a) { return '<tr><td><b>' + a[1] + '</b></td><td><input type="number" min="0" max="20" step="0.1" data-k="m_' + a[0] + '" style="width:80px;border:1.5px solid var(--line);border-radius:8px;padding:5px"></td></tr>'; }).join('') +
+    '</table>' + '<div class="f"><label>FORME : à quoi ressemble ton profil ?</label><input type="text" data-k="forme" placeholder="ex. une étoile régulière, une flèche…"></div></div></div>';
+  if (trim > 1) h += ta('evol', 'La forme de ton diagramme a-t-elle évolué ?', 2) + ta('explique', 'Comment peux-tu l\'expliquer ?', 2);
+  h += '<p class="intro" style="margin-top:12px"><b>Rédige l\'appréciation générale que tu penses obtenir :</b></p>' +
+    ta('app_res', 'Résultats :', 2) + ta('app_trav', 'Bilan du travail personnel :', 2) + ta('app_cons', 'Conseils pour progresser :', 2) +
+    step('ÉTAPE 2 – DÉTERMINATION DES BESOINS') + ta('besoin1', 'Pour progresser, il faut que je…', 2) + ta('besoin2', 'Pour progresser, j\'ai besoin que l\'on m\'aide à…', 2);
+  return h;
+}
+function enRoute(titre) {
+  var h = step(titre) + '<p class="intro">Choisis 3 disciplines en fonction de ton projet d\'orientation pour l\'année prochaine : tu concentreras tes efforts sur elles.</p><div class="cols3">';
+  for (var i = 1; i <= 3; i++) h += '<div class="box"><h3>DISCIPLINE ' + i + '</h3><div class="f">' + sel('d' + i, MATIERES) + '</div><div class="f"><label>Moyenne</label><input type="number" min="0" max="20" step="0.1" data-k="d' + i + '_moy"></div><div class="f"><label>Objectif</label><input type="number" min="0" max="20" step="0.1" data-k="d' + i + '_obj"></div>' + ta('d' + i + '_dif', 'Mes difficultés', 2) + ta('d' + i + '_ess', 'Je vais essayer de…', 2) + '</div>';
+  return h + '</div>';
+}
+var RENDU = {
+  1: function () { return '<p class="intro">Pour chaque domaine de ta vie, clique sur la case qui montre ton niveau de satisfaction (du centre = 1 vers l\'extérieur = 10).</p><div class="chart"><div data-roue="1"></div></div>' + roueTxt(); },
+  5: function () { return '<p class="intro">Refais ta roue maintenant. <b>En pointillés noirs : ta roue de septembre</b>, pour voir ce qui a changé.</p><div class="chart"><div data-roue="5"></div></div>' + roueTxt() + ta('compare', 'Qu\'est-ce qui a changé depuis septembre ?', 3); },
+  2: function () {
+    return '<div class="cols"><div>' + box('J\'aimerais être capable de…',
+      '<div class="f"><label>Maintenir une moyenne de … /20 en :</label><div style="display:flex;gap:8px"><input type="number" min="0" max="20" data-k="moy1"> ' + sel('mat1', MATIERES) + '</div></div>' +
+      '<div class="f"><label>Maintenir une moyenne de … /20 en :</label><div style="display:flex;gap:8px"><input type="number" min="0" max="20" data-k="moy2"> ' + sel('mat2', MATIERES) + '</div></div>' +
+      '<div class="f"><label>Faire mon maximum pour progresser en :</label>' + sel('prog', MATIERES) + '</div>') +
+      '<div style="height:16px"></div>' + box('J\'aimerais m\'investir…', cks('inv', INVESTIR) + inp('inv_autre', 'Autre :')) + '</div>' +
+      '<div>' + box('Je vais essayer de…', cks('ess', ESSAYER)) + '</div></div>' +
+      '<div style="height:18px"></div>' + box('Objectifs scolaires et de travail personnel', '<div class="cols"><div>' + cks('sco', OBJ_SCO.slice(0, 7)) + '</div><div>' + OBJ_SCO.slice(7).map(function (t, i) { return ck('sco' + (i + 7), esc(t)); }).join('') + '</div></div>');
+  },
+  3: function () {
+    var h = '<p class="intro">Nous allons construire ensemble ton quadrilatère de « l\'estime de soi ». Tes réponses restent dans ce livret et ne sont pas partagées avec le reste de la classe.</p>' + step('ÉTAPE 1 : Questionnaire') +
+      '<table class="t"><tr><th>Questions</th><th>N°</th><th>VRAI</th><th>FAUX</th></tr>';
+    ESTIME.forEach(function (q, i) { h += '<tr data-q="' + (i + 1) + '"><td>' + esc(q) + '</td><td class="c">' + (i + 1) + '</td>' + radios('q' + (i + 1), ['v', 'f']) + '</tr>'; });
+    h += '</table>' + step('ÉTAPE 2 – Ton quadrilatère de l\'estime de soi') +
+      '<p class="intro">Les croix sont comptées automatiquement, selon la grille du livret. Chaque branche va de 0 à 12.</p><div class="score" data-score></div>' +
+      '<div class="chart"><div data-radar="estime"></div><p class="legend" style="max-width:340px">Ce quadrilatère t\'aide à connaître la représentation que tu as de toi-même : <b>tes points forts</b> (les branches longues) et <b>tes points faibles</b> (les branches courtes). <span data-reste></span></p></div>' +
+      ta('reflexion', 'Ce que je remarque sur mon quadrilatère :', 3);
+    return h;
+  },
+  4: function () {
+    var h = step('ÉTAPE 1') + '<p class="intro">Ce questionnaire permet d\'évaluer tes représentations concernant le climat scolaire et le degré de coopération dans la classe.</p>';
+    [['Le climat dans la classe', CLIMAT, 'c'], ['La coopération entre élèves', COOP, 'p']].forEach(function (b) {
+      h += '<h3 style="margin:12px 0 6px">◾ ' + b[0] + '</h3><table class="t"><tr><th>Questions</th><th>OUI</th><th>NON</th><th>NSP</th></tr>';
+      b[1].forEach(function (q, i) { h += '<tr><td>' + esc(q) + '</td>' + radios(b[2] + i, ['oui', 'non', 'nsp']) + '</tr>'; });
+      h += '</table>';
+    });
+    return h + '<p class="legend">NSP = ne sais pas</p>' + step('ÉTAPE 2 – Mes propositions pour améliorer le climat scolaire') + ta('prop', 'Mes propositions pour le climat de classe ou de l\'établissement :', 5) +
+      step('ÉTAPE 3') + '<div class="box"><p>◾ Par groupe de 3 ou 4<br>◾ Partagez à tour de rôle vos propositions pour l\'amélioration du climat scolaire<br>◾ Choisissez 3 propositions au sein du groupe et communiquez-les à la classe</p></div>' + ta('prop_groupe', 'Les 3 propositions retenues par mon groupe :', 3);
+  },
+  6: function () {
+    var c = [['comp', 'Les compétences que j\'ai développées'], ['orient', 'Mon orientation se précise'], ['souvenir', 'Mon meilleur souvenir'], ['reussites', 'Mes plus belles réussites'], ['changer', 'Si je pouvais changer quelque chose'], ['rencontres', 'Mes plus belles rencontres'], ['obj_an', 'Mes objectifs l\'année prochaine'], ['obj_perso', 'Mes objectifs personnels']];
+    return '<div class="cols">' + c.map(function (x) { return box(x[1], '<div class="f"><textarea data-k="' + x[0] + '" rows="4"></textarea></div>'); }).join('') + '</div>';
+  },
+  7: function () {
+    function v(o) { return '<div class="vid noprint">' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">▶️ ' + esc(o.titre) + '</a>' : '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(o.cherche) + '" target="_blank" rel="noopener">🔎 ' + esc(o.titre) + ' (vidéo projetée par ton professeur)</a>') + '</div>'; }
+    return step('ÉTAPE 1 – Bilan de tes méthodes personnelles d\'apprentissage') +
+      ta('m1', 'Quelles sont les différentes méthodes d\'apprentissage que tu utilises régulièrement ?', 3) + ta('m2', 'As-tu entendu parler d\'autres méthodes d\'apprentissage ?', 3) + ta('m3', 'Quelle est ta définition d\'un apprentissage réussi ou d\'une révision efficace ?', 3) +
+      step('ÉTAPE 2 – 12 astuces pour retenir efficacement') + '<p class="intro">Nous allons visionner ensemble une courte vidéo détaillant 12 astuces pour apprendre plus efficacement. Prends des notes pour en retenir le maximum.</p>' + v(VIDEOS.astuces) +
+      ta('notes', 'Mes notes pendant la vidéo :', 5) + ta('astuces', 'Quelles sont pour toi les astuces qui te semblent les plus efficaces ?', 3) +
+      step('ÉTAPE 3 – Construire une fiche de révision') + '<p class="intro">Nous allons visionner une courte vidéo sur les étapes pour construire une fiche de révision. Reprends ensuite tout ce que tu as vu aujourd\'hui pour construire la fiche récapitulative de cette séance.</p>' + v(VIDEOS.fiche) +
+      '<div class="box" style="border-color:var(--c)">' + inp('f_titre', 'Titre de ma fiche :', 'Apprendre à apprendre') + ta('f_cles', 'Les mots-clés :', 2) + ta('f_retenir', 'L\'essentiel à retenir :', 5) + ta('f_moi', 'Ce que je vais faire dès cette semaine :', 2) + '</div>';
+  },
+  8: function () {
+    return step('ÉTAPE 1 – Ton trimestre') + '<div class="cols">' + box('Je réussis à suivre en…', chips('ok', MATIERES)) + box('J\'ai des difficultés pour suivre en…', chips('dif', MATIERES)) + '</div>' +
+      '<h3 style="margin:14px 0 6px;text-align:center">Mes méthodes de travail</h3><div class="cols"><div>' + cks('meth', METHODES.slice(0, 4)) + '</div><div>' + METHODES.slice(4).map(function (t, i) { return ck('meth' + (i + 4), esc(t)); }).join('') + '</div></div>' +
+      '<div class="cols" style="margin-top:10px">' + ta('actions', 'Note ici les actions entreprises ou les projets commencés au cours de ce trimestre', 3) + ta('reussites', 'Note ici les réussites de ce trimestre, au collège ou dans ta vie (il n\'y a pas de petites réussites… !)', 3) + '</div>' +
+      ta('libre', 'EXPRESSION LIBRE', 3) + profil(1) + enRoute('EN ROUTE VERS LA RÉUSSITE – 1er trimestre') +
+      '<h3 style="margin:16px 0 4px">💡 Des conseils en vrac</h3><div class="advice">' + CONSEILS.map(function (c) { return '<div>' + esc(c) + '</div>'; }).join('') + '</div>';
+  },
+  9: function () {
+    var h = profil(2) + step('EN ROUTE VERS LA RÉUSSITE – 3e trimestre') + '<p class="intro">Pour 2 disciplines : les conseils pour réussir et les progrès attendus, repérés par toi et ton professeur.</p>';
+    for (var i = 1; i <= 2; i++) h += '<div class="box" style="margin-bottom:10px"><div class="cols"><div class="f"><label>Discipline</label>' + sel('r' + i, MATIERES) + '</div>' + inp('r' + i + '_prof', 'Avec Mme / M. :') + '</div>' + ta('r' + i + '_cons', 'Conseils pour réussir / progrès attendus :', 2) + ta('r' + i + '_bilan', 'Bilan intermédiaire (dans 4 à 6 semaines, avec le professeur) :', 2) + '</div>';
+    return h;
+  },
+  10: function () { return profil(3); },
+  11: function () {
+    return '<p class="intro">Les plateformes utilisées en 4e pour construire ton orientation.</p>' +
+      '<a class="linkcard" href="' + METIERS360 + '" target="_blank" rel="noopener"><span class="e">🥽</span><span><b>Métiers 360° – la WebApp</b><small>Code de l\'établissement : <b>71E0E6</b> · ou sur webapp.metiers360.com</small></span></a>' +
+      '<div class="box"><b>Au programme sur Métiers 360° :</b><br>➜ Initier la découverte des compétences transversales (activité 12)<br>➜ Quel·le pro seriez-vous ? (activité 13)<br>➜ Utilisation des casques de réalité virtuelle</div>' +
+      '<a class="linkcard" href="https://www.ecoledirecte.com" target="_blank" rel="noopener"><span class="e">🧭</span><span><b>Plateforme Avenir(s) – ONISEP</b><small>« Bien te connaître pour définir ton projet d\'orientation au collège ». Passe par <b>École Directe</b> → menu → <b>Mes applis</b> → cherche <b>plateforme AVENIR</b>.</small></span></a>' +
+      '<h3 style="margin:14px 0 6px">✅ Ma check-list</h3>' + ck('ok360', 'J\'ai ouvert la WebApp Métiers 360°') + ck('okvr', 'J\'ai regardé une vidéo avec un casque de réalité virtuelle') + ck('okav', 'J\'ai trouvé la plateforme Avenir dans « Mes applis » d\'École Directe') + ck('okav2', 'J\'ai commencé une activité sur Avenir') +
+      ta('decouv', 'Ce que j\'ai découvert sur ces plateformes :', 3);
+  },
+  12: function () {
+    var h = '<p class="intro"><b>J\'apprends à me connaître.</b> Les compétences transversales sont des savoir-être ou savoir-faire communs à différents métiers. Savoir communiquer, par exemple, est nécessaire dans presque toutes les situations professionnelles.</p>' +
+      step('Activité 1 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » dans un casque de réalité virtuelle et coche les compétences transversales utilisées par chaque professionnel(le).</p>' +
+      '<div class="priv noprint">🎧 <b>Pas de casque ?</b> La vidéo existe dans la <a href="' + METIERS360 + '" target="_blank" rel="noopener">WebApp Métiers 360°</a> en trois stories : « Premiers pas à l\'Océarium », « Aux petits soins pour les requins », « Pas de panne aquatique ».</div>' +
+      '<table class="t"><tr><th>Compétence transversale</th>' + PROS.map(function (p) { return '<th>' + p + '</th>'; }).join('') + '</tr>';
+    var idx = 0;
+    COMPETENCES.forEach(function (g) { h += '<tr class="grp"><td colspan="4">' + g[0] + '</td></tr>'; g[1].forEach(function (c) { h += '<tr><td>' + esc(c) + '</td>' + PROS.map(function (p, j) { return '<td class="c"><input type="checkbox" data-k="c' + idx + '_' + j + '" aria-label="' + esc(c + ' – ' + p) + '"></td>'; }).join('') + '</tr>'; idx++; }); });
+    h += '</table>' + step('Activité 2 – Je repère mes compétences transversales') + '<p class="intro">Et toi, quelles compétences transversales possèdes-tu ? Lesquelles peux-tu améliorer ?</p><table class="t"><tr><th></th><th>Compétence</th><th>Dans mon quotidien (exemple)</th></tr>';
+    [['Je maîtrise', 'mai1'], ['Je maîtrise', 'mai2'], ['Je peux améliorer', 'ame1'], ['Je peux améliorer', 'ame2']].forEach(function (r) { h += '<tr><td><b>' + r[0] + '</b></td><td>' + sel(r[1], COMP_PLAT) + '</td><td><input type="text" data-k="' + r[1] + '_ex" style="width:100%;border:1.5px solid var(--line);border-radius:8px;padding:6px"></td></tr>'; });
+    return h + '</table>';
+  },
+  13: function () {
+    var h = '<p class="intro"><b>J\'apprends à bien me connaître pour bien m\'orienter.</b></p>' + step('Activité 1 – Activité introductive') + '<p class="intro">Observe l\'image de la vidéo (projetée par ton professeur) et complète.</p><div class="cols3">' +
+      inp('titre', 'Titre de l\'expérience immersive (en bas de l\'image)') + inp('stitre', 'Sous-titre (en rose en haut de l\'image)') + '<div>' + inp('im1', 'Ce que j\'imagine voir dans la vidéo') + '<input type="text" data-k="im2" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"><input type="text" data-k="im3" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"></div></div>' +
+      step('Activité 2 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » et coche les bons éléments pour chaque métier présenté.</p>';
+    for (var m = 1; m <= 3; m++) h += '<div class="box" style="margin-bottom:10px"><div class="f"><label>Métier n°' + m + ' :</label><input type="text" data-k="met' + m + '" data-nom-metier="' + m + '"></div><div class="cols"><div><b>Dans quel environnement peut-on exercer ce métier ?</b>' + cks('env' + m + '_', ENV) + '</div><div><b>Avec qui / quoi les professionnel(le)s sont-ils/elles en interaction ?</b>' + cks('int' + m + '_', INTER) + '</div></div></div>';
+    h += step('Et moi…') + '<p class="intro">À qui t\'identifies-tu le plus parmi les trois professionnel(le)s que tu viens de rencontrer ?</p><table class="t"><tr><th></th><th>Professionnel(le) de la vidéo</th><th>Pourquoi ?</th></tr>';
+    [['Au regard de mes 3 forces et qualités principales, je m\'identifie à…', 'moi1'], ['Parmi les 3 métiers, celui qui répond le plus à mes centres d\'intérêt est…', 'moi2'], ['Parmi les 3 métiers, celui qui correspond le plus aux conditions indispensables à mon épanouissement est…', 'moi3']].forEach(function (r) {
+      h += '<tr><td style="width:36%"><b>' + r[0] + '</b></td><td><select data-k="' + r[1] + '" data-choix-metier><option value="">— choisir —</option></select></td><td><textarea data-k="' + r[1] + '_pq" rows="2" style="width:100%;border:1.5px solid var(--line);border-radius:8px;padding:6px"></textarea></td></tr>';
+    });
+    return h + '</table>';
+  }
+};
+
+/* ====================== LIAISON DES CHAMPS ====================== */
+function lier(zone, n, lecture) {
+  var d = D[n] = D[n] || {};
+  $$('[data-k]', zone).forEach(function (el) {
+    var k = el.dataset.k, v = d[k];
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = v === el.value;
+    else if (v != null) el.value = v;
+    if (lecture) { el.disabled = true; return; }
+    var ev = (el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(ev, function () {
+      if (el.type === 'checkbox') d[k] = el.checked; else if (el.type === 'radio') { if (el.checked) d[k] = el.value; } else d[k] = el.value;
+      changer(n, zone);
+    });
+  });
+  // graphiques
+  $$('[data-roue]', zone).forEach(function (w) { dessinerRoue(w, n, lecture); });
+  majVivant(zone, n);
+}
+function dessinerRoue(w, n, lecture) {
+  var d = D[n]; d.roue = d.roue || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  w.innerHTML = roueSVG(d.roue, n === 5 && D[1] && D[1].roue);
+  if (lecture) return;
+  $$('path.cell', w).forEach(function (c) { c.addEventListener('click', function () { var s = +c.dataset.s, r = +c.dataset.r; d.roue[s] = d.roue[s] === r ? r - 1 : r; dessinerRoue(w, n); changer(n, w.closest('.sheet')); }); });
+}
+function majVivant(zone, n) {
+  var d = D[n] || {};
+  if (n === 3) {
+    var sc = PLANS.map(function (p) { var c = 0; for (var q in p.q) if (d['q' + q] === p.q[q]) c++; return c; });
+    var rep = 0; for (var i = 1; i <= 48; i++) if (d['q' + i]) rep++;
+    var s = $('[data-score]', zone); if (s) s.innerHTML = PLANS.map(function (p, i) { return '<div style="background:' + p.c + '">' + p.nom + '<b>' + sc[i] + '</b>croix / 12</div>'; }).join('');
+    var r = $('[data-radar="estime"]', zone); if (r) r.innerHTML = radarSVG(['Social', 'Physique', 'Scolaire', 'Émotionnel'], 12, [{ v: [sc[1], sc[2], sc[3], sc[0]], c: '#2b5797', fill: '#5f84b5' }], 360);
+    var re = $('[data-reste]', zone); if (re) re.textContent = rep < 48 ? '(' + (48 - rep) + ' question(s) sans réponse.)' : '';
+    $$('tr[data-q]', zone).forEach(function (tr) { tr.classList.toggle('done', !!d['q' + tr.dataset.q]); });
+  }
+  if (n >= 8 && n <= 10) {
+    var r2 = $('[data-radar="profil"]', zone);
+    if (r2) {
+      var ser = [];
+      if (n > 8 && D[n - 1]) ser.push({ v: AXES.map(function (a) { return D[n - 1]['m_' + a[0]]; }), c: '#888', dash: true });
+      ser.push({ v: AXES.map(function (a) { return d['m_' + a[0]]; }), c: PARTS[1].hex, fill: PARTS[1].hex });
+      r2.innerHTML = radarSVG(AXES.map(function (a) { return a[1]; }), 20, ser, 420);
+    }
+  }
+  if (n === 13) {
+    var noms = [1, 2, 3].map(function (m) { return (d['met' + m] || '').trim() || ('Métier n°' + m); });
+    $$('select[data-choix-metier]', zone).forEach(function (s) { var v = d[s.dataset.k] || ''; s.innerHTML = '<option value="">— choisir —</option>' + noms.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); if (v && noms.indexOf(v) < 0) { s.innerHTML += '<option selected>' + esc(v) + '</option>'; } });
+  }
+}
+
+/* ====================== ENREGISTREMENT ====================== */
+function etat(t, cls) { var e = $('#etat'); if (e) { e.textContent = t; e.className = 'etat ' + (cls || ''); } }
+function changer(n, zone) {
+  if (PROF) return;
+  if (zone) majVivant(zone, n);
+  sale[n] = 1; etat('✏️ Modifié…');
+  clearTimeout(minuterie); minuterie = setTimeout(envoyer, 1800);
+}
+function envoyer() {
+  if (enCours) { clearTimeout(minuterie); minuterie = setTimeout(envoyer, 800); return; }
+  var ns = Object.keys(sale); if (!ns.length) return;
+  var n = +ns[0]; delete sale[n]; enCours = true; etat('💾 Enregistrement…');
+  var txt = JSON.stringify(D[n] || {}), act = ACTS[n - 1];
+  (act.priv ? chiffrer(txt) : Promise.resolve(txt)).then(function (val) {
+    return api('lv_sauver', { classe: S.classe, prenom: S.prenom, initiale: S.initiale, pin: S.pin, act: n, val: val });
+  }).then(function () {
+    enCours = false; etat('✔ Enregistré', 'ok');
+    if (Object.keys(sale).length) envoyer();
+  }).catch(function (e) {
+    enCours = false; sale[n] = 1; etat('⚠ Non enregistré – nouvel essai', 'ko'); toast(e.message);
+    clearTimeout(minuterie); minuterie = setTimeout(envoyer, 6000);
+  });
+}
+window.addEventListener('beforeunload', function (e) { if (Object.keys(sale).length || enCours) { e.preventDefault(); e.returnValue = ''; } });
+
+function chargerActs(acts) {
+  D = {}; var tasks = [];
+  Object.keys(acts || {}).forEach(function (k) {
+    var n = +k.slice(1), s = acts[k];
+    if (/^\{"enc":/.test(s)) {
+      if (PROF) { D[n] = { _prive: true }; return; }
+      tasks.push(dechiffrer(s).then(function (t) { D[n] = JSON.parse(t); }).catch(function () { D[n] = {}; }));
+    } else { try { D[n] = JSON.parse(s); } catch (e) { D[n] = {}; } }
+  });
+  return Promise.all(tasks);
+}
+function statut(n) {
+  var d = D[n]; if (!d) return '';
+  if (d._prive) return '🔒';
+  if (d._fini) return '✅';
+  return Object.keys(d).some(function (k) { var v = d[k]; return k !== '_fini' && (Array.isArray(v) ? v.some(Boolean) : v !== '' && v !== false && v != null); }) ? '✏️' : '';
+}
+
+/* ====================== ÉCRANS ====================== */
+var app = $('#app');
+function barre(retour) {
+  var qui = PROF ? '👨‍🏫 Lecture seule : ' + esc(PROF.nom || '') : '📘 ' + esc(S.nom) + ' · ' + esc(S.classe);
+  return '<div class="top noprint">' + (retour ? '<button class="btn alt s" id="bRet">← Mon livret</button>' : '<a class="btn alt s" href="../../index.html" style="text-decoration:none">🏠 Site</a>') +
+    '<span class="who">' + qui + '</span><span class="sp"></span>' + (PROF ? '' : '<span class="etat ok" id="etat">✔ Enregistré</span>') +
+    (PROF ? '<button class="btn s" id="bOut">✕ Fermer</button>' : '<button class="btn s" id="bOut">🚪 Je me déconnecte</button>') + '</div>';
+}
+function lierBarre() {
+  var r = $('#bRet'); if (r) r.onclick = function () { location.hash = ''; };
+  $('#bOut').onclick = function () {
+    if (PROF) { SS.del('lv-prof'); window.close(); setTimeout(function () { location.href = '../../index.html'; }, 300); return; }
+    var fin = function () { SS.del('lv-session'); S = null; D = {}; cleCache = null; location.hash = ''; ecranConnexion(); };
+    if (Object.keys(sale).length || enCours) { clearTimeout(minuterie); envoyer(); etat('💾 Enregistrement…'); setTimeout(fin, 2500); } else fin();
+  };
+}
+
+function ecranConnexion() {
+  document.title = 'Livret de vie de classe – 4e';
+  var mode = 'retrouver';
+  app.innerHTML = '<div class="cover"><img class="logo" src="img/logo.png" alt="Groupe scolaire Saint Joseph La Salle – Auxerre"><h1>LIVRET<br>DE<br>VIE DE CLASSE</h1><div class="niv">4e</div><div class="an">' + ANNEE + '</div>' +
+    '<div class="tabs"><button data-m="retrouver" class="on">📂 Je retrouve mon livret</button><button data-m="creer">✨ Je crée mon livret</button></div>' +
+    '<form class="form" id="fc" autocomplete="off"><div><label>Ma classe</label><select id="cl"><option value="">— choisir —</option>' + CLASSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row2"><div><label>Mon prénom</label><input id="pr" maxlength="30" autocomplete="off"></div><div><label>Initiale du nom</label><input id="in" maxlength="3" placeholder="ex. M" autocomplete="off"></div></div>' +
+    '<div><label>Mon code secret (4 chiffres)</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    '<div id="pin2w" hidden><label>Je retape mon code secret</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    '<p class="note" id="aide">Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
+    '<button class="btn" type="submit" id="go" style="justify-content:center;font-size:17px;padding:12px">📂 Ouvrir mon livret</button><div class="msg" id="msg"></div></form></div>' +
+    '<p style="text-align:center"><a href="../../index.html" class="btn alt s" style="text-decoration:none">🏠 Retour au site</a></p>';
+  $$('.tabs button').forEach(function (b) { b.onclick = function () {
+    mode = b.dataset.m; $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    $('#pin2w').hidden = mode !== 'creer';
+    $('#go').innerHTML = mode === 'creer' ? '✨ Créer mon livret' : '📂 Ouvrir mon livret';
+    $('#aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 4 chiffres et note-le dans ton agenda.</b> Il protège ton livret : sans lui, personne ne peut l\'ouvrir. Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
+    $('#msg').textContent = '';
+  }; });
+  $('#fc').onsubmit = function (e) {
+    e.preventDefault();
+    var p = { classe: $('#cl').value, prenom: $('#pr').value.trim(), initiale: $('#in').value.trim(), pin: $('#pin').value.trim() };
+    var m = $('#msg');
+    if (!p.classe) return m.textContent = 'Choisis ta classe.';
+    if (p.prenom.length < 2) return m.textContent = 'Écris ton prénom.';
+    if (!p.initiale) return m.textContent = 'Écris l\'initiale de ton nom de famille.';
+    if (!/^\d{4}$/.test(p.pin)) return m.textContent = 'Ton code secret doit avoir 4 chiffres.';
+    if (mode === 'creer' && p.pin !== $('#pin2').value.trim()) return m.textContent = 'Les deux codes ne sont pas identiques.';
+    m.textContent = ''; $('#go').disabled = true; $('#go').textContent = '⏳ Un instant…';
+    api(mode === 'creer' ? 'lv_creer' : 'lv_ouvrir', p).then(function (r) {
+      S = { classe: p.classe, prenom: p.prenom, initiale: p.initiale, pin: p.pin, id: r.id, nom: r.nom };
+      SS.set('lv-session', S); cleCache = null;
+      return chargerActs(r.acts).then(function () {
+        if (r.nouveauCode) toast('Ton nouveau code secret est enregistré. Note-le !');
+        else toast(mode === 'creer' ? 'Ton livret est créé ! Bienvenue ' + p.prenom : 'Bon retour ' + p.prenom + ' !');
+        afficher();
+      });
+    }).catch(function (er) { m.textContent = er.message; $('#go').disabled = false; $('#go').innerHTML = mode === 'creer' ? '✨ Créer mon livret' : '📂 Ouvrir mon livret'; });
+  };
+}
+
+function ecranAccueil() {
+  document.title = 'Mon livret de vie de classe – 4e';
+  var fait = ACTS.filter(function (a) { return statut(a.n) === '✅'; }).length;
+  var h = barre(false) + '<div class="hello"><img src="img/logo.png" alt=""><div><h1>Livret de vie de classe 4e</h1><p>' + (PROF ? 'Livret de ' + esc(PROF.nom) : 'Bonjour <b>' + esc(S.prenom) + '</b> !') + ' · ' + fait + ' activité(s) terminée(s) sur 13.</p>' +
+    '<p class="noprint" style="margin-top:6px"><button class="btn alt s" id="pAll">🖨️ Imprimer / PDF de tout le livret</button> <button class="btn alt s" id="dAll">⬇️ Télécharger tout le livret</button></p></div><img src="img/cactus.png" alt="" style="width:80px;margin-left:auto"></div>';
+  PARTS.forEach(function (p, i) {
+    h += '<div class="part"><h2 style="color:' + p.hex + '">' + p.e + ' ' + p.nom + '</h2><span class="bar" style="background:' + p.hex + '"></span></div><div class="grid">';
+    ACTS.filter(function (a) { return a.p === i; }).forEach(function (a) {
+      h += '<button class="sq" style="--c:' + p.hex + '" data-n="' + a.n + '"><span class="n">' + a.n + '</span><span class="st">' + statut(a.n) + '</span><span class="e">' + a.e + '</span><span class="t">' + esc(a.t) + '</span>' + (a.s ? '<small style="color:#678">' + a.s + '</small>' : '') + (a.priv ? '<span class="lock">🔒 privé</span>' : '') + '</button>';
+    });
+    h += '</div>';
+  });
+  h += '<p class="legend" style="margin-top:16px;text-align:center">✏️ commencée · ✅ terminée · 🔒 privé : réponses chiffrées avec ton code secret, que personne d\'autre ne peut lire.</p>';
+  app.innerHTML = h; lierBarre();
+  $$('.sq').forEach(function (b) { b.onclick = function () { location.hash = '#a' + b.dataset.n; }; });
+  $('#pAll').onclick = function () { imprimer(ACTS.map(function (a) { return a.n; })); };
+  $('#dAll').onclick = function () { telecharger(ACTS.map(function (a) { return a.n; })); };
+}
+
+function feuille(n, lecture) {
+  var a = ACTS[n - 1], p = PARTS[a.p];
+  var div = document.createElement('div'); div.className = 'sheet' + (lecture ? ' readonly' : ''); div.style.setProperty('--c', p.hex);
+  var prive = D[n] && D[n]._prive;
+  div.innerHTML = '<div class="partname">' + p.e + ' ' + p.nom + '</div><h1><span class="num">' + n + '</span>' + esc(a.t) + (a.s ? ' <small style="font-size:15px;color:#789;text-transform:none">(' + a.s + ')</small>' : '') + '</h1>' +
+    (a.priv ? '<div class="priv">🔒 <b>Activité privée.</b> Tes réponses sont chiffrées avec ton code secret avant d\'être enregistrées : ni tes camarades ni tes professeurs ne peuvent les lire.</div>' : '') +
+    (prive ? '<p class="intro" style="font-size:18px;margin:20px 0">🔒 Les réponses de cette activité sont privées : elles ne peuvent être lues qu\'avec le code secret de l\'élève.</p>' : RENDU[n]()) +
+    '<div class="fin noprint"><label class="ck" style="font-weight:800"><input type="checkbox" data-k="_fini"><span>✅ J\'ai terminé cette activité</span></label></div>';
+  if (!prive) lier(div, n, lecture);
+  return div;
+}
+
+function ecranActivite(n) {
+  var a = ACTS[n - 1]; document.title = n + '. ' + a.t + ' – Livret 4e';
+  app.innerHTML = barre(true);
+  var f = feuille(n, !!PROF); app.appendChild(f);
+  var bar = document.createElement('div'); bar.className = 'actbar noprint';
+  bar.innerHTML = '<div class="grp">' + (n > 1 ? '<button class="btn alt" id="prev">← ' + (n - 1) + '</button>' : '') + '<button class="btn alt" id="home">▦ Toutes les activités</button>' + (n < 13 ? '<button class="btn alt" id="next">' + (n + 1) + ' →</button>' : '') + '</div>' +
+    '<div class="grp"><button class="btn" id="pr1">🖨️ Imprimer / PDF</button><button class="btn" id="dl1">⬇️ Télécharger</button><button class="btn green" id="sh1">📤 Partager</button></div>';
+  app.appendChild(bar);
+  lierBarre();
+  if ($('#prev')) $('#prev').onclick = function () { location.hash = '#a' + (n - 1); };
+  if ($('#next')) $('#next').onclick = function () { location.hash = '#a' + (n + 1); };
+  $('#home').onclick = function () { location.hash = ''; };
+  $('#pr1').onclick = function () { imprimer([n]); };
+  $('#dl1').onclick = function () { telecharger([n]); };
+  $('#sh1').onclick = function () { partager([n]); };
+  var fin = $('.fin', f); if (fin) { var c = $('input', fin); fin.classList.toggle('on', c.checked); c.addEventListener('change', function () { fin.classList.toggle('on', c.checked); if (c.checked) toast('Bravo ! Activité terminée ✅'); }); }
+  window.scrollTo(0, 0);
+}
+
+/* ====================== IMPRIMER / TÉLÉCHARGER / PARTAGER ====================== */
+function version(ns) {
+  var out = document.createElement('div');
+  var nom = PROF ? PROF.nom : S.nom + ' – ' + S.classe;
+  ns.forEach(function (n) {
+    var f = feuille(n, true);
+    f.insertAdjacentHTML('afterbegin', '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2b5797;margin-bottom:10px;padding-bottom:4px;font-size:13px"><span><b>Livret de vie de classe 4e</b> · ' + ANNEE + '</span><span><b>' + esc(nom) + '</b></span></div>');
+    $$('textarea,input[type=text],input[type=number],select', f).forEach(function (el) {
+      var s = document.createElement('span'); s.className = 'pv';
+      s.textContent = el.tagName === 'SELECT' ? (el.value || '…') : (el.value || '');
+      if (el.type === 'number') { s.style.display = 'inline-block'; s.style.minWidth = '40px'; }
+      el.parentNode.replaceChild(s, el);
+    });
+    $$('input[type=checkbox],input[type=radio]', f).forEach(function (el) { if (el.checked) el.setAttribute('checked', 'checked'); el.disabled = true; });
+    $$('.fin,.noprint', f).forEach(function (x) { x.remove(); });
+    out.appendChild(f);
+  });
+  return out;
+}
+function imprimer(ns) { var p = $('#print'); p.innerHTML = ''; p.appendChild(version(ns)); setTimeout(function () { window.print(); }, 100); }
+function fichierHTML(ns) {
+  var css = Array.prototype.map.call(document.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n').replace(/#print\{display:none\}/, '');
+  var base = location.href.replace(/[^/]*$/, '');
+  var body = version(ns).innerHTML.replace(/src="img\//g, 'src="' + base + 'img/');
+  var titre = 'Livret de vie de classe 4e – ' + (PROF ? PROF.nom : S.nom);
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(titre) + '</title><style>' + css + '\nbody{background:#e3eaf3;padding:20px}#print{display:block;max-width:960px;margin:0 auto}.sheet{margin-bottom:20px}</style></head><body><div id="print">' + body + '</div></body></html>';
+}
+function nomFichier(ns) {
+  var qui = (PROF ? PROF.nom : S.prenom + '-' + S.initiale + '_' + S.classe).replace(/[^\wÀ-ſ-]+/g, '_');
+  return 'Livret_vie_de_classe_' + qui + (ns.length === 1 ? '_activite' + ns[0] : '') + '.html';
+}
+function telecharger(ns) {
+  var blob = new Blob([fichierHTML(ns)], { type: 'text/html' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nomFichier(ns); document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Fichier téléchargé : range-le dans ton espace ou envoie-le par la messagerie École Directe');
+}
+function partager(ns) {
+  var file; try { file = new File([fichierHTML(ns)], nomFichier(ns), { type: 'text/html' }); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Mon livret de vie de classe' }).catch(function () {});
+  } else {
+    telecharger(ns);
+    toast('Le partage direct n\'est pas possible ici : le fichier est téléchargé, joins-le à un message École Directe.');
+  }
+}
+
+/* ====================== MODE PROFESSEUR (lecture seule) ====================== */
+function demarrerProf() {
+  api('lv_liste', { cle: PROF.cle, classe: PROF.classe }).then(function (r) {
+    var e = (r.eleves || []).filter(function (x) { return x.id === PROF.eleve; })[0];
+    if (!e) throw new Error('Élève introuvable.');
+    PROF.nom = e.nom + ' (' + e.classe + ')';
+    return chargerActs(e.acts).then(afficher);
+  }).catch(function (er) { app.innerHTML = '<div class="cover"><p class="msg">' + esc(er.message) + '</p><button class="btn" onclick="history.back()">← Retour</button></div>'; });
+}
+
+/* ====================== ROUTEUR ====================== */
+function afficher() {
+  if (!S && !PROF) return ecranConnexion();
+  var m = /^#a(\d+)$/.exec(location.hash);
+  if (m && +m[1] >= 1 && +m[1] <= 13) ecranActivite(+m[1]); else ecranAccueil();
+}
+window.addEventListener('hashchange', function () { if (S || PROF) { if (Object.keys(sale).length) { clearTimeout(minuterie); envoyer(); } afficher(); } });
+
+if (PROF && acces.indexOf('PROF') >= 0) { app.innerHTML = '<p style="padding:30px">⏳ Chargement…</p>'; demarrerProf(); }
+else if (S) {
+  PROF = null; app.innerHTML = '<div class="cover"><p>⏳ J\'ouvre ton livret…</p></div>';
+  api('lv_ouvrir', S).then(function (r) { return chargerActs(r.acts); }).then(afficher).catch(function (e) { SS.del('lv-session'); S = null; ecranConnexion(); $('#msg').textContent = e.message; });
+} else { PROF = null; ecranConnexion(); }
+})();
+</script>
+</body>
+</html>

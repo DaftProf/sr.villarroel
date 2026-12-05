@@ -509,6 +509,20 @@ var NIVEAUX = [
     ]
   },
   {
+    id: "V", horsEspagnol: true, rubrique: "vie", dossier: "VieDeClasse", nom: "Livret de vie de classe 4e", sousTitre: "Mon livret à remplir en vie de classe", emoji: "🌿", couleur: "#2B5797",
+    // code d'accès de la rubrique : « viedeclasse » (pour le changer : changer-code.html)
+    code: "b0e3976e3a662b7bf1eafddb78659e465925be50a7552409e034501d84645ddd",
+    lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html",
+    sequences: [
+      { id: "V-4", emoji: "📘", titre: "Livret de vie de classe 4e", sousTitre: "Développement personnel, travail scolaire, orientation", notions: [],
+        etapas: [
+          { titre: "Mon livret", sousTitre: "13 activités à remplir en salle informatique", ressources: [
+            { type: "jeu", emoji: "📘", titre: "Ouvrir mon livret de vie de classe", lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html" }
+          ]}
+        ]}
+    ]
+  },
+  {
     id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
@@ -522,6 +536,12 @@ var NIVEAUX = [
           { titre: "Séance en direct", sousTitre: "Voir les écrans de tous les élèves pendant le cours (code de séance)", ressources: [
             { type: "jeu", emoji: "🎓", titre: "Ouvrir une séance en direct (5e, 4e, 1re, Terminale)", lien: "docs/Prof/seance.html" },
             { type: "jeu", emoji: "💼", titre: "Séance Bachelor : tableau de bord + mosaïque des écrans", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" }
+          ]}
+        ] },
+      { id: "P-V", emoji: "🌿", titre: "Vie de classe", sousTitre: "Livret 4e : suivi des élèves", notions: [], etapas: [
+          { titre: "Livret de vie de classe 4e", sousTitre: "Suivi des livrets (code professeur des Contrôles) et livret des élèves", ressources: [
+            { type: "jeu", emoji: "📊", titre: "Suivi des livrets : par classe, débloquer, code oublié", lien: "docs/Prof/VieDeClasse_suivi_prof.html" },
+            { type: "lien", emoji: "📘", titre: "Ouvrir le livret (page des élèves)", lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html" }
           ]}
         ] },
       { id: "P-C", emoji: "📝", titre: "Contrôles en ligne", sousTitre: "", notions: [], etapas: [
