@@ -51,7 +51,9 @@
   css.textContent = [
     '.e-sx{text-decoration:underline wavy #8e24aa;text-decoration-thickness:2px;text-underline-offset:3px;background:#f3e5f5}',
     '.hl .e-sx{color:transparent}',
-    '.box.enclase{border-color:#1565c0;background:#eef5ff}',
+    '.box.enclase{border-color:#1565c0;background:#eef5ff;display:block!important;overflow:visible!important}',
+    /* certaines fiches ont déjà une classe .enclase en flex : le brouillon garde toute la largeur */
+    '#enclase .hlwrap,#enclase .ec-note{display:block;width:100%;box-sizing:border-box}#enclase .sv-wt,#enclase .toolbar{width:100%;box-sizing:border-box}#enclase .hlwrap textarea.draft{width:100%;box-sizing:border-box}',
     '.box.enclase textarea:not(.draft){width:100%;font:inherit;font-size:calc(17px * var(--zoom,1));line-height:1.6;border:2px solid #90b4e6;border-radius:9px;padding:10px;background:#fff;resize:vertical;min-height:150px;box-sizing:border-box}',
     '.box.enclase .ec-pistes{margin-top:8px}',
     '.box.enclase .ec-pistes li{margin:4px 0}',
