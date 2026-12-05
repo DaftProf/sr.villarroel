@@ -169,6 +169,7 @@ function lvRoute_(p) {
    Une colonne par activité (clé localStorage de la page).
    ===================================================================== */
 var OR_FEUILLE = 'Orientation';
+var OR_CODE_CLASSE = 'xxxx'; // code de la classe orientation : à remplir seulement dans le script Google, jamais dans le dépôt
 var OR_CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers'];
 function orFeuille_() {
   var sh = feuille_(OR_FEUILLE, ['id', 'classe', 'nom', 'code_empreinte', 'essais', 'cree_le', 'maj'].concat(OR_CLES));
@@ -190,6 +191,7 @@ function orRoute_(p) {
   var sh = orFeuille_();
   switch (p.action) {
     case 'or_creer': {
+      if (String(p.codeClasse || '').trim().toLowerCase() !== OR_CODE_CLASSE) throw new Error('Code de la classe orientation incorrect. Demande-le à ton professeur, ou clique sur « Visiter sans compte ».');
       var ident = lvId_(p), pin = lvPin_(p), lock = LockService.getScriptLock();
       lock.waitLock(20000);
       try {

@@ -40,7 +40,7 @@
   Storage.prototype.setItem = function (k, v) {
     setOrig.call(this, k, v);
     if (this === LS && S && CLES.indexOf(k) >= 0) {
-      if (S.demo) { etat('🧪 Essai : rien n\'est envoyé'); return; }
+      if (S.demo || S.visiteur) { etat(S.visiteur ? 'gardé sur cet ordinateur' : '🧪 Essai : rien n\'est envoyé', 'ok'); return; }
       aEnvoyer[k] = 1; etat('✏️ Modifié…');
       clearTimeout(minuterie); minuterie = setTimeout(envoyer, 1500);
     }
@@ -83,7 +83,7 @@
 
   function badge() {
     var b = document.createElement('div'); b.id = 'orc-badge';
-    b.innerHTML = '<span>' + '👤 ' + esc(S.nom) + '</span><span class="e ok" id="orc-etat">' + (S.demo ? 'rien n\'est envoyé' : '✔ Enregistré') + '</span><button type="button" id="orc-out">Je me déconnecte</button>';
+    b.innerHTML = '<span>' + (S.visiteur ? '👀 Visiteur' : '👤 ' + esc(S.nom)) + '</span><span class="e ok" id="orc-etat">' + (S.visiteur ? 'rien n\'est enregistré en ligne' : S.demo ? 'rien n\'est envoyé' : '✔ Enregistré') + '</span><button type="button" id="orc-out">' + (S.visiteur ? 'Quitter' : 'Je me déconnecte') + '</button>';
     document.body.appendChild(b);
     document.getElementById('orc-out').onclick = function () { deconnecter(false); };
   }
@@ -100,10 +100,11 @@
       '<form id="orc-f" autocomplete="off">' +
       '<div class="row"><div><label>Mon prénom</label><input id="orc-pr" maxlength="30"></div><div><label>Initiale du nom</label><input id="orc-in" maxlength="3" placeholder="ex. M"></div></div>' +
       '<label>Mon code secret (3 chiffres + 1 lettre)</label><input id="orc-pin" class="pin" type="password" maxlength="4" placeholder="ex. 472B" autocapitalize="characters">' +
-      '<div id="orc-pin2w" hidden><label>Je retape mon code secret</label><input id="orc-pin2" class="pin" type="password" maxlength="4" autocapitalize="characters"></div>' +
+      '<div id="orc-pin2w" hidden><label>Je retape mon code secret</label><input id="orc-pin2" class="pin" type="password" maxlength="4" autocapitalize="characters">' +
+      '<label>Code de la classe orientation <small style="font-weight:400">(donné par ton professeur)</small></label><input id="orc-cc" type="password" autocomplete="off"></div>' +
       '<p class="note" id="orc-aide">Tape ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
       '<button class="go" type="submit" id="orc-go">📂 Entrer</button><div class="msg" id="orc-msg"></div></form>' +
-      '</div>';
+      '<div style="border-top:1px solid #d5dbe3;margin-top:16px;padding-top:12px;text-align:center"><p>Tu n\'es pas dans la classe orientation ?</p><button type="button" id="orc-visit" style="border:2px solid #235b8c;background:#fff;color:#235b8c;border-radius:12px;padding:9px 14px;font:700 15px \'Segoe UI\',Arial,sans-serif;cursor:pointer">👀 Visiter sans compte</button><p class="note" style="margin-top:8px">Tout fonctionne, mais rien n\'est enregistré en ligne : ton travail reste seulement sur cet ordinateur.</p></div></div>';
     document.body.appendChild(v);
     var $ = function (i) { return document.getElementById(i); };
     Array.prototype.forEach.call(v.querySelectorAll('.tabs button'), function (b) {
@@ -115,6 +116,7 @@
         $('orc-msg').textContent = '';
       };
     });
+    $('orc-visit').onclick = function () { CLES.forEach(effacer); ecrire(SESSION, JSON.stringify({ visiteur: true, nom: 'Visiteur', t: Date.now() })); location.reload(); };
     $('orc-f').onsubmit = function (e) {
       e.preventDefault();
       var p = { classe: CLASSE, prenom: $('orc-pr').value.trim(), initiale: $('orc-in').value.trim(), pin: $('orc-pin').value.trim().toUpperCase() }, m = $('orc-msg');
@@ -122,6 +124,7 @@
       if (!p.initiale) return m.textContent = 'Écris l\'initiale de ton nom de famille.';
       if (!/^[0-9A-Z]{4}$/.test(p.pin) || p.pin.replace(/[^0-9]/g, '').length !== 3) return m.textContent = 'Ton code secret doit avoir 3 chiffres et 1 lettre (ex. 472B).';
       if (mode === 'creer' && p.pin !== $('orc-pin2').value.trim().toUpperCase()) return m.textContent = 'Les deux codes ne sont pas identiques.';
+      if (mode === 'creer') { p.codeClasse = $('orc-cc').value.trim(); if (!p.codeClasse) return m.textContent = 'Tape le code de la classe orientation.'; }
       $('orc-go').disabled = true; m.textContent = '⏳ Un instant…';
       api(mode === 'creer' ? 'or_creer' : 'or_ouvrir', p).then(function (r) {
         charger(r.acts);
@@ -135,7 +138,7 @@
   if (!S) { quandPret(voile); return; }
   toucher(S);
   quandPret(badge);
-  if (S.demo) return;
+  if (S.demo || S.visiteur) return;
   /* Mise à jour depuis le serveur (travail fait sur un autre ordinateur) : on recharge une fois si besoin. */
   api('or_ouvrir', ident(S)).then(function (r) {
     var change = CLES.some(function (k) { var a = (r.acts || {})[k] || null, b = lire(k); return (a || '') !== (b || '') && !aEnvoyer[k]; });
