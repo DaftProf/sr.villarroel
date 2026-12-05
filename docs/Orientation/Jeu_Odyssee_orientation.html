@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Odyssée de l'orientation – le jeu</title>
+<style>
+:root{--ink:#1c2635;--go:#235b8c;--ok:#2e7d4f;--bad:#c8553d;--line:#d5dbe3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:var(--ink);background:#0f2236;min-height:100vh;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(0,0,0,.35);color:#fff;position:sticky;top:0;z-index:20}
+.bar h1{font-size:19px}.bar .sp{flex:1}.bar .st{font-weight:800;font-size:17px}
+.bar button{background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:7px 12px;color:#fff;font-weight:700}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* accueil */
+.home{max-width:760px;margin:30px auto;padding:0 16px;text-align:center;color:#fff}
+.home .logo{font-size:84px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.home h2{font-size:34px;margin:6px 0 8px}.home p{opacity:.9;font-size:18px;line-height:1.5}
+.avs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}
+.avs button{font-size:40px;width:72px;height:72px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.12)}
+.avs button.on{border-color:#ffd166;background:rgba(255,209,102,.25);transform:scale(1.08)}
+.big{border:0;border-radius:16px;padding:14px 28px;font-size:20px;font-weight:800;background:#ffd166;color:#1c2635;box-shadow:0 5px 0 #c99a2e}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a2e}
+.small{font-size:14px;opacity:.75;margin-top:14px}
+/* carte */
+.map{position:relative;max-width:1000px;margin:10px auto;aspect-ratio:10/6.2;background:radial-gradient(ellipse at 30% 30%,#2d6a8f,#173a5c 70%);border-radius:24px;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;border:0;background:none;color:#fff;width:150px}
+.isl .blob{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;box-shadow:0 8px 0 rgba(0,0,0,.25),0 0 0 6px rgba(255,255,255,.15);transition:transform .2s}
+.isl:hover .blob{transform:scale(1.08) rotate(-4deg)}
+.isl .nm{margin-top:10px;font-weight:800;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6);text-align:center;line-height:1.15}
+.isl .stars{font-size:16px;letter-spacing:1px;margin-top:2px}
+.isl.lock{cursor:not-allowed}.isl.lock .blob{filter:grayscale(1) brightness(.6)}
+.isl.lock .blob:after{content:"🔒";position:absolute;font-size:28px;margin:58px 0 0 58px}
+.isl.next .blob{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 8px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,209,102,.45)}}
+.me{position:absolute;font-size:38px;transform:translate(-50%,-115%);transition:left .9s ease,top .9s ease;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.legend{text-align:center;color:#fff;opacity:.85;margin:8px 0 30px}
+/* jeu */
+.play{max-width:820px;margin:20px auto 60px;padding:0 14px}
+.panel{background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .w{font-weight:800;font-size:18px}.top .sp{flex:1}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;background:#dfe5ec}.dots i.ok{background:var(--ok)}.dots i.ko{background:var(--bad)}.dots i.cur{outline:3px solid #ffd166}
+.kind{display:inline-block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 10px;border-radius:20px;margin-bottom:8px;color:#fff}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:14px}
+.hint{font-size:14px;opacity:.7;margin:-8px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{border:2.5px solid var(--line);background:#f8fafc;border-radius:14px;padding:12px 14px;font-size:17px;text-align:left;font-weight:600;transition:transform .1s}
+.opt:hover{border-color:#9fb3c8}.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--go);background:#e3eefb}
+.opt.good{border-color:var(--ok);background:#e4f4e8}.opt.bad{border-color:var(--bad);background:#fbe9e4}
+.opt.dim{opacity:.45}
+.vf{grid-template-columns:1fr 1fr}.vf .opt{text-align:center;font-size:20px;padding:18px}
+/* ordre */
+.slots{display:grid;gap:8px;margin-bottom:12px}
+.slot{display:flex;gap:10px;align-items:center;border:2.5px dashed var(--line);border-radius:14px;padding:10px 12px;min-height:50px;font-weight:600}
+.slot b{width:30px;height:30px;border-radius:50%;background:#eef2f6;display:grid;place-items:center;flex:none}
+.slot.fill{border-style:solid;border-color:var(--go);background:#f3f8fe;cursor:pointer}
+.slot.good{border-color:var(--ok);background:#e4f4e8}.slot.bad{border-color:var(--bad);background:#fbe9e4}
+/* tri */
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.bin{border:2.5px solid var(--line);border-radius:16px;padding:10px;min-height:110px;background:#fbfcfd}
+.bin h4{font-size:16px;margin-bottom:8px}
+.bin.target{border-color:var(--go);background:#eef5fd;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px}
+.chip.sel{border-color:#e9a23b;background:#fff3dc;transform:scale(1.04)}
+.chip.good{border-color:var(--ok);background:#e4f4e8}.chip.bad{border-color:var(--bad);background:#fbe9e4}
+/* assoc */
+.assoc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.assoc .col{display:grid;gap:8px;align-content:start}
+.pair{border:2.5px solid var(--line);background:#f8fafc;border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;text-align:left}
+.pair.sel{border-color:#e9a23b;background:#fff3dc}
+.pair.done{border-color:var(--ok);background:#e4f4e8;cursor:default}
+.pair.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feed{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:16px;display:none;line-height:1.45}
+.feed.on{display:block}.feed.ok{background:#e4f4e8}.feed.ko{background:#fdf0ec}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:16px;background:var(--go);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.alt{background:#eef2f6;color:var(--ink)}
+/* fin de monde */
+.end{text-align:center}
+.end .em{font-size:70px}.end h2{font-size:28px;margin:6px 0}.end .stars{font-size:46px;margin:10px 0}
+.end p{font-size:18px;margin-bottom:6px}
+.conf{position:fixed;top:-20px;font-size:24px;pointer-events:none;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:640px){.map{aspect-ratio:3/4;margin:10px 8px}.isl{width:100px}.isl .blob{width:62px;height:62px;font-size:30px}.isl .nm{font-size:12px}.isl.lock .blob:after{margin:36px 0 0 36px;font-size:20px}.me{font-size:28px}.q{font-size:18px}.assoc{grid-template-columns:1fr}.bar h1{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="bar"><h1>🧭 L'Odyssée de l'orientation</h1><span class="sp"></span><span class="st" id="tot">⭐ 0</span><button id="toMap" style="display:none">🗺️ Carte</button></div>
+
+<!-- accueil -->
+<section class="screen on" id="sHome"><div class="home">
+  <div class="logo">🧭</div>
+  <h2>L'Odyssée de l'orientation</h2>
+  <p>Traverse les <b>5 mondes</b> de ton parcours, de la 4e jusqu'au lycée. Dans chaque monde, réponds aux défis pour gagner des étoiles et débloquer le monde suivant. Le <b>Phare final</b> t'attend au bout du voyage !</p>
+  <p style="margin-top:18px;font-weight:700">Choisis ton explorateur :</p>
+  <div class="avs" id="avs"></div>
+  <button class="big" id="start">🚀 Partir à l'aventure</button>
+  <p class="small">💡 Conseil : parcours d'abord le dossier « Mon parcours d'orientation ». Ta progression est gardée sur cet appareil.</p>
+</div></section>
+
+<!-- carte -->
+<section class="screen" id="sMap">
+  <div class="map" id="map"></div>
+  <p class="legend">Touche un monde pour y entrer. Il faut finir un monde pour ouvrir le suivant.</p>
+</section>
+
+<!-- question -->
+<section class="screen" id="sPlay"><div class="play"><div class="panel">
+  <div class="top"><span class="w" id="wName"></span><span class="sp"></span><div class="dots" id="dots"></div></div>
+  <span class="kind" id="kind"></span>
+  <div class="q" id="qText"></div>
+  <div class="hint" id="qHint"></div>
+  <div id="zone"></div>
+  <div class="feed" id="feed"></div>
+  <div class="actions"><button class="btn" id="check" disabled>✔ Valider</button><button class="btn" id="next" style="display:none">Continuer →</button></div>
+</div></div></section>
+
+<!-- fin -->
+<section class="screen" id="sEnd"><div class="play"><div class="panel end" id="endBox"></div></div></section>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ===== LES MONDES ===== */
+var W=[
+ {id:'chemin',e:'🗺️',nm:'L\'Île du Chemin',c:'#2a9d8f',x:10,y:72,qs:[
+  {t:'ordre',q:'Remets les grandes étapes de ton parcours dans l\'ordre.',items:['4e : je découvre des métiers et je fais mes stages','Fin de 4e : je choisis ma 3e','3e : stage d\'observation et portes ouvertes','Printemps de 3e : je fais mes vœux','Septembre : j\'entre au lycée'],ex:'On découvre (4e), on choisit sa 3e, on observe (3e), on fait ses vœux, puis on entre au lycée.'},
+  {t:'qcm',q:'Combien d\'heures d\'accompagnement à l\'orientation as-tu en 4e ?',o:['12 heures','2 heures','36 heures','Aucune'],a:0,ex:'12 h en 4e (et 36 h en 3e).'},
+  {t:'vf',q:'Il existe une « mauvaise » voie après la 3e.',a:false,ex:'Il n\'y a pas de mauvaise voie : il y a celle qui te correspond, et des passerelles permettent de changer.'},
+  {t:'qcm',q:'Quel outil t\'aide à mieux te connaître en 4e ?',o:['La Boussole','Le bulletin de 6e','Le carnet de santé','La carte de cantine'],a:0,ex:'Ta Boussole d\'orientation t\'aide à repérer tes goûts et tes qualités.'},
+  {t:'vf',q:'Si mon projet change plus tard, je pourrai changer de voie grâce aux passerelles.',a:true,ex:'Oui, on peut changer de route si son projet évolue.'}
+ ]},
+ {id:'stages',e:'🏢',nm:'La Cité des Stages',c:'#e76f51',x:28,y:32,qs:[
+  {t:'tri',q:'Range chaque action au bon moment.',bins:['✅ Avant le stage','👀 Pendant le stage','📓 Après le stage'],items:[['Faire signer la convention',0],['Préparer mon CV',0],['Demander aux salariés quelles études ils ont faites',1],['Observer une journée type',1],['Comparer mes deux stages',2],['Noter ce que j\'ai appris sur moi',2]],ex:'Avant : je prépare. Pendant : j\'observe et je questionne. Après : je fais le bilan.'},
+  {t:'qcm',q:'Quand la convention de stage doit-elle être signée ?',o:['Avant le premier jour','Le dernier jour','Après le stage','Elle n\'est pas obligatoire'],a:0,ex:'Elle est signée par l\'entreprise, ta famille et le collège AVANT le stage.'},
+  {t:'qcm',q:'Pour tes deux stages de 4e, quel est le meilleur choix ?',o:['Deux univers différents pour comparer','Deux fois la même entreprise','Le même métier deux fois','Rester au collège'],a:0,ex:'Deux univers différents (manuel / bureau, commerce / hôpital…) t\'aident à comparer.'},
+  {t:'intrus',q:'Trouve l\'intrus : laquelle N\'EST PAS une bonne façon de trouver un stage ?',o:['Attendre que l\'entreprise m\'appelle','Demander à ma famille et à mes voisins','Chercher sur 1élève1stage','Passer dans les commerces du quartier'],a:0,ex:'Il faut être actif : c\'est toi qui contactes les entreprises.'},
+  {t:'vf',q:'Avant le stage, je dois connaître l\'adresse, l\'horaire et le nom de mon tuteur.',a:true,ex:'Oui, et aussi la tenue à porter !'},
+  {t:'assoc',q:'Associe chaque carte « détective » à la bonne question.',l:['🧑‍🔧 Les métiers','🎓 Les études','⏰ La journée type','💪 Les qualités'],r:['Quels métiers existent dans l\'entreprise ?','Quel diplôme ont-ils passé ?','Quels sont les horaires et les tâches ?','Faut-il être patient, précis, créatif… ?'],ex:'Ces quatre cartes guident ton enquête pendant le stage.'}
+ ]},
+ {id:'carrefour',e:'🔀',nm:'Le Carrefour de la 4e',c:'#6a4c93',x:47,y:72,qs:[
+  {t:'tri',q:'3e « classique » ou 3e prépa-métiers ? Range chaque phrase.',bins:['📘 3e classique','🛠️ 3e prépa-métiers'],items:[['180 h de découverte des métiers',1],['1 à 4 semaines de stages',1],['2 h de français et maths en plus',1],['Toutes les matières, stage de 5 jours',0],['Bien si j\'hésite encore sur mon projet',0]],ex:'La 3e prépa-métiers ajoute beaucoup de découverte des métiers et des stages.'},
+  {t:'qcm',q:'À qui s\'adresse la 3e prépa-métiers ?',o:['Aux élèves volontaires attirés par la voie pro ou l\'apprentissage','Aux élèves punis','Uniquement aux meilleurs élèves','À tous les élèves obligatoirement'],a:0,ex:'Ce n\'est pas une punition : c\'est un choix d\'élève motivé.'},
+  {t:'qcm',q:'Quand fait-on la demande de 3e prépa-métiers ?',o:['Aux vœux définitifs du 3e trimestre de 4e','En septembre de la 3e','Après le brevet','En 5e'],a:0,ex:'La demande se fait aux vœux définitifs du conseil de classe du 3e trimestre de 4e. Le dossier se prépare avant !'},
+  {t:'vf',q:'En 3e prépa-métiers, on ne passe pas le brevet.',a:false,ex:'Faux : on passe le brevet (DNB), série professionnelle ou générale.'},
+  {t:'vf',q:'Après une 3e prépa-métiers, on fait les mêmes démarches d\'orientation que les autres élèves de 3e.',a:true,ex:'Oui, mêmes vœux, même calendrier.'},
+  {t:'qcm',q:'Avec qui prépare-t-on le dossier de 3e prépa-métiers ?',o:['Le professeur principal, la Psy-EN et la famille','Le chauffeur du car','Personne, on le fait seul','Uniquement le directeur'],a:0,ex:'On en parle tôt avec le professeur principal, la Psy-EN et sa famille.'}
+ ]},
+ {id:'montagne',e:'📅',nm:'La Montagne de la 3e',c:'#e9a23b',x:63,y:32,qs:[
+  {t:'ordre',q:'Grimpe la montagne : remets l\'année de 3e dans l\'ordre.',items:['Stage d\'observation de 5 jours','Vœux provisoires et avis du conseil de classe','Vœux définitifs en ligne avec ma famille','Décision d\'orientation au 3e trimestre','Affectation puis inscription au lycée'],ex:'Stage → vœux provisoires → vœux définitifs → décision → affectation et inscription.'},
+  {t:'qcm',q:'Combien de jours dure le stage d\'observation de 3e ?',o:['5 jours','1 jour','3 semaines','2 mois'],a:0,ex:'Il dure 5 jours et il est obligatoire.'},
+  {t:'vf',q:'Après l\'affectation, il faut s\'inscrire au lycée pour garder sa place.',a:true,ex:'Oui, ta famille doit t\'inscrire rapidement.'},
+  {t:'intrus',q:'Trouve l\'intrus : qui N\'aide PAS à préparer ton orientation au collège ?',o:['Le livreur de pizzas','Le professeur principal','La psychologue de l\'Éducation nationale (Psy-EN)','Le référent orientation'],a:0,ex:'Professeur principal, Psy-EN et référent orientation sont là pour toi.'},
+  {t:'qcm',q:'Que peut-on faire dans certains lycées professionnels pour découvrir une formation ?',o:['Un mini-stage','Passer le bac en avance','Choisir ses professeurs','Rien du tout'],a:0,ex:'Les mini-stages et les portes ouvertes permettent de découvrir les formations.'}
+ ]},
+ {id:'lycee',e:'🎓',nm:'L\'Archipel du Lycée',c:'#3a86ff',x:82,y:70,qs:[
+  {t:'tri',q:'Range chaque formation dans la bonne voie.',bins:['📚 Voie générale et technologique','🛠️ Voie professionnelle'],items:[['2de générale et technologique',0],['Bac général',0],['Bac technologique (STMG, ST2S…)',0],['CAP',1],['Bac pro',1]],ex:'Après la 3e : la voie GT au lycée général et technologique, ou la voie pro au lycée pro ou en apprentissage.'},
+  {t:'assoc',q:'Associe chaque formation à sa description.',l:['CAP','Bac pro','Bac général','Apprentissage'],r:['2 ans pour un métier précis','3 ans dans un domaine professionnel','Des spécialités en 1re et terminale','Alternance CFA + entreprise, avec un salaire'],ex:'CAP en 2 ans, bac pro en 3 ans, spécialités en voie générale, alternance en apprentissage.'},
+  {t:'vf',q:'Après un bac pro, on peut continuer ses études, par exemple en BTS.',a:true,ex:'Oui, beaucoup d\'élèves continuent.'},
+  {t:'qcm',q:'Quel site permet de tester des combinaisons de spécialités au lycée ?',o:['Horizons21','1élève1stage','École Directe','Kahoot'],a:0,ex:'Horizons21 (Onisep) aide à choisir ses spécialités.'},
+  {t:'intrus',q:'Trouve l\'intrus parmi ces bacs technologiques.',o:['Bac CAP','STMG','ST2S','STI2D'],a:0,ex:'Le CAP est un diplôme de la voie pro, pas un bac technologique.'},
+  {t:'qcm',q:'En apprentissage, il faut…',o:['Trouver un employeur','Avoir déjà le bac','Payer l\'entreprise','Rester seulement au collège'],a:0,ex:'On signe un contrat de travail avec un employeur.'}
+ ]},
+ {id:'phare',e:'🏆',nm:'Le Phare final',c:'#ffd166',x:88,y:22,boss:true,qs:[]}
+];
+/* le Phare : une question tirée au hasard de chaque monde, + 2 */
+function bossQs(){var out=[];W.slice(0,5).forEach(function(w){out=out.concat(shuffle(w.qs).slice(0,w.id==='stages'||w.id==='lycee'?2:1));});return shuffle(out).slice(0,7);}
+
+var KIND={qcm:['QCM','#235b8c'],vf:['Vrai ou faux','#6a4c93'],ordre:['Remets dans l\'ordre','#2a9d8f'],tri:['Range dans la bonne case','#e76f51'],assoc:['Associe','#3a86ff'],intrus:['Trouve l\'intrus','#c8553d']};
+var AV=['🧑‍🚀','🦊','🐢','🧙','🦸','🐼','🤖','🦄'];
+
+/* ===== SAUVEGARDE ===== */
+var K='orientation-jeu-odyssee', S={};
+try{S=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){S={};}
+S.st=S.st||{}; S.av=S.av||AV[0];
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function totalStars(){var n=0;for(var k in S.st)n+=S.st[k];return n;}
+function unlocked(i){return i===0||(S.st[W[i-1].id]!==undefined);}
+
+function show(id){$$('.screen').forEach(function(s){s.classList.toggle('on',s.id===id);});$('#toMap').style.display=(id==='sPlay'||id==='sEnd')?'':'none';$('#tot').textContent='⭐ '+totalStars()+' / 18';window.scrollTo(0,0);}
+
+/* accueil */
+AV.forEach(function(a){var b=document.createElement('button');b.textContent=a;b.setAttribute('aria-label','Avatar '+a);if(a===S.av)b.className='on';b.onclick=function(){S.av=a;save();$$('#avs button').forEach(function(x){x.classList.toggle('on',x===b);});};$('#avs').appendChild(b);});
+$('#start').onclick=function(){renderMap();show('sMap');};
+$('#toMap').onclick=function(){renderMap();show('sMap');};
+
+/* carte */
+function renderMap(){
+  var m=$('#map'), pts=W.map(function(w){return w.x+','+w.y;});
+  var path='M'+W.map(function(w){return w.x+' '+w.y;}).join(' L');
+  var h='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".9" stroke-dasharray="2 1.6" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg>';
+  var cur=0;
+  W.forEach(function(w,i){
+    var lock=!unlocked(i), st=S.st[w.id], nx=!lock&&st===undefined;
+    if(!lock) cur=i;
+    var stars=st===undefined?'':'⭐'.repeat(st)+'<span style="opacity:.3">'+'⭐'.repeat(3-st)+'</span>';
+    h+='<button class="isl'+(lock?' lock':'')+(nx?' next':'')+'" data-i="'+i+'" style="left:'+w.x+'%;top:'+w.y+'%"><span class="blob" style="background:'+w.c+'">'+w.e+'</span><span class="nm">'+(w.boss?'':(i+1)+'. ')+w.nm+'</span><span class="stars">'+stars+'</span></button>';
+  });
+  h+='<span class="me" id="me" style="left:'+W[cur].x+'%;top:'+(W[cur].y-10)+'%">'+S.av+'</span>';
+  m.innerHTML=h;
+  $$('.isl',m).forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(!unlocked(i)){b.animate&&b.animate([{transform:'translate(-50%,-50%) translateX(-6px)'},{transform:'translate(-50%,-50%) translateX(6px)'},{transform:'translate(-50%,-50%)'}],{duration:300});return;}var me=$('#me');me.style.left=W[i].x+'%';me.style.top=(W[i].y-10)+'%';setTimeout(function(){startWorld(i);},700);};});
+}
+
+/* ===== PARTIE ===== */
+var G;
+function startWorld(i){
+  var w=W[i]; G={w:w,i:i,qs:w.boss?bossQs():shuffle(w.qs),n:0,res:[]};
+  $('#wName').textContent=w.e+' '+w.nm; show('sPlay'); renderQ();
+}
+function dots(){var h='';G.qs.forEach(function(q,j){h+='<i class="'+(j<G.res.length?(G.res[j]?'ok':'ko'):'')+(j===G.n?' cur':'')+'"></i>';});$('#dots').innerHTML=h;}
+var answer, ready;
+function renderQ(){
+  var q=G.qs[G.n], k=KIND[q.t]; dots();
+  $('#kind').textContent=k[0]; $('#kind').style.background=k[1];
+  $('#qText').textContent=q.q; $('#qHint').textContent='';
+  $('#feed').className='feed'; $('#check').style.display=''; $('#check').disabled=true; $('#next').style.display='none';
+  var z=$('#zone'); z.innerHTML=''; answer=null;
+  ready=function(v){$('#check').disabled=!v;};
+  if(q.t==='qcm'||q.t==='intrus'){
+    var order=shuffle(q.o.map(function(_,j){return j;}));
+    z.innerHTML='<div class="opts">'+order.map(function(j){return '<button class="opt" data-j="'+j+'">'+esc(q.o[j])+'</button>';}).join('')+'</div>';
+    $$('.opt',z).forEach(function(b){b.onclick=function(){if(G.locked)return;$$('.opt',z).forEach(function(x){x.classList.toggle('sel',x===b);});answer=+b.dataset.j;ready(true);};});
+  } else if(q.t==='vf'){
+    z.innerHTML='<div class="opts vf"><button class="opt" data-v="1">✅ Vrai</button><button class="opt" data-v="0">❌ Faux</button></div>';
+    $$('.opt',z).forEach(function(b){b.onclick=function(){if(G.locked)return;$$('.opt',z).forEach(function(x){x.classList.toggle('sel',x===b);});answer=b.dataset.v==='1';ready(true);};});
+  } else if(q.t==='ordre'){
+    $('#qHint').textContent='👆 Touche les étiquettes dans l\'ordre. Touche une case remplie pour la vider.';
+    var pick=[], pool=shuffle(q.items);
+    var draw=function(){
+      var h='<div class="slots">';
+      for(var s=0;s<q.items.length;s++) h+='<div class="slot'+(pick[s]!==undefined?' fill':'')+'" data-s="'+s+'"><b>'+(s+1)+'</b><span>'+(pick[s]!==undefined?esc(pick[s]):'')+'</span></div>';
+      h+='</div><div class="chips">'+pool.filter(function(it){return pick.indexOf(it)<0;}).map(function(it){return '<button class="chip">'+esc(it)+'</button>';}).join('')+'</div>';
+      z.innerHTML=h;
+      $$('.chip',z).forEach(function(b){b.onclick=function(){if(G.locked)return;pick.push(b.textContent);draw();};});
+      $$('.slot.fill',z).forEach(function(s){s.onclick=function(){if(G.locked)return;pick.splice(+s.dataset.s,1);draw();};});
+      answer=pick; ready(pick.length===q.items.length);
+    }; draw();
+  } else if(q.t==='tri'){
+    $('#qHint').textContent='👆 Touche une étiquette, puis la case où elle va.';
+    var place={}, sel=null, items=shuffle(q.items);
+    var drawT=function(){
+      var h='<div class="chips" id="pool">'+items.filter(function(it){return place[it[0]]===undefined;}).map(function(it){return '<button class="chip'+(sel===it[0]?' sel':'')+'" data-k="'+esc(it[0])+'">'+esc(it[0])+'</button>';}).join('')+'</div><div class="bins">';
+      q.bins.forEach(function(bn,bi){h+='<div class="bin'+(sel!==null?' target':'')+'" data-b="'+bi+'"><h4>'+bn+'</h4><div class="chips">'+items.filter(function(it){return place[it[0]]===bi;}).map(function(it){return '<button class="chip in" data-k="'+esc(it[0])+'">'+esc(it[0])+'</button>';}).join('')+'</div></div>';});
+      z.innerHTML=h+'</div>';
+      $$('#pool .chip',z).forEach(function(b){b.onclick=function(){if(G.locked)return;sel=(sel===b.dataset.k)?null:b.dataset.k;drawT();};});
+      $$('.chip.in',z).forEach(function(b){b.onclick=function(ev){ev.stopPropagation();if(G.locked)return;delete place[b.dataset.k];drawT();};});
+      $$('.bin',z).forEach(function(b){b.onclick=function(){if(G.locked||sel===null)return;place[sel]=+b.dataset.b;sel=null;drawT();};});
+      answer={place:place,items:items}; ready(Object.keys(place).length===items.length);
+    }; drawT();
+  } else if(q.t==='assoc'){
+    $('#qHint').textContent='👆 Touche un élément à gauche, puis sa réponse à droite.';
+    var L=shuffle(q.l.map(function(_,j){return j;})), R=shuffle(q.r.map(function(_,j){return j;})), selL=null, done={}, errs=0;
+    z.innerHTML='<div class="assoc"><div class="col">'+L.map(function(j){return '<button class="pair" data-l="'+j+'">'+esc(q.l[j])+'</button>';}).join('')+'</div><div class="col">'+R.map(function(j){return '<button class="pair" data-r="'+j+'">'+esc(q.r[j])+'</button>';}).join('')+'</div></div>';
+    $$('[data-l]',z).forEach(function(b){b.onclick=function(){if(done[b.dataset.l])return;selL=b.dataset.l;$$('[data-l]',z).forEach(function(x){x.classList.toggle('sel',x===b);});};});
+    $$('[data-r]',z).forEach(function(b){b.onclick=function(){
+      if(selL===null||b.classList.contains('done'))return;
+      var lb=$('[data-l="'+selL+'"]',z);
+      if(b.dataset.r===selL){lb.className='pair done';b.className='pair done';done[selL]=1;selL=null;
+        if(Object.keys(done).length===q.l.length){G.locked=true;finish(errs<=1, errs===0?'Parfait, sans erreur !':(errs+' erreur(s) en chemin.'));}}
+      else{errs++;[lb,b].forEach(function(x){x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake');});}
+    };});
+    $('#check').style.display='none';
+  }
+  G.locked=false;
+}
+$('#check').onclick=function(){
+  var q=G.qs[G.n], z=$('#zone'), ok; G.locked=true; $('#check').disabled=true;
+  if(q.t==='qcm'||q.t==='intrus'){ok=answer===q.a;$$('.opt',z).forEach(function(b){var j=+b.dataset.j;if(j===q.a)b.classList.add('good');else if(j===answer)b.classList.add('bad');else b.classList.add('dim');});}
+  else if(q.t==='vf'){ok=answer===q.a;$$('.opt',z).forEach(function(b){var v=b.dataset.v==='1';if(v===q.a)b.classList.add('good');else if(v===answer)b.classList.add('bad');});}
+  else if(q.t==='ordre'){var good=0;$$('.slot',z).forEach(function(s,i){var r=answer[i]===q.items[i];if(r)good++;s.classList.add(r?'good':'bad');s.onclick=null;});ok=good===q.items.length;
+    if(!ok){var sol=document.createElement('div');sol.style.cssText='margin-top:10px;font-size:15px';sol.innerHTML='<b>Le bon ordre :</b><ol style="margin:6px 0 0 22px">'+q.items.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>';z.appendChild(sol);}}
+  else if(q.t==='tri'){var bad=0;$$('.chip.in',z).forEach(function(c){var it=answer.items.filter(function(x){return x[0]===c.dataset.k;})[0];var r=answer.place[it[0]]===it[1];if(!r){bad++;c.innerHTML+=' → '+esc(q.bins[it[1]]);}c.classList.add(r?'good':'bad');c.onclick=null;});ok=bad===0;}
+  finish(ok);
+};
+function finish(ok,extra){
+  var q=G.qs[G.n]; G.res.push(ok); dots();
+  var f=$('#feed'); f.className='feed on '+(ok?'ok':'ko');
+  f.innerHTML=(ok?'🎉 <b>Bravo !</b> ':'🤔 <b>Pas tout à fait.</b> ')+(extra?esc(extra)+' ':'')+esc(q.ex);
+  $('#check').style.display='none'; $('#next').style.display='';
+  $('#next').textContent=G.n===G.qs.length-1?'🏁 Voir mon résultat':'Continuer →'; $('#next').focus();
+}
+$('#next').onclick=function(){G.n++; if(G.n<G.qs.length) renderQ(); else endWorld();};
+
+function endWorld(){
+  var good=G.res.filter(Boolean).length, tot=G.res.length, r=good/tot;
+  var st=r===1?3:r>=.7?2:r>=.4?1:0, w=G.w, prev=S.st[w.id];
+  var passed=st>=1;
+  if(passed&&(prev===undefined||st>prev)){S.st[w.id]=st;save();}
+  var nextW=W[G.i+1], h='';
+  if(passed){
+    h='<div class="em">'+w.e+'</div><h2>'+(w.boss?'Tu as atteint le Phare !':w.nm+' : réussi !')+'</h2><div class="stars">'+'⭐'.repeat(st)+'<span style="opacity:.2">'+'⭐'.repeat(3-st)+'</span></div><p>'+good+' bonne(s) réponse(s) sur '+tot+'.</p>';
+    if(w.boss) h+='<p>🏆 Bravo explorateur ! Tu connais maintenant le chemin de la 4e jusqu\'au lycée.<br>Total : <b>'+totalStars()+' étoiles sur 18</b>.</p>';
+    else if(nextW) h+='<p>🔓 Nouveau monde débloqué : <b>'+nextW.e+' '+nextW.nm+'</b></p>';
+    confetti(st);
+  } else {
+    h='<div class="em">🌊</div><h2>Le courant t\'a ramené au port…</h2><p>'+good+' bonne(s) réponse(s) sur '+tot+'. Il en faut au moins '+Math.ceil(tot*.4)+' pour traverser ce monde.</p><p>💡 Relis le chapitre du dossier, puis réessaie !</p>';
+  }
+  h+='<div class="actions" style="justify-content:center;margin-top:18px"><button class="btn alt" id="again">🔁 Rejouer ce monde</button><button class="btn" id="back">🗺️ Retour à la carte</button></div>';
+  $('#endBox').innerHTML=h; show('sEnd');
+  $('#again').onclick=function(){startWorld(G.i);};
+  $('#back').onclick=function(){renderMap();show('sMap');};
+}
+function confetti(n){var e=['🎉','⭐','✨','🎊'];for(var i=0;i<14*n;i++){var s=document.createElement('span');s.className='conf';s.textContent=e[i%4];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.8+Math.random()*1.6)+'s';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(function(x){return function(){x.remove();};}(s),4200);}}
+
+$('#tot').textContent='⭐ '+totalStars()+' / 18';
+if(totalStars()>0){$('#start').textContent='🗺️ Reprendre l\'aventure';}
+})();
+</script>
+</body>
+</html>

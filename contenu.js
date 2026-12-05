@@ -496,7 +496,8 @@ var NIVEAUX = [
       { id: "O-4", emoji: "🎓", titre: "De la 4e à l'après 3e", sousTitre: "Stages, 3e prépa-métiers, lycée", notions: [],
         etapas: [
           { titre: "Mon parcours d'orientation", sousTitre: "Un dossier interactif à parcourir sur l'ordinateur", ressources: [
-            { type: "jeu", emoji: "🧭", titre: "Mon parcours : mes 2 stages de 4e, quelle 3e, l'année de 3e, après la 3e (+ carnet de stage et quiz)", lien: "docs/Orientation/Mon_parcours_orientation_4e.html" }
+            { type: "jeu", emoji: "🧭", titre: "Mon parcours : mes 2 stages de 4e, quelle 3e, l'année de 3e, après la 3e (+ carnet de stage et quiz)", lien: "docs/Orientation/Mon_parcours_orientation_4e.html" },
+            { type: "jeu", emoji: "🏆", titre: "Le jeu : L'Odyssée de l'orientation (5 mondes à parcourir pour tester ce que tu as compris)", lien: "docs/Orientation/Jeu_Odyssee_orientation.html" }
           ]}
         ]},
       { id: "O-3", emoji: "🔗", titre: "Liens utiles", sousTitre: "Sites officiels", notions: [],
