@@ -536,7 +536,7 @@ function ecranConnexion() {
     '<div id="pin2w" hidden><label>Je retape mon code secret</label><input id="pin2" class="pin" type="password" maxlength="4" autocomplete="off" autocapitalize="characters"></div>' +
     '<p class="note" id="aide">Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
     '<button class="btn" type="submit" id="go" style="justify-content:center;font-size:17px;padding:12px">📂 Ouvrir mon livret</button><div class="msg" id="msg"></div></form></div>' +
-    '<div class="cover" style="padding:16px 20px;margin-top:-10px"><b>👨‍🏫 Vous êtes professeur ?</b> Découvrez et testez toutes les activités sans créer de livret : rien n\'est enregistré en ligne.<br><button class="btn alt" id="demo" style="margin-top:10px">🧪 Découvrir le livret (mode essai)</button></div>' +
+    '<div class="cover" style="padding:16px 20px;margin-top:-10px"><b>👨‍🏫 Vous êtes professeur ?</b> Découvrez et testez toutes les activités sans créer de livret : rien n\'est enregistré en ligne.<br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><input id="democle" type="password" placeholder="Code professeur principal" autocomplete="off" style="border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;width:220px"><button class="btn alt" id="demo">🧪 Découvrir le livret (mode essai)</button></div><div class="msg" id="demomsg"></div></div>' +
     '<p style="text-align:center"><a href="../../index.html" class="btn alt s" style="text-decoration:none">🏠 Retour au site</a> <a href="Suivi_professeurs_principaux.html" class="btn alt s" style="text-decoration:none">👨‍🏫 Espace professeurs principaux</a></p>';
   $$('.tabs button').forEach(function (b) { b.onclick = function () {
     mode = b.dataset.m; $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -545,11 +545,20 @@ function ecranConnexion() {
     $('#aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 3 chiffres et 1 lettre (ex. 472B) et note-le dans ton agenda.</b> Il protège ton livret : sans lui, personne ne peut l\'ouvrir. Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
     $('#msg').textContent = '';
   }; });
-  $('#demo').onclick = function () {
+  var entrerDemo = function () {
     S = { demo: true, classe: 'Essai', prenom: 'Professeur', initiale: '', pin: '', id: 'demo', nom: 'Mode découverte' };
     SS.set('lv-session', S); try { D = JSON.parse(localStorage.getItem('lv-demo') || '{}') || {}; } catch (e) { D = {}; }
     toast('Mode découverte : vos réponses restent sur cet ordinateur'); afficher();
   };
+  $('#democle').onkeydown = function (e) { if (e.key === 'Enter') $('#demo').click(); };
+  $('#demo').onclick = function () {
+    var c = $('#democle').value.trim(), m = $('#demomsg');
+    if (!c) { m.textContent = 'Tapez votre code de professeur principal.'; return; }
+    $('#demo').disabled = true; m.textContent = '⏳';
+    api('lv_qui', { cle: c }).then(function () { m.textContent = ''; entrerDemo(); })
+      .catch(function (e) { $('#demo').disabled = false; m.textContent = e.message; });
+  };
+  try { var dt = +localStorage.getItem('lv-demo-tmp') || 0; localStorage.removeItem('lv-demo-tmp'); if (Date.now() - dt < 60000) entrerDemo(); } catch (e) {}
   $('#fc').onsubmit = function (e) {
     e.preventDefault();
     var p = { classe: $('#cl').value, prenom: $('#pr').value.trim(), initiale: $('#in').value.trim(), pin: $('#pin').value.trim().toUpperCase() };

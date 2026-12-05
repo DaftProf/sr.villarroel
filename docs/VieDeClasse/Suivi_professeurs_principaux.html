@@ -46,7 +46,7 @@ th{background:#eef3f9;font-size:13px;position:sticky;top:0}
       <div class="row">
         <span id="clw"><label for="cl"><b>Classe :</b></label> <select id="cl"><option value="">Toutes</option></select></span><b id="clfixe"></b>
         <button class="btn alt" id="rf">🔄 Actualiser</button>
-        <a class="btn alt" href="Livret_vie_de_classe_4e.html" target="_blank" style="text-decoration:none">🧪 Tester le livret (mode découverte)</a>
+        <button class="btn alt" id="essai">🧪 Tester le livret (mode découverte)</button>
         <span style="flex:1"></span><button class="btn alt s" id="out">Se déconnecter</button>
       </div>
       <div class="stats" id="stats" style="margin-top:12px"></div>
@@ -125,6 +125,7 @@ $('go').onclick = function () {
   api('lv_qui').then(function () { sessionStorage.setItem('lv-cle', cle); $('e1').textContent = ''; connecte(); }).catch(function (e) { $('e1').textContent = e.message; });
 };
 $('cle').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+$('essai').onclick = function () { localStorage.setItem('lv-demo-tmp', String(Date.now())); window.open('Livret_vie_de_classe_4e.html', '_blank'); };
 $('cl').onchange = charger; $('rf').onclick = charger; $('out').onclick = deconnexion;
 if (cle) connecte();
 })();
