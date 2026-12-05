@@ -11,6 +11,9 @@
 var LV_FEUILLE = 'VieDeClasse';
 var LV_NB_ACT = 13;
 var LV_ESSAIS_MAX = 8;
+/* Codes des professeurs principaux (3 chiffres + 1 lettre) : à remplir ici, dans le script Google
+   seulement — jamais dans le dépôt du site. */
+function lvCodesPP_() { return { /* '4A': '000X', ... */ }; }
 
 function lvFeuille_() {
   var ent = ['id', 'classe', 'nom', 'code_empreinte', 'essais', 'cree_le', 'maj'];
@@ -37,9 +40,22 @@ function lvId_(p) {
   return { id: classe + '|' + nom, classe: classe };
 }
 function lvPin_(p) {
-  var pin = String(p.pin || '');
-  if (!/^[0-9]{4}$/.test(pin)) throw new Error('Ton code secret doit avoir 4 chiffres.');
+  var pin = String(p.pin || '').trim().toUpperCase();
+  if (!/^[0-9A-Z]{4}$/.test(pin) || pin.replace(/[^0-9]/g, '').length !== 3) throw new Error('Ton code secret doit avoir 3 chiffres et 1 lettre (ex. 472B).');
   return pin;
+}
+/* Code professeur des Contrôles = toutes les classes ; code PP = sa classe seulement. */
+function lvProf_(p) {
+  var c = String(p.cle || '').trim();
+  if (c && c === CODE_PROFESSEUR) return '';
+  var codes = lvCodesPP_();
+  for (var k in codes) if (c && c.toUpperCase() === String(codes[k]).toUpperCase()) return k;
+  throw new Error('Code professeur incorrect.');
+}
+function lvProfEleve_(p) {
+  var lim = lvProf_(p), id = String(p.id || '');
+  if (lim && id.indexOf(lim + '|') !== 0) throw new Error('Cet élève n\'est pas dans votre classe.');
+  return id;
 }
 function lvLigne_(sh, id) {
   var f = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).createTextFinder(id).matchEntireCell(true).findNext();
@@ -108,9 +124,10 @@ function lvRoute_(p) {
       return { maj: new Date().toISOString() };
     }
     // ----- professeur (code professeur des Contrôles) -----
+    case 'lv_qui': return { classe: lvProf_(p) };
     case 'lv_liste': {
-      prof_(p);
-      var classe = String(p.classe || '').toUpperCase();
+      var lim = lvProf_(p);
+      var classe = lim || String(p.classe || '').toUpperCase();
       var v = sh.getDataRange().getValues(); v.shift();
       return {
         eleves: v.filter(function (r) { return r[0] && (!classe || r[1] === classe); }).map(function (r) {
@@ -121,8 +138,7 @@ function lvRoute_(p) {
       };
     }
     case 'lv_raz': { // code oublié : l'élève choisira un nouveau code à sa prochaine connexion
-      prof_(p);
-      var row = lvLigne_(sh, String(p.id || ''));
+      var row = lvLigne_(sh, lvProfEleve_(p));
       if (!row) throw new Error('Élève introuvable.');
       sh.getRange(row, 4, 1, 2).setValues([['RAZ', 0]]);
       // les activités chiffrées avec l'ancien code ne peuvent plus être lues : on les vide
@@ -131,15 +147,13 @@ function lvRoute_(p) {
       return {};
     }
     case 'lv_debloquer': { // trop d'erreurs : on remet le compteur à zéro, le code ne change pas
-      prof_(p);
-      var row3 = lvLigne_(sh, String(p.id || ''));
+      var row3 = lvLigne_(sh, lvProfEleve_(p));
       if (!row3) throw new Error('Élève introuvable.');
       sh.getRange(row3, 5).setValue(0);
       return {};
     }
     case 'lv_suppr': {
-      prof_(p);
-      var row2 = lvLigne_(sh, String(p.id || ''));
+      var row2 = lvLigne_(sh, lvProfEleve_(p));
       if (!row2) throw new Error('Élève introuvable.');
       sh.deleteRow(row2);
       return {};

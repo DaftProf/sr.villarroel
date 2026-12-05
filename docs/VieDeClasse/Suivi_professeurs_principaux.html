@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vie de classe – espace des professeurs principaux</title>
+<style>
+:root{--navy:#2b5797;--pale:#e3eaf3;--line:#cfd9e6;--ok:#2e7d4f;--warn:#b5543a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;background:var(--pale);color:#1d2b3e;padding:18px}
+.w{max-width:1150px;margin:0 auto}
+h1{color:var(--navy);font-size:26px;margin-bottom:4px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 3px 14px rgba(43,87,151,.1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font-family:inherit;font-size:15px}
+input,select{border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.s{padding:4px 8px;font-size:13px}
+.btn.warn{background:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #e3e8ef;padding:7px 6px;text-align:left;vertical-align:middle}
+th{background:#eef3f9;font-size:13px;position:sticky;top:0}
+.sq{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-size:11px;font-weight:800;margin:1px;background:#eef1f5;color:#9aa}
+.sq.c{background:#fde9c8;color:#8a5a00}.sq.f{background:#d6f0de;color:var(--ok)}.sq.p{background:#dfe5f3;color:var(--navy)}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:12px}
+.tag.b{background:#fde3dc;color:var(--warn)}.tag.r{background:#fff3d6;color:#8a5a00}
+.err{color:var(--warn);font-weight:700}
+.muted{color:#678;font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stats div{background:#f3f7fb;border-radius:12px;padding:8px 12px;font-size:14px}
+.stats b{font-size:20px;color:var(--navy);display:block}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>🌿 Livret de vie de classe 4e – espace des professeurs principaux</h1>
+  <p class="muted">Suivez les livrets de votre classe. Les activités 3 (estime de soi) et 4 (climat de classe) sont chiffrées avec le code de l'élève : elles apparaissent ici seulement comme « 🔒 ».</p>
+
+  <div class="card" id="login">
+    <div class="row"><label for="cle"><b>Code professeur principal :</b></label><input type="password" id="cle" autocomplete="off"><button class="btn" id="go">Se connecter</button><span class="err" id="e1"></span></div>
+  </div>
+
+  <div id="main" hidden>
+    <div class="card">
+      <div class="row">
+        <span id="clw"><label for="cl"><b>Classe :</b></label> <select id="cl"><option value="">Toutes</option></select></span><b id="clfixe"></b>
+        <button class="btn alt" id="rf">🔄 Actualiser</button>
+        <a class="btn alt" href="Livret_vie_de_classe_4e.html" target="_blank" style="text-decoration:none">📘 Ouvrir le livret élève</a>
+        <span style="flex:1"></span><button class="btn alt s" id="out">Se déconnecter</button>
+      </div>
+      <div class="stats" id="stats" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <p class="muted" style="margin-bottom:8px">Pour chaque élève : <span class="sq">1</span> pas commencée · <span class="sq c">1</span> commencée · <span class="sq f">1</span> terminée · <span class="sq p">🔒</span> privée (remplie). Cliquez sur « 👁 Voir » pour lire le livret (lecture seule).</p>
+      <div style="overflow:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Activités</th><th>Dernière modif.</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="err" id="e2"></p>
+    </div>
+    <div class="card">
+      <b>❓ Aide</b>
+      <ul class="muted" style="margin:6px 0 0 18px;line-height:1.6">
+        <li><b>Code oublié</b> : l'élève choisira un nouveau code à sa prochaine connexion. Ses activités privées (3 et 4), chiffrées avec l'ancien code, sont effacées ; les autres sont gardées.</li>
+        <li><b>Livret bloqué</b> (8 codes faux à la suite) : « Débloquer » remet le compteur à zéro sans changer le code.</li>
+        <li>Code d'accès de la rubrique « Vie de classe » pour les élèves : <b>viedeclasse</b>. Les élèves créent ensuite leur livret avec leur prénom, l'initiale de leur nom et un code secret (3 chiffres + 1 lettre).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzPcAltdQ4ZI2W9xwX6hMrESy322fZ770IXH1oNpyIvBLA_3q49C7hE2D4mGegj9az1/exec';
+var $ = function (i) { return document.getElementById(i); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var cle = sessionStorage.getItem('lv-cle') || '', liste = [];
+function api(action, data) {
+  return fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(Object.assign({ action: action, cle: cle }, data || {})) })
+    .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'Erreur'); return j; });
+}
+function statut(s) {
+  if (!s) return '';
+  if (/^\{"enc":/.test(s)) return 'p';
+  try { var d = JSON.parse(s); if (d._fini) return 'f'; return Object.keys(d).some(function (k) { var v = d[k]; return Array.isArray(v) ? v.some(Boolean) : v !== '' && v !== false && v != null; }) ? 'c' : ''; } catch (e) { return ''; }
+}
+function charger() {
+  $('e2').textContent = ''; $('tb').innerHTML = '<tr><td colspan="5">⏳ Chargement…</td></tr>';
+  return api('lv_liste', { classe: $('cl').value }).then(function (r) {
+    liste = r.eleves.sort(function (a, b) { return (a.classe + a.nom).localeCompare(b.classe + b.nom, 'fr'); });
+    var cls = {}; liste.forEach(function (e) { cls[e.classe] = 1; });
+    var cur = $('cl').value;
+    if (!cur && !$('clw').hidden) $('cl').innerHTML = '<option value="">Toutes</option>' + Object.keys(cls).sort().map(function (c) { return '<option>' + c + '</option>'; }).join('');
+    $('cl').value = cur;
+    var tot = { f: 0, c: 0 }; liste.forEach(function (e) { for (var i = 1; i <= 13; i++) { var s = statut(e.acts['a' + i]); if (s === 'f' || s === 'p') tot.f++; else if (s === 'c') tot.c++; } });
+    $('stats').innerHTML = '<div><b>' + liste.length + '</b>livrets créés</div><div><b>' + tot.f + '</b>activités terminées</div><div><b>' + tot.c + '</b>activités commencées</div>';
+    $('tb').innerHTML = liste.length ? liste.map(function (e, i) {
+      var sq = ''; for (var n = 1; n <= 13; n++) { var s = statut(e.acts['a' + n]); sq += '<span class="sq ' + s + '" title="Activité ' + n + '">' + (s === 'p' ? '🔒' : n) + '</span>'; }
+      return '<tr><td><b>' + esc(e.nom) + '</b> ' + (e.bloque ? '<span class="tag b">bloqué</span>' : '') + (e.raz ? '<span class="tag r">nouveau code à choisir</span>' : '') + '</td><td>' + esc(e.classe) + '</td><td>' + sq + '</td><td class="muted">' + (e.maj ? new Date(e.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn s" data-v="' + i + '">👁 Voir</button> ' + (e.bloque ? '<button class="btn alt s" data-d="' + i + '">🔓 Débloquer</button> ' : '') + '<button class="btn alt s" data-r="' + i + '">🔑 Code oublié</button> <button class="btn warn s" data-x="' + i + '" title="Supprimer ce livret">🗑</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">Aucun livret pour le moment.</td></tr>';
+  }).catch(function (e) { $('tb').innerHTML = ''; $('e2').textContent = e.message; if (/code professeur/i.test(e.message)) deconnexion(); });
+}
+$('tb').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  var e = liste[+(b.dataset.v || b.dataset.d || b.dataset.r || b.dataset.x)];
+  if (b.dataset.v != null) {
+    localStorage.setItem('lv-prof-tmp', JSON.stringify({ cle: cle, eleve: e.id, classe: e.classe, t: Date.now() }));
+    window.open('Livret_vie_de_classe_4e.html', '_blank');
+  } else if (b.dataset.d != null) {
+    api('lv_debloquer', { id: e.id }).then(charger).catch(function (er) { alert(er.message); });
+  } else if (b.dataset.r != null) {
+    if (confirm('Code oublié pour ' + e.nom + ' ?\n\nL\'élève choisira un nouveau code à sa prochaine connexion. Ses activités privées (3 et 4) seront effacées, les autres sont gardées.')) api('lv_raz', { id: e.id }).then(charger).catch(function (er) { alert(er.message); });
+  } else if (b.dataset.x != null) {
+    if (confirm('Supprimer définitivement le livret de ' + e.nom + ' (' + e.classe + ') ?\n\nToutes ses réponses seront perdues. Cette action ne peut pas être annulée.')) api('lv_suppr', { id: e.id }).then(charger).catch(function (er) { alert(er.message); });
+  }
+});
+function connecte() {
+  api('lv_qui').then(function (r) {
+    $('login').hidden = true; $('main').hidden = false;
+    if (r.classe) { $('clw').hidden = true; $('clfixe').textContent = 'Classe : ' + r.classe; $('cl').innerHTML = '<option>' + r.classe + '</option>'; $('cl').value = r.classe; }
+    charger();
+  }).catch(function (e) { deconnexion(); $('e1').textContent = e.message; });
+}
+function deconnexion() { cle = ''; sessionStorage.removeItem('lv-cle'); $('login').hidden = false; $('main').hidden = true; }
+$('go').onclick = function () {
+  cle = $('cle').value.trim(); $('e1').textContent = '⏳';
+  api('lv_qui').then(function () { sessionStorage.setItem('lv-cle', cle); $('e1').textContent = ''; connecte(); }).catch(function (e) { $('e1').textContent = e.message; });
+};
+$('cle').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+$('cl').onchange = charger; $('rf').onclick = charger; $('out').onclick = deconnexion;
+if (cle) connecte();
+})();
+</script>
+</body>
+</html>

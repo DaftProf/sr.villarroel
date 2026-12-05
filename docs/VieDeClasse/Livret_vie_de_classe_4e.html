@@ -101,6 +101,8 @@ table.t tr.done td{background:#f6fbf7}
 .advice{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
 .advice div{border:2px solid #333;border-radius:6px;padding:10px;font-weight:800;font-style:italic;text-align:center;font-size:14px;background:#fffaf6}
 .vid{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.player{position:relative;aspect-ratio:16/9;max-width:720px;margin:10px auto;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--navy);font-weight:700;border:2px solid var(--navy);border-radius:12px;padding:8px 12px;background:#fff}
 .linkcard{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;text-decoration:none;color:inherit;background:#fbfcfe}
 .linkcard:hover{border-color:var(--c)}
@@ -140,9 +142,9 @@ table.t tr.done td{background:#f6fbf7}
 'use strict';
 /* ====================== RÉGLAGES ====================== */
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPcAltdQ4ZI2W9xwX6hMrESy322fZ770IXH1oNpyIvBLA_3q49C7hE2D4mGegj9az1/exec';
-var CLASSES = ['4A','4B','4C','4D','4E','4F','4G','4H','4I','4J'];
+var CLASSES = ['4A','4B','4C','4D','4E','4F'];
 var ANNEE = '2026-2027';
-/* Vidéos de l'activité 7 : coller ici l'adresse choisie (YouTube ou Lumni). Vide = bouton de recherche. */
+/* Vidéos de l'activité 7 : adresse YouTube (elle s'affiche dans la page) ou fichier .mp4 du dossier VieDeClasse/videos. Vide = bouton de recherche. */
 var VIDEOS = {
   astuces: { titre: '12 astuces pour retenir efficacement', url: '', cherche: '12 astuces pour retenir efficacement ses leçons' },
   fiche:   { titre: 'Construire une fiche de révision', url: '', cherche: 'comment faire une fiche de révision collège' }
@@ -151,7 +153,7 @@ var METIERS360 = 'https://webapp.metiers360.com/direct-access/71E0E6';
 
 /* ====================== ACCÈS ====================== */
 var acces = []; try { acces = JSON.parse(localStorage.getItem('profe-espagnol-acces') || '[]') || []; } catch (e) {}
-if (acces.indexOf('V') < 0 && acces.indexOf('PROF') < 0) { location.replace('../../index.html#/niveau/V'); return; }
+if (acces.indexOf('V') < 0 && acces.indexOf('PROF') < 0 && !localStorage.getItem('lv-prof-tmp') && !sessionStorage.getItem('lv-prof')) { location.replace('../../index.html#/niveau/V'); return; }
 
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -347,7 +349,12 @@ var RENDU = {
     return '<div class="cols">' + c.map(function (x) { return box(x[1], '<div class="f"><textarea data-k="' + x[0] + '" rows="4"></textarea></div>'); }).join('') + '</div>';
   },
   7: function () {
-    function v(o) { return '<div class="vid noprint">' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">▶️ ' + esc(o.titre) + '</a>' : '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(o.cherche) + '" target="_blank" rel="noopener">🔎 ' + esc(o.titre) + ' (vidéo projetée par ton professeur)</a>') + '</div>'; }
+    function v(o) {
+      var yt = /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(o.url || '');
+      if (yt) return '<div class="player noprint"><iframe src="https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0" title="' + esc(o.titre) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+      if (/\.mp4$/i.test(o.url || '')) return '<div class="player noprint"><video controls preload="metadata" src="' + esc(o.url) + '"></video></div>';
+      return '<div class="vid noprint"><a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(o.cherche) + '" target="_blank" rel="noopener">🎬 ' + esc(o.titre) + ' (vidéo projetée par ton professeur)</a></div>';
+    }
     return step('ÉTAPE 1 – Bilan de tes méthodes personnelles d\'apprentissage') +
       ta('m1', 'Quelles sont les différentes méthodes d\'apprentissage que tu utilises régulièrement ?', 3) + ta('m2', 'As-tu entendu parler d\'autres méthodes d\'apprentissage ?', 3) + ta('m3', 'Quelle est ta définition d\'un apprentissage réussi ou d\'une révision efficace ?', 3) +
       step('ÉTAPE 2 – 12 astuces pour retenir efficacement') + '<p class="intro">Nous allons visionner ensemble une courte vidéo détaillant 12 astuces pour apprendre plus efficacement. Prends des notes pour en retenir le maximum.</p>' + v(VIDEOS.astuces) +
@@ -370,7 +377,7 @@ var RENDU = {
   10: function () { return profil(3); },
   11: function () {
     return '<p class="intro">Les plateformes utilisées en 4e pour construire ton orientation.</p>' +
-      '<a class="linkcard" href="' + METIERS360 + '" target="_blank" rel="noopener"><span class="e">🥽</span><span><b>Métiers 360° – la WebApp</b><small>Code de l\'établissement : <b>71E0E6</b> · ou sur webapp.metiers360.com</small></span></a>' +
+      '<a class="linkcard" href="' + METIERS360 + '" target="_blank" rel="noopener"><img src="img/metiers360.png" alt="" style="width:54px"><span><b>Métiers 360° – la WebApp</b><small>Code de l\'établissement : <b>71E0E6</b> · ou sur webapp.metiers360.com</small></span></a>' +
       '<div class="box"><b>Au programme sur Métiers 360° :</b><br>➜ Initier la découverte des compétences transversales (activité 12)<br>➜ Quel·le pro seriez-vous ? (activité 13)<br>➜ Utilisation des casques de réalité virtuelle</div>' +
       '<a class="linkcard" href="https://www.ecoledirecte.com" target="_blank" rel="noopener"><span class="e">🧭</span><span><b>Plateforme Avenir(s) – ONISEP</b><small>« Bien te connaître pour définir ton projet d\'orientation au collège ». Passe par <b>École Directe</b> → menu → <b>Mes applis</b> → cherche <b>plateforme AVENIR</b>.</small></span></a>' +
       '<h3 style="margin:14px 0 6px">✅ Ma check-list</h3>' + ck('ok360', 'J\'ai ouvert la WebApp Métiers 360°') + ck('okvr', 'J\'ai regardé une vidéo avec un casque de réalité virtuelle') + ck('okav', 'J\'ai trouvé la plateforme Avenir dans « Mes applis » d\'École Directe') + ck('okav2', 'J\'ai commencé une activité sur Avenir') +
@@ -388,7 +395,7 @@ var RENDU = {
     return h + '</table>';
   },
   13: function () {
-    var h = '<p class="intro"><b>J\'apprends à bien me connaître pour bien m\'orienter.</b></p>' + step('Activité 1 – Activité introductive') + '<p class="intro">Observe l\'image de la vidéo (projetée par ton professeur) et complète.</p><div class="cols3">' +
+    var h = '<p class="intro"><b>J\'apprends à bien me connaître pour bien m\'orienter.</b></p>' + step('Activité 1 – Activité introductive') + '<p class="intro">L\'image ci-dessous correspond à une vidéo que tu vas regarder. Observe-la attentivement et complète.</p><p style="text-align:center"><img src="img/sous_l_ocean.jpg" alt="Image de l\'expérience immersive" style="max-width:420px;width:100%;border-radius:10px"></p><div class="cols3">' +
       inp('titre', 'Titre de l\'expérience immersive (en bas de l\'image)') + inp('stitre', 'Sous-titre (en rose en haut de l\'image)') + '<div>' + inp('im1', 'Ce que j\'imagine voir dans la vidéo') + '<input type="text" data-k="im2" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"><input type="text" data-k="im3" style="width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px;margin-top:6px"></div></div>' +
       step('Activité 2 – Récolte d\'informations') + '<p class="intro">Regarde la vidéo « Sous l\'océan » et coche les bons éléments pour chaque métier présenté.</p>';
     for (var m = 1; m <= 3; m++) h += '<div class="box" style="margin-bottom:10px"><div class="f"><label>Métier n°' + m + ' :</label><input type="text" data-k="met' + m + '" data-nom-metier="' + m + '"></div><div class="cols"><div><b>Dans quel environnement peut-on exercer ce métier ?</b>' + cks('env' + m + '_', ENV) + '</div><div><b>Avec qui / quoi les professionnel(le)s sont-ils/elles en interaction ?</b>' + cks('int' + m + '_', INTER) + '</div></div></div>';
@@ -517,27 +524,27 @@ function ecranConnexion() {
     '<div class="tabs"><button data-m="retrouver" class="on">📂 Je retrouve mon livret</button><button data-m="creer">✨ Je crée mon livret</button></div>' +
     '<form class="form" id="fc" autocomplete="off"><div><label>Ma classe</label><select id="cl"><option value="">— choisir —</option>' + CLASSES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
     '<div class="row2"><div><label>Mon prénom</label><input id="pr" maxlength="30" autocomplete="off"></div><div><label>Initiale du nom</label><input id="in" maxlength="3" placeholder="ex. M" autocomplete="off"></div></div>' +
-    '<div><label>Mon code secret (4 chiffres)</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
-    '<div id="pin2w" hidden><label>Je retape mon code secret</label><input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>' +
+    '<div><label>Mon code secret (3 chiffres + 1 lettre)</label><input id="pin" class="pin" type="password" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ex. 472B"></div>' +
+    '<div id="pin2w" hidden><label>Je retape mon code secret</label><input id="pin2" class="pin" type="password" maxlength="4" autocomplete="off" autocapitalize="characters"></div>' +
     '<p class="note" id="aide">Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
     '<button class="btn" type="submit" id="go" style="justify-content:center;font-size:17px;padding:12px">📂 Ouvrir mon livret</button><div class="msg" id="msg"></div></form></div>' +
-    '<p style="text-align:center"><a href="../../index.html" class="btn alt s" style="text-decoration:none">🏠 Retour au site</a></p>';
+    '<p style="text-align:center"><a href="../../index.html" class="btn alt s" style="text-decoration:none">🏠 Retour au site</a> <a href="Suivi_professeurs_principaux.html" class="btn alt s" style="text-decoration:none">👨‍🏫 Espace professeurs principaux</a></p>';
   $$('.tabs button').forEach(function (b) { b.onclick = function () {
     mode = b.dataset.m; $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
     $('#pin2w').hidden = mode !== 'creer';
     $('#go').innerHTML = mode === 'creer' ? '✨ Créer mon livret' : '📂 Ouvrir mon livret';
-    $('#aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 4 chiffres et note-le dans ton agenda.</b> Il protège ton livret : sans lui, personne ne peut l\'ouvrir. Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
+    $('#aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 3 chiffres et 1 lettre (ex. 472B) et note-le dans ton agenda.</b> Il protège ton livret : sans lui, personne ne peut l\'ouvrir. Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
     $('#msg').textContent = '';
   }; });
   $('#fc').onsubmit = function (e) {
     e.preventDefault();
-    var p = { classe: $('#cl').value, prenom: $('#pr').value.trim(), initiale: $('#in').value.trim(), pin: $('#pin').value.trim() };
+    var p = { classe: $('#cl').value, prenom: $('#pr').value.trim(), initiale: $('#in').value.trim(), pin: $('#pin').value.trim().toUpperCase() };
     var m = $('#msg');
     if (!p.classe) return m.textContent = 'Choisis ta classe.';
     if (p.prenom.length < 2) return m.textContent = 'Écris ton prénom.';
     if (!p.initiale) return m.textContent = 'Écris l\'initiale de ton nom de famille.';
-    if (!/^\d{4}$/.test(p.pin)) return m.textContent = 'Ton code secret doit avoir 4 chiffres.';
-    if (mode === 'creer' && p.pin !== $('#pin2').value.trim()) return m.textContent = 'Les deux codes ne sont pas identiques.';
+    if (!/^[0-9A-Z]{4}$/.test(p.pin) || p.pin.replace(/[^0-9]/g, '').length !== 3) return m.textContent = 'Ton code secret doit avoir 3 chiffres et 1 lettre (ex. 472B).';
+    if (mode === 'creer' && p.pin !== $('#pin2').value.trim().toUpperCase()) return m.textContent = 'Les deux codes ne sont pas identiques.';
     m.textContent = ''; $('#go').disabled = true; $('#go').textContent = '⏳ Un instant…';
     api(mode === 'creer' ? 'lv_creer' : 'lv_ouvrir', p).then(function (r) {
       S = { classe: p.classe, prenom: p.prenom, initiale: p.initiale, pin: p.pin, id: r.id, nom: r.nom };
@@ -666,7 +673,7 @@ function afficher() {
 }
 window.addEventListener('hashchange', function () { if (S || PROF) { if (Object.keys(sale).length) { clearTimeout(minuterie); envoyer(); } afficher(); } });
 
-if (PROF && acces.indexOf('PROF') >= 0) { app.innerHTML = '<p style="padding:30px">⏳ Chargement…</p>'; demarrerProf(); }
+if (PROF) { app.innerHTML = '<p style="padding:30px">⏳ Chargement…</p>'; demarrerProf(); }
 else if (S) {
   PROF = null; app.innerHTML = '<div class="cover"><p>⏳ J\'ouvre ton livret…</p></div>';
   api('lv_ouvrir', S).then(function (r) { return chargerActs(r.acts); }).then(afficher).catch(function (e) { SS.del('lv-session'); S = null; ecranConnexion(); $('#msg').textContent = e.message; });

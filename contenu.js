@@ -517,7 +517,8 @@ var NIVEAUX = [
       { id: "V-4", emoji: "📘", titre: "Livret de vie de classe 4e", sousTitre: "Développement personnel, travail scolaire, orientation", notions: [],
         etapas: [
           { titre: "Mon livret", sousTitre: "13 activités à remplir en salle informatique", ressources: [
-            { type: "jeu", emoji: "📘", titre: "Ouvrir mon livret de vie de classe", lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html" }
+            { type: "jeu", emoji: "📘", titre: "Ouvrir mon livret de vie de classe", lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html" },
+            { type: "lien", emoji: "👨‍🏫", titre: "Espace des professeurs principaux (suivi des livrets)", lien: "docs/VieDeClasse/Suivi_professeurs_principaux.html" }
           ]}
         ]}
     ]
@@ -540,7 +541,7 @@ var NIVEAUX = [
         ] },
       { id: "P-V", emoji: "🌿", titre: "Vie de classe", sousTitre: "Livret 4e : suivi des élèves", notions: [], etapas: [
           { titre: "Livret de vie de classe 4e", sousTitre: "Suivi des livrets (code professeur des Contrôles) et livret des élèves", ressources: [
-            { type: "jeu", emoji: "📊", titre: "Suivi des livrets : par classe, débloquer, code oublié", lien: "docs/Prof/VieDeClasse_suivi_prof.html" },
+            { type: "jeu", emoji: "📊", titre: "Suivi des livrets : par classe, débloquer, code oublié (code des Contrôles = toutes les classes)", lien: "docs/VieDeClasse/Suivi_professeurs_principaux.html" },
             { type: "lien", emoji: "📘", titre: "Ouvrir le livret (page des élèves)", lien: "docs/VieDeClasse/Livret_vie_de_classe_4e.html" }
           ]}
         ] },
