@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Séance à la maison – espace professeur</title>
+<style>
+:root{--navy:#1a3a6b;--pale:#eef2f8;--line:#cfd9e6;--ok:#2e7d32;--warn:#c62828;--sun:#f9a825}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;background:var(--pale);color:#1d2b3e;padding:16px}
+.w{max-width:1200px;margin:0 auto}
+h1{color:var(--navy);font-size:25px}
+h2{color:var(--navy);font-size:19px;margin-bottom:8px}
+.sub{color:#556;margin:2px 0 10px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 3px 14px rgba(26,58,107,.1)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input,select,button,textarea{font-family:inherit;font-size:15px}
+input,select{border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.s{padding:4px 9px;font-size:13px}
+.btn.warn{background:var(--warn)}
+.btn.ok{background:var(--ok)}
+.chips button{border:2px solid var(--line);background:#f6f9ff;border-radius:10px;padding:6px 11px;cursor:pointer;font-size:14px}
+.chips button.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #e3e8ef;padding:7px 6px;text-align:left;vertical-align:middle}
+th{background:#eef3f9;font-size:13px}
+tr.new td{background:#fff8e1;font-weight:600}
+.code{font-size:34px;font-weight:800;letter-spacing:6px;color:var(--navy)}
+textarea.msg{width:100%;min-height:170px;border:2px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+.muted{color:#667;font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{border:0;border-radius:12px 12px 0 0;padding:10px 16px;font-weight:700;cursor:pointer;background:#d8e1ee;color:var(--navy);font-size:15px}
+.tabs button.on{background:#fff}
+#view{display:none;position:fixed;inset:0;z-index:50;background:#dfe6f0;flex-direction:column}
+#view.on{display:flex}
+#view .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--navy);color:#fff}
+#view .top b{flex:1;font-size:16px}
+#view .body{flex:1;display:flex;min-height:0}
+#view iframe{flex:1;border:0;background:#fff}
+#view aside{width:300px;overflow:auto;padding:12px;background:#fff;border-left:1px solid var(--line)}
+#view aside audio{width:100%;margin:4px 0 2px}
+.aud{margin:8px 0;padding:8px;border-radius:10px;background:#fce4ec}
+@media (max-width:800px){#view .body{flex-direction:column}#view aside{width:auto;max-height:35vh}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>🏠 Séance à la maison</h1>
+  <div class="sub">Pour un élève malade ou à distance : créez un code, envoyez-le à l'élève, puis retrouvez ici les fiches qu'il vous envoie (texte, surlignages et enregistrements).</div>
+
+  <div class="card" id="login">
+    <h2>🔐 Connexion</h2>
+    <div class="row"><input type="password" id="cle" placeholder="Mot de passe du tableau de bord des séances" style="min-width:320px" autocomplete="current-password"><button class="btn" id="go">Entrer</button></div>
+    <div class="muted">C'est le même mot de passe que pour « Séance en direct ».</div>
+    <div class="muted" id="lerr" style="color:var(--warn)"></div>
+  </div>
+
+  <div id="main" hidden>
+    <div class="tabs"><button data-t="rec" class="on">📥 Fiches reçues <span id="nnew"></span></button><button data-t="code">🔑 Donner un code à un élève</button></div>
+
+    <div class="card" data-p="rec" style="border-top-left-radius:0">
+      <div class="row"><select id="fcls"><option value="">Toutes les classes</option></select><button class="btn alt s" id="reload">🔄 Actualiser</button><span class="muted">Cliquez sur une ligne pour voir la fiche telle que l'élève l'a remplie.</span></div>
+      <table><thead><tr><th>Reçue le</th><th>Élève</th><th>Classe</th><th>Fiche</th><th>🎙️</th><th></th></tr></thead><tbody id="tenv"></tbody></table>
+    </div>
+
+    <div class="card" data-p="code" hidden style="border-top-left-radius:0">
+      <h2>1. L'élève</h2>
+      <div class="chips row" id="ccls"></div>
+      <div class="chips row" id="cel"></div>
+      <h2 style="margin-top:12px">2. La fiche à faire <span class="muted">(facultatif : le lien sera dans le message)</span></h2>
+      <div class="row"><select id="cfiche" style="max-width:100%"><option value="">— aucune fiche précise —</option></select></div>
+      <h2 style="margin-top:12px">3. Durée du code</h2>
+      <div class="row"><select id="cjours"><option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="30">30 jours</option></select>
+        <button class="btn ok" id="ccreer">🔑 Créer le code</button></div>
+      <div id="cres"></div>
+      <h2 style="margin-top:16px">Codes en cours</h2>
+      <table><thead><tr><th>Code</th><th>Élève</th><th>Classe</th><th>Valable jusqu'au</th><th></th></tr></thead><tbody id="tcodes"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="view">
+  <div class="top"><button class="btn alt s" id="vback">← Retour</button><b id="vtit"></b><button class="btn alt s" id="vprint">🖨️ Imprimer</button><button class="btn warn s" id="vdel">🗑️ Supprimer</button></div>
+  <div class="body"><iframe id="vfr" title="Fiche de l'élève"></iframe><aside id="vaside"></aside></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var API='https://script.google.com/macros/s/AKfycbwEe5XGCvpdz3xcWgB5Y0-Pyov1EqalILFTDhbyii-s3iBv8vanVoU1gb4CvrmgJNWP/exec';
+var SITE='https://daftprof.github.io/sr.villarroel/';
+var LAB={'5AF':'5e A-F','5C':'5e C','5D':'5e D','4A':'4e A','4B':'4e B','4C':'4e C','1BC':'1re','TAB':'Terminale','Bachelor':'Bachelor'};
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var K=sessionStorage.getItem('mcp-k')||'', ROSTER={}, FICHES={}, DATA={codes:[],envois:[]}, CUR={c:'',e:'',n:''}, VIEW=null;
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},4000)}
+function post(o){o.k=K;return fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function dt(t,h){return t?new Date(t).toLocaleString('fr-FR',h?{dateStyle:'short',timeStyle:'short'}:{dateStyle:'medium'}):''}
+function fname(e){var F=FICHES[e.f];return F&&F.t?F.t:(e.ti||e.f)}
+
+function load(){
+  return post({a:'mc_liste'}).then(function(r){
+    if(!r||!r.ok){ if(r&&r.err==='cle'){sessionStorage.removeItem('mcp-k');K='';$('#login').hidden=false;$('#main').hidden=true;$('#lerr').textContent='Mot de passe incorrect.';} else toast('⚠️ Le serveur ne répond pas.'); return; }
+    DATA=r; $('#login').hidden=true; $('#main').hidden=false; drawEnv(); drawCodes();
+  }).catch(function(){toast('⚠️ Pas de connexion.')});
+}
+function drawEnv(){
+  var fc=$('#fcls').value, L=DATA.envois.filter(function(e){return !fc||e.c===fc});
+  var nn=DATA.envois.filter(function(e){return !e.vu}).length; $('#nnew').textContent=nn?'('+nn+' nouvelle'+(nn>1?'s':'')+')':'';
+  var cl={}; DATA.envois.forEach(function(e){cl[e.c]=1}); var cur=$('#fcls').value;
+  $('#fcls').innerHTML='<option value="">Toutes les classes</option>'+Object.keys(cl).sort().map(function(c){return '<option value="'+esc(c)+'"'+(c===cur?' selected':'')+'>'+esc(LAB[c]||c)+'</option>'}).join('');
+  $('#tenv').innerHTML=L.length?L.map(function(e){return '<tr class="'+(e.vu?'':'new')+'" data-id="'+esc(e.id)+'" style="cursor:pointer"><td>'+(e.vu?'':'🆕 ')+esc(dt(e.t,1))+'</td><td>'+esc(e.n)+'</td><td>'+esc(LAB[e.c]||e.c)+'</td><td>'+esc(fname(e))+'</td><td>'+(e.na||'')+'</td><td><button class="btn s">👁️ Voir</button></td></tr>'}).join(''):'<tr><td colspan="6" class="muted">Aucune fiche reçue pour le moment.</td></tr>';
+  $$('#tenv tr[data-id]').forEach(function(tr){tr.onclick=function(){openView(tr.dataset.id)}});
+}
+function drawCodes(){
+  $('#tcodes').innerHTML=DATA.codes.length?DATA.codes.map(function(c){return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+esc(c.n)+'</td><td>'+esc(LAB[c.c]||c.c)+'</td><td>'+esc(dt(c.exp))+'</td><td><button class="btn alt s" data-fin="'+esc(c.code)+'">Désactiver</button></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">Aucun code en cours.</td></tr>';
+  $$('[data-fin]').forEach(function(b){b.onclick=function(){ if(!confirm('Désactiver le code '+b.dataset.fin+' ? L\'élève ne pourra plus envoyer sa fiche.'))return; post({a:'mc_fin',code:b.dataset.fin}).then(function(){toast('Code désactivé.');load()}) }});
+}
+/* ---- créer un code ---- */
+function drawCls(){
+  $('#ccls').innerHTML=Object.keys(ROSTER).map(function(c){return '<button type="button" data-c="'+esc(c)+'" class="'+(c===CUR.c?'sel':'')+'">'+esc(LAB[c]||c)+'</button>'}).join('')||'<span class="muted">Chargement des classes…</span>';
+  $$('#ccls button').forEach(function(b){b.onclick=function(){CUR={c:b.dataset.c,e:'',n:''};drawCls()}});
+  var L=ROSTER[CUR.c]||[];
+  $('#cel').innerHTML=L.map(function(x){return '<button type="button" data-e="'+esc(x[0])+'" data-n="'+esc(x[1])+'" class="'+(x[0]===CUR.e?'sel':'')+'">'+esc(x[1])+'</button>'}).join('');
+  $$('#cel button').forEach(function(b){b.onclick=function(){CUR.e=b.dataset.e;CUR.n=b.dataset.n;drawCls()}});
+}
+$('#ccreer').onclick=function(){
+  if(!CUR.e){toast('Choisissez d\'abord la classe et l\'élève.');return}
+  var bt=this; bt.disabled=true;
+  post({a:'mc_creer',c:CUR.c,e:CUR.e,n:CUR.n,jours:+$('#cjours').value}).then(function(r){
+    bt.disabled=false; if(!r||!r.ok){toast('⚠️ Code non créé.');return}
+    var F=FICHES[$('#cfiche').value], prenom=String(CUR.n).split(' ')[0];
+    var msg='Hola '+prenom+',\n\nVoici ton code pour travailler à la maison : '+r.code+' (valable jusqu\'au '+dt(r.exp)+').\n\n'+
+      '1. Ouvre '+(F?'la fiche « '+F.t+' » : '+F.u:'la fiche du cours sur le site Espagnol con el profe')+'\n'+
+      '2. Clique sur « 👤 Me connecter », puis sur « 🏠 Séance à la maison ».\n3. Tape ton code. Tout est expliqué en français.\n'+
+      '4. Fais la Tarea en casa, puis la partie En clase. Si on te demande de parler, enregistre-toi (🎙️).\n5. À la fin, clique sur « 📤 Envoyer à mon professeur ».\n\nM. Villarroel';
+    $('#cres').innerHTML='<div class="card" style="background:#f1f8e9"><div>Code pour <b>'+esc(CUR.n)+'</b> :</div><div class="code">'+esc(r.code)+'</div><div class="muted">Message à copier (par exemple dans la messagerie d\'École Directe) :</div><textarea class="msg" readonly>'+esc(msg)+'</textarea><div class="row"><button class="btn" id="ccopy">📋 Copier le message</button></div></div>';
+    $('#ccopy').onclick=function(){var t=$('#cres textarea');t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast('Message copié.')},function(){document.execCommand('copy');toast('Message copié.')})}catch(e){document.execCommand('copy');toast('Message copié.')}};
+    load();
+  }).catch(function(){bt.disabled=false;toast('⚠️ Pas de connexion.')});
+};
+/* ---- voir une fiche reçue ---- */
+function openView(id){
+  var e=DATA.envois.filter(function(x){return x.id===id})[0]; if(!e)return;
+  $('#view').classList.add('on'); $('#vtit').textContent=e.n+' ('+(LAB[e.c]||e.c)+') – '+fname(e)+' – reçue le '+dt(e.t,1);
+  $('#vaside').innerHTML='<p class="muted">Chargement…</p>'; var fr=$('#vfr'); fr.src='about:blank';
+  post({a:'mc_lire',id:id}).then(function(r){
+    if(!r||!r.ok){$('#vaside').innerHTML='<p>⚠️ Fiche introuvable.</p>';return}
+    var texts={}; try{texts=JSON.parse(r.d||'{}')}catch(x){}
+    VIEW={id:id,texts:texts}; e.vu=true; drawEnv();
+    fr.src=e.u+(e.u.indexOf('?')<0?'?':'&')+'mirror=1&mc='+Date.now();
+    var A=r.audios||[];
+    $('#vaside').innerHTML='<h2>🎙️ Enregistrements</h2>'+(A.length?A.map(function(i){return '<div class="aud" data-i="'+i+'"><b>Enregistrement '+i+'</b><div><button class="btn s" data-play="'+i+'">▶️ Charger et écouter</button></div></div>'}).join(''):'<p class="muted">Aucun enregistrement.</p>')+
+      '<h2 style="margin-top:14px">✍️ Textes</h2><p class="muted">La fiche à gauche montre exactement ce que l\'élève a écrit (Tarea, En clase, surlignages, mots obligatoires).</p>';
+    $$('[data-play]').forEach(function(b){b.onclick=function(){
+      var i=b.dataset.play, box=b.closest('.aud'); b.disabled=true; b.textContent='⏳';
+      post({a:'mc_audiolire',id:id,i:i}).then(function(a){
+        if(!a||!a.ok){b.textContent='⚠️ Erreur';return}
+        var bin=atob(a.b), u8=new Uint8Array(bin.length); for(var k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+        var url=URL.createObjectURL(new Blob([u8],{type:a.m})), ext=/mp4|aac|m4a/.test(a.m)?'m4a':/ogg/.test(a.m)?'ogg':'webm';
+        box.innerHTML='<b>Enregistrement '+i+'</b> <span class="muted">('+a.s+' s)</span><audio controls autoplay src="'+url+'"></audio><a class="muted" download="'+esc(e.n.replace(/\W+/g,'_')+'_'+e.f+'_'+i+'.'+ext)+'" href="'+url+'">⬇️ Télécharger</a>';
+      }).catch(function(){b.textContent='⚠️ Pas de connexion'});
+    }});
+  });
+}
+function sendState(){ if(!VIEW)return; try{$('#vfr').contentWindow.postMessage({sv:'state',texts:VIEW.texts,maison:1},'*')}catch(x){} }
+window.addEventListener('message',function(ev){ if(ev.data&&ev.data.sv==='ready'&&ev.source===$('#vfr').contentWindow){ sendState(); setTimeout(sendState,800); } });
+$('#vfr').onload=function(){ setTimeout(sendState,600); };
+$('#vback').onclick=function(){$('#view').classList.remove('on');VIEW=null;$('#vfr').src='about:blank'};
+$('#vprint').onclick=function(){try{$('#vfr').contentWindow.focus();$('#vfr').contentWindow.print()}catch(x){toast('Impression impossible ici.')}};
+$('#vdel').onclick=function(){ if(!VIEW||!confirm('Supprimer définitivement cette fiche reçue (texte et enregistrements) ?'))return; post({a:'mc_effacer',id:VIEW.id}).then(function(r){ if(r&&r.ok){toast('Fiche supprimée.');$('#vback').onclick();load()} else toast('⚠️ Suppression impossible.') }) };
+/* ---- onglets, connexion ---- */
+$$('.tabs button').forEach(function(b){b.onclick=function(){$$('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});$$('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==b.dataset.t})}});
+$('#fcls').onchange=drawEnv; $('#reload').onclick=load;
+$('#go').onclick=function(){K=$('#cle').value.trim(); if(!K)return; sessionStorage.setItem('mcp-k',K); $('#lerr').textContent=''; load()};
+$('#cle').onkeydown=function(e){if(e.key==='Enter')$('#go').onclick()};
+fetch(API+'?a=classes').then(function(r){return r.json()}).then(function(r){if(r&&r.ok){ROSTER=r.classes;drawCls()}}).catch(function(){});
+fetch(SITE+'classe/maison-fr.json').then(function(r){return r.json()}).then(function(j){FICHES=j||{};
+  $('#cfiche').innerHTML='<option value="">— aucune fiche précise —</option>'+Object.keys(FICHES).sort().map(function(k){return '<option value="'+esc(k)+'">'+esc(FICHES[k].t)+'</option>'}).join(''); if(DATA.envois.length)drawEnv();}).catch(function(){});
+drawCls(); if(K)load();
+})();
+</script>
+</body>
+</html>

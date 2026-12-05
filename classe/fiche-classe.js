@@ -842,7 +842,7 @@
           return '<button type="button" data-id="' + esc(x[0]) + '" class="' + (sel ? 'sel' : '') + (t && !sel ? ' taken' : '') + (pm && !sel ? ' pm' : '') + '"' + (t && !sel ? ' disabled title="' + esc(t.lab) + '"' : '') + '>' + (pm && !sel ? '⭐ ' : '') + esc(x[1]) + (t && !sel ? '<small> · ' + esc(t.lab) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
         (list.some(function (x) { return pickedMe(x[0]); }) ? '<div class="sv-muted">⭐ = ce camarade t\'a déjà choisi(e).</div>' : '') + '</div>';
       var ok = cur.id && cur.mode && (cur.mode === 'solo' || (cur.mode === 'binome' && cur.w.length === 1) || (cur.mode === 'groupe' && cur.w.length >= 2 && cur.w.length <= MAXW()));
-      card.innerHTML = '<h3>👤 Qui es-tu ?</h3><div class="sv-muted">Ton travail est enregistré et tu le retrouves sur un autre appareil (téléphone, tablette, ordinateur).</div>' + modeH + clsH + nameH + withH +
+      card.innerHTML = '<h3>👤 Qui es-tu ?</h3><div class="sv-muted">Ton travail est enregistré et tu le retrouves sur un autre appareil (téléphone, tablette, ordinateur).</div>' + '<div style="margin:8px 0 2px"><button type="button" class="sv-b2" data-a="maison">🏠 Séance à la maison (j\'ai un code)</button></div>' + modeH + clsH + nameH + withH +
         '<div class="sv-act">' + (ME ? '<button type="button" class="sv-b2" data-a="out">Ce n\'est pas moi : me déconnecter</button>' : '') + '<button type="button" class="sv-b2" data-a="close">Plus tard</button><button type="button" class="sv-b1" data-a="ok" ' + (ok ? '' : 'disabled style="opacity:.5"') + '>C\'est moi ✔</button></div>';
       $$('[data-g="m"] button', card).forEach(function (b) { b.onclick = function () { cur.mode = b.dataset.m; var m = MAXW(); if (cur.w.length > m) cur.w = cur.w.slice(0, m); draw(list, err); }; });
       $$('[data-g="c"] button', card).forEach(function (b) { b.onclick = function () { cur.c = b.dataset.c; cur.id = ''; cur.w = []; refresh(); }; });
@@ -852,7 +852,8 @@
         if (k >= 0) cur.w.splice(k, 1); else { if (MAXW() === 1) cur.w = [id]; else if (cur.w.length < MAXW()) cur.w.push(id); else toast('Ton groupe est complet (' + (MAXW() + 1) + ' élèves).'); }
         draw(list, err); }; });
       $('[data-a="close"]', card).onclick = function () { WHO_REDRAW = null; closeModal(); };
-      if ($('[data-a="out"]', card)) $('[data-a="out"]', card).onclick = function () { ME = null; lsSet('sv-moi', null); closeModal(); pill(); toast('Tu es déconnecté(e).'); };
+      $('[data-a="maison"]', card).onclick = function () { WHO_REDRAW = null; openMaison(); };
+      if ($('[data-a="out"]', card)) $('[data-a="out"]', card).onclick = function () { if (ME && ME.maison) { lsSet('sv-moi', null); location.reload(); return; } ME = null; lsSet('sv-moi', null); closeModal(); pill(); toast('Tu es déconnecté(e).'); };
       $('[data-a="ok"]', card).onclick = function () {
         if (!ok) return;
         var nm = cur.n || (list.filter(function (x) { return x[0] === cur.id; })[0] || [])[1];
@@ -916,7 +917,7 @@
   function pill() {
     var b1 = $('[data-p="who"]', pillEl), b2 = $('[data-p="live"]', pillEl);
     var dot = CLOUD === 'ok' ? 'ok' : CLOUD === 'wait' ? 'wait' : CLOUD === 'ko' ? 'ko' : '';
-    b1.innerHTML = ME ? '<span class="sv-dot ' + dot + '"></span>' + (ME.mode === 'groupe' ? '👨‍👩‍👧 ' : ME.mode === 'binome' ? '👥 ' : '👤 ') + esc(ME.n) + (ME.g ? ' · ' + esc(ME.g) : (ME.wn && ME.wn.length ? ' + ' + esc(ME.wn.join(', ')) : '')) : '👤 Me connecter';
+    b1.innerHTML = ME ? '<span class="sv-dot ' + dot + '"></span>' + (ME.maison ? '🏠 ' : '') + (ME.maison ? '' : ME.mode === 'groupe' ? '👨‍👩‍👧 ' : ME.mode === 'binome' ? '👥 ' : '👤 ') + esc(ME.n) + (ME.g ? ' · ' + esc(ME.g) : (ME.wn && ME.wn.length ? ' + ' + esc(ME.wn.join(', ')) : '')) : '👤 Me connecter';
     b1.title = ME ? (CLOUD === 'ok' ? 'Travail enregistré en ligne' : CLOUD === 'ko' ? 'Pas de connexion : ton travail reste sur cet appareil' : 'Enregistrement…') : 'Choisir ma classe et mon prénom';
     reminders();
     noAide();
@@ -1091,12 +1092,219 @@
   }
 
   /* =====================================================================
+     4 bis. Séance à la maison (élève malade ou à distance, avec un code)
+     ===================================================================== */
+  var MAISON_CSS = [
+    '.sv-mbox{margin:10px 0;padding:12px 14px;border-radius:12px;background:#fff8e1;border:2px solid #f9a825;font-size:15px;line-height:1.45}',
+    '.sv-mbox h3{margin:0 0 6px;color:#8d4e00;font-size:18px}',
+    '.sv-mbox ol{margin:6px 0 6px 0;padding-left:22px}.sv-mbox li{margin:3px 0}',
+    '.sv-mbox .sv-mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+    '.sv-mbox button,.sv-rec button{font:inherit;font-size:15px;font-weight:700;border:none;border-radius:10px;padding:9px 14px;cursor:pointer;background:#fff;color:#8d4e00;border:2px solid #f9a825}',
+    '.sv-mbox button.pri,.sv-rec button.pri{background:#2e7d32;border-color:#2e7d32;color:#fff}',
+    '.sv-mobl{margin:6px 0;padding:8px 10px;background:#fff;border-radius:9px;border:1px dashed #f9a825}',
+    '.sv-mobl span{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:999px;background:#ffe0b2}',
+    '.sv-mobl span.g{background:#d6e6ff}',
+    '.sv-fr{display:block;margin:5px 0 2px;padding:5px 9px;border-radius:7px;background:#fff3cf;color:#4a3b00;font-style:italic;font-size:.95em}',
+    'body:not(.sv-frmode) .sv-fr{display:none}',
+    '.sv-meth{margin:8px 0;padding:8px 12px;background:#f1f8ff;border-left:4px solid #1565c0;border-radius:8px;font-size:14.5px}',
+    '.sv-meth ol{margin:4px 0;padding-left:20px}',
+    '.sv-rec{margin:10px 0;padding:12px 14px;border-radius:12px;background:#fce4ec;border:2px solid #d81b60}',
+    '.sv-rec h3{margin:0 0 6px;color:#880e4f;font-size:17px}',
+    '.sv-rec button{color:#880e4f;border-color:#d81b60}',
+    '.sv-rec button.stop{background:#c62828;border-color:#c62828;color:#fff;animation:svpulse 1s infinite}',
+    '.sv-rec .it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}',
+    '.sv-rec audio{max-width:100%}'
+  ].join('\n');
+  (function () { var s = document.createElement('style'); s.textContent = MAISON_CSS; document.head.appendChild(s); })();
+  var MAISON_FR = null; // traductions françaises des consignes (classe/maison-fr.json)
+  function maisonOn() { return !!(ME && ME.maison); }
+  function normT(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function txtOf(html) { var d = document.createElement('div'); d.innerHTML = html || ''; return normT(d.textContent); }
+  function findByText(html, root) {
+    var t = txtOf(html).slice(0, 70); if (t.length < 8) return null;
+    var cands = $$('div, p, li, span', root || $('#app')).filter(function (el) { return !el.closest('.sv-fr, .sv-mbox') && normT(el.textContent).indexOf(t) >= 0; });
+    return cands.filter(function (el) { return !cands.some(function (o) { return o !== el && el.contains(o); }); })[0] || null;
+  }
+  function addFr(el, fr) { if (!el || !fr || $(':scope > .sv-fr', el)) return; var d = document.createElement('div'); d.className = 'sv-fr'; d.innerHTML = '🇫🇷 ' + fr; el.appendChild(d); }
+  function loadMaisonFr() {
+    if (MAISON_FR) return Promise.resolve(MAISON_FR);
+    return fetch(SRC_DIR + 'maison-fr.json').then(function (r) { return r.json(); }).then(function (j) { MAISON_FR = j || {}; return MAISON_FR; }).catch(function () { MAISON_FR = {}; return MAISON_FR; });
+  }
+  function frTranslate() {
+    var t = $('#tarea'); if (t) t.classList.add('on');
+    loadMaisonFr().then(function (J) {
+      var F = J[FID]; if (!F || !DD) return;
+      if ($('#sv-mbox')) maisonBox();
+      (DD.cons || []).forEach(function (c, i) { if (F.cons && F.cons[i]) addFr(findByText(c.es), F.cons[i]); });
+      if (DD.gram && DD.gram.es && F.gram) addFr($('#app .gx') || findByText(DD.gram.es), F.gram);
+      (DD.prod || []).forEach(function (p, i) { if (F.task && F.task[i] && p.task) addFr(findByText(p.task), F.task[i]); });
+    });
+  }
+  // 2 verbes + 2 mots des flashcards, 4 notions de grammaire (seulement si le professeur n'a rien imposé)
+  function seeded(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+  function maisonOblig() {
+    if (OBL && !OBL.auto) return OBL;
+    var items = [];
+    (DD && DD.vocab || []).forEach(function (set) { (set.cats || []).forEach(function (c) { (c.items || []).forEach(function (it) { if (it && it.es) items.push(it); }); }); });
+    var clean = function (es) { return String(es).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); };
+    var isVerb = function (es) { return /^[a-záéíóúñü]{2,}(ar|er|ir|ír)(se)?$/i.test(clean(es)); };
+    var rnd = seeded((ME ? ME.id : '') + '|' + FID);
+    var pick = function (arr, n) { arr = arr.slice(); var out = []; while (arr.length && out.length < n) out.push(arr.splice(Math.floor(rnd() * arr.length), 1)[0]); return out; };
+    var verbs = pick(items.filter(function (it) { return isVerb(it.es); }), 2);
+    var wpool = items.filter(function (it) { var w = clean(it.es); return !isVerb(it.es) && !/[…?!¿¡.]/.test(w) && w.split(' ').length <= 3 && w.length > 1; });
+    var noun = function (it) { return /^(el|la|los|las|un|una)\s/i.test(clean(it.es)); };
+    var words = pick(wpool.filter(noun), 4 - verbs.length); if (words.length < 4 - verbs.length) words = words.concat(pick(wpool.filter(function (it) { return !noun(it); }), 4 - verbs.length - words.length));
+    var G = [];
+    if (DD && DD.gram && DD.gram.es) txtOf(DD.gram.es).split(/\s*[·;]\s*/).forEach(function (x) {
+      x = x.replace(/^(et|y)\s+/i, '').trim(); if (x.length > 2 && G.length < 4) G.push([x.charAt(0).toUpperCase() + x.slice(1, 70), 1]);
+    });
+    var V = verbs.concat(words);
+    OBL = { v: V.map(function (it) { return clean(it.es); }), fr: V.map(function (it) { return it.fr || ''; }), g: G, to: 'séance à la maison', auto: 1 };
+    lsSet('sv-obl-' + FID, OBL);
+    return OBL;
+  }
+  function maisonLabels() {
+    var bt = $('#tarea b.t'); if (bt) bt.textContent = 'Tarea en casa (à faire avant le cours, puis envoyer)';
+    $$('#app .enclase .el').forEach(function (el) { if (!el._svl) { el._svl = 1; el.insertAdjacentHTML('beforeend', ' <small>(à faire le jour du cours)</small>'); } });
+    var eb = $('#enclase > b'); if (eb) eb.textContent = '✍️ En clase (à faire le jour du cours) – mon brouillon';
+  }
+  function maisonMethod() {
+    var ec = $('#enclase'); if (!ec || $('.sv-meth', ec)) return;
+    var m = document.createElement('div'); m.className = 'sv-meth';
+    m.innerHTML = '<b>🧭 Comment faire, pas à pas (tu es seul(e) : prends ton temps)</b><ol>' +
+      '<li>Relis la consigne <b>En clase</b> et sa traduction en français (encadrés jaunes 🇫🇷).</li>' +
+      '<li>Fais une liste de tes idées en français dans ta tête : <b>une idée = une phrase courte</b> en espagnol.</li>' +
+      '<li>Si tu bloques, touche <b>💡 Une piste</b> : tu reçois un début de phrase à compléter.</li>' +
+      '<li>Place les <b>4 mots obligatoires</b> et les <b>4 points de grammaire</b> (voir l\'encadré 📌), puis surligne-les avec les stylos orange et bleu.</li>' +
+      '<li>Touche <b>🔊 Écouter</b> pour entendre ton texte et corriger ce qui sonne faux.</li>' +
+      '<li>S\'il faut parler, enregistre-toi plus bas (🎙️), puis clique sur <b>📤 Envoyer à mon professeur</b>.</li></ol>';
+    var n = $('.ec-note', ec); if (n) n.parentNode.insertBefore(m, n.nextSibling); else ec.appendChild(m);
+  }
+  /* --- enregistrements (gardés sur l'appareil jusqu'à l'envoi) --- */
+  var RECS = []; // [{id, blob, mime, s}]
+  function idb() { return new Promise(function (res, rej) { if (!window.indexedDB) return rej(); var r = indexedDB.open('sv-maison', 1); r.onupgradeneeded = function () { r.result.createObjectStore('recs', { keyPath: 'id' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = rej; }); }
+  function recKey() { return (ME ? ME.id : '') + '|' + FID; }
+  function recSave() { idb().then(function (db) { var tx = db.transaction('recs', 'readwrite'); tx.objectStore('recs').put({ id: recKey(), l: RECS.map(function (r) { return { id: r.id, blob: r.blob, mime: r.mime, s: r.s }; }) }); }).catch(function () {}); }
+  function recLoad() { return idb().then(function (db) { return new Promise(function (res) { var g = db.transaction('recs').objectStore('recs').get(recKey()); g.onsuccess = function () { RECS = (g.result && g.result.l) || []; res(); }; g.onerror = function () { res(); }; }); }).catch(function () {}); }
+  function recBox() {
+    var box = $('#sv-rec');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'sv-rec'; box.id = 'sv-rec';
+      var after = $('#enclase') || $('#tarea'); if (!after) return;
+      after.parentNode.insertBefore(box, after.nextSibling);
+    }
+    box.innerHTML = '<h3>🎙️ Mon enregistrement oral (pour mon professeur)</h3><div class="sv-muted">Si une consigne te demande de parler, enregistre-toi ici (3 minutes au maximum par enregistrement). Tu peux t\'écouter, recommencer, puis tout envoyer avec la fiche.</div>' +
+      '<div class="it"><button type="button" class="pri" data-r="go">🔴 M\'enregistrer</button><span class="sv-muted" data-r="t"></span></div>' +
+      RECS.map(function (r, i) { return '<div class="it"><b>Enregistrement ' + (i + 1) + '</b> (' + r.s + ' s)<audio controls src="' + URL.createObjectURL(r.blob) + '"></audio><button type="button" data-del="' + i + '">🗑️ Effacer</button></div>'; }).join('');
+    $$('[data-del]', box).forEach(function (b) { b.onclick = function () { if (!confirm('Effacer cet enregistrement ?')) return; RECS.splice(+b.dataset.del, 1); recSave(); recBox(); }; });
+    var go = $('[data-r="go"]', box), tl = $('[data-r="t"]', box), MR = null;
+    go.onclick = function () {
+      if (MR) { MR.stop(); return; }
+      if (RECS.length >= 4) { toast('4 enregistrements au maximum : efface-en un pour recommencer.'); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { tl.textContent = '⚠️ Cet appareil ne permet pas de s\'enregistrer ici.'; return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+        var opt = {}; try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) opt.mimeType = 'audio/webm;codecs=opus'; opt.audioBitsPerSecond = 32000; } catch (e) {}
+        try { MR = new MediaRecorder(st, opt); } catch (e) { MR = new MediaRecorder(st); }
+        var ch = [], t0 = Date.now(), tm;
+        MR.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+        MR.onstop = function () {
+          st.getTracks().forEach(function (x) { x.stop(); }); clearInterval(tm);
+          var mime = (MR.mimeType || 'audio/webm').split(';')[0]; MR = null;
+          RECS.push({ id: Date.now(), blob: new Blob(ch, { type: mime }), mime: mime, s: Math.round((Date.now() - t0) / 1000) });
+          recSave(); recBox(); toast('🎙️ Enregistrement gardé. Écoute-le avant d\'envoyer.');
+        };
+        MR.start(1000);
+        go.textContent = '⏹ Arrêter'; go.className = 'stop';
+        tm = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); tl.textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' / 3:00'; if (s >= 180 && MR) MR.stop(); }, 500);
+      }).catch(function () { tl.textContent = '⚠️ Autorise le micro (une fenêtre te le demande), puis réessaie.'; });
+    };
+  }
+  function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  function maisonSend() {
+    if (!maisonOn()) return;
+    var d = collect(), n = (allText().match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
+    if (!n && !RECS.length) { toast('Ta fiche est vide : écris (ou enregistre-toi) avant d\'envoyer.'); return; }
+    if (!confirm('Envoyer ta fiche à ton professeur ?\n\n✍️ ' + n + ' mot' + (n > 1 ? 's' : '') + ' écrits\n🎙️ ' + RECS.length + ' enregistrement' + (RECS.length > 1 ? 's' : '') + '\n\nTu pourras la renvoyer si tu la complètes.')) return;
+    var bt = $('[data-m="send"]'); if (bt) { bt.disabled = true; bt.textContent = '⏳ Envoi…'; }
+    var done = function (ok, msg) { if (bt) { bt.disabled = false; bt.textContent = '📤 Envoyer à mon professeur'; } toast(msg, 7000); if (ok) { lsSet('sv-menv-' + FID, Date.now()); maisonBox(); } };
+    apiPost({ a: 'mc_envoyer', code: ME.maison, f: FID, u: location.origin + location.pathname, ti: document.title, d: JSON.stringify(d), na: RECS.length })
+      .then(function (r) {
+        if (!r || !r.ok) { done(false, r && r.err === 'code' ? '⛔ Ton code n\'est plus valable : demande un nouveau code à ton professeur.' : '⚠️ L\'envoi n\'a pas marché. Réessaie dans un moment.'); return; }
+        var id = r.id, i = 0;
+        var next = function () {
+          if (i >= RECS.length) { done(true, '✅ Ta fiche est envoyée à ton professeur. ¡Muy bien!'); return; }
+          var rc = RECS[i++];
+          b64(rc.blob).then(function (data) { return apiPost({ a: 'mc_audio', code: ME.maison, id: id, i: i, m: rc.mime, s: rc.s, b: data }); })
+            .then(function (r2) { if (!r2 || !r2.ok) throw new Error('audio'); next(); })
+            .catch(function () { done(false, '⚠️ Le texte est envoyé, mais pas l\'enregistrement ' + i + '. Clique encore sur Envoyer.'); });
+        };
+        next();
+      }).catch(function () { done(false, '⚠️ Pas de connexion. Ton travail reste sur cet appareil : réessaie plus tard.'); });
+  }
+  function maisonBox() {
+    var app = $('#app'); if (!app) return;
+    var box = $('#sv-mbox');
+    if (!box) { box = document.createElement('div'); box.className = 'sv-mbox'; box.id = 'sv-mbox'; var ref = $('#tarea') || app.firstElementChild; ref.parentNode.insertBefore(box, ref); }
+    var O = OBL || {}, env = lsGet('sv-menv-' + FID, 0);
+    var vh = (O.v || []).map(function (w, i) { return '<span>' + esc(w) + (O.fr && O.fr[i] ? ' <small>= ' + esc(O.fr[i]) + '</small>' : '') + '</span>'; }).join('');
+    var gh = (O.g || []).map(function (x) { return '<span class="g">' + esc(x[0]) + '</span>'; }).join('');
+    box.innerHTML = '<h3>🏠 Séance à la maison – ' + esc(ME.n) + '</h3>' +
+      '<div>Tu travailles seul(e), chez toi. Tout est expliqué en français : lis les encadrés jaunes 🇫🇷 sous chaque consigne.</div><ol>' +
+      '<li><b>Tarea en casa</b> : à faire avant le cours (lis la consigne, révise les flashcards, fais le brouillon).</li>' +
+      '<li><b>En clase</b> : à faire le jour du cours, dans ton brouillon « En clase ».</li>' +
+      '<li>Si on te demande de parler : enregistre-toi dans l\'encadré 🎙️.</li>' +
+      '<li>À la fin, clique sur <b>📤 Envoyer à mon professeur</b>. Il verra ta fiche et t\'écoutera.</li></ol>' +
+      ((O.v || []).length || (O.g || []).length ? '<div class="sv-mobl"><b>📌 Obligatoire dans ton texte</b>' +
+        ((O.v || []).length ? '<div>📚 ' + (O.auto ? '4 mots des flashcards (2 verbes et 2 mots) : ' : 'Vocabulaire : ') + vh + '</div>' : '') +
+        ((O.g || []).length ? '<div>🧩 Grammaire à utiliser : ' + gh + '</div>' + (MAISON_FR && MAISON_FR[FID] && MAISON_FR[FID].gram ? '<div><small>🇫🇷 En français : ' + esc(MAISON_FR[FID].gram) + '</small></div>' : '') : '') +
+        '<small>Utilise-les dans ton texte <b>En clase</b>, puis surligne les mots avec le stylo orange 🖍️ et la grammaire avec le stylo bleu 🖍️.</small></div>' : '') +
+      '<div class="sv-mact"><button type="button" data-m="fr">' + (document.body.classList.contains('sv-frmode') ? '🇪🇸 Cacher la traduction' : '🇫🇷 Afficher la traduction') + '</button>' +
+      '<button type="button" class="pri" data-m="send">📤 Envoyer à mon professeur</button></div>' +
+      (env ? '<div class="sv-muted" style="margin-top:6px">✅ Déjà envoyée le ' + new Date(env).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '. Tu peux la compléter et la renvoyer.</div>' : '');
+    $('[data-m="fr"]', box).onclick = function () { document.body.classList.toggle('sv-frmode'); lsSet('sv-mfr', document.body.classList.contains('sv-frmode')); maisonBox(); };
+    $('[data-m="send"]', box).onclick = maisonSend;
+  }
+  function applyMaison() {
+    if (!maisonOn() || MIRROR) return;
+    document.body.classList.add('sv-maison');
+    if (lsGet('sv-mfr', true)) document.body.classList.add('sv-frmode');
+    maisonOblig(); renderOblig();
+    maisonLabels(); maisonMethod(); frTranslate(); maisonBox();
+    recLoad().then(recBox);
+  }
+  function openMaison() {
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    card.innerHTML = '<h3>🏠 Séance à la maison</h3><div class="sv-muted">Tu es malade ou tu suis le cours à distance ? Tape le code que ton professeur t\'a envoyé.</div>' +
+      '<div style="margin:12px 0"><input type="text" data-m="code" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="CODE" style="font:inherit;font-size:24px;letter-spacing:4px;text-transform:uppercase;width:200px;padding:8px;border:2px solid #c7d6ee;border-radius:10px"></div>' +
+      '<div class="sv-muted" data-m="err" style="color:#c62828"></div>' +
+      '<div class="sv-act"><button type="button" class="sv-b2" data-a="back">← Retour</button><button type="button" class="sv-b1" data-a="ok">Entrer ✔</button></div>';
+    var inp = $('[data-m="code"]', card), er = $('[data-m="err"]', card);
+    setTimeout(function () { inp.focus(); }, 50);
+    $('[data-a="back"]', card).onclick = function () { openWho(); };
+    var go = function () {
+      var code = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 5) { er.textContent = 'Le code a 6 caractères.'; return; }
+      er.textContent = 'Vérification…';
+      apiPost({ a: 'mc_ouvrir', code: code }).then(function (r) {
+        if (!r || !r.ok) { er.textContent = r && r.err === 'bloque' ? 'Trop d\'essais : attends quelques minutes.' : 'Code inconnu ou expiré. Vérifie-le ou demande un nouveau code.'; return; }
+        ME = { c: r.c, id: r.e, n: r.n, mode: 'solo', w: [], wn: [], g: '', maison: code };
+        lsSet('sv-moi', ME); closeModal(); pill(); cloudLoad();
+        toast('¡Hola ' + r.n + ' ! Séance à la maison : tout est expliqué en français.', 6000);
+        applyMaison(); var mb = $('#sv-mbox'); if (mb) mb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }).catch(function () { er.textContent = 'Pas de connexion. Réessaie dans un moment.'; });
+    };
+    $('[data-a="ok"]', card).onclick = go;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+
+  /* =====================================================================
      5. Mode miroir (dans le tableau de bord du professeur)
      ===================================================================== */
   if (MIRROR) {
     var lastScr = null;
     var applyMirror = function (d) {
       if (d.texts) applyTexts(d.texts);
+      if (d.maison) { document.body.classList.add('sv-maison'); maisonLabels(); }
       var sc = d.scr; if (!sc) return; lastScr = sc;
       if (sc.z) { try { document.documentElement.style.setProperty('--zoom', sc.z); } catch (e) {} }
       $$('.card').forEach(function (c, i) { c.classList.toggle('flip', (sc.flips || []).indexOf(i) >= 0); });
@@ -1118,6 +1326,7 @@
   if (!MIRROR) {
     pill(); setTimeout(loadGoms, 1500);
     if (ME) cloudLoad();
+    if (maisonOn()) setTimeout(applyMaison, 300);
     var qcode = QS.get('code') || QS.get('seance');
     var prev = lsGet('sv-live', null);
     if (qcode) joinLive(qcode);

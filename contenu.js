@@ -542,7 +542,8 @@ var NIVEAUX = [
       { id: "P-L", emoji: "🎓", titre: "Séance en direct", sousTitre: "Les écrans de tous les élèves", notions: [], etapas: [
           { titre: "Séance en direct", sousTitre: "Voir les écrans de tous les élèves pendant le cours (code de séance)", ressources: [
             { type: "jeu", emoji: "🎓", titre: "Ouvrir une séance en direct (5e, 4e, 1re, Terminale)", lien: "docs/Prof/seance.html" },
-            { type: "jeu", emoji: "💼", titre: "Séance Bachelor : tableau de bord + mosaïque des écrans", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" }
+            { type: "jeu", emoji: "💼", titre: "Séance Bachelor : tableau de bord + mosaïque des écrans", lien: "docs/Prof/B_Negociacion_tableau_de_bord_prof.html" },
+            { type: "jeu", emoji: "🏠", titre: "Séance à la maison : code pour un élève absent + fiches reçues (textes et enregistrements)", lien: "classe/maison-prof.html" }
           ]}
         ] },
       { id: "P-V", emoji: "🌿", titre: "Vie de classe", sousTitre: "Livret 4e : suivi des élèves", notions: [], etapas: [
