@@ -474,7 +474,9 @@ function changer(n, zone) {
 function envoyer() {
   if (enCours) { clearTimeout(minuterie); minuterie = setTimeout(envoyer, 800); return; }
   var ns = Object.keys(sale); if (!ns.length) return;
-  var n = +ns[0]; delete sale[n]; enCours = true; etat('💾 Enregistrement…');
+  var n = +ns[0]; delete sale[n];
+  if (S && S.demo) { try { localStorage.setItem('lv-demo', JSON.stringify(D)); } catch (e) {} etat('✔ Gardé sur cet ordinateur (essai)', 'ok'); if (Object.keys(sale).length) envoyer(); return; }
+  enCours = true; etat('💾 Enregistrement…');
   var txt = JSON.stringify(D[n] || {}), act = ACTS[n - 1];
   (act.priv ? chiffrer(txt) : Promise.resolve(txt)).then(function (val) {
     return api('lv_sauver', { classe: S.classe, prenom: S.prenom, initiale: S.initiale, pin: S.pin, act: n, val: val });
@@ -509,7 +511,7 @@ function statut(n) {
 /* ====================== ÉCRANS ====================== */
 var app = $('#app');
 function barre(retour) {
-  var qui = PROF ? '👨‍🏫 Lecture seule : ' + esc(PROF.nom || '') : '📘 ' + esc(S.nom) + ' · ' + esc(S.classe);
+  var qui = PROF ? '👨‍🏫 Lecture seule : ' + esc(PROF.nom || '') : S.demo ? '🧪 Mode découverte (essai)' : '📘 ' + esc(S.nom) + ' · ' + esc(S.classe);
   return '<div class="top noprint">' + (retour ? '<button class="btn alt s" id="bRet">← Mon livret</button>' : '<a class="btn alt s" href="../../index.html" style="text-decoration:none">🏠 Site</a>') +
     '<span class="who">' + qui + '</span><span class="sp"></span>' + (PROF ? '' : '<span class="etat ok" id="etat">✔ Enregistré</span>') +
     (PROF ? '<button class="btn s" id="bOut">✕ Fermer</button>' : '<button class="btn s" id="bOut">🚪 Je me déconnecte</button>') + '</div>';
@@ -518,7 +520,7 @@ function lierBarre() {
   var r = $('#bRet'); if (r) r.onclick = function () { location.hash = ''; };
   $('#bOut').onclick = function () {
     if (PROF) { SS.del('lv-prof'); window.close(); setTimeout(function () { location.href = '../../index.html'; }, 300); return; }
-    var fin = function () { SS.del('lv-session'); S = null; D = {}; cleCache = null; location.hash = ''; ecranConnexion(); };
+    var fin = function () { if (S && S.demo) { try { localStorage.removeItem('lv-demo'); } catch (e) {} } SS.del('lv-session'); S = null; D = {}; cleCache = null; location.hash = ''; ecranConnexion(); };
     if (Object.keys(sale).length || enCours) { clearTimeout(minuterie); envoyer(); etat('💾 Enregistrement…'); setTimeout(fin, 2500); } else fin();
   };
 }
@@ -534,6 +536,7 @@ function ecranConnexion() {
     '<div id="pin2w" hidden><label>Je retape mon code secret</label><input id="pin2" class="pin" type="password" maxlength="4" autocomplete="off" autocapitalize="characters"></div>' +
     '<p class="note" id="aide">Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.</p>' +
     '<button class="btn" type="submit" id="go" style="justify-content:center;font-size:17px;padding:12px">📂 Ouvrir mon livret</button><div class="msg" id="msg"></div></form></div>' +
+    '<div class="cover" style="padding:16px 20px;margin-top:-10px"><b>👨‍🏫 Vous êtes professeur ?</b> Découvrez et testez toutes les activités sans créer de livret : rien n\'est enregistré en ligne.<br><button class="btn alt" id="demo" style="margin-top:10px">🧪 Découvrir le livret (mode essai)</button></div>' +
     '<p style="text-align:center"><a href="../../index.html" class="btn alt s" style="text-decoration:none">🏠 Retour au site</a> <a href="Suivi_professeurs_principaux.html" class="btn alt s" style="text-decoration:none">👨‍🏫 Espace professeurs principaux</a></p>';
   $$('.tabs button').forEach(function (b) { b.onclick = function () {
     mode = b.dataset.m; $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -542,6 +545,11 @@ function ecranConnexion() {
     $('#aide').innerHTML = mode === 'creer' ? '<b>Choisis un code secret de 3 chiffres et 1 lettre (ex. 472B) et note-le dans ton agenda.</b> Il protège ton livret : sans lui, personne ne peut l\'ouvrir. Ne le donne à personne.' : 'Tape ta classe, ton prénom, l\'initiale de ton nom et ton code secret.';
     $('#msg').textContent = '';
   }; });
+  $('#demo').onclick = function () {
+    S = { demo: true, classe: 'Essai', prenom: 'Professeur', initiale: '', pin: '', id: 'demo', nom: 'Mode découverte' };
+    SS.set('lv-session', S); try { D = JSON.parse(localStorage.getItem('lv-demo') || '{}') || {}; } catch (e) { D = {}; }
+    toast('Mode découverte : vos réponses restent sur cet ordinateur'); afficher();
+  };
   $('#fc').onsubmit = function (e) {
     e.preventDefault();
     var p = { classe: $('#cl').value, prenom: $('#pr').value.trim(), initiale: $('#in').value.trim(), pin: $('#pin').value.trim().toUpperCase() };
@@ -567,7 +575,7 @@ function ecranConnexion() {
 function ecranAccueil() {
   document.title = 'Mon livret de vie de classe – 4e';
   var fait = ACTS.filter(function (a) { return statut(a.n) === '✅'; }).length;
-  var h = barre(false) + '<div class="hello"><img src="img/logo.png" alt=""><div><h1>Livret de vie de classe 4e</h1><p>' + (PROF ? 'Livret de ' + esc(PROF.nom) : 'Bonjour <b>' + esc(S.prenom) + '</b> !') + ' · ' + fait + ' activité(s) terminée(s) sur 13.</p>' +
+  var h = barre(false) + '<div class="hello"><img src="img/logo.png" alt=""><div><h1>Livret de vie de classe 4e</h1><p>' + (PROF ? 'Livret de ' + esc(PROF.nom) : S.demo ? '🧪 <b>Mode découverte</b> : testez librement, rien n\'est envoyé. « Je me déconnecte » efface l\'essai' : 'Bonjour <b>' + esc(S.prenom) + '</b> !') + ' · ' + fait + ' activité(s) terminée(s) sur 13.</p>' +
     '<p class="noprint" style="margin-top:6px"><button class="btn alt s" id="pAll">🖨️ Imprimer / PDF de tout le livret</button> <button class="btn alt s" id="dAll">⬇️ Télécharger tout le livret</button></p></div><img src="img/cactus.png" alt="" style="width:80px;margin-left:auto"></div>';
   PARTS.forEach(function (p, i) {
     h += '<div class="part"><h2 style="color:' + p.hex + '">' + p.e + ' ' + p.nom + '</h2><span class="bar" style="background:' + p.hex + '"></span></div><div class="grid">';
@@ -680,6 +688,7 @@ function afficher() {
 window.addEventListener('hashchange', function () { if (S || PROF) { if (Object.keys(sale).length) { clearTimeout(minuterie); envoyer(); } afficher(); } });
 
 if (PROF) { app.innerHTML = '<p style="padding:30px">⏳ Chargement…</p>'; demarrerProf(); }
+else if (S && S.demo) { PROF = null; try { D = JSON.parse(localStorage.getItem('lv-demo') || '{}') || {}; } catch (e) { D = {}; } afficher(); }
 else if (S) {
   PROF = null; app.innerHTML = '<div class="cover"><p>⏳ J\'ouvre ton livret…</p></div>';
   api('lv_ouvrir', S).then(function (r) { return chargerActs(r.acts); }).then(afficher).catch(function (e) { SS.del('lv-session'); S = null; ecranConnexion(); $('#msg').textContent = e.message; });
