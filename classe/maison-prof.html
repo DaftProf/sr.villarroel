@@ -138,7 +138,7 @@ $('#ccreer').onclick=function(){
     var msg='Hola '+prenom+',\n\nVoici ton code pour travailler à la maison : '+r.code+' (valable jusqu\'au '+dt(r.exp)+').\n\n'+
       '1. Ouvre '+(F?'la fiche « '+F.t+' » : '+F.u:'la fiche du cours sur le site Espagnol con el profe')+'\n'+
       '2. Clique sur « 👤 Me connecter », puis sur « 🏠 Séance à la maison ».\n3. Tape ton code. Tout est expliqué en français.\n'+
-      '4. Fais la Tarea en casa, puis la partie En clase. Si on te demande de parler, enregistre-toi (🎙️).\n5. À la fin, clique sur « 📤 Envoyer à mon professeur ».\n\nM. Villarroel';
+      (F&&!(F.cons||[]).length?'4. Fais les exercices : utilise 💡 Piste et ✅ Vérifier, puis corrige les cases rouges.\n':'4. Fais la Tarea en casa, puis la partie En clase. Si on te demande de parler, enregistre-toi (🎙️).\n')+'5. À la fin, clique sur « 📤 Envoyer à mon professeur ».\n\nM. Villarroel';
     $('#cres').innerHTML='<div class="card" style="background:#f1f8e9"><div>Code pour <b>'+esc(CUR.n)+'</b> :</div><div class="code">'+esc(r.code)+'</div><div class="muted">Message à copier (par exemple dans la messagerie d\'École Directe) :</div><textarea class="msg" readonly>'+esc(msg)+'</textarea><div class="row"><button class="btn" id="ccopy">📋 Copier le message</button></div></div>';
     $('#ccopy').onclick=function(){var t=$('#cres textarea');t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast('Message copié.')},function(){document.execCommand('copy');toast('Message copié.')})}catch(e){document.execCommand('copy');toast('Message copié.')}};
     load();
