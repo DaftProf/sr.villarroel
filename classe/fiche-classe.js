@@ -1222,9 +1222,10 @@
   function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   function maisonSend() {
     if (!maisonOn()) return;
-    var d = collect(), n = (allText().match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
+    var d = collect(), n = (allText().match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length, nb = compInputs().filter(function (x) { return x.type !== 'radio' && x.value.trim(); }).length;
+    if (!$('#tarea') && !$('#enclase')) n = nb;
     if (!n && !RECS.length) { toast('Ta fiche est vide : écris (ou enregistre-toi) avant d\'envoyer.'); return; }
-    if (!confirm('Envoyer ta fiche à ton professeur ?\n\n✍️ ' + n + ' mot' + (n > 1 ? 's' : '') + ' écrits\n🎙️ ' + RECS.length + ' enregistrement' + (RECS.length > 1 ? 's' : '') + '\n\nTu pourras la renvoyer si tu la complètes.')) return;
+    if (!confirm('Envoyer ta fiche à ton professeur ?\n\n✍️ ' + n + (!$('#tarea') && !$('#enclase') ? ' case' + (n > 1 ? 's' : '') + ' remplie' + (n > 1 ? 's' : '') : ' mot' + (n > 1 ? 's' : '') + ' écrits') + '\n🎙️ ' + RECS.length + ' enregistrement' + (RECS.length > 1 ? 's' : '') + '\n\nTu pourras la renvoyer si tu la complètes.')) return;
     var bt = $('[data-m="send"]'); if (bt) { bt.disabled = true; bt.textContent = '⏳ Envoi…'; }
     var done = function (ok, msg) { if (bt) { bt.disabled = false; bt.textContent = '📤 Envoyer à mon professeur'; } toast(msg, 7000); if (ok) { lsSet('sv-menv-' + FID, Date.now()); maisonBox(); } };
     apiPost({ a: 'mc_envoyer', code: ME.maison, f: FID, u: location.origin + location.pathname, ti: document.title, d: JSON.stringify(d), na: RECS.length })
@@ -1248,6 +1249,15 @@
     var O = OBL || {}, env = lsGet('sv-menv-' + FID, 0);
     var vh = (O.v || []).map(function (w, i) { return '<span>' + esc(w) + (O.fr && O.fr[i] ? ' <small>= ' + esc(O.fr[i]) + '</small>' : '') + '</span>'; }).join('');
     var gh = (O.g || []).map(function (x) { return '<span class="g">' + esc(x[0]) + '</span>'; }).join('');
+    var GF = !$('#tarea') && !$('#enclase');
+    if (GF) {
+      box.innerHTML = '<h3>🏠 Séance à la maison – ' + esc(ME.n) + '</h3><div>Tu travailles seul(e), chez toi, sur la fiche de grammaire.</div><ol>' +
+        '<li>Relis la leçon (les encadrés de règles) avant chaque exercice.</li><li>Remplis les cases. Si tu bloques, touche <b>💡 Piste</b>, puis <b>✅ Vérifier</b> : les cases rouges sont à corriger (attention aux accents).</li>' +
+        '<li>Tes réponses restent enregistrées sur cet appareil.</li><li>À la fin, clique sur <b>📤 Envoyer à mon professeur</b>. Il verra toutes tes réponses.</li></ol>' +
+        '<div class="sv-mact"><button type="button" class="pri" data-m="send">📤 Envoyer à mon professeur</button></div>' +
+        (env ? '<div class="sv-muted" style="margin-top:6px">✅ Déjà envoyée le ' + new Date(env).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '. Tu peux la compléter et la renvoyer.</div>' : '');
+      $('[data-m="send"]', box).onclick = maisonSend; return;
+    }
     box.innerHTML = '<h3>🏠 Séance à la maison – ' + esc(ME.n) + '</h3>' +
       '<div>Tu travailles seul(e), chez toi. Tout est expliqué en français : lis les encadrés jaunes 🇫🇷 sous chaque consigne.</div><ol>' +
       '<li><b>Tarea en casa</b> : à faire avant le cours (lis la consigne, révise les flashcards, fais le brouillon).</li>' +
@@ -1268,7 +1278,7 @@
     if (!maisonOn() || MIRROR) return;
     document.body.classList.add('sv-maison');
     if (lsGet('sv-mfr', true)) document.body.classList.add('sv-frmode');
-    maisonOblig(); renderOblig();
+    if ($('#tarea') || $('#enclase') || (DD && DD.vocab)) { maisonOblig(); renderOblig(); }
     maisonLabels(); maisonMethod(); frTranslate(); maisonBox();
     recLoad().then(recBox);
   }

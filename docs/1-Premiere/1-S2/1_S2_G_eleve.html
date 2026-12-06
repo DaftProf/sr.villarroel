@@ -89,4 +89,9 @@ let lastField=null; const AB=$('#accbar');
 document.addEventListener('focusin',e=>{ if(e.target.matches('input.gap')){ lastField=e.target; AB.classList.add('on'); } });
 document.addEventListener('focusout',()=>setTimeout(()=>{ if(!document.activeElement||!document.activeElement.matches('input.gap')) AB.classList.remove('on'); },150));
 
-}</script></body></html>
+}</script><script>/* fiches de grammaire : séance en classe et séance à la maison (module commun) */
+(function(){var m=document.querySelector('main');if(m&&!document.getElementById('app'))m.id='app';
+document.querySelectorAll('#app input.rep').forEach(function(i){i.classList.add('gap');try{i.dataset.a=JSON.parse(i.dataset.rep).join('/');}catch(e){}});
+window.__SVK=window.__SVK||{};})();</script>
+<script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
+</body></html>
