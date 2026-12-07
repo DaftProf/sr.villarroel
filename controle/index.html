@@ -67077,7 +67077,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const tc = texteCorrige(r);
     return `<div class="cmp">
       <div class="cmp-head"><div class="cmp-id"><div class="t">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div>
-        <div class="nm">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(nomClasse(copie.classe))}</span></div>
+        <div class="nm">${nomHtml(copie)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(nomClasse(copie.classe))}</span></div>
         <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && !prof ? ' · sorties de page : ' + (copie.sorties || 0) + (copie.tt ? ' · tiers-temps' : '') : ''}</div></div>
         <div class="cmp-notes">${crits}${total}</div></div>
       ${nf != null && nf !== s.note ? '<div class="hc">Note modifiée par le professeur (auto : ' + fmt(s.note) + ').</div>' : ''}
@@ -67110,7 +67110,7 @@ Réponds UNIQUEMENT avec ce JSON :
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type: type || 'text/html;charset=utf-8' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); return true; }
     catch (e) { toast('Téléchargement impossible ici : ouvrez l\'interface depuis le fichier.'); return false; }
   }
-  const nomFichier = c => slug(('correction ' + c.nom + ' ' + c.prenom + ' ' + nomClasse(c.classe)).trim()).slice(0, 60) + '.html';
+  const nomFichier = c => slug(('correction ' + (anonActif() ? 'copie ' + anonCode(c) : c.nom + ' ' + c.prenom) + ' ' + nomClasse(c.classe)).trim()).slice(0, 60) + '.html';
   // cases de notes selon le format du barème
   function critsEE(s, d, r) {
     const nf = n => n + ' faute' + (n > 1 ? 's' : '');
@@ -67144,7 +67144,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur à partir du brouillon enregistré.' }[copie.raison] || '';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><div class="muted small">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
+        <div><div class="muted small">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div><h2 style="margin:4px 0">${nomHtml(copie)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
         ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b>${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur || 20}</small></div>${s.format === 'projet' ? '<div class="muted small">écrit — l\'oral est noté à part sur 5</div>' : ''}${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
@@ -67173,6 +67173,29 @@ Réponds UNIQUEMENT avec ce JSON :
 
   // ================== PROFESSEUR ==================
   const P = { cle: SS.get('acc_cle') || '', onglet: 'evals', evals: [], exam: null, copies: [], suivi: [], refresh: null };
+  /* ---- Anonymat des copies : un numéro par copie, calculé avec la clé du professeur (impossible à retrouver sans elle).
+     Le professeur peut lever l'anonymat à tout moment ; l'export des notes garde les noms (saisie École Directe). ---- */
+  const ANON = { on: (function () { try { return localStorage.getItem('ctrl-anon') !== '0'; } catch (e) { return true; } })(), cache: {} };
+  function anonHash(str) { let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } return [h1, h2]; }
+  function anonBrut(examId, eleveId, n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', h = anonHash('anon|' + (P.cle || '') + '|' + examId + '|' + eleveId); let x = h[0] ^ (h[1] << 7), out = ''; for (let i = 0; i < n; i++) { out += A[x & 31]; x = (x >>> 5) | (i === 4 ? h[1] : 0); } return out; }
+  function anonCode(c) {
+    const x = P.exam || {}, examId = c.examId || x.id, id = c.eleveId || c.id;
+    const k = examId + '|' + (P.cle || '');
+    if (!ANON.cache[k]) {
+      const ids = new Set();
+      try { parseEleves(x.eleves || '').forEach(e => ids.add(e.id)); } catch (e) { }
+      (P.copies || []).forEach(cc => ids.add(cc.eleveId)); (P.suivi || []).forEach(ss => ids.add(ss.eleveId));
+      const m = {}, vus = {};
+      ids.forEach(i => { const v = anonBrut(examId, i, 3); (vus[v] = vus[v] || []).push(i); });
+      Object.keys(vus).forEach(v => vus[v].forEach(i => { m[i] = vus[v].length > 1 ? anonBrut(examId, i, 5) : v; }));
+      ANON.cache[k] = m;
+    }
+    const cl = String(c.classe || x.classe || '').replace(/\s+/g, '');
+    return (cl ? cl + '-' : '') + (ANON.cache[k][id] || anonBrut(examId, id, 3));
+  }
+  const anonActif = () => ANON.on && !!P.exam && !!P.cle;
+  const nomTxt = c => anonActif() ? 'Copie n° ' + anonCode(c) : ((c.prenom || '') + ' ' + (c.nom || '')).trim();
+  const nomHtml = c => anonActif() ? '🔒 Copie n° ' + esc(anonCode(c)) : esc(c.prenom || '') + ' ' + esc(c.nom || '');
   async function vueProf() {
     stopTimer(); if (P.refresh) clearInterval(P.refresh);
     if (!P.cle) return vueLogin();
@@ -67406,6 +67429,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const ids = new Set(el.map(e => e.id));
     P.copies.filter(c => !ids.has(c.eleveId)).forEach(c => el.push({ id: c.eleveId, nom: c.nom, prenom: c.prenom, liste: c.liste }));
     el.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
+    if (anonActif()) el.sort((a, b) => anonCode({ eleveId: a.id }).localeCompare(anonCode({ eleveId: b.id })));
     const rows = el.map(e => {
       const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
       return { e, c, s, note: c && (c.noteFinale != null || c.resultat) ? (c.noteFinale != null ? c.noteFinale : c.resultat.scores.note) : null };
@@ -67414,18 +67438,19 @@ Réponds UNIQUEMENT avec ce JSON :
     const moy = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null;
     const enCours = rows.filter(r => !r.c && r.s).length;
     $('#rt').innerHTML = `<div class="stats"><div><b>${notes.length} / ${el.length}</b><span>copies rendues</span></div><div><b>${enCours}</b><span>en cours</span></div><div><b>${moy != null ? moy.toFixed(1).replace('.', ',') : '—'}</b><span>moyenne / 20</span></div><div><b>${notes.length ? fmt(Math.min(...notes)) + ' – ' + fmt(Math.max(...notes)) : '—'}</b><span>note la plus basse – la plus haute</span></div>
-      <div class="row" style="margin-left:auto"><button class="btn primary" id="live">👀 Suivi en direct</button><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
-      <div class="scroll"><table class="list"><thead><tr><th>Nom</th><th>Prénom</th>${co ? '' : '<th>Liste</th>'}<th>État</th>${co ? '<th>Points</th>' : fmtEE === 'projet' ? '<th>Voc.</th><th>Gram.</th><th>Langue</th>' : '<th>Voc.</th><th>Gram.</th><th>Ortho.</th><th>Syntaxe</th>'}<th>Note /${co ? (x.sur20 === false ? 'pts' : '20') : (fmtEE === 'projet' ? '15' : '20')}</th><th>Sorties</th><th>Rendue à</th></tr></thead><tbody>
+      <div class="row" style="margin-left:auto"><button class="btn" id="anon" title="Les copies sont désignées par un numéro d'anonymat. Les notes copiées ou exportées gardent les noms.">${anonActif() ? '👁 Lever l\'anonymat' : '🔒 Anonymiser les copies'}</button><button class="btn primary" id="live">👀 Suivi en direct</button><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
+      <div class="scroll"><table class="list"><thead><tr>${anonActif() ? '<th>N° d\'anonymat</th><th></th>' : '<th>Nom</th><th>Prénom</th>'}${co ? '' : '<th>Liste</th>'}<th>État</th>${co ? '<th>Points</th>' : fmtEE === 'projet' ? '<th>Voc.</th><th>Gram.</th><th>Langue</th>' : '<th>Voc.</th><th>Gram.</th><th>Ortho.</th><th>Syntaxe</th>'}<th>Note /${co ? (x.sur20 === false ? 'pts' : '20') : (fmtEE === 'projet' ? '15' : '20')}</th><th>Sorties</th><th>Rendue à</th></tr></thead><tbody>
       ${rows.map((r, i) => {
       const sc = r.c && r.c.resultat && r.c.resultat.scores;
       const etat = r.c ? (r.c.resultat ? '<span class="pill ok">corrigée</span>' : r.c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction…</span>') : r.s ? '<span class="pill run">pas rendue</span>' + (r.s.brouillon ? ' <span class="small muted">brouillon ' + fmtHeure(r.s.brouillonMaj) + '</span>' : '') : '<span class="pill no">pas commencée</span>';
       const sorties = r.c ? r.c.sorties : r.s ? r.s.sorties : 0;
-      return `<tr class="${r.c || r.s ? 'click' : ''}" data-r="${i}"><td><b>${esc(r.e.nom)}</b></td><td>${esc(r.e.prenom)}</td>${co ? '' : '<td>' + esc(r.c ? r.c.liste : (r.e.liste || '')) + '</td>'}<td>${etat}</td>
+      return `<tr class="${r.c || r.s ? 'click' : ''}" data-r="${i}">${anonActif() ? '<td><b>🔒 ' + esc(anonCode({ eleveId: r.e.id })) + '</b></td><td></td>' : '<td><b>' + esc(r.e.nom) + '</b></td><td>' + esc(r.e.prenom) + '</td>'}${co ? '' : '<td>' + esc(r.c ? r.c.liste : (r.e.liste || '')) + '</td>'}<td>${etat}</td>
         ${co ? '<td class="num">' + (sc ? fmt(sc.points) + ' / ' + fmt(sc.total) : '') + '</td>' : (fmtEE === 'projet' ? [sc && sc.vocab, sc && sc.grammaire, sc && sc.langue] : [sc && sc.vocab, sc && sc.grammaire, sc && (sc.orthographe != null ? sc.orthographe : sc.langue), sc && (sc.syntaxe != null ? sc.syntaxe : sc.expression)]).map(v => '<td class="num">' + (sc && v != null ? fmt(v) : '') + '</td>').join('')}
         <td class="num big">${r.note != null ? fmt(r.note) + (r.c && r.c.noteFinale != null ? '*' : '') : ''}</td><td class="num" style="color:${sorties ? 'var(--red)' : 'inherit'}">${sorties || ''}</td><td class="small">${r.c ? fmtHeure(r.c.rendueLe) : r.s ? 'commencée à ' + fmtHeure(r.s.debut) : ''}</td></tr>`;
     }).join('')}</tbody></table></div><p class="muted small">Cliquez sur un élève pour voir sa copie (corrigée, en cours de correction ou brouillon). * = note modifiée par vous. ${modeLocal() ? '' : 'Actualisation automatique toutes les 20 secondes.'}</p>`;
     $$('tr.click').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.r]; if (r.c && r.c.resultat) detailCopie(r.c); else if (r.c) detailBrute(r.c); else detailSuivi(r); });
     $('#live').onclick = () => suiviDirect();
+    $('#anon').onclick = () => { ANON.on = !ANON.on; try { localStorage.setItem('ctrl-anon', ANON.on ? '1' : '0'); } catch (e) { } tableau(); toast(ANON.on ? '🔒 Copies anonymes : numéros d\'anonymat.' : '👁 Anonymat levé : les noms sont affichés.'); };
     $('#prAll').onclick = () => { const cs = rows.filter(r => r.c && r.c.resultat && r.c.eleveId !== 'apercu-professeur').map(r => r.c); if (!cs.length) return toast('Aucune copie corrigée.'); apercuCopies(cs); };
     const S = r => r.c && r.c.resultat ? r.c.resultat.scores : null;
     const lignes = rows.map(r => co ? [r.e.nom, r.e.prenom, '', S(r) ? fmt(S(r).points) + ' / ' + fmt(S(r).total) : '', '', '', '', r.note != null ? fmt(r.note) : (r.c ? 'en correction' : 'non rendue'), r.c ? r.c.sorties : '']
@@ -67530,13 +67555,13 @@ Réponds UNIQUEMENT avec ce JSON :
     $('#cl', ov).onclick = closeModal;
     $('#pr', ov).onclick = () => imprimer(cs);
     $$('[data-pr1]', ov).forEach(b => b.onclick = () => imprimer([cs[+b.dataset.pr1]]));
-    $$('[data-dl1]', ov).forEach(b => b.onclick = () => { const c = cs[+b.dataset.dl1]; telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + c.prenom + ' ' + c.nom)); });
+    $$('[data-dl1]', ov).forEach(b => b.onclick = () => { const c = cs[+b.dataset.dl1]; telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + nomTxt(c))); });
     $('#dl', ov).onclick = () => telecharger('copies_' + slug(nomClasse(x.classe) + '_' + x.titre).slice(0, 50) + '.html', fichierCorrection(cs, 'Copies – ' + nomClasse(x.classe) + ' – ' + x.titre));
   }
   function detailBrute(c) {
     const co = c.type === 'co', x = P.exam;
     const vu = co ? (x.questions || []).map((q, i) => '<p><b>' + (i + 1) + '. ' + esc(q.texte) + '</b><br>' + esc(((c.reponses || []).find(r => r.id === q.id) || {}).reponse || '—') + '</p>').join('') : '<div class="copie">' + (esc(c.texte || '') || '<span class="muted">(vide)</span>') + '</div>';
-    const ov = modal(`<h2>${esc(c.prenom)} ${esc(c.nom)} ${c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction en cours…</span>'}</h2>
+    const ov = modal(`<h2>${nomHtml(c)} ${c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction en cours…</span>'}</h2>
       <p class="muted small">Rendue à ${fmtHeure(c.rendueLe)} · sorties de page : ${c.sorties || 0}. ${c.statut === 'erreur' ? 'Cliquez sur « Recorriger les copies en erreur » dans le Correcteur.' : 'La correction apparaîtra ici dès que le Correcteur l\'aura faite.'}</p>
       <h3>Copie de l'élève</h3>${vu}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cl">Fermer</button></div>`);
@@ -67547,7 +67572,7 @@ Réponds UNIQUEMENT avec ce JSON :
       <div class="row"><button class="btn" id="pr">Imprimer</button><button class="btn" id="dlc">Télécharger</button><button class="btn danger" id="dc">Nouvelle tentative</button><button class="btn" id="cl">Fermer</button></div></div>` + htmlCorrection(c, { prof: true }));
     $('#cl', ov).onclick = closeModal;
     $('#pr', ov).onclick = () => imprimer([c]);
-    $('#dlc', ov).onclick = () => telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + c.prenom + ' ' + c.nom));
+    $('#dlc', ov).onclick = () => telecharger(nomFichier(c), fichierCorrection([c], 'Correction – ' + nomTxt(c)));
     $('#snf', ov).onclick = async () => { const v = $('#nf', ov).value; await api('noteFinale', { cle: P.cle, examId: c.examId, eleveId: c.eleveId, note: v === '' ? null : +v }); c.noteFinale = v === '' ? null : +v; toast('Note enregistrée'); closeModal(); tableau(); };
     $('#dc', ov).onclick = async () => { if (await confirmer('Nouvelle tentative ?', 'La copie de ' + esc(c.prenom + ' ' + c.nom) + ' sera supprimée. L\'élève pourra recommencer avec un nouveau compte à rebours.', 'Supprimer la copie')) { await api('supprimerCopie', { cle: P.cle, examId: c.examId, eleveId: c.eleveId }); P.copies = P.copies.filter(k => k !== c); P.suivi = P.suivi.filter(k => k.eleveId !== c.eleveId); tableau(); } };
   }
@@ -67559,7 +67584,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const ic = st => st === 'ok' ? '<span class="ic ok">✔</span>' : st === 'partiel' ? '<span class="ic mid">◐</span>' : st === 'attente' ? '<span class="ic mid">…</span>' : '<span class="ic no">✘</span>';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${esc(copie.prenom)} ${esc(copie.nom)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
+        <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${nomHtml(copie)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
         ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b> · écoutes : ${copie.ecoutes || 0}${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur}</small></div><div class="muted small">${fmt(s.points)} point${s.points > 1 ? 's' : ''} sur ${fmt(s.total)}</div>${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
