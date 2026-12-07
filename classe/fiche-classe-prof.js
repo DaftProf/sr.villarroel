@@ -17,7 +17,8 @@
 
   /* ---------- styles ---------- */
   var css = [
-    '.svp-bar{position:fixed;right:10px;bottom:12px;z-index:9000;display:flex;gap:8px;align-items:center}',
+    '.svp-bar{position:fixed;right:10px;top:10px;z-index:9200;display:flex;gap:8px;align-items:center;touch-action:none}',
+    '.svp-bar .svp-grip,.svp-timer{cursor:grab}.svp-grip{font-size:18px;color:#1a3a6b;background:#fff;border-radius:999px;padding:6px 9px;box-shadow:0 3px 12px rgba(0,0,0,.25);user-select:none}',
     '.svp-bar button{font:inherit;font-size:16px;font-weight:700;border:none;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.25)}',
     '.svp-el{background:#1565c0;color:#fff}',
     '.svp-tm{background:#fff;color:#1a3a6b;border:2px solid #1a3a6b!important}',
@@ -34,7 +35,7 @@
     '.svp-timer small{font-size:16px;font-weight:600;opacity:.9}',
     '.svp-timer.low{background:#e65100}.svp-timer.end{background:#c62828;animation:svpp 1s infinite}.svp-timer.pause{opacity:.75}',
     '@keyframes svpp{50%{transform:translateX(-50%) scale(1.08)}}',
-    '.svp-pop{position:fixed;right:10px;bottom:70px;z-index:9200;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:12px 14px;width:320px;display:none}',
+    '.svp-pop{position:fixed;right:10px;top:64px;z-index:9200;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:12px 14px;width:320px;display:none}',
     '.svp-pop.on{display:block}',
     '.svp-pop h4{margin:0 0 8px;color:#1a3a6b}',
     '.svp-pop .r{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}',
@@ -48,7 +49,7 @@
 
   /* ---------- barre ---------- */
   var bar = document.createElement('div'); bar.className = 'svp-bar';
-  bar.innerHTML = '<span class="svp-code"></span><button type="button" class="svp-tm" title="Minuteur">⏱️</button><button type="button" class="svp-el">👥 Élèves</button>';
+  bar.innerHTML = '<span class="svp-grip" title="Glisser pour déplacer">✥</span><span class="svp-code"></span><button type="button" class="svp-tm" title="Minuteur">⏱️</button><button type="button" class="svp-el">👥 Élèves</button>';
   document.body.appendChild(bar);
   var codeEl = $('.svp-code', bar);
 
@@ -115,7 +116,7 @@
     '<div class="r"><button type="button" class="pri" data-t="go">▶ Lancer</button><button type="button" data-t="pause">⏸ / ▶</button><button type="button" data-t="add">＋1 min</button><button type="button" data-t="stop">⏹</button></div>';
   document.body.appendChild(pop);
   $('.svp-tm', bar).onclick = function () { pop.classList.toggle('on'); };
-  tEl.onclick = function () { pop.classList.add('on'); };
+  tEl.onclick = function () { if (tEl._dragged && Date.now() - tEl._dragged < 400) return; pop.classList.add('on'); };
   function left() { return !TIMER ? 0 : TIMER.paused ? TIMER.left : Math.max(0, Math.round((TIMER.end - Date.now()) / 1000)); }
   function beep() { try { var C = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(function (d) { var o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.25, C.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + d + .3); o.start(C.currentTime + d); o.stop(C.currentTime + d + .3); }); } catch (e) {} }
   function tick() {
@@ -126,6 +127,19 @@
     if (l === 0 && !done && !TIMER.paused) { done = true; beep(); }
   }
   setInterval(tick, 250); tick();
+  /* déplacer la barre (poignée ✥) et le minuteur en les faisant glisser ; la position est retenue */
+  function draggable(el, handle, key) {
+    var pos = lsGet(key, null);
+    var place = function (x, y) { x = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, x)); y = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, y)); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none'; };
+    if (pos) setTimeout(function () { place(pos.x, pos.y); }, 0);
+    var st = null;
+    handle.addEventListener('pointerdown', function (e) { var r = el.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; e.preventDefault(); });
+    window.addEventListener('pointermove', function (e) { if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.moved && Math.abs(dx) + Math.abs(dy) < 6) return; st.moved = true; place(st.l + dx, st.t + dy); });
+    window.addEventListener('pointerup', function () { if (st && st.moved) { var r = el.getBoundingClientRect(); lsSet(key, { x: r.left, y: r.top }); el._dragged = Date.now(); } st = null; });
+    handle.addEventListener('dblclick', function () { lsSet(key, null); el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = ''; });
+  }
+  draggable(bar, $('.svp-grip', bar), 'svp-pos-bar');
+  draggable(tEl, tEl, 'svp-pos-timer');
   function setTimer(t, fromFrame) { TIMER = t; done = false; lsSet('svp-timer', t); if (!fromFrame && ifr) toFrame({ sv: 'timer', timer: t }); tick(); }
   var inp = function (k) { return $('[data-k="' + k + '"]', pop); };
   $$('[data-m]', pop).forEach(function (b) { b.onclick = function () { inp('m').value = b.dataset.m; inp('s').value = 0; $('[data-t="go"]', pop).onclick(); }; });
