@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5ème – S1 – Ficha de entrenamiento gramatical</title>
+<style>
+  :root { --bleu:#1f5fa8; --rouge:#d7432e; --violet:#7b2fa6; --vert:#0e8a6b; --c1:#c55a11; --c2:#2e75b6; --c3:#7030a0; --c4:#00897b; --synth:#2e7d32; --jaune:#fff4c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background:#f3f6fb; color:#1d2433; line-height:1.45; }
+  header { background:linear-gradient(135deg,#c55a11,#2e75b6); color:#fff; padding:22px 18px 18px; text-align:center; }
+  header .sup { font-size:14px; opacity:.9; }
+  header h1 { margin:6px 0 4px; font-size:26px; }
+  header p { margin:0; font-size:15px; opacity:.95; }
+  main { max-width:900px; margin:0 auto; padding:16px 12px 40px; }
+  .aide { background:#fff; border-radius:14px; padding:12px 16px; margin:0 0 16px; box-shadow:0 2px 8px rgba(0,0,0,.06); font-size:15px; }
+  section { background:#fff; border-radius:16px; margin:0 0 20px; box-shadow:0 3px 12px rgba(0,0,0,.08); overflow:hidden; }
+  section > h2 { margin:0; padding:12px 16px; color:#fff; font-size:20px; display:flex; gap:10px; align-items:center; }
+  section > h2 .n { background:rgba(255,255,255,.25); border-radius:8px; padding:0 10px; }
+  .corps { padding:14px 16px; }
+  .regle { margin:0 0 10px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 12px; font-size:15px; }
+  th, td { border:1px solid #d8dde6; padding:6px 8px; text-align:center; }
+  th { color:#fff; }
+  .ex-modele { background:var(--jaune); border-left:5px solid #f0b400; padding:8px 12px; border-radius:8px; margin:10px 0; font-style:italic; }
+  .consigne { font-weight:700; margin:12px 0 6px; }
+  .item { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 8px; border-top:1px dashed #dde3ec; font-size:17px; }
+  .lettre { display:inline-flex; width:28px; height:28px; border-radius:50%; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex:none; }
+  input.rep { font:inherit; font-size:17px; border:2px solid #b7c2d3; border-radius:8px; padding:4px 8px; width:150px; background:#fbfcff; }
+  input.rep.court { width:80px; }
+  input.rep.long { width:100%; max-width:560px; }
+  input.rep.ok { border-color:#2ea44f; background:#e8f7ec; }
+  input.rep.ko { border-color:#d7432e; background:#fdecea; }
+  .actions { display:flex; gap:6px; margin-left:auto; }
+  button { font:inherit; cursor:pointer; border:none; border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; }
+  .b-piste { background:#fff1b8; color:#6b4e00; }
+  .b-verif { background:#dfeafc; color:#1f5fa8; }
+  .piste { flex-basis:100%; background:#fffbe6; border:1px solid #f3d36b; border-radius:8px; padding:6px 10px; font-size:15px; display:none; }
+  .piste.vue { display:block; }
+  .retour { flex-basis:100%; font-size:15px; font-weight:600; min-height:0; }
+  .retour.ok { color:#2ea44f; } .retour.ko { color:#d7432e; }
+  .vlog { background:#f1f8f1; border:1px solid #b9dcbb; border-radius:12px; padding:14px; font-size:18px; line-height:2.3; }
+  .vlog input.rep { width:130px; }
+  .bas { text-align:center; margin:20px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .score { font-size:20px; font-weight:700; text-align:center; margin-top:10px; }
+  .fin { text-align:center; font-size:22px; font-weight:800; color:#2e7d32; margin-top:16px; }
+  .clavier { position:sticky; bottom:0; z-index:10; background:#1f5fa8; padding:8px 10px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; box-shadow:0 -3px 10px rgba(0,0,0,.15); }
+  .clavier span { color:#fff; font-weight:700; font-size:15px; margin-right:4px; }
+  .clavier button { background:#fff; color:#1f5fa8; font-size:22px; font-weight:700; min-width:46px; padding:6px 10px; border-radius:10px; }
+  .clavier button:active { background:#ffe27a; }
+  @media (max-width:600px){ .clavier button { min-width:38px; font-size:20px; padding:5px 8px; } }
+  @media (max-width:600px){ .actions { margin-left:0; } input.rep { width:120px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="sup">Español – 5ème – Secuencia 1 – Mis primeros pasos en español</div>
+  <h1>👋 Ficha de entrenamiento gramatical</h1>
+  <p>Version interactive · entraîne-toi seul(e) !</p>
+</header>
+<main>
+  <div class="aide">
+    ✏️ Écris tes réponses dans les cases. <b>💡 Piste</b> te donne un coup de pouce (pas la réponse !).
+    <b>✅ Vérifier</b> te dit si c'est juste : <span style="color:#2ea44f;font-weight:700">vert</span> = bravo,
+    <span style="color:#d7432e;font-weight:700">rouge</span> = cherche encore. ⚠️ Attention aux accents !
+    Pour écrire á, é, í, ó, ú, ñ, ¿ ou ¡ : clique dans la case, puis sur la lettre dans la <b>barre bleue en bas de l'écran</b>.
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <h2 style="background:var(--c1)"><span class="n">1</span> 🗣️ Se présenter : llamarse et ser</h2>
+    <div class="corps">
+      <p class="regle">📌 Pour dire son prénom : <b>llamarse</b> (s’appeler) ; le pronom <b>me, te, se</b> se place <b>avant</b> le verbe. Pour dire sa nationalité ou son origine : <b>ser</b> (être), verbe <b>irrégulier</b>. Origine : <b>ser de</b> + ville ou pays.</p>
+<table>
+<tr><th style="background:var(--c1)">Pronom</th><th style="background:var(--c1)">LLAMARSE</th><th style="background:var(--c1)">SER</th></tr>
+<tr><td>yo</td><td><b>me</b> llam<b>o</b></td><td><b>soy</b></td></tr>
+<tr><td>tú</td><td><b>te</b> llam<b>as</b></td><td><b>eres</b></td></tr>
+<tr><td>él / ella / usted</td><td><b>se</b> llam<b>a</b></td><td><b>es</b></td></tr>
+</table>
+      <p class="regle">⚠️ En espagnol, on n’écrit pas toujours le pronom sujet : <b>Soy</b> francés = <i>Je suis</i> français.</p>
+      <div class="ex-modele">💡 Exemple : ¡Hola! <b>Me llamo</b> Hugo y <b>soy</b> francés. ¿Cómo <b>te llamas</b>? ¿De dónde <b>eres</b>?</div>
+      <div class="consigne">✏️ Complète avec llamarse ou ser au présent.</div>
+      <div id="ex1"></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2 style="background:var(--c2)"><span class="n">2</span> 🎂 Dire son âge et où l’on habite : tener et vivir</h2>
+    <div class="corps">
+      <p class="regle">📌 L’âge se dit avec <b>tener</b> (avoir) : <b>Tengo</b> doce años. Tener est <b>irrégulier</b>. Le lieu où l’on habite : <b>vivir en</b> + ville. Vivir est <b>régulier</b> (-ir).</p>
+<table>
+<tr><th style="background:var(--c2)">Pronom</th><th style="background:var(--c2)">TENER</th><th style="background:var(--c2)">VIVIR</th></tr>
+<tr><td>yo</td><td><b>tengo</b></td><td>viv<b>o</b></td></tr>
+<tr><td>tú</td><td><b>tienes</b></td><td>viv<b>es</b></td></tr>
+<tr><td>él / ella / usted</td><td><b>tiene</b></td><td>viv<b>e</b></td></tr>
+</table>
+      <div class="ex-modele">💡 Exemple : <b>Tengo</b> once años y <b>vivo</b> en Lyon. ¿Cuántos años <b>tienes</b>?</div>
+      <div class="consigne">✏️ Complète avec tener ou vivir au présent.</div>
+      <div id="ex2"></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2 style="background:var(--c3)"><span class="n">3</span> 🙋 Demander la permission : ¿Puedo + infinitif?</h2>
+    <div class="corps">
+      <p class="regle">📌 Pour demander la permission en classe : <b>¿Puedo</b> + <b>infinitif</b>…? Poder est irrégulier (o → ue). Pour demander au professeur de répéter : <b>¿Puede</b> repetir?</p>
+<table>
+<tr><th style="background:var(--c3)">Pronom</th><th style="background:var(--c3)">PODER</th><th style="background:var(--c3)">Exemple</th></tr>
+<tr><td>yo</td><td><b>puedo</b></td><td>¿<b>Puedo</b> ir al baño?</td></tr>
+<tr><td>tú</td><td><b>puedes</b></td><td>¿<b>Puedes</b> cerrar la puerta?</td></tr>
+<tr><td>él / ella / usted</td><td><b>puede</b></td><td>¿<b>Puede</b> repetir, por favor?</td></tr>
+<tr><td>nosotros/as</td><td><b>podemos</b></td><td><b>Podemos</b> empezar la clase.</td></tr>
+</table>
+      <p class="regle">⚠️ Après <b>¿Puedo…?</b>, le verbe reste à l’<b>infinitif</b> : ¿Puedo <b>abrir</b> la ventana?</p>
+      <div class="ex-modele">💡 Exemple : —Señora, ¿<b>puedo</b> encender la luz, por favor? —Sí, ¡adelante!</div>
+      <div class="consigne">✏️ Complète avec puedo, puede ou un infinitif.</div>
+      <div id="ex3"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2 style="background:var(--c4)"><span class="n">4</span> ❓ Poser une question et compter jusqu’à 20</h2>
+    <div class="corps">
+      <p class="regle">📌 Une question s’écrit entre <b>¿ … ?</b> et une exclamation entre <b>¡ … !</b>. Les mots interrogatifs portent un <b>accent</b> : ¿Cómo?, ¿Qué?, ¿Dónde?, ¿De dónde?, ¿Cuántos?, ¿Quién?</p>
+<table>
+<tr><th style="background:var(--c4)">Mot</th><th style="background:var(--c4)">Sens</th><th style="background:var(--c4)">Exemple</th></tr>
+<tr><td>¿Cómo?</td><td>comment ?</td><td>¿<b>Cómo</b> te llamas?</td></tr>
+<tr><td>¿De dónde?</td><td>d’où ?</td><td>¿<b>De dónde</b> eres?</td></tr>
+<tr><td>¿Dónde?</td><td>où ?</td><td>¿<b>Dónde</b> vives?</td></tr>
+<tr><td>¿Cuántos?</td><td>combien ?</td><td>¿<b>Cuántos</b> años tienes?</td></tr>
+<tr><td>¿Quién?</td><td>qui ?</td><td>¿<b>Quién</b> falta hoy?</td></tr>
+</table>
+<table>
+<tr><th style="background:var(--c4)">0 cero</th><th style="background:var(--c4)">5 cinco</th><th style="background:var(--c4)">10 diez</th><th style="background:var(--c4)">15 quince</th></tr>
+<tr><td>1 uno</td><td>6 seis</td><td>11 once</td><td>16 dieciséis</td></tr>
+<tr><td>2 dos</td><td>7 siete</td><td>12 doce</td><td>17 diecisiete</td></tr>
+<tr><td>3 tres</td><td>8 ocho</td><td>13 trece</td><td>18 dieciocho</td></tr>
+<tr><td>4 cuatro</td><td>9 nueve</td><td>14 catorce</td><td>19 diecinueve · 20 veinte</td></tr>
+</table>
+      <div class="ex-modele">💡 Exemple : —¿<b>Cuántos</b> años tienes? —Tengo <b>trece</b> años.</div>
+      <div class="consigne">✏️ Complète avec le mot interrogatif ou écris le nombre en lettres.</div>
+      <div id="ex4"></div>
+    </div>
+  </section>
+
+  <!-- Synthèse -->
+  <section>
+    <h2 style="background:var(--synth)"><span class="n">★</span> 📝 Synthèse</h2>
+    <div class="corps">
+      <div class="consigne">✏️ Complète la scène du premier jour de classe.</div>
+      <div class="vlog" id="vlog"></div>
+      <div class="item" style="border:none;padding-left:0">
+        <div class="actions" style="margin-left:0">
+          <button class="b-piste" onclick="pisteVlog()">💡 Piste</button>
+          <button class="b-verif" onclick="verifVlog()">✅ Vérifier</button>
+        </div>
+        <div class="piste" id="piste-vlog"></div>
+        <div class="retour" id="ret-vlog"></div>
+      </div>
+    </div>
+  </section>
+
+<div class="bas">
+    <button class="b-verif" style="font-size:17px;padding:10px 22px" onclick="toutVerifier()">✅ Tout vérifier</button>
+    <button class="b-piste" style="font-size:17px;padding:10px 22px;background:#eceff4;color:#333" onclick="toutEffacer()">🔄 Recommencer</button>
+  </div>
+  <div class="score" id="score"></div>
+  <div class="fin">🌟 ¡Buen trabajo! 🌟</div>
+</main>
+
+<div class="clavier" id="clavier"><span>⌨️ Lettres espagnoles :</span><button type="button" data-c="á">á</button><button type="button" data-c="é">é</button><button type="button" data-c="í">í</button><button type="button" data-c="ó">ó</button><button type="button" data-c="ú">ú</button><button type="button" data-c="ñ">ñ</button><button type="button" data-c="ü">ü</button><button type="button" data-c="¿">¿</button><button type="button" data-c="¡">¡</button><button type="button" data-c="Ñ">Ñ</button></div>
+<script>
+/* Chaque case : liste des réponses acceptées (aucune n'est affichée à l'élève). */
+const EX = {
+ "ex1": {
+  "couleur": "var(--c1)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "¡Hola! (yo)",
+     {
+      "r": [
+       "me llamo"
+      ],
+      "c": 1
+     },
+     "Lucía y",
+     {
+      "r": [
+       "soy"
+      ]
+     },
+     "española."
+    ],
+    "piste": "yo → <b>me llamo</b> ; ser → <b>soy</b>."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "¿Cómo",
+     {
+      "r": [
+       "te llamas"
+      ],
+      "c": 1
+     },
+     "? —Me llamo Leo."
+    ],
+    "piste": "tú → <b>te llamas</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "Mafalda",
+     {
+      "r": [
+       "es"
+      ]
+     },
+     "de Argentina."
+    ],
+    "piste": "ella → <b>es</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "¿Y tú? ¿De dónde",
+     {
+      "r": [
+       "eres"
+      ]
+     },
+     "?"
+    ],
+    "piste": "tú → <b>eres</b>."
+   }
+  ]
+ },
+ "ex2": {
+  "couleur": "var(--c2)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "(yo)",
+     {
+      "r": [
+       "Tengo"
+      ]
+     },
+     "doce años."
+    ],
+    "piste": "yo → <b>tengo</b> (irrégulier)."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "Matías",
+     {
+      "r": [
+       "vive"
+      ]
+     },
+     "en Buenos Aires."
+    ],
+    "piste": "él → <b>vive</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "¿Cuántos años",
+     {
+      "r": [
+       "tienes"
+      ]
+     },
+     "?"
+    ],
+    "piste": "tú → <b>tienes</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "¿Dónde",
+     {
+      "r": [
+       "vives"
+      ]
+     },
+     "? —Vivo en Madrid."
+    ],
+    "piste": "tú → <b>vives</b>."
+   }
+  ]
+ },
+ "ex3": {
+  "couleur": "var(--c3)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "Señor, ¿",
+     {
+      "r": [
+       "puedo"
+      ],
+      "c": 1
+     },
+     "ir a la pizarra?"
+    ],
+    "piste": "yo → <b>puedo</b>."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "¿",
+     {
+      "r": [
+       "Puede"
+      ],
+      "c": 1
+     },
+     "repetir, por favor?"
+    ],
+    "piste": "On parle au professeur (usted) → <b>puede</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "¿Puedo",
+     {
+      "r": [
+       "abrir",
+       "cerrar"
+      ]
+     },
+     "la ventana? (ouvrir)"
+    ],
+    "piste": "Infinitif : <b>abrir</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "¿Puedo",
+     {
+      "r": [
+       "apagar"
+      ]
+     },
+     "la luz? (éteindre)"
+    ],
+    "piste": "Infinitif : <b>apagar</b>."
+   }
+  ]
+ },
+ "ex4": {
+  "couleur": "var(--c4)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "¿",
+     {
+      "r": [
+       "Quién"
+      ],
+      "c": 1
+     },
+     "falta hoy? —¡Nadie!"
+    ],
+    "piste": "On demande une <b>personne</b>."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "¿",
+     {
+      "r": [
+       "Dónde"
+      ],
+      "c": 1
+     },
+     "vive Paula? —En Sevilla."
+    ],
+    "piste": "On demande un <b>lieu</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "12 años →",
+     {
+      "r": [
+       "doce años",
+       "doce"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "12 = <b>doce</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "16 años →",
+     {
+      "r": [
+       "dieciséis años",
+       "dieciséis"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "16 = <b>dieciséis</b> (avec accent)."
+   }
+  ]
+ }
+};
+
+const VLOG = ["—¡Buenos días, chicos! <b>(1)</b> ", {"r": ["Me llamo"], "c": 1}, " Aleix y soy vuestro nuevo profesor. ¿Cómo te <b>(2)</b> ", {"r": ["llamas"]}, "? —Me llamo Hugo. —¿De dónde <b>(3)</b> ", {"r": ["eres"]}, ", Hugo? —Soy de Lille. —¿Y cuántos años <b>(4)</b> ", {"r": ["tienes"]}, "? —Tengo <b>(5)</b> ", {"r": ["doce"]}, " (12) años. —¿Dónde <b>(6)</b> ", {"r": ["vives"]}, "? —Vivo en Roubaix. Señor, ¿<b>(7)</b> ", {"r": ["puedo"], "c": 1}, " abrir la ventana? —¡Sí, adelante! ¡Hasta <b>(8)</b> ", {"r": ["mañana", "luego", "pronto"], "c": 1}, "!"];
+const PISTE_VLOG = "(1) yo + llamarse. (2) tú + llamarse. (3) ser, tú. (4) tener, tú. (5) 12 en lettres. (6) vivir, tú. (7) poder, yo. (8) une formule pour dire au revoir.";
+
+/* ---------- construction ---------- */
+let compteur = 0;
+function champ(p){
+  const i = document.createElement("input");
+  i.type = "text"; i.className = "rep" + (p.c ? " court" : "") + (p.L ? " long" : "");
+  i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false;
+  i.setAttribute("autocorrect","off");
+  i.dataset.rep = JSON.stringify(p.r); i.id = "c" + (compteur++);
+  i.addEventListener("input", () => { i.classList.remove("ok","ko"); });
+  return i;
+}
+function construire(){
+  for (const id in EX){
+    const box = document.getElementById(id);
+    EX[id].items.forEach((it, k) => {
+      const row = document.createElement("div"); row.className = "item";
+      const L = document.createElement("span"); L.className = "lettre"; L.style.background = EX[id].couleur; L.textContent = it.l;
+      row.appendChild(L);
+      it.champs = [];
+      it.parts.forEach(p => {
+        if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; row.appendChild(s); }
+        else { const c = champ(p); it.champs.push(c); row.appendChild(c); }
+      });
+      const act = document.createElement("div"); act.className = "actions";
+      const bp = document.createElement("button"); bp.className = "b-piste"; bp.textContent = "💡 Piste";
+      const bv = document.createElement("button"); bv.className = "b-verif"; bv.textContent = "✅ Vérifier";
+      act.append(bp, bv); row.appendChild(act);
+      const pi = document.createElement("div"); pi.className = "piste"; pi.innerHTML = "💡 " + it.piste; row.appendChild(pi);
+      const re = document.createElement("div"); re.className = "retour"; row.appendChild(re);
+      bp.onclick = () => pi.classList.toggle("vue");
+      bv.onclick = () => verifItem(it, re);
+      it.retour = re;
+      box.appendChild(row);
+    });
+  }
+  const v = document.getElementById("vlog");
+  window.vlogChamps = [];
+  VLOG.forEach(p => {
+    if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; v.appendChild(s); }
+    else { const c = champ(p); window.vlogChamps.push(c); v.appendChild(c); }
+  });
+}
+
+/* ---------- vérification (sans jamais afficher la réponse) ---------- */
+const norm = s => s.trim().toLowerCase().replace(/[.!¡?¿,;:]/g, "").replace(/\s+/g, " ");
+function juste(c){ return JSON.parse(c.dataset.rep).some(r => norm(r) === norm(c.value)); }
+function marquer(c, ok){ c.classList.remove("ok","ko"); if (c.value.trim()) c.classList.add(ok ? "ok" : "ko"); }
+
+function verifItem(it, re){
+  let ok;
+  if (it.combos){
+    const v = it.champs.map(c => norm(c.value));
+    ok = it.combos.some(cb => norm(cb[0]) === v[0] && norm(cb[1]) === v[1]);
+    it.champs.forEach(c => marquer(c, ok));
+  } else {
+    ok = true;
+    it.champs.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; });
+  }
+  const vide = it.champs.some(c => !c.value.trim());
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Muy bien! C'est juste." : "🔎 Pas encore… regarde les cases en rouge (et les accents !).";
+  return ok && !vide;
+}
+function verifVlog(){
+  let ok = true, vide = false;
+  window.vlogChamps.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; if (!c.value.trim()) vide = true; });
+  const re = document.getElementById("ret-vlog");
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Genial! Tout est juste." : "🔎 Pas encore… regarde les cases en rouge.";
+  return window.vlogChamps.filter(c => juste(c)).length;
+}
+function pisteVlog(){ const p = document.getElementById("piste-vlog"); p.innerHTML = "💡 " + PISTE_VLOG; p.classList.toggle("vue"); }
+
+function toutVerifier(){
+  let bons = 0, total = 0;
+  for (const id in EX) EX[id].items.forEach(it => { total++; if (verifItem(it, it.retour)) bons++; });
+  const v = verifVlog(); total += window.vlogChamps.length; bons += v;
+  document.getElementById("score").textContent = "⭐ Score : " + bons + " / " + total;
+}
+function toutEffacer(){
+  document.querySelectorAll("input.rep").forEach(c => { c.value = ""; c.classList.remove("ok","ko"); });
+  document.querySelectorAll(".retour").forEach(r => { r.textContent = ""; });
+  document.querySelectorAll(".piste").forEach(p => p.classList.remove("vue"));
+  document.getElementById("score").textContent = "";
+}
+/* ---------- clavier espagnol : insère la lettre dans la dernière case utilisée ---------- */
+let derniere = null;
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches("input.rep")) derniere = e.target; });
+document.querySelectorAll("#clavier button").forEach(b => {
+  b.addEventListener("mousedown", e => e.preventDefault());   // garde le curseur dans la case
+  b.addEventListener("touchstart", e => e.preventDefault(), {passive:false});
+  const ins = () => {
+    if (!derniere) { alert("Clique d'abord dans une case 🙂"); return; }
+    const c = b.dataset.c, i = derniere, d = i.selectionStart ?? i.value.length, f = i.selectionEnd ?? i.value.length;
+    i.value = i.value.slice(0, d) + c + i.value.slice(f);
+    i.focus(); i.setSelectionRange(d + c.length, d + c.length);
+    i.dispatchEvent(new Event("input", {bubbles:true}));
+  };
+  b.addEventListener("click", ins);
+  b.addEventListener("touchend", e => { e.preventDefault(); ins(); });
+});
+construire();
+</script>
+<!-- ===== Audio : prononciation des mots et lecture des phrases (voix espagnole) ===== -->
+<style>
+  .w { cursor:pointer; border-radius:4px; transition:background .15s; }
+  .w:hover { background:#fff1b8; }
+  .w.parle, td.parle { background:#ffd84d; }
+  td.tdes { cursor:pointer; }
+  td.tdes:hover { background:#fff8d6; }
+  .b-son { background:#e6f4ea; color:#1e6b34; }
+  .ex-modele .b-son, .ejemplo .b-son { font-style:normal; margin-left:8px; padding:3px 10px; font-size:14px; }
+  .audio-barre { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .audio-barre button { font-size:14px; padding:5px 12px; }
+  .audio-barre .on { background:#2ea44f; color:#fff; }
+  .audio-barre .off { background:#eceff4; color:#555; }
+</style>
+<script>
+(function(){
+  const S = window.speechSynthesis;
+  if (!S) return;
+  let voix = null, auto = true, lent = false, enLot = false;
+  function choisirVoix(){
+    const v = S.getVoices().filter(x => /^es[-_]/i.test(x.lang) || x.lang === "es");
+    voix = v.find(x => /es[-_]ES/i.test(x.lang) && /google|monica|mónica|paulina|helena|elvira|lucia/i.test(x.name))
+        || v.find(x => /es[-_]ES/i.test(x.lang)) || v.find(x => /es[-_](MX|US|419)/i.test(x.lang)) || v[0] || null;
+  }
+  choisirVoix(); if (S.onvoiceschanged !== undefined) S.onvoiceschanged = choisirVoix;
+  function dire(t, el){
+    t = (t || "").replace(/\s+/g, " ").trim(); if (!t) return;
+    S.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = voix ? voix.lang : "es-ES"; if (voix) u.voice = voix;
+    u.rate = lent ? 0.65 : 0.9;
+    if (el){ el.classList.add("parle"); u.onend = u.onerror = () => el.classList.remove("parle"); }
+    S.speak(u);
+  }
+  window.direES = dire;
+
+  /* Mots français à ne pas prononcer en espagnol */
+  const FR = /\b(avant|après|verbe|verbes|diminutif|moi|aussi|plus|pas|deux|possibilités|singulier|pluriel|personne|consonne|irréguliers|fréquents|pour|insister|français|règle|exemple|jamais|ne|non|si|accord|d'accord|toujours|déjà|encore|phrase|mot|pronom|infinitif|gérondif|participes?|imparfait|passé|présent|forme|avec|sans|le|les|des|une|du|au|aux|et|ou|en train de|futur|terminaison)\b/i;
+  const FR_TD = /\b(non plus|avant|après|verbe|diminutif|moi|aussi|pas|jamais|personne|consonne|irréguliers|fréquents|insister|français|règle|passé|présent|lié|imparfait|singulier|pluriel)\b/i;
+  const ZONES = ".ex-modele, .ejemplo, .item > span:not(.lettre), .vlog, .synth";
+  const MOT = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:['’][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?)/g;
+
+  function estFR(n){
+    for (let e = n.parentElement; e; e = e.parentElement){
+      if (e.classList && (e.classList.contains("fr") || e.classList.contains("piste") || e.classList.contains("retour"))) return true;
+      if (e.tagName === "TH" || e.tagName === "BUTTON") return true;
+    }
+    return false;
+  }
+  function envelopper(racine){
+    const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    noeuds.forEach(n => {
+      if (estFR(n) || !n.nodeValue.trim()) return;
+      let t = n.nodeValue;
+      // segments entre parenthèses ou après « Exemple : » contenant du français : on les laisse tels quels
+      const frag = document.createDocumentFragment();
+      const parts = t.split(/(\([^()]*\)|💡 Exemple :|Exemple :)/);
+      parts.forEach(p => {
+        if (!p) return;
+        if (/^\(/.test(p) && FR.test(p) || /Exemple/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+        let i = 0, m; MOT.lastIndex = 0;
+        while ((m = MOT.exec(p))){
+          const avant = p.slice(i, m.index);
+          if (avant) frag.appendChild(document.createTextNode(avant));
+          const prec = p[m.index - 1], suiv = p[m.index + m[0].length];
+          if (prec === "-" || suiv === "-" ) frag.appendChild(document.createTextNode(m[0]));
+          else { const s = document.createElement("span"); s.className = "w"; s.textContent = m[0]; frag.appendChild(s); }
+          i = m.index + m[0].length;
+        }
+        if (i < p.length) frag.appendChild(document.createTextNode(p.slice(i)));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  /* cellules entièrement françaises */
+  document.querySelectorAll("td").forEach(td => {
+    const t = td.textContent.trim();
+    const sansPar = t.replace(/\([^()]*\)/g, "");
+    if (FR_TD.test(sansPar) && !/\b(el|los|las|yo|tú|él|nosotros|ellos)\b/.test(sansPar)) td.classList.add("fr");
+    if (/^-?\w*\s*→\s*-/.test(t) || /^-[a-z]/i.test(t)) td.classList.add("fr");
+  });
+  document.querySelectorAll(ZONES).forEach(envelopper);
+  document.querySelectorAll("td:not(.fr)").forEach(td => { if (/[a-záéíóúñ]/i.test(td.textContent)) td.classList.add("tdes"); });
+  document.addEventListener("click", e => {
+    if (!e.target.closest) return;
+    const w = e.target.closest(".w");
+    if (w) { dire(w.textContent, w); return; }
+    const tile = e.target.closest(".tile");
+    if (tile) { dire(tile.textContent); return; }
+    const td = e.target.closest("td.tdes");
+    if (td) dire(texteES(td).replace(/\s*[·\/]\s*/g, ", "), td);
+  });
+
+  /* texte espagnol d'un élément (sans le français, avec les réponses écrites) */
+  function texteES(el, seulementCases){
+    let out = "";
+    (function parcourir(n){
+      if (n.nodeType === 3){ if (!seulementCases && !estFR(n)) out += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      if (n.matches(".lettre, .actions, .piste, .retour, .fr, button, .b-son")) return;
+      if (n.tagName === "INPUT"){ out += " " + n.value + " "; return; }
+      if (n.tagName === "BR"){ out += ". "; return; }
+      n.childNodes.forEach(parcourir);
+    })(el);
+    return out.replace(/💡?\s*(Exemple|Ejemplo)\s*:/g, "").replace(/_{2,}/g, " ").replace(/\([^()]*\)/g, " ").replace(/\(\d+\)/g, " ")
+              .replace(/→/g, ", ").replace(/ +/g, ". ").replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").replace(/([,.])(\s*[,.])+/g, "$1").replace(/[,\s]+$/, "").trim();
+  }
+  function texteItem(row){
+    const long = row.querySelector("input.long");
+    return texteES(row, !!(long && long.value.trim()));
+  }
+
+  /* bouton 🔊 sur chaque exemple et chaque exercice */
+  function boutonSon(fn){
+    const b = document.createElement("button"); b.type = "button"; b.className = "b-son"; b.textContent = "🔊 Écouter";
+    b.onclick = e => { e.stopPropagation(); fn(); }; return b;
+  }
+  document.querySelectorAll(".ex-modele, .ejemplo").forEach(ex => ex.appendChild(boutonSon(() => dire(texteES(ex)))));
+  document.querySelectorAll(".item").forEach(row => {
+    const act = row.querySelector(".actions"); if (!act || row.querySelector(".scr")) return;
+    const vl = row.parentElement && row.parentElement.querySelector(".vlog, .synth");
+    if (vl && row.parentElement.contains(vl) && !row.querySelector(".lettre")) act.prepend(boutonSon(() => dire(texteES(vl))));
+    else act.prepend(boutonSon(() => dire(texteItem(row))));
+  });
+
+  /* lecture automatique quand la réponse est juste */
+  if (typeof verifItem === "function"){
+    const v0 = verifItem;
+    verifItem = function(it, re){
+      const ok = v0(it, re);
+      if (ok && auto && !enLot && it.champs && it.champs[0]) dire(texteItem(it.champs[0].closest(".item")));
+      return ok;
+    };
+  }
+  function lireSynthese(n, id, champs){
+    const vl = document.getElementById(id);
+    if (auto && !enLot && vl && champs && n === champs.length) dire(texteES(vl));
+  }
+  if (typeof verifVlog === "function"){
+    const vv = verifVlog;
+    verifVlog = function(){ const n = vv(); lireSynthese(n, "vlog", window.vlogChamps); return n; };
+  }
+  if (typeof verifSynth === "function"){
+    const vs = verifSynth;
+    verifSynth = function(){ const n = vs(); lireSynthese(n, "synth", window.synthChamps); return n; };
+  }
+  /* phrases en désordre : quand la phrase devient juste, on la lit */
+  document.querySelectorAll(".scr").forEach(scr => {
+    const row = scr.closest(".item"), act = row && row.querySelector(".actions");
+    if (act) act.prepend(boutonSon(() => dire([...scr.querySelectorAll(".line .tile")].map(t => t.textContent).join(" "))));
+    new MutationObserver(() => {
+      if (scr.classList.contains("ok") && auto && !enLot)
+        dire([...scr.querySelectorAll(".line .tile")].map(t => t.textContent).join(" "));
+    }).observe(scr, {attributes:true, attributeFilter:["class"]});
+  });
+  if (typeof toutVerifier === "function"){
+    const tv = toutVerifier;
+    toutVerifier = function(){ enLot = true; try { tv(); } finally { enLot = false; } };
+  }
+
+  /* barre de réglages dans l'encadré d'aide */
+  const aide = document.querySelector(".aide");
+  if (aide){
+    const p = document.createElement("div"); p.className = "audio-barre";
+    p.innerHTML = '<span>🔊 <b>Écoute :</b> touche un mot espagnol pour l\'entendre. Quand ta réponse est juste, la phrase est lue toute seule.</span>';
+    const bA = document.createElement("button"); bA.type = "button";
+    const bL = document.createElement("button"); bL.type = "button";
+    const bS = document.createElement("button"); bS.type = "button"; bS.className = "off"; bS.textContent = "⏹️ Stop";
+    const maj = () => { bA.className = auto ? "on" : "off"; bA.textContent = auto ? "🔁 Lecture auto : oui" : "🔁 Lecture auto : non";
+                        bL.className = lent ? "on" : "off"; bL.textContent = lent ? "🐢 Lent : oui" : "🐢 Lent : non"; };
+    bA.onclick = () => { auto = !auto; maj(); }; bL.onclick = () => { lent = !lent; maj(); }; bS.onclick = () => S.cancel();
+    maj(); p.append(bA, bL, bS); aide.appendChild(p);
+  }
+})();
+</script>
+
+<script>/* fiches de grammaire : séance en classe et séance à la maison (module commun) */
+(function(){var m=document.querySelector('main');if(m&&!document.getElementById('app'))m.id='app';
+document.querySelectorAll('#app input.rep').forEach(function(i){i.classList.add('gap');try{i.dataset.a=JSON.parse(i.dataset.rep).join('/');}catch(e){}});
+window.__SVK=window.__SVK||{};})();</script>
+<script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
+</body>
+</html>
