@@ -66491,11 +66491,11 @@ Réponds UNIQUEMENT avec ce JSON :
       <div class="muted small">${esc(exam.classe)} · ${esc(fmtDate(exam.date))}${exam.consultation ? '' : ' · ' + (exam.duree ? esc(exam.duree) + ' minutes' : 'sans limite de temps')}</div>
       <h2 style="margin-top:4px">${esc(exam.titre)}</h2>
       ${exam.consultation ? '<div class="banner info">Le contrôle est terminé : tu peux revoir ta copie corrigée.</div>' : ''}
-      <p>Clique sur <b>ton nom</b>.</p>
-      <div class="names">${el.map(x => `<button class="name" data-id="${esc(x.id)}">${esc(x.nom)} <small>${esc(x.prenom)}</small></button>`).join('')}</div>
+      <p>Clique sur <b>ton prénom</b>.</p>
+      <div class="names">${el.slice().sort((a, b) => nomCourt(a, el).localeCompare(nomCourt(b, el), 'fr')).map(x => `<button class="name" data-id="${esc(x.id)}">${esc(nomCourt(x, el))}</button>`).join('')}</div>
       <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn ghost" id="back">← Retour</button><button class="btn primary big" id="go" disabled>C'est moi</button></div>
       <div class="err" id="err"></div></div>`;
-    $$('.name').forEach(b => b.onclick = () => { $$('.name').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = el.find(x => x.id === b.dataset.id); $('#go').disabled = false; $('#go').textContent = 'Je suis ' + sel.prenom + ' ' + sel.nom; });
+    $$('.name').forEach(b => b.onclick = () => { $$('.name').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = el.find(x => x.id === b.dataset.id); $('#go').disabled = false; $('#go').textContent = 'Je suis ' + nomCourt(sel, el); });
     $('#back').onclick = () => vueAccueil();
     $('#go').onclick = async () => {
       $('#go').disabled = true;
@@ -66511,9 +66511,10 @@ Réponds UNIQUEMENT avec ce JSON :
   function dureeEleve() { const d = +E.exam.duree || 0; return d ? d * (E.eleve.tt ? 4 / 3 : 1) : 0; }
   function vueRegles() {
     const d = dureeEleve();
-    topbar(`<div class="who"><b>${esc(E.eleve.prenom)} ${esc(E.eleve.nom)}</b><br>${esc(E.exam.classe)}</div>`);
+    topbar(quiSuisJe(E.exam.classe));
     app.innerHTML = `<div class="card" style="max-width:680px;margin:24px auto">
       <h2>Avant de commencer</h2>
+      ${boiteCode()}
       <ul class="items">
         <li><span class="ic">⏱</span><span class="lab">Durée : <b>${d ? Math.round(d) + ' minutes' : 'pas de limite'}</b>${E.eleve.tt ? ' (tiers-temps compris)' : ''}. Le compte à rebours démarre quand tu cliques sur « Commencer ».${d ? ' À la fin du temps, ta copie est rendue automatiquement.' : ''}</span></li>
         ${E.exam.type === 'co' ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ''}.</span></li>
@@ -66574,7 +66575,7 @@ Réponds UNIQUEMENT avec ce JSON :
     E.enCours = true;
     E.rendu = false;
     const key = 'acc_brouillon_' + E.exam.id + '_' + E.eleve.id;
-    topbar(`<div class="who"><b>${esc(E.eleve.prenom)} ${esc(E.eleve.nom)}</b><br>${esc(E.exam.classe)}${E.test ? ' · <span class="pill red">aperçu</span>' : ''}</div><div class="timer" id="timer">--:--</div>`);
+    topbar(quiSuisJe(E.exam.classe, E.test ? ' · <span class="pill red">aperçu</span>' : '') + '<div class="timer" id="timer">--:--</div>');
     app.innerHTML = `<div class="banner red" id="sortieBan" style="display:none"></div>
       <div class="card">${enteteSujet(E.exam, E.sujet, true)}</div>
       <div class="card">
@@ -66646,7 +66647,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const brouillon = E.test ? {} : LS.get(key, {});
     let ecoutes = E.test ? 0 : LS.get(keyE, 0);
     const maxE = +x.ecoutes || 0, pauseOk = x.pauseOk !== false;
-    topbar(`<div class="who"><b>${esc(E.eleve.prenom)} ${esc(E.eleve.nom)}</b><br>${esc(nomClasse(x.classe))}${E.test ? ' · <span class="pill red">aperçu</span>' : ''}</div><div class="timer" id="timer">--:--</div>`);
+    topbar(quiSuisJe(nomClasse(x.classe), E.test ? ' · <span class="pill red">aperçu</span>' : '') + '<div class="timer" id="timer">--:--</div>');
     const q = (x.questions || []);
     const pts = v => (+v || 0) + ' pt' + ((+v || 0) > 1 ? 's' : '');
     app.innerHTML = `<div class="banner red" id="sortieBan" style="display:none"></div>
@@ -66885,10 +66886,10 @@ Réponds UNIQUEMENT avec ce JSON :
   function montrerCopie(c, opts) { if (c.resultat) vueResultat(c, opts); else vueAttente(c, opts); }
   function vueAttente(copie, opts) {
     opts = opts || {}; stopTimer(); E.rendu = true;
-    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
+    topbar(E.eleve && E.exam ? quiSuisJe(nomClasse(copie.classe)) : `<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
     const jeton = Math.random();
     app.innerHTML = `<div class="card center" style="max-width:640px;margin:8vh auto" data-attente="${jeton}">
-      <div style="font-size:46px">✅</div><h2>Ta copie est rendue</h2>
+      <div style="font-size:46px">✅</div><h2>Ta copie est rendue</h2>${E.eleve && E.exam ? boiteCode() : ''}
       <div class="loading"><div class="spin"></div><b>Correction en cours…</b></div>
       <p>Ta note et ta correction vont s'afficher ici automatiquement.<br><b>Ne ferme pas cette page.</b></p>
       <p class="muted small" id="att">Cela prend en général moins d'une minute.</p></div>`;
@@ -66910,10 +66911,11 @@ Réponds UNIQUEMENT avec ce JSON :
 
   function vueResultat(copie, opts) {
     opts = opts || {}; stopTimer(); E.rendu = true;
-    topbar(`<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
+    const moi = !opts.test && E.eleve && E.exam && E.eleve.id === copie.eleveId;
+    topbar(moi ? quiSuisJe(nomClasse(copie.classe)) : `<div class="who"><b>${esc(copie.prenom)} ${esc(copie.nom)}</b><br>${esc(nomClasse(copie.classe))}</div>`);
     const montrer = !E.exam || E.exam.montrerCorrection !== false || opts.test;
     app.innerHTML = (opts.test ? '<div class="banner info">Aperçu : cette copie n\'est pas enregistrée. <button class="btn" id="retour" style="margin-left:8px">Retour à l\'espace professeur</button></div>' : '') +
-      (montrer ? htmlCorrection(copie, {}) : `<div class="card center"><h2>Copie rendue ✔</h2><p>Ton professeur te donnera ta correction.</p></div>`) +
+      (moi ? boiteCode() : '') + (montrer ? htmlCorrection(copie, {}) : `<div class="card center"><h2>Copie rendue ✔</h2><p>Ton professeur te donnera ta correction.</p></div>`) +
       `<div class="center noprint" style="margin-top:12px">${montrer && copie.resultat ? '<button class="btn primary big" id="dl">📥 Télécharger ma correction</button> ' + (navigator.share ? '<button class="btn big" id="sh">📤 Envoyer / partager</button> ' : '') : ''}<button class="btn big" id="fin">Terminer</button></div>`;
     if ($('#dl')) $('#dl').onclick = () => { if (telecharger(nomFichier(copie), fichierCorrection([copie], 'Correction – ' + copie.prenom + ' ' + copie.nom))) toast('Correction téléchargée : regarde dans le dossier Téléchargements'); };
     if (montrer && copie.resultat && !opts.test) app.insertAdjacentHTML('afterbegin', '<div class="center noprint" style="margin-bottom:12px"><button class="btn primary big" id="dl2">📥 Télécharger ma correction</button>' + (navigator.share ? ' <button class="btn big" id="sh2">📤 Envoyer / partager</button>' : '') + '<div class="muted small" style="margin-top:6px">Le fichier va dans le dossier Téléchargements : garde-le pour apprendre ton texte.</div></div>');
@@ -67177,31 +67179,36 @@ Réponds UNIQUEMENT avec ce JSON :
      Le professeur peut lever l'anonymat à tout moment ; l'export des notes garde les noms (saisie École Directe). ---- */
   const ANON = { on: (function () { try { return localStorage.getItem('ctrl-anon') !== '0'; } catch (e) { return true; } })(), cache: {} };
   function anonHash(str) { let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } return [h1, h2]; }
-  function anonBrut(examId, eleveId, n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', h = anonHash('anon|' + (P.cle || '') + '|' + examId + '|' + eleveId); let x = h[0] ^ (h[1] << 7), out = ''; for (let i = 0; i < n; i++) { out += A[x & 31]; x = (x >>> 5) | (i === 4 ? h[1] : 0); } return out; }
-  function anonCode(c) {
-    /* Prénom + initiale du nom (« Victor D. ») ; plus de lettres du nom si deux élèves auraient la même étiquette. */
-    const x = P.exam || {}, examId = c.examId || x.id, id = c.eleveId || c.id;
-    const k = examId + '|ini';
+  function anonBrut(examId, eleveId, n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', h = anonHash('anon|' + examId + '|' + eleveId); let x = h[0] ^ (h[1] << 7), out = ''; for (let i = 0; i < n; i++) { out += A[x & 31]; x = (x >>> 5) | (i === 4 ? h[1] : 0); } return out; }
+  function anonCode(c, exam) {
+    const x = exam || P.exam || {}, examId = c.examId || x.id, id = c.eleveId || c.id;
+    const k = examId;
     if (!ANON.cache[k]) {
-      const pers = {};
-      try { parseEleves(x.eleves || '').forEach(e => { pers[e.id] = { p: e.prenom || '', n: e.nom || '' }; }); } catch (e) { }
-      (P.copies || []).forEach(cc => { if (!pers[cc.eleveId]) pers[cc.eleveId] = { p: cc.prenom || '', n: cc.nom || '' }; });
-      const cap = w => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '';
-      const lab = (q, L) => { const n = String(q.n || '').replace(/[^A-Za-zÀ-ÿ]/g, ''); return (q.p.trim() + ' ' + (n ? cap(n.slice(0, L)) + (L < n.length ? '.' : '') : '')).trim(); };
-      const m = {}; let rest = Object.keys(pers), L = 1;
-      while (rest.length && L < 30) {
-        const vus = {}; rest.forEach(i => { const v = lab(pers[i], L).toLowerCase(); (vus[v] = vus[v] || []).push(i); });
-        const next = []; Object.keys(vus).forEach(v => vus[v].length > 1 ? next.push(...vus[v]) : (m[vus[v][0]] = lab(pers[vus[v][0]], L)));
-        if (next.length === rest.length && L > 30) break; rest = next; L++;
-      }
-      rest.forEach(i => { m[i] = lab(pers[i], 99); });
+      const ids = new Set();
+      try { parseEleves(x.eleves || '').forEach(e => ids.add(e.id)); } catch (e) { }
+      if (!exam || exam === P.exam) { (P.copies || []).forEach(cc => ids.add(cc.eleveId)); (P.suivi || []).forEach(ss => ids.add(ss.eleveId)); }
+      const m = {}, vus = {};
+      ids.forEach(i => { const v = anonBrut(examId, i, 3); (vus[v] = vus[v] || []).push(i); });
+      Object.keys(vus).forEach(v => vus[v].forEach(i => { m[i] = vus[v].length > 1 ? anonBrut(examId, i, 5) : v; }));
       ANON.cache[k] = m;
     }
-    return ANON.cache[k][id] || ((c.prenom || '') + (c.nom ? ' ' + String(c.nom).charAt(0).toUpperCase() + '.' : '')).trim() || '?';
+    const cl = String(c.classe || x.classe || '').replace(/\s+/g, '');
+    return (cl ? cl + '-' : '') + (ANON.cache[k][id] || anonBrut(examId, id, 3));
   }
+  /* Côté élève : « Prénom + initiale du nom » (plus de lettres si deux élèves auraient la même étiquette). */
+  function nomCourt(e, liste) {
+    const lab = (q, L) => { const n = String(q.nom || '').replace(/[^A-Za-zÀ-ÿ]/g, ''); return (String(q.prenom || '').trim() + ' ' + (n ? n.charAt(0).toUpperCase() + n.slice(1, L).toLowerCase() + (L < n.length ? '.' : '') : '')).trim(); };
+    let L = 1; const autres = (liste || []).filter(o => o.id !== e.id);
+    while (L < 40 && autres.some(o => lab(o, L).toLowerCase() === lab(e, L).toLowerCase())) L++;
+    return lab(e, L);
+  }
+  const monNom = () => nomCourt(E.eleve, parseEleves(E.exam.eleves));
+  const monCode = () => anonCode({ examId: E.exam.id, eleveId: E.eleve.id, classe: E.exam.classe }, E.exam);
+  const quiSuisJe = (classe, extra) => `<div class="who"><b>${esc(monNom())}</b> · 🔒 ${esc(monCode())}<br>${esc(classe)}${extra || ''}</div>`;
+  const boiteCode = () => `<div class="banner info" style="text-align:left">🔒 Ton <b>numéro d'anonymat</b> : <b style="font-size:1.3em;letter-spacing:2px" id="moncode">${esc(monCode())}</b> <button class="btn" type="button" onclick="(function(b){var t=document.getElementById('moncode').textContent;try{navigator.clipboard.writeText(t);b.textContent='✅ Copié';}catch(e){}})(this)">📋 Copier</button><br><span class="small">Recopie-le sur ta feuille ou dans ton cahier : ta copie corrigée portera ce numéro, et pas ton nom. C'est comme ça que tu sauras que c'est la tienne.</span></div>`;
   const anonActif = () => ANON.on && !!P.exam;
-  const nomTxt = c => anonActif() ? anonCode(c) : ((c.prenom || '') + ' ' + (c.nom || '')).trim();
-  const nomHtml = c => anonActif() ? esc(anonCode(c)) : esc(c.prenom || '') + ' ' + esc(c.nom || '');
+  const nomTxt = c => anonActif() ? 'Copie n° ' + anonCode(c) : ((c.prenom || '') + ' ' + (c.nom || '')).trim();
+  const nomHtml = c => anonActif() ? '🔒 Copie n° ' + esc(anonCode(c)) : esc(c.prenom || '') + ' ' + esc(c.nom || '');
   async function vueProf() {
     stopTimer(); if (P.refresh) clearInterval(P.refresh);
     if (!P.cle) return vueLogin();
@@ -67435,7 +67442,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const ids = new Set(el.map(e => e.id));
     P.copies.filter(c => !ids.has(c.eleveId)).forEach(c => el.push({ id: c.eleveId, nom: c.nom, prenom: c.prenom, liste: c.liste }));
     el.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
-    if (anonActif()) el.sort((a, b) => anonCode({ eleveId: a.id, prenom: a.prenom, nom: a.nom }).localeCompare(anonCode({ eleveId: b.id, prenom: b.prenom, nom: b.nom })));
+    if (anonActif()) el.sort((a, b) => anonCode({ eleveId: a.id }).localeCompare(anonCode({ eleveId: b.id })));
     const rows = el.map(e => {
       const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
       return { e, c, s, note: c && (c.noteFinale != null || c.resultat) ? (c.noteFinale != null ? c.noteFinale : c.resultat.scores.note) : null };
@@ -67444,19 +67451,19 @@ Réponds UNIQUEMENT avec ce JSON :
     const moy = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null;
     const enCours = rows.filter(r => !r.c && r.s).length;
     $('#rt').innerHTML = `<div class="stats"><div><b>${notes.length} / ${el.length}</b><span>copies rendues</span></div><div><b>${enCours}</b><span>en cours</span></div><div><b>${moy != null ? moy.toFixed(1).replace('.', ',') : '—'}</b><span>moyenne / 20</span></div><div><b>${notes.length ? fmt(Math.min(...notes)) + ' – ' + fmt(Math.max(...notes)) : '—'}</b><span>note la plus basse – la plus haute</span></div>
-      <div class="row" style="margin-left:auto"><button class="btn" id="anon" title="Les copies affichent le prénom et l'initiale du nom. Les notes copiées ou exportées gardent les noms.">${anonActif() ? '👁 Lever l\'anonymat' : '🔒 Anonymiser les copies'}</button><button class="btn primary" id="live">👀 Suivi en direct</button><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
-      <div class="scroll"><table class="list"><thead><tr>${anonActif() ? '<th>Élève</th><th></th>' : '<th>Nom</th><th>Prénom</th>'}${co ? '' : '<th>Liste</th>'}<th>État</th>${co ? '<th>Points</th>' : fmtEE === 'projet' ? '<th>Voc.</th><th>Gram.</th><th>Langue</th>' : '<th>Voc.</th><th>Gram.</th><th>Ortho.</th><th>Syntaxe</th>'}<th>Note /${co ? (x.sur20 === false ? 'pts' : '20') : (fmtEE === 'projet' ? '15' : '20')}</th><th>Sorties</th><th>Rendue à</th></tr></thead><tbody>
+      <div class="row" style="margin-left:auto"><button class="btn" id="anon" title="Les copies sont désignées par un numéro d'anonymat. Les notes copiées ou exportées gardent les noms.">${anonActif() ? '👁 Lever l\'anonymat' : '🔒 Anonymiser les copies'}</button><button class="btn primary" id="live">👀 Suivi en direct</button><button class="btn primary" id="prAll">Voir et imprimer toutes les copies</button><button class="btn" id="cp">Copier les notes</button><button class="btn" id="csv">Télécharger (CSV)</button></div></div>
+      <div class="scroll"><table class="list"><thead><tr>${anonActif() ? '<th>N° d\'anonymat</th><th></th>' : '<th>Nom</th><th>Prénom</th>'}${co ? '' : '<th>Liste</th>'}<th>État</th>${co ? '<th>Points</th>' : fmtEE === 'projet' ? '<th>Voc.</th><th>Gram.</th><th>Langue</th>' : '<th>Voc.</th><th>Gram.</th><th>Ortho.</th><th>Syntaxe</th>'}<th>Note /${co ? (x.sur20 === false ? 'pts' : '20') : (fmtEE === 'projet' ? '15' : '20')}</th><th>Sorties</th><th>Rendue à</th></tr></thead><tbody>
       ${rows.map((r, i) => {
       const sc = r.c && r.c.resultat && r.c.resultat.scores;
       const etat = r.c ? (r.c.resultat ? '<span class="pill ok">corrigée</span>' : r.c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction…</span>') : r.s ? '<span class="pill run">pas rendue</span>' + (r.s.brouillon ? ' <span class="small muted">brouillon ' + fmtHeure(r.s.brouillonMaj) + '</span>' : '') : '<span class="pill no">pas commencée</span>';
       const sorties = r.c ? r.c.sorties : r.s ? r.s.sorties : 0;
-      return `<tr class="${r.c || r.s ? 'click' : ''}" data-r="${i}">${anonActif() ? '<td><b>' + esc(anonCode({ eleveId: r.e.id, prenom: r.e.prenom, nom: r.e.nom })) + '</b></td><td></td>' : '<td><b>' + esc(r.e.nom) + '</b></td><td>' + esc(r.e.prenom) + '</td>'}${co ? '' : '<td>' + esc(r.c ? r.c.liste : (r.e.liste || '')) + '</td>'}<td>${etat}</td>
+      return `<tr class="${r.c || r.s ? 'click' : ''}" data-r="${i}">${anonActif() ? '<td><b>🔒 ' + esc(anonCode({ eleveId: r.e.id })) + '</b></td><td></td>' : '<td><b>' + esc(r.e.nom) + '</b></td><td>' + esc(r.e.prenom) + '</td>'}${co ? '' : '<td>' + esc(r.c ? r.c.liste : (r.e.liste || '')) + '</td>'}<td>${etat}</td>
         ${co ? '<td class="num">' + (sc ? fmt(sc.points) + ' / ' + fmt(sc.total) : '') + '</td>' : (fmtEE === 'projet' ? [sc && sc.vocab, sc && sc.grammaire, sc && sc.langue] : [sc && sc.vocab, sc && sc.grammaire, sc && (sc.orthographe != null ? sc.orthographe : sc.langue), sc && (sc.syntaxe != null ? sc.syntaxe : sc.expression)]).map(v => '<td class="num">' + (sc && v != null ? fmt(v) : '') + '</td>').join('')}
         <td class="num big">${r.note != null ? fmt(r.note) + (r.c && r.c.noteFinale != null ? '*' : '') : ''}</td><td class="num" style="color:${sorties ? 'var(--red)' : 'inherit'}">${sorties || ''}</td><td class="small">${r.c ? fmtHeure(r.c.rendueLe) : r.s ? 'commencée à ' + fmtHeure(r.s.debut) : ''}</td></tr>`;
     }).join('')}</tbody></table></div><p class="muted small">Cliquez sur un élève pour voir sa copie (corrigée, en cours de correction ou brouillon). * = note modifiée par vous. ${modeLocal() ? '' : 'Actualisation automatique toutes les 20 secondes.'}</p>`;
     $$('tr.click').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.r]; if (r.c && r.c.resultat) detailCopie(r.c); else if (r.c) detailBrute(r.c); else detailSuivi(r); });
     $('#live').onclick = () => suiviDirect();
-    $('#anon').onclick = () => { ANON.on = !ANON.on; try { localStorage.setItem('ctrl-anon', ANON.on ? '1' : '0'); } catch (e) { } tableau(); toast(ANON.on ? '🔒 Copies anonymes : prénom et initiale du nom.' : '👁 Anonymat levé : les noms sont affichés.'); };
+    $('#anon').onclick = () => { ANON.on = !ANON.on; try { localStorage.setItem('ctrl-anon', ANON.on ? '1' : '0'); } catch (e) { } tableau(); toast(ANON.on ? '🔒 Copies anonymes : numéros d\'anonymat.' : '👁 Anonymat levé : les noms sont affichés.'); };
     $('#prAll').onclick = () => { const cs = rows.filter(r => r.c && r.c.resultat && r.c.eleveId !== 'apercu-professeur').map(r => r.c); if (!cs.length) return toast('Aucune copie corrigée.'); apercuCopies(cs); };
     const S = r => r.c && r.c.resultat ? r.c.resultat.scores : null;
     const lignes = rows.map(r => co ? [r.e.nom, r.e.prenom, '', S(r) ? fmt(S(r).points) + ' / ' + fmt(S(r).total) : '', '', '', '', r.note != null ? fmt(r.note) : (r.c ? 'en correction' : 'non rendue'), r.c ? r.c.sorties : '']
