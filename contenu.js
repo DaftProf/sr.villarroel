@@ -148,7 +148,37 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
+      { id: "5-S4", emoji: "🌮", titre: "Séquence 4", sousTitre: "¡Qué rico es México!", notions: [],
+        etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S4_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S4G_26-27.pdf" }
+          ]},
+          { titre: "Etapa 1", sousTitre: "México en cifras", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "La carta de la taquería", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Las mariposas monarca (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación en la taquería", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Diálogo en el mercado (révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "La historia del chocolate", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "El guacamole (vídeo, médiation)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto: Nuestro puesto en el mercado", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa8_eleve.html" }
+          ]}
+        ]},
       { id: "5-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "5-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
     ]
@@ -261,7 +291,37 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
+      { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: [],
+        etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S4_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S4G_26-27.pdf" }
+          ]},
+          { titre: "Etapa 1", sousTitre: "Andalucía en cifras", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "La Alhambra (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Así era al-Ándalus", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación: vivía en Córdoba", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Mi vida en la Córdoba del siglo X (révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "El flamenco (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "La Feria de Abril (médiation)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto: Andalucía en un minuto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa8_eleve.html" }
+          ]}
+        ]},
       { id: "4-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "4-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
     ]
@@ -339,7 +399,37 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S3/1_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "1-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
+      { id: "1-S4", emoji: "🏀", titre: "Séquence 4", sousTitre: "¿Cómo dar visibilidad a la diferencia?", notions: [],
+        etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S4_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S4G_26-27.pdf" }
+          ]},
+          { titre: "Etapa 1", sousTitre: "«Campeones»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "El tráiler de «Campeones» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "El discurso de Jesús Vidal", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Debate: el cine y la diferencia", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Documento desconocido (révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "Las lenguas cooficiales en el Congreso", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "600 años del pueblo gitano", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto: #NadieSeQuedaFuera", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa8_eleve.html" }
+          ]}
+        ]},
       { id: "1-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "1-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
     ]
@@ -427,7 +517,37 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "T-S4", emoji: "4️⃣", titre: "Séquence 4", sousTitre: "Titre à compléter", notions: [], etapas: [] },
+      { id: "T-S4", emoji: "🕊️", titre: "Séquence 4", sousTitre: "¿Por qué es necesario recordar?", notions: [],
+        etapas: [
+          { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S4_26-27.pdf" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S4G_26-27.pdf" }
+          ]},
+          { titre: "Etapa 1", sousTitre: "El pañuelo de las Madres de Plaza de Mayo", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "El nieto 140 (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "La Ley de Memoria Democrática", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Debate: ¿recordar o pasar página?", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Documento desconocido (révision)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "La exhumación de Franco (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Juan Gelman y Macarena", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Proyecto: Un lugar para no olvidar", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa8_eleve.html" }
+          ]}
+        ]},
       { id: "T-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
       { id: "T-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
     ]
