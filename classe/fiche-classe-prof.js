@@ -62,8 +62,7 @@
     if (ifr) return ifr;
     ifr = document.createElement('iframe');
     var u = SEANCE + '?embed=1' + (NIV ? '&c=' + NIV : '') + (QS.has('testbus') ? '&testbus=1' : '');
-    var saved = lsGet('svp-session', null);
-    if (saved && Date.now() - saved.t < 4 * 3600e3) u += '&code=' + saved.code + '&c=' + saved.c;
+    // pas de reprise automatique : l'accueil du tableau de bord propose « Reprendre une séance » ou une nouvelle séance
     ifr.src = u; $('.in', ov).appendChild(ifr);
     return ifr;
   }
