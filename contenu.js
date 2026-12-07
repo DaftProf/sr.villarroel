@@ -782,7 +782,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO · Conversación: en clase", lien: "docs/Prof/5_S1_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · Diálogo del primer día (révision)", lien: "docs/Prof/5_S1_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Mafalda y Matías", lien: "docs/Prof/5_S1_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · Elaia y Álvaro", lien: "docs/Prof/5_S1_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE · Elaia y Álvaro", lien: "docs/Prof/5_S1_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Mi primer día en el cole", lien: "docs/Prof/5_S1_Etapa8_prof.html" },
             { type: "jeu", emoji: "🧩", titre: "Fiche de grammaire interactive (à projeter)", lien: "docs/5-Cinquieme/5-S1/5e_S1G_entrenamiento_interactivo.html" }
           ]},
