@@ -32,6 +32,7 @@
     '.svp-ov .top button{font:inherit;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}',
     '.svp-ov iframe{flex:1;border:0;width:100%}',
     '.svp-timer{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9100;background:#1a3a6b;color:#fff;font-weight:800;font-size:40px;padding:4px 22px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);display:none;cursor:pointer}',
+    '.svp-timer .svp-res{font:inherit;font-size:16px;font-weight:800;border:none;border-radius:999px;padding:6px 14px;margin-left:10px;background:#2e7d32;color:#fff;cursor:pointer;vertical-align:middle}',
     '.svp-timer small{font-size:16px;font-weight:600;opacity:.9}',
     '.svp-timer.low{background:#e65100}.svp-timer.end{background:#c62828;animation:svpp 1s infinite}.svp-timer.pause{opacity:.75}',
     '@keyframes svpp{50%{transform:translateX(-50%) scale(1.08)}}',
@@ -115,6 +116,8 @@
     '<div class="r"><button type="button" class="pri" data-t="go">▶ Lancer</button><button type="button" data-t="pause">⏸ / ▶</button><button type="button" data-t="add">＋1 min</button><button type="button" data-t="stop">⏹</button></div>';
   document.body.appendChild(pop);
   $('.svp-tm', bar).onclick = function () { pop.classList.toggle('on'); };
+  function resume() { setTimer(null); toFrame({ sv: 'resume' }); }
+  tEl.addEventListener('click', function (e) { if (e.target && e.target.classList && e.target.classList.contains('svp-res')) { e.stopPropagation(); resume(); } }, true);
   tEl.onclick = function () { if (tEl._dragged && Date.now() - tEl._dragged < 400) return; pop.classList.add('on'); };
   function left() { return !TIMER ? 0 : TIMER.paused ? TIMER.left : Math.max(0, Math.round((TIMER.end - Date.now()) / 1000)); }
   function beep() { try { var C = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(function (d) { var o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.25, C.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + d + .3); o.start(C.currentTime + d); o.stop(C.currentTime + d + .3); }); } catch (e) {} }
@@ -122,7 +125,7 @@
     if (!TIMER) { tEl.style.display = 'none'; return; }
     var l = left(); tEl.style.display = 'block';
     tEl.className = 'svp-timer' + (l <= 60 ? ' low' : '') + (l === 0 ? ' end' : '') + (TIMER.paused ? ' pause' : '');
-    tEl.innerHTML = l === 0 ? '⏰ ¡Tiempo!' : '⏱️ ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
+    tEl.innerHTML = l === 0 ? '⏰ ¡Tiempo! <button type="button" class="svp-res">▶ Reprendre la séance</button>' : '⏱️ ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
     if (l === 0 && !done && !TIMER.paused) { done = true; beep(); }
   }
   setInterval(tick, 250); tick();
