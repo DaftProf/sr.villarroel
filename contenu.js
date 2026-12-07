@@ -73,7 +73,7 @@ var NIVEAUX = [
             { type: "flashcards", titre: "Flashcards du vocabulaire", lien: "" }
           ]}
         ]},
-      { id: "5-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: [],
+      { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf" },
@@ -213,7 +213,7 @@ var NIVEAUX = [
             { type: "evaluation", titre: "Grille d'évaluation", lien: "" }
           ]}
         ]},
-      { id: "4-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: [],
+      { id: "4-S2", emoji: "⏰", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf" },
@@ -334,7 +334,7 @@ var NIVEAUX = [
     sequences: [
       { id: "1-S1", emoji: "📘", titre: "Séquence 1", sousTitre: "Titre à compléter", notions: [],
         etapas: [ { titre: "Etapa 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Fiche de l'étapa", lien: "" } ] } ] },
-      { id: "1-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito"],
+      { id: "1-S2", emoji: "🖼️", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf" },
@@ -443,7 +443,7 @@ var NIVEAUX = [
     sequences: [
       { id: "T-S1", emoji: "📗", titre: "Séquence 1", sousTitre: "Titre à compléter", notions: [],
         etapas: [ { titre: "Etapa 1", sousTitre: "", ressources: [ { type: "fiche", titre: "Fiche de l'étapa", lien: "" } ] } ] },
-      { id: "T-S2", emoji: "2️⃣", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: [],
+      { id: "T-S2", emoji: "🇪🇺", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf" },

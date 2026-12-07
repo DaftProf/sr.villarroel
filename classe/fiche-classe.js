@@ -1091,6 +1091,29 @@
     if ($('[data-a="who"]', card)) $('[data-a="who"]', card).onclick = function () { whoForLive(); };
   }
 
+  /* ---------- présentation commune des fiches : Tarea en casa en jaune, encadré « En clase » ---------- */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.box.tarea{background:#fffbe6!important;border:1px solid #f3d27a!important;border-left:6px solid #f2c94c!important}' +
+      '.box.tarea b.t,.box.tarea .t{color:#5a4300!important}' +
+      '.svu-ec{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:8px;background:#dbe7f5;color:#1a3a6b;font-weight:800;font-size:15px}';
+    document.head.appendChild(st);
+    function unify() {
+      var root = document.getElementById('app') || document.body;
+      var boxes = Array.prototype.slice.call(root.querySelectorAll('.box'));
+      var cons = null, tar = root.querySelector('.box.tarea');
+      if (tar) { var n = tar.nextElementSibling; while (n && !(n.classList && n.classList.contains('box'))) n = n.nextElementSibling; if (n && !n.classList.contains('obj') && !n.id) cons = n; }
+      if (!cons) cons = boxes.filter(function (b) { return !b.id && !b.classList.contains('tarea') && !b.classList.contains('obj') && (b.querySelector('.gx') || b.querySelector('.ej')); })[0] || null;
+      if (!cons || cons.querySelector('.enclase, .svu-ec')) return;
+      // « En clase : » écrit dans la consigne elle-même : on l'enlève, l'étiquette le remplace
+      Array.prototype.slice.call(cons.querySelectorAll('b, strong')).forEach(function (b) { if (/^\s*En clase\s*:?\s*$/i.test(b.textContent)) b.remove(); });
+      var w = document.createTreeWalker(cons, NodeFilter.SHOW_TEXT), tn; while ((tn = w.nextNode())) { if (/^\s*En clase\s*:\s*/i.test(tn.nodeValue)) { tn.nodeValue = tn.nodeValue.replace(/^\s*En clase\s*:\s*/i, ''); break; } }
+      var lab = document.createElement('div'); lab.className = 'svu-ec'; lab.textContent = '🏫 En clase';
+      cons.insertBefore(lab, cons.firstChild);
+    }
+    var tries = 0, t = setInterval(function () { unify(); if (++tries > 8) clearInterval(t); }, 400);
+  })();
+
   /* =====================================================================
      4 bis. Séance à la maison (élève malade ou à distance, avec un code)
      ===================================================================== */
@@ -1166,6 +1189,7 @@
   function maisonLabels() {
     var bt = $('#tarea b.t'); if (bt) bt.textContent = 'Tarea en casa (à faire avant le cours, puis envoyer)';
     $$('#app .enclase .el').forEach(function (el) { if (!el._svl) { el._svl = 1; el.insertAdjacentHTML('beforeend', ' <small>(à faire le jour du cours)</small>'); } });
+    $$('.svu-ec').forEach(function (el) { el.textContent = '🏫 En clase (à faire le jour du cours)'; });
     var eb = $('#enclase > b'); if (eb) eb.textContent = '✍️ En clase (à faire le jour du cours) – mon brouillon';
   }
   function maisonMethod() {
