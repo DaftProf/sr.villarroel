@@ -289,6 +289,9 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🏠", titre: "¡Moviéndonos! — La carrera à la maison (seul(e) ou avec des amis)", lien: "docs/4-Quatrieme/4-S3/La_carrera_maison_4e_S3.html" },
             { type: "jeu", emoji: "🏁", titre: "¡Moviéndonos! — La carrera en classe (le professeur crée la course, les élèves la rejoignent avec le code)", lien: "docs/4-Quatrieme/4-S3/La_carrera_Moviendonos_4e_S3.html" }
           ]},
+          { titre: "🌙 Jeu : El día de Enriqueta (révision de l'évaluation 1)", sousTitre: "En classe avec le professeur, ou seul(e) à la maison", ressources: [
+            { type: "jeu", emoji: "📚", titre: "¡Moviéndonos! — El día de Enriqueta : 30 défis du matin à la nuit (seul(e) à la maison, ou en classe avec le code du professeur)", lien: "docs/4-Quatrieme/4-S3/El_dia_de_Enriqueta_4e_S3.html" }
+          ]},
           { titre: "💬 Jeu : Los mundos de las conversaciones (3D)", sousTitre: "Seul(e) avec des robots, entre amis avec un code, ou en classe avec le professeur", ressources: [
             { type: "jeu", emoji: "💬", titre: "¡Moviéndonos! — Les 8 mondes en 3D : promène-toi, trouve des joueurs et converse en espagnol", lien: "docs/4-Quatrieme/4-S3/Moviendonos_mundos_3D_4e_S3.html" }
           ]},
@@ -848,6 +851,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · La agenda de Rosita", lien: "docs/Prof/4e_S3_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S3_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 · Enriqueta (Macanudo)", lien: "docs/Prof/4e_S3_Etapa5_prof.html" },
+            { type: "jeu", emoji: "🌙", titre: "Jeu de révision El día de Enriqueta — créer la partie de la classe", lien: "docs/4-Quatrieme/4-S3/El_dia_de_Enriqueta_4e_S3.html?prof" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · Los gustos", lien: "docs/Prof/4e_S3_Etapa6_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO · Los mundos de Nico", lien: "docs/Prof/4e_S3_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · El vlog de mi día", lien: "docs/Prof/4e_S3_Etapa8_prof.html" },
