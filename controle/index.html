@@ -65255,7 +65255,9 @@ function route_(p) {
       const fc = fCopies_(), nc = fc.getLastRow();
       const cles = nc > 1 ? fc.getRange(2, 1, nc - 1, 2).getValues() : [];
       if (cles.some(r => r[0] === c.examId && r[1] === c.eleveId)) return { copie: trouverCopie_(c.examId, c.eleveId), deja: true };
-      const res = c.resultat || null; delete c.resultat;
+      // Sécurité : une note envoyée par le navigateur de l'élève n'est jamais acceptée.
+      // Seul le Correcteur du professeur note les copies.
+      const res = null; delete c.resultat; delete c.statut;
       const json = JSON.stringify(c);
       if (json.length > 49000) throw new Error('Copie trop longue.');
       const sh = fCopies_();
