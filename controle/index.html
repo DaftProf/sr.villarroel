@@ -66644,6 +66644,18 @@ Réponds UNIQUEMENT avec ce JSON :
     const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{20,})/);
     return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : u;
   }
+  /* Document chiffré (« enc:chemin.bin#clé ») : le fichier en ligne est illisible sans la clé, qui n'arrive qu'avec le contrôle ouvert.
+     On le déchiffre dans la mémoire du navigateur : aucune adresse de vidéo lisible n'apparaît dans la page. */
+  async function mediaSrc(u) {
+    u = String(u || '').trim();
+    const m = u.match(/^enc:([^#\s]+)#([A-Za-z0-9_-]+)$/);
+    if (!m) return urlAudio(u);
+    const b64 = m[2].replace(/-/g, '+').replace(/_/g, '/'), raw = Uint8Array.from(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const buf = new Uint8Array(await (await fetch(new URL(m[1], location.href))).arrayBuffer());
+    const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    return URL.createObjectURL(new Blob([clair], { type: 'video/mp4' }));
+  }
   function vueControleCO() {
     E.rendu = false; E.enCours = true;
     const x = E.exam, key = 'acc_rep_' + x.id + '_' + E.eleve.id, keyE = 'acc_ecoutes_' + x.id + '_' + E.eleve.id;
@@ -66667,23 +66679,31 @@ Réponds UNIQUEMENT avec ce JSON :
         <div class="edfoot"><span></span><button class="btn primary big" id="rendre">Rendre ma copie</button></div>
       </div>`;
     // lecteur
-    const au = x.video ? $('#vid') : new Audio(); au.src = urlAudio(x.audio); au.preload = 'auto';
+    const au = x.video ? $('#vid') : new Audio(); au.preload = 'auto'; let pret = false, autorise = false;
+    $('#plab').textContent = 'Chargement du document…';
+    mediaSrc(x.audio).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
+    // toute lecture lancée autrement que par le bouton ▶ est bloquée et comptée comme une sortie
+    au.addEventListener('play', () => { if (autorise) return; au.pause(); if (E.horsJeu) E.horsJeu(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
+    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = 'fini'; if (E.horsJeu) E.horsJeu(); maj(); } });
+    au.addEventListener('ratechange', () => { if (au.playbackRate !== 1) au.playbackRate = 1; });
     if (x.video) { au.onplay = () => { const c = $('#vidcover'); if (c) c.style.display = 'none'; }; au.addEventListener('seeking', () => { if (au._ok) return; if (Math.abs(au.currentTime - (au._last || 0)) > 1) { au._ok = true; au.currentTime = au._last || 0; au._ok = false; } }); au.addEventListener('timeupdate', () => { if (!au.seeking) au._last = au.currentTime; }); }
     let etat = 'pret';
     const maj = () => {
       const reste = maxE ? maxE - ecoutes : null;
       $('#play').textContent = etat === 'lecture' ? (pauseOk ? '❚❚' : '♪') : '▶';
-      $('#play').disabled = (etat !== 'lecture' && etat !== 'pause' && maxE && reste <= 0) || (etat === 'lecture' && !pauseOk);
-      $('#plab').textContent = etat === 'lecture' ? 'Écoute en cours…' : etat === 'pause' ? 'En pause' : (maxE && reste <= 0 ? 'Tu as utilisé toutes tes écoutes' : 'Écouter le document');
+      $('#play').disabled = !pret || (etat !== 'lecture' && etat !== 'pause' && maxE && reste <= 0) || (etat === 'lecture' && !pauseOk);
+      $('#plab').textContent = !pret ? 'Chargement du document…' : etat === 'lecture' ? 'Écoute en cours…' : etat === 'pause' ? 'En pause' : (maxE && reste <= 0 ? 'Tu as utilisé toutes tes écoutes' : 'Écouter le document');
       $('#pinfo').textContent = maxE ? 'Écoutes : ' + ecoutes + ' / ' + maxE : (ecoutes ? 'Écoutes : ' + ecoutes : '');
     };
     au.ontimeupdate = () => { if (au.duration) $('#pfill').style.width = (au.currentTime / au.duration * 100) + '%'; };
-    au.onended = () => { etat = 'fini'; $('#pfill').style.width = '100%'; maj(); };
+    au.onended = () => { autorise = false; etat = 'fini'; $('#pfill').style.width = '100%'; maj(); };
     au.onerror = () => { $('#plab').textContent = 'Le son ne se charge pas : préviens ton professeur.'; };
     $('#play').onclick = () => {
-      if (etat === 'lecture') { if (pauseOk) { au.pause(); etat = 'pause'; } return maj(); }
-      if (etat === 'pause') { au.play(); etat = 'lecture'; return maj(); }
+      if (!pret) return;
+      if (etat === 'lecture') { if (pauseOk) { etat = 'pause'; autorise = false; au.pause(); } return maj(); }
+      if (etat === 'pause') { autorise = true; au.play(); etat = 'lecture'; return maj(); }
       if (maxE && ecoutes >= maxE) return;
+      autorise = true;
       ecoutes++; if (!E.test) LS.set(keyE, ecoutes);
       au._ok = true; au.currentTime = 0; au._last = 0; au._ok = false; au.play().catch(() => { $('#plab').textContent = 'Le son ne se lance pas : préviens ton professeur.'; }); etat = 'lecture'; maj();
     };
@@ -66813,7 +66833,7 @@ Réponds UNIQUEMENT avec ce JSON :
   let survOn = false, lastOut = 0;
   function surveiller() {
     if (survOn) return; survOn = true;
-    const out = () => {
+    const out = E.horsJeu = () => {
       if (E.rendu || !E.exam || E.test || !E.enCours) return;
       const now = Date.now(); if (now - lastOut < 1500) return; lastOut = now;
       if (E.sauverMaintenant) E.sauverMaintenant(true);
@@ -67430,7 +67450,7 @@ Réponds UNIQUEMENT avec ce JSON :
     if (co) {
       lierQ();
       $$('[data-addq]').forEach(b => b.onclick = () => { const t = b.dataset.addq; x.questions.push(t === 'qcm' ? { id: 'q' + uid(), type: 'qcm', texte: '', pts: 1, options: [], bonne: -1 } : t === 'vrai_faux' ? { id: 'q' + uid(), type: 'vrai_faux', texte: '', pts: 1, bonne: 'vrai' } : { id: 'q' + uid(), type: 'ouverte', texte: '', pts: 2, attendu: '' }); lierQ(); });
-      $('#testAudio').onclick = () => { const v = $('#isVideo').checked, a = v ? $('#viTest') : $('#auTest'), o = v ? $('#auTest') : $('#viTest'); o.pause && o.pause(); o.style.display = 'none'; a.style.display = 'block'; a.src = urlAudio($('#audio').value); a.play().catch(() => { }); a.onerror = () => toast(v ? 'La vidéo ne se charge pas : vérifiez le lien et le partage.' : 'Le son ne se charge pas : vérifiez le lien et le partage.'); };
+      $('#testAudio').onclick = () => { const v = $('#isVideo').checked, a = v ? $('#viTest') : $('#auTest'), o = v ? $('#auTest') : $('#viTest'); o.pause && o.pause(); o.style.display = 'none'; a.style.display = 'block'; mediaSrc($('#audio').value).then(src => { a.src = src; a.play().catch(() => { }); }).catch(() => toast('Le document chiffré ne se charge pas : vérifiez le lien et la clé.')); a.onerror = () => toast(v ? 'La vidéo ne se charge pas : vérifiez le lien et le partage.' : 'Le son ne se charge pas : vérifiez le lien et le partage.'); };
     }
     const save = async () => {
       x.titre = $('#titre').value.trim(); x.entete = $('#entete').value; x.classe = $('#classe').value.trim(); x.date = $('#date').value; x.code = $('#code').value.trim().toUpperCase(); x.duree = +$('#duree').value || 0; x.ouverte = $('#etat').value !== 'ferme'; x.consultation = $('#etat').value === 'consultation';
