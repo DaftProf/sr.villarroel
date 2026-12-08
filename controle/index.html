@@ -66642,14 +66642,21 @@ Réponds UNIQUEMENT avec ce JSON :
   function urlAudio(u) {
     u = String(u || '').trim();
     const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{20,})/);
-    return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : u;
+    return m ? 'https://drive.usercontent.google.com/download?id=' + m[1] + '&export=download' : u;
   }
   /* Document chiffré (« enc:chemin.bin#clé ») : le fichier en ligne est illisible sans la clé, qui n'arrive qu'avec le contrôle ouvert.
      On le déchiffre dans la mémoire du navigateur : aucune adresse de vidéo lisible n'apparaît dans la page. */
   async function mediaSrc(u) {
     u = String(u || '').trim();
     const m = u.match(/^enc:([^#\s]+)#([A-Za-z0-9_-]+)$/);
-    if (!m) return urlAudio(u);
+    if (!m) {
+      const v = urlAudio(u);
+      // Google Drive interdit la lecture directe depuis un autre site : on télécharge le fichier (autorisé) et on le lit depuis la mémoire
+      if (/drive\.google\.com|drive\.usercontent\.google\.com/.test(v)) {
+        try { const r = await fetch(v); if (!r.ok) throw 0; const b = await r.blob(); return URL.createObjectURL(b.type && b.type !== 'application/binary' && b.type !== 'application/octet-stream' ? b : new Blob([b], { type: /\.mp3|audio/i.test(u) ? 'audio/mpeg' : 'video/mp4' })); } catch (e) { return v; }
+      }
+      return v;
+    }
     const b64 = m[2].replace(/-/g, '+').replace(/_/g, '/'), raw = Uint8Array.from(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)), c => c.charCodeAt(0));
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const buf = new Uint8Array(await (await fetch(new URL(m[1], location.href))).arrayBuffer());
