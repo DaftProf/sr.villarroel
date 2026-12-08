@@ -65162,7 +65162,7 @@ function doPost(e) {
 function repondre_(p) {
   // Les lectures (vérifier sa copie, ouvrir avec le code…) ne bloquent pas : seules les écritures prennent le verrou.
   // Lectures et petites mises à jour d'une case : sans verrou, pour ne jamais faire la queue.
-  const LECTURES = ['ping', 'pingProf', 'ouvrir', 'maCopie', 'listeEvals', 'copies', 'sortie', 'brouillon', 'commencer'];
+  const LECTURES = ['ping', 'pingProf', 'ouvrir', 'maCopie', 'listeEvals', 'copies', 'sortie', 'brouillon', 'commencer', 'media', 'mediaProf'];
   if (LECTURES.indexOf(p.action) >= 0) {
     try { const r = route_(p) || {}; r.ok = true; return sortie_(r); }
     catch (err) { return sortie_({ ok: false, error: String(err && err.message || err) }); }
@@ -65268,6 +65268,23 @@ function route_(p) {
       return { copie: c };
     }
     case 'maCopie': return { copie: trouverCopie_(p.examId, p.eleveId) };
+    // ----- document audio/vidéo privé (fichier de votre Drive, NON partagé) -----
+    // L'élève ne reçoit le fichier que si le contrôle est ouvert et qu'il l'a commencé.
+    case 'media': {
+      const ex = evals_().find(e => e.id === p.examId);
+      if (!ex || !ex.ouverte) throw new Error('Contrôle fermé.');
+      const m = String(ex.audio || '').match(/^prive:\s*(?:.*?\/d\/|.*?[?&]id=)?([A-Za-z0-9_-]{20,})/);
+      if (!m) throw new Error('Pas de document privé.');
+      const v = lignes_(fSuivi_());
+      if (!v.some(r => r[0] === p.examId && r[1] === p.eleveId)) throw new Error('Commence d\'abord le contrôle.');
+      const f = DriveApp.getFileById(m[1]);
+      return { b64: Utilities.base64Encode(f.getBlob().getBytes()), type: f.getMimeType() };
+    }
+    case 'mediaProf': {
+      prof_(p);
+      const f = DriveApp.getFileById(String(p.fileId || ''));
+      return { b64: Utilities.base64Encode(f.getBlob().getBytes()), type: f.getMimeType() };
+    }
 
     // ----- professeur -----
     case 'listeEvals': prof_(p); return { evaluations: evals_() };
@@ -66646,8 +66663,17 @@ Réponds UNIQUEMENT avec ce JSON :
   }
   /* Document chiffré (« enc:chemin.bin#clé ») : le fichier en ligne est illisible sans la clé, qui n'arrive qu'avec le contrôle ouvert.
      On le déchiffre dans la mémoire du navigateur : aucune adresse de vidéo lisible n'apparaît dans la page. */
-  async function mediaSrc(u) {
+  /* Document privé de votre Drive (non partagé) : c'est votre script Google qui l'envoie, seulement pendant le contrôle ouvert
+     et seulement à un élève qui l'a commencé (lien à mettre dans le contrôle : « prive:ID_DU_FICHIER » ou le lien Drive précédé de « prive: »). */
+  async function mediaPrive(id, prof) {
+    const r = prof ? await api('mediaProf', { cle: P.cle, fileId: id }) : await api('media', { examId: E.exam.id, eleveId: E.eleve.id });
+    const bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u8], { type: r.type || 'video/mp4' }));
+  }
+  async function mediaSrc(u, prof) {
     u = String(u || '').trim();
+    const pv = u.match(/^prive:\s*(?:.*?\/d\/|.*?[?&]id=)?([A-Za-z0-9_-]{20,})/);
+    if (pv) return mediaPrive(pv[1], prof);
     const m = u.match(/^enc:([^#\s]+)#([A-Za-z0-9_-]+)$/);
     if (!m) {
       const v = urlAudio(u);
@@ -66688,7 +66714,7 @@ Réponds UNIQUEMENT avec ce JSON :
     // lecteur
     const au = x.video ? $('#vid') : new Audio(); au.preload = 'auto'; let pret = false, autorise = false;
     $('#plab').textContent = 'Chargement du document…';
-    mediaSrc(x.audio).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
+    mediaSrc(x.audio, !!E.test).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
     // toute lecture lancée autrement que par le bouton ▶ est bloquée et comptée comme une sortie
     au.addEventListener('play', () => { if (autorise) return; au.pause(); if (E.horsJeu) E.horsJeu(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
     au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = 'fini'; if (E.horsJeu) E.horsJeu(); maj(); } });
@@ -67457,7 +67483,7 @@ Réponds UNIQUEMENT avec ce JSON :
     if (co) {
       lierQ();
       $$('[data-addq]').forEach(b => b.onclick = () => { const t = b.dataset.addq; x.questions.push(t === 'qcm' ? { id: 'q' + uid(), type: 'qcm', texte: '', pts: 1, options: [], bonne: -1 } : t === 'vrai_faux' ? { id: 'q' + uid(), type: 'vrai_faux', texte: '', pts: 1, bonne: 'vrai' } : { id: 'q' + uid(), type: 'ouverte', texte: '', pts: 2, attendu: '' }); lierQ(); });
-      $('#testAudio').onclick = () => { const v = $('#isVideo').checked, a = v ? $('#viTest') : $('#auTest'), o = v ? $('#auTest') : $('#viTest'); o.pause && o.pause(); o.style.display = 'none'; a.style.display = 'block'; mediaSrc($('#audio').value).then(src => { a.src = src; a.play().catch(() => { }); }).catch(() => toast('Le document chiffré ne se charge pas : vérifiez le lien et la clé.')); a.onerror = () => toast(v ? 'La vidéo ne se charge pas : vérifiez le lien et le partage.' : 'Le son ne se charge pas : vérifiez le lien et le partage.'); };
+      $('#testAudio').onclick = () => { const v = $('#isVideo').checked, a = v ? $('#viTest') : $('#auTest'), o = v ? $('#auTest') : $('#viTest'); o.pause && o.pause(); o.style.display = 'none'; a.style.display = 'block'; mediaSrc($('#audio').value, true).then(src => { a.src = src; a.play().catch(() => { }); }).catch(() => toast('Le document chiffré ne se charge pas : vérifiez le lien et la clé.')); a.onerror = () => toast(v ? 'La vidéo ne se charge pas : vérifiez le lien et le partage.' : 'Le son ne se charge pas : vérifiez le lien et le partage.'); };
     }
     const save = async () => {
       x.titre = $('#titre').value.trim(); x.entete = $('#entete').value; x.classe = $('#classe').value.trim(); x.date = $('#date').value; x.code = $('#code').value.trim().toUpperCase(); x.duree = +$('#duree').value || 0; x.ouverte = $('#etat').value !== 'ferme'; x.consultation = $('#etat').value === 'consultation';
