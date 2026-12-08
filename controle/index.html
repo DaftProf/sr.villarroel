@@ -66475,7 +66475,7 @@ Réponds UNIQUEMENT avec ce JSON :
       try {
         const r = await api('ouvrir', { code });
         if (!r.evaluations.length) { $('#err').textContent = 'Code inconnu, ou contrôle fermé. Vérifie le code.'; btn.disabled = false; return; }
-        E.exams = r.evaluations; Spell.init();
+        E.exams = r.evaluations; E.code = code; Spell.init();
         if (E.exams.length === 1) vueNoms(E.exams[0]); else vueClasses();
       } catch (er) { $('#err').textContent = er.message; btn.disabled = false; }
     };
@@ -66724,6 +66724,19 @@ Réponds UNIQUEMENT avec ce JSON :
       try { fetch(urlScript(), { method: 'POST', body, keepalive: !!keep && body.length < 60000 }).catch(() => { dernier = ''; }); } catch (e) { dernier = ''; }
     };
     E.sauvTimer = setInterval(() => envoyerB(false, true), 9000 + Math.random() * 3000);
+    // temps ajouté par le professeur pendant le contrôle : vérifié environ toutes les minutes
+    clearInterval(E.majTimer);
+    E.majTimer = setInterval(async () => {
+      if (E.rendu || !E.enCours || !E.code || !E.exam || !E.fin) return;
+      try {
+        const r = await api('ouvrir', { code: E.code });
+        const ex = (r.evaluations || []).find(v => v.id === E.exam.id);
+        if (!ex || E.rendu || !(+ex.duree) || +ex.duree === +E.exam.duree) return;
+        const ecart = +ex.duree - (+E.exam.duree || 0);
+        E.exam.duree = +ex.duree; E.fin = E.debut + dureeEleve() * 60000;
+        toast(ecart > 0 ? '⏱ Ton professeur t\'a donné ' + Math.round(ecart * (E.eleve.tt ? 4 / 3 : 1)) + ' minute(s) de plus.' : '⏱ Ton professeur a changé la durée du contrôle.');
+      } catch (e) { }
+    }, 50000 + Math.random() * 20000);
     setTimeout(envoyerB, 3000 + Math.random() * 4000);
     E.sauverMaintenant = envoyerB;
   }
@@ -67569,12 +67582,21 @@ Réponds UNIQUEMENT avec ce JSON :
       $('#liveBox', ov).innerHTML = `<div class="row" style="justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px">
         <h2 style="margin:0">👀 Suivi en direct · ${esc(nomClasse(x.classe))}</h2>
         <div class="row small"><span class="pill run">✍️ ${nE} écrivent</span><span class="pill red">⚠️ ${nD} hors de la page</span><span class="pill warn">⏳ ${nS} sans signal</span><span class="pill ok">✅ ${nR} rendues</span><span class="muted">mis à jour ${depuis(derniere)}</span><button class="btn" id="liveCl">Fermer</button></div></div>
-        <div class="row" style="margin-bottom:10px"><button class="btn ${modeVue === 'ecrans' ? 'primary' : ''}" id="vEcr">🖥️ Écrans des élèves</button><button class="btn ${modeVue === 'liste' ? 'primary' : ''}" id="vLst">📋 Texte seulement</button></div>
+        <div class="row" style="margin-bottom:10px"><button class="btn ${modeVue === 'ecrans' ? 'primary' : ''}" id="vEcr">🖥️ Écrans des élèves</button><button class="btn ${modeVue === 'liste' ? 'primary' : ''}" id="vLst">📋 Texte seulement</button>${+x.duree ? '<span style="margin-left:auto" class="small">⏱ Durée : <b>' + (+x.duree) + ' min</b></span><button class="btn" data-plus="5">+ 5 min</button><button class="btn" data-plus="10">+ 10 min</button><button class="btn" data-plus="-5" title="Retirer 5 minutes">− 5 min</button>' : ''}</div>
         ${grandHtml}<div class="livegrid${modeVue === 'ecrans' ? ' ecrans' : ''}">${cartes}</div>
         <p class="muted small" style="margin-top:10px">Mise à jour automatique toutes les 10 secondes. La page de chaque élève envoie son texte environ toutes les 10 secondes quand il écrit (un simple signal toutes les 30 secondes sinon), et aussitôt qu'il quitte ou retrouve la page : comptez 10 à 20 secondes de décalage. « Hors de la page » : il a changé d'onglet, d'application ou de fenêtre. « Plus de signal » : page fermée, iPad mis en veille ou application quittée. Cliquez sur un élève pour voir son écran en grand. L'écran est reconstitué à partir de ce que l'élève a écrit : on ne voit pas les autres applications de l'appareil, d'où l'alerte « Hors de la page ».</p>`;
       $('#liveCl', ov).onclick = () => { clearInterval(timer); closeModal(); };
       $$('.livecard', ov).forEach(k => k.onclick = () => { if (modeVue === 'ecrans') { grand = grand === k.dataset.id ? null : k.dataset.id; rendu(); const g = $('.grandecran', ov); if (g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else { ouvert[k.dataset.id] = !ouvert[k.dataset.id]; rendu(); } });
       $('#vEcr', ov).onclick = () => { modeVue = 'ecrans'; rendu(); }; $('#vLst', ov).onclick = () => { modeVue = 'liste'; grand = null; rendu(); };
+      $$('[data-plus]', ov).forEach(b => b.onclick = async () => {
+        const n = +b.dataset.plus, avant = +x.duree || 0, apres = Math.max(1, avant + n);
+        if (apres === avant) return;
+        $$('[data-plus]', ov).forEach(k => k.disabled = true);
+        x.duree = apres;
+        try { await api('enregistrerEval', { cle: P.cle, evaluation: x }); toast('Durée : ' + apres + ' min. Les élèves la reçoivent dans la minute, sans recharger leur page.'); }
+        catch (e) { x.duree = avant; toast(e.message); }
+        rendu();
+      });
       if ($('#grandCl', ov)) $('#grandCl', ov).onclick = ev => { ev.stopPropagation(); grand = null; rendu(); };
     };
     let enCours = false; const charger = async () => { if (enCours) return; enCours = true; try { const r = await api('copies', { cle: P.cle, examId: x.id }); P.copies = r.copies || []; P.suivi = r.suivi || []; derniere = Date.now(); } catch (e) { } enCours = false; rendu(); };
