@@ -590,14 +590,14 @@
       convEl.innerHTML = '🗣️ Jour de conversation : tu peux relire ton brouillon, mais pas écrire.';
     }
   }
-  function reveal() {
+  function reveal(act) {
     REVEAL = true; noAide();
-    compInputs().forEach(function (x) {
+    if (act !== 'clase') compInputs().forEach(function (x) {
       if (x.type === 'radio') { if (x.checked) try { x.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} return; }
       if (!x.value) return;
       if (x._run) { try { x._run(); } catch (e) {} } else { try { x.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
     });
-    $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
+    if (act !== 'comp') $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
   }
   var nrm = function (v) { return (v || '').trim().replace(/\s+/g, ' ').replace(/[.!?¿¡,;:«»"]/g, '').trim(); };
   function gapScore(v, ans) {
@@ -611,10 +611,15 @@
     (must || []).forEach(function (alts) { alts = [].concat(alts); if (alts.some(function (a) { return lw.indexOf(a.toLowerCase()) >= 0; })) return; if (alts.some(function (a) { return lw.map(noAcc).indexOf(noAcc(a)) >= 0; })) acc = true; else miss = true; });
     return miss ? 0 : acc ? 0.5 : 1;
   }
+  function questionOf(x) { // texte de la question autour d'un champ de réponse (sans les réponses des élèves)
+    var c = x.closest('li, tr, p, .q, label') || x.parentNode; if (!c) return '';
+    var k = c.cloneNode(true); $$('input, textarea, select, button', k).forEach(function (e) { e.remove(); });
+    return (k.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  }
   function compReport() {
     var pts = 0, tot = 0, det = [];
     $$('#app input.gap[data-a]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var g = gapScore(x.value, x.dataset.a.split('/')); pts += g; det.push([x.value, x.dataset.a.split('/')[0], g]); });
-    $$('#app input[data-must]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var must = []; try { must = JSON.parse(x.dataset.must); } catch (e) {} var g = mustScore(x.value, must); pts += g; det.push([x.value, '', g]); });
+    $$('#app input[data-must]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var must = []; try { must = JSON.parse(x.dataset.must); } catch (e) {} var g = mustScore(x.value, must); pts += g; det.push([x.value, '', g, questionOf(x), must]); });
     $$('#app table.vf tbody tr').forEach(function (tr) {
       var a = tr.dataset.a, ch = tr.querySelector('input[type=radio]:checked'), ok = ch && ch.value === a;
       if (a === 'F') { tot++; var must = []; try { must = JSON.parse(tr.dataset.must || '[]'); } catch (e) {} var inp = tr.querySelector('input.gap'); var g = (ok ? 0.5 : 0) + (ok && must.length ? mustScore(inp ? inp.value : '', must) * 0.5 : ok ? 0.5 : 0); pts += g; det.push([(ch ? ch.value : '–') + (inp && inp.value ? ' : ' + inp.value : ''), 'F', g]); }
@@ -655,7 +660,8 @@
     return r;
   }
   /* ---------- trace écrite envoyée par le professeur (gardée dans la fiche) ---------- */
-  var TRACE = lsGet('sv-trace-' + FID, null), MYFINE = lsGet('sv-fine-' + FID, null);
+  var TRACE = lsGet('sv-trace-' + FID, null), MYFINE = fineMap(lsGet('sv-fine-' + FID, null));
+  function fineMap(f) { if (!f) return null; if (f.html || f.txt) { var m = {}; m[f.act || 'clase'] = f; return m; } return (f.comp || f.clase) ? f : null; }
   function cleanHTML(h) { // seulement du texte mis en forme : <span class="tv|tgN">, <b>, <i>, <br>
     var t = document.createElement('template'); t.innerHTML = String(h || ''); var out = '';
     (function walk(n) { [].forEach.call(n.childNodes, function (c) {
@@ -684,11 +690,16 @@
     if (!same && !quiet) { toast('📝 Ton professeur t\'a envoyé la trace écrite : elle reste dans ta fiche.', 5000); var b = $('#sv-trace'); if (b && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (!MIRROR) changed();
   }
-  function showMyFine(f) {
-    var old = $('.box.sv-corr'); if (old) old.remove(); if (!f || !(f.html || f.txt)) return;
-    var box = document.createElement('div'); box.className = 'box sv-corr'; box.id = 'sv-corr';
-    box.innerHTML = '<b>🧠 Correction de ton professeur</b>' + (f.note ? ' — <b>' + esc(f.note) + '</b>' : '') + '<div>' + (f.html || esc(f.txt || '')) + '</div>';
-    placeBox(box);
+  function compBox() { var x = $('#app input.gap[data-a], #app input[data-must], #app table.vf'); return x ? x.closest('.box') : null; }
+  function showMyFine(m) {
+    $$('.box.sv-corr').forEach(function (b) { b.remove(); }); m = fineMap(m); if (!m) return;
+    ['comp', 'clase'].forEach(function (a) {
+      var f = m[a]; if (!f || !(f.html || f.txt)) return;
+      var box = document.createElement('div'); box.className = 'box sv-corr'; box.id = 'sv-corr-' + a;
+      box.innerHTML = '<b>🧠 Correction de ton professeur – ' + (a === 'comp' ? 'compréhension' : 'travail en classe') + '</b>' + (f.note ? ' — <b>' + esc(f.note) + '</b>' : '') + '<div>' + (f.html || esc(f.txt || '')) + '</div>';
+      var cb = a === 'comp' ? compBox() : null;
+      if (cb && cb.parentNode) cb.parentNode.insertBefore(box, cb.nextSibling); else placeBox(box);
+    });
   }
   if (TRACE) setTimeout(function () { showTrace(TRACE); }, 60);
   if (MYFINE) setTimeout(function () { showMyFine(MYFINE); }, 60);
@@ -696,7 +707,7 @@
     if (!f) return; var w = document.createElement('div'); w.className = 'sv-fine';
     w.innerHTML = '<b>📝 Correction de ton professeur</b><button type="button">✕</button><div>' + (f.html || esc(f.txt || '')) + '</div>';
     document.body.appendChild(w); $('button', w).onclick = function () { w.remove(); };
-    MYFINE = f; if (!MIRROR) { lsSet('sv-fine-' + FID, f); changed(); } showMyFine(f);
+    MYFINE = fineMap(MYFINE) || {}; MYFINE[f.act || 'clase'] = f; if (!MIRROR) { lsSet('sv-fine-' + FID, MYFINE); changed(); } showMyFine(MYFINE);
   }
   function winner(d) {
     var w = document.createElement('div'); w.className = 'sv-win';
@@ -742,7 +753,7 @@
     if (o.__pens) { try { PENS = JSON.parse(o.__pens) || {}; if (!MIRROR) savePens(); } catch (e) {} }
     if (o.__oblig) { try { OBL = JSON.parse(o.__oblig); if (!MIRROR) lsSet('sv-obl-' + FID, OBL); } catch (e) {} }
     if (o.__trace) { try { var tr = JSON.parse(o.__trace); if (!TRACE || TRACE.t !== tr.t) { TRACE = tr; if (!MIRROR) lsSet('sv-trace-' + FID, TRACE); showTrace(TRACE); } } catch (e) {} }
-    if (o.__fine) { try { var fi = JSON.parse(o.__fine); if (JSON.stringify(fi) !== JSON.stringify(MYFINE)) { MYFINE = fi; if (!MIRROR) lsSet('sv-fine-' + FID, MYFINE); showMyFine(MYFINE); } } catch (e) {} }
+    if (o.__fine) { try { var fi = fineMap(JSON.parse(o.__fine)); if (fi && JSON.stringify(fi) !== JSON.stringify(MYFINE)) { MYFINE = fi; if (!MIRROR) lsSet('sv-fine-' + FID, MYFINE); showMyFine(MYFINE); } } catch (e) {} }
     if (o.__in) { try { var a = JSON.parse(o.__in); setInVals(a); if (!MIRROR) lsSet('sv-in-' + FID, a); } catch (e) {} }
     $$('textarea.draft, textarea.enclase-t').forEach(function (t) {
       var k = t.dataset.k; if (!(k in o)) return;
@@ -1042,7 +1053,7 @@
     else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; if (d.w) { ME.w = d.w; ME.wn = d.wn || []; ME.mode = !d.w.length ? 'solo' : d.w.length === 1 ? 'binome' : 'groupe'; } lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(ME.wn && ME.wn.length ? '👥 Ton professeur t\'a mis(e) avec ' + ME.wn.join(', ') + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
     else if (d.t === 'lock') { setLock(!!d.on, d.final); sendState(true); }
     else if (d.t === 'correct') { if (LIVE && LIVE.link) LIVE.link.send({ t: 'report', r: report() }); }
-    else if (d.t === 'reveal') { reveal(); }
+    else if (d.t === 'reveal') { reveal(d.act); }
     else if (d.t === 'fine') { fineShow(d.f); }
     else if (d.t === 'trace') { gotTrace(d.tr, d.quiet); }
     else if (d.t === 'winner') { winner(d); }
