@@ -60,7 +60,7 @@ textarea.msg{width:100%;min-height:170px;border:2px solid var(--line);border-rad
   </div>
 
   <div id="main" hidden>
-    <div class="tabs"><button data-t="rec" class="on">📥 Fiches reçues <span id="nnew"></span></button><button data-t="code">🔑 Donner un code à un élève</button></div>
+    <div class="tabs"><button data-t="rec" class="on">📥 Fiches reçues <span id="nnew"></span></button><button data-t="code">🔑 Donner un code à un élève</button><button data-t="rt">📝 Traces de rattrapage</button></div>
 
     <div class="card" data-p="rec" style="border-top-left-radius:0">
       <div class="row"><select id="fcls"><option value="">Toutes les classes</option></select><button class="btn alt s" id="reload">🔄 Actualiser</button><span class="muted">Cliquez sur une ligne pour voir la fiche telle que l'élève l'a remplie.</span></div>
@@ -79,6 +79,10 @@ textarea.msg{width:100%;min-height:170px;border:2px solid var(--line);border-rad
       <div id="cres"></div>
       <h2 style="margin-top:16px">Codes en cours</h2>
       <table><thead><tr><th>Code</th><th>Élève</th><th>Classe</th><th>Valable jusqu'au</th><th></th></tr></thead><tbody id="tcodes"></tbody></table>
+    </div>
+    <div class="card" data-p="rt" hidden style="border-top-left-radius:0">
+      <div class="row"><button class="btn alt s" id="rtreload">🔄 Actualiser</button><span class="muted">Les codes se créent depuis la fiche prof de la séance, bouton « 📝 Trace écrite – rattrapage (absents) ». Ici, vous voyez qui a ouvert la trace écrite.</span></div>
+      <div id="rtliste"><p class="muted">Chargement…</p></div>
     </div>
   </div>
 </div>
@@ -175,6 +179,22 @@ $('#vback').onclick=function(){$('#view').classList.remove('on');VIEW=null;$('#v
 $('#vprint').onclick=function(){try{$('#vfr').contentWindow.focus();$('#vfr').contentWindow.print()}catch(x){toast('Impression impossible ici.')}};
 $('#vdel').onclick=function(){ if(!VIEW||!confirm('Supprimer définitivement cette fiche reçue (texte et enregistrements) ?'))return; post({a:'mc_effacer',id:VIEW.id}).then(function(r){ if(r&&r.ok){toast('Fiche supprimée.');$('#vback').onclick();load()} else toast('⚠️ Suppression impossible.') }) };
 /* ---- onglets, connexion ---- */
+function rtLoad(){
+  $('#rtliste').innerHTML='<p class="muted">Chargement…</p>';
+  post({a:'rt_liste'}).then(function(r){
+    if(!r||!r.ok){$('#rtliste').innerHTML='<p class="muted">⚠️ Liste indisponible (le serveur n\'a peut-être pas encore la fonction de rattrapage).</p>';return}
+    if(!r.liste.length){$('#rtliste').innerHTML='<p class="muted">Aucune trace de rattrapage pour le moment.</p>';return}
+    $('#rtliste').innerHTML=r.liste.map(function(x){
+      var vus=x.el.filter(function(e){return x.vus[e[0]]}), pas=x.el.filter(function(e){return !x.vus[e[0]]});
+      return '<div class="card" style="margin:10px 0;'+(x.actif?'':'opacity:.6')+'"><div class="row" style="justify-content:space-between"><div><b>'+esc(x.ti)+'</b> · '+esc(LAB[x.c]||x.c)+' · code <b>'+esc(x.code)+'</b></div><div class="muted">créé le '+esc(dt(x.cree,1))+' · '+(x.actif?'valable jusqu\'au '+esc(dt(x.exp)):'terminé')+(x.actif?' <button class="btn alt s" data-rtfin="'+esc(x.code)+'">Désactiver</button>':'')+'</div></div>'+
+        '<div style="margin-top:6px">✅ Ouverte par ('+vus.length+'/'+x.el.length+') '+(vus.length?vus.map(function(e){return esc(e[1])+' <span class="muted">('+esc(dt(x.vus[e[0]],1))+')</span>'}).join(', '):'<span class="muted">personne pour l\'instant</span>')+'</div>'+
+        (pas.length?'<div class="muted">⏳ Pas encore ouverte par '+pas.map(function(e){return esc(e[1])}).join(', ')+'</div>':'')+'</div>';
+    }).join('');
+    $$('[data-rtfin]').forEach(function(b){b.onclick=function(){ if(!confirm('Désactiver le code '+b.dataset.rtfin+' ? Les élèves ne pourront plus ouvrir cette trace écrite.'))return; post({a:'rt_fin',code:b.dataset.rtfin}).then(function(){toast('Code désactivé.');rtLoad()}) }});
+  }).catch(function(){$('#rtliste').innerHTML='<p class="muted">⚠️ Pas de connexion.</p>'});
+}
+$('#rtreload').onclick=rtLoad;
+$$('.tabs button').forEach(function(b){b.addEventListener('click',function(){ if(b.dataset.t==='rt') rtLoad(); })});
 $$('.tabs button').forEach(function(b){b.onclick=function(){$$('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});$$('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==b.dataset.t})}});
 $('#fcls').onchange=drawEnv; $('#reload').onclick=load;
 $('#go').onclick=function(){K=$('#cle').value.trim(); if(!K)return; sessionStorage.setItem('mcp-k',K); $('#lerr').textContent=''; load()};

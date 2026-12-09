@@ -128,6 +128,85 @@
     };
   }
 
+  /* ---------- trace écrite de rattrapage (élèves absents) ---------- */
+  if (trBtn && trBox) (function () {
+    var API = 'https://script.google.com/macros/s/AKfycbwEe5XGCvpdz3xcWgB5Y0-Pyov1EqalILFTDhbyii-s3iBv8vanVoU1gb4CvrmgJNWP/exec';
+    var SITE = SRC_DIR.replace(/classe\/$/, '');
+    var LAB = { '5AF': '5e A-F', '5C': '5e C', '5D': '5e D', '4A': '4e A', '4B': '4e B', '4C': '4e C', '1BC': '1re', 'TAB': 'Terminale', 'Bachelor': 'Bachelor' };
+    var CLS = /^4e_/.test(FID) ? ['4A', '4B', '4C'] : /^5_/.test(FID) ? ['5AF', '5C', '5D'] : /^1_/.test(FID) ? ['1BC'] : /^T_/.test(FID) ? ['TAB'] : null;
+    var st2 = document.createElement('style');
+    st2.textContent = '.svr-ov{position:fixed;inset:0;z-index:9600;background:rgba(10,20,40,.6);display:none;overflow:auto}.svr-ov.on{display:block}' +
+      '.svr-in{background:#fff;max-width:760px;margin:3vh auto;border-radius:16px;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:16px}' +
+      '.svr-in h3{margin:0 0 4px;color:#1a3a6b}.svr-in h4{margin:14px 0 6px;color:#1a3a6b}.svr-m{color:#667;font-size:14px}' +
+      '.svr-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
+      '.svr-in button{font:inherit;border:none;border-radius:999px;padding:7px 14px;cursor:pointer;background:#e8edf5;color:#1a3a6b;font-weight:700}' +
+      '.svr-in button.on{background:#1565c0;color:#fff}.svr-in button.pri{background:#2e7d32;color:#fff;padding:10px 20px}' +
+      '.svr-el button{border-radius:10px;padding:6px 10px;font-weight:600}' +
+      '.svr-ap{border:2px dashed #c7d6ee;border-radius:12px;padding:10px 14px;max-height:220px;overflow:auto;line-height:1.7}' +
+      '.svr-in input[type=password]{font:inherit;padding:7px 10px;border:2px solid #c7d6ee;border-radius:8px;min-width:260px}' +
+      '.svr-code{font-size:34px;font-weight:800;letter-spacing:6px;color:#1a3a6b}.svr-in textarea{width:100%;min-height:170px;font:inherit;font-size:14px;border:2px solid #c7d6ee;border-radius:10px;padding:8px}';
+    document.head.appendChild(st2);
+    var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn'; rb.id = 'trRatt';
+    rb.textContent = '📝 Trace écrite – rattrapage (absents)';
+    rb.title = 'Enregistre la trace écrite telle qu’elle est maintenant et donne un code pour les élèves absents (sans séance ouverte).';
+    trBtn.parentNode.appendChild(rb);
+    var ov2 = document.createElement('div'); ov2.className = 'svr-ov'; ov2.innerHTML = '<div class="svr-in"></div>'; document.body.appendChild(ov2);
+    var box = $('.svr-in', ov2), ROSTER = null, S = { c: '', el: {}, tous: false, jours: 15 }, TR = null;
+    ov2.onclick = function (e) { if (e.target === ov2) ov2.classList.remove('on'); };
+    function cle() { try { return sessionStorage.getItem('mcp-k') || ''; } catch (e) { return ''; } }
+    function post(o) { o.k = cle(); return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+    function titreFiche() { var t = document.title.replace(/\s*[–-]\s*Fiche de classe.*$/i, '').replace(/\bS(\d+)\b/, 'Secuencia $1').trim(); return t || document.title; }
+    function dt(t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+    function dessine() {
+      var classes = Object.keys(ROSTER || {}).filter(function (c) { return !CLS || CLS.indexOf(c) >= 0; });
+      if (classes.length === 1 && !S.c) S.c = classes[0];
+      var L = (ROSTER && ROSTER[S.c]) || [], n = Object.keys(S.el).length;
+      box.innerHTML = '<div class="svr-r" style="justify-content:space-between"><h3>📝 Trace écrite de rattrapage</h3><button type="button" data-x="close">✖ Fermer</button></div>' +
+        '<div class="svr-m">La trace est enregistrée telle qu’elle est affichée maintenant (avec le vocabulaire et la grammaire de cette classe). Seuls les élèves qui reçoivent le code peuvent l’ouvrir.</div>' +
+        '<h4>1. Classe</h4><div class="svr-r">' + (ROSTER ? classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === S.c ? 'on' : '') + '">' + esc(LAB[c] || c) + '</button>'; }).join('') : '<span class="svr-m">Chargement des classes…</span>') + '</div>' +
+        (S.c ? '<h4>2. Pour qui ?</h4><div class="svr-r"><button type="button" data-t="0" class="' + (!S.tous ? 'on' : '') + '">🙋 Les élèves absents</button><button type="button" data-t="1" class="' + (S.tous ? 'on' : '') + '">👥 Toute la classe (pas eu le temps de copier)</button></div>' +
+          (S.tous ? '' : '<div class="svr-r svr-el" style="margin-top:8px">' + L.map(function (x) { return '<button type="button" data-e="' + esc(x[0]) + '" class="' + (S.el[x[0]] ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div><div class="svr-m">' + (n ? n + ' élève' + (n > 1 ? 's' : '') + ' coché' + (n > 1 ? 's' : '') : 'Coche les absents.') + '</div>') : '') +
+        '<h4>3. Disponible pendant</h4><div class="svr-r">' + [7, 15, 30].map(function (j) { return '<button type="button" data-j="' + j + '" class="' + (j === S.jours ? 'on' : '') + '">' + j + ' jours</button>'; }).join('') + '</div>' +
+        '<h4>4. Aperçu</h4><div class="svr-ap"><b>' + esc(TR.title) + '</b>' + (TR.leg ? '<div style="font-size:13px">' + TR.leg + '</div>' : '') + '<div>' + TR.html + '</div></div>' +
+        (cle() ? '' : '<h4>5. Mot de passe du tableau de bord des séances</h4><div class="svr-r"><input type="password" id="svrK" autocomplete="current-password" placeholder="Mot de passe"></div>') +
+        '<div class="svr-r" style="margin-top:14px"><button type="button" class="pri" data-x="go">🔑 Créer le code</button><span class="svr-m" id="svrMsg"></span></div><div id="svrRes"></div>';
+      $$('[data-c]', box).forEach(function (b) { b.onclick = function () { S.c = b.dataset.c; S.el = {}; dessine(); }; });
+      $$('[data-t]', box).forEach(function (b) { b.onclick = function () { S.tous = b.dataset.t === '1'; dessine(); }; });
+      $$('[data-e]', box).forEach(function (b) { b.onclick = function () { var e = b.dataset.e; if (S.el[e]) delete S.el[e]; else S.el[e] = b.textContent; dessine(); }; });
+      $$('[data-j]', box).forEach(function (b) { b.onclick = function () { S.jours = +b.dataset.j; dessine(); }; });
+      $('[data-x="close"]', box).onclick = function () { ov2.classList.remove('on'); };
+      $('[data-x="go"]', box).onclick = creer;
+    }
+    function creer() {
+      var k = $('#svrK', box); if (k) { if (!k.value.trim()) { $('#svrMsg').textContent = 'Tape le mot de passe.'; return; } try { sessionStorage.setItem('mcp-k', k.value.trim()); } catch (e) {} }
+      if (!S.c) { $('#svrMsg').textContent = 'Choisis la classe.'; return; }
+      var L = (ROSTER[S.c] || []), el = S.tous ? L : L.filter(function (x) { return S.el[x[0]]; });
+      if (!el.length) { $('#svrMsg').textContent = 'Coche au moins un élève.'; return; }
+      var go = $('[data-x="go"]', box); go.disabled = true; $('#svrMsg').textContent = '⏳ Enregistrement…';
+      post({ a: 'rt_creer', c: S.c, f: FID, ti: titreFiche(), u: location.href.split(/[?#]/)[0], tr: TR, el: el, jours: S.jours }).then(function (r) {
+        go.disabled = false;
+        if (!r || !r.ok) { if (r && r.err === 'cle') { try { sessionStorage.removeItem('mcp-k'); } catch (e) {} dessine(); $('#svrMsg').textContent = 'Mot de passe incorrect.'; } else $('#svrMsg').textContent = '⚠️ Le serveur ne répond pas.'; return; }
+        $('#svrMsg').textContent = '';
+        var lien = SITE + 'rattrapage/?code=' + r.code, j = new Date(), date = j.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        var bonjour = S.tous ? 'Hola a todos,' : el.length === 1 ? 'Hola ' + el[0][1].split(' ')[0] + ',' : 'Hola,';
+        var msg = S.tous
+          ? bonjour + '\n\nNous n’avons pas eu le temps de copier la trace écrite du cours d’espagnol du ' + date + '. Vous la retrouverez en cliquant sur ce lien\n' + lien + '\nRecopiez-la dans votre cahier avant le prochain cours. Si le site vous demande un code, c’est ' + r.code + ' (valable jusqu’au ' + dt(r.exp) + ').\n\nM. Villarroel'
+          : bonjour + '\n\nTu étais absent(e) au cours d’espagnol du ' + date + '. Tu retrouveras la trace écrite de la séance en cliquant sur ce lien\n' + lien + '\nRecopie-la dans ton cahier avant le prochain cours. Si le site te demande un code, c’est ' + r.code + ' (valable jusqu’au ' + dt(r.exp) + ').\n\nM. Villarroel';
+        $('#svrRes').innerHTML = '<div style="background:#f1f8e9;border-radius:12px;padding:12px 14px;margin-top:12px"><div>Code pour ' + (S.tous ? 'toute la classe' : el.map(function (x) { return esc(x[1]); }).join(', ')) + ' (' + esc(LAB[S.c] || S.c) + ') :</div><div class="svr-code">' + r.code + '</div><div class="svr-m">Message à copier dans la messagerie d’École Directe :</div><textarea readonly>' + esc(msg) + '</textarea><div class="svr-r"><button type="button" id="svrCp">📋 Copier le message</button><a href="' + esc(lien) + '" target="_blank" rel="noopener" class="svr-m">Voir la page élève</a></div><div class="svr-m">Tu vois qui l’a ouverte dans « Séance à la maison » › 📝 Traces de rattrapage.</div></div>';
+        $('#svrCp').onclick = function () { var t = $('#svrRes textarea'); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { $('#svrCp').textContent = '✅ Copié'; }, function () { document.execCommand('copy'); $('#svrCp').textContent = '✅ Copié'; }); } catch (e) { document.execCommand('copy'); $('#svrCp').textContent = '✅ Copié'; } };
+      }).catch(function () { go.disabled = false; $('#svrMsg').textContent = '⚠️ Pas de connexion.'; });
+    }
+    rb.onclick = function () {
+      if (trBox.style.display === 'none') trBtn.click();
+      var h3 = $('h3', trBox), tx = $('p.tx', trBox), lg = $('.legend', trBox);
+      if (!tx || !tx.textContent.trim()) { alert('La trace écrite est vide.'); return; }
+      TR = { title: h3 ? h3.textContent.trim() : '', leg: lg ? lg.innerHTML : '', html: tx.innerHTML, plain: trBox.dataset.plain || tx.textContent };
+      S = { c: S.c, el: {}, tous: false, jours: S.jours };
+      ov2.classList.add('on'); dessine();
+      if (!ROSTER) fetch(API + '?a=classes').then(function (r) { return r.json(); }).then(function (r) { ROSTER = (r && r.ok && r.classes) || {}; dessine(); }).catch(function () { ROSTER = {}; dessine(); });
+    };
+  })();
+
   /* ---------- minuteur ---------- */
   var TIMER = lsGet('svp-timer', null), done = false;
   var tEl = document.createElement('div'); tEl.className = 'svp-timer'; tEl.title = 'Régler le minuteur'; document.body.appendChild(tEl);
