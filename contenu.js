@@ -205,8 +205,60 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
-      { id: "5-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
+      { id: "5-S5", emoji: "🕐", titre: "Séquence 5", sousTitre: "Oye, ¿qué hora es?", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Un día normal: Lucía (Madrid) y Léa (Lyon)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«¿Por qué los españoles cenan tan tarde?» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "«Mis mañanas», el blog de Lucía", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "«Mi rutina diaria en Estados Unidos» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "«¡En enero, vacaciones de verano!» (Tomás, 12 años, Buenos Aires)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa8_eleve.html" }
+          ]}
+        ]},
+      { id: "5-S6", emoji: "🌍", titre: "Séquence 6", sousTitre: "¿Por qué tantas personas hablan español?", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "El español en cifras (2025)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«El español supera los 635 millones de hablantes» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "«En mi país se hablan cuatro lenguas» (Iker, 12 años, San Sebastián)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Escape game en binôme", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "«¡En Estados Unidos también se habla español!»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Las palabras viajeras", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S6/5_S6_Etapa8_eleve.html" }
+          ]}
+        ]}
     ]
   },
   {
@@ -359,8 +411,60 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S4/4e_S4_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
-      { id: "4-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
+      { id: "4-S5", emoji: "💡", titre: "Séquence 5", sousTitre: "¿Quién lo inventó?", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Inventos con acento hispano", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«Íconos de la industria nacional: Birome» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "La increíble historia del Chupa Chups", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Voz en off en binôme", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "«La historia desconocida de la fregona» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Juego «¿Quién soy?»: los inventores", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S5/4e_S5_Etapa8_eleve.html" }
+          ]}
+        ]},
+      { id: "4-S6", emoji: "🏝️", titre: "Séquence 6", sousTitre: "¡Nos vamos a Mallorca!", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Ficha: Mallorca, la isla más grande de las Baleares", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«Un viaje de ensueño por la isla de Mallorca» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "El programa del viaje a Mallorca (14-18 de junio de 2027)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "Perdidos en Palma", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "«Un viaje de ensueño por la isla de Mallorca» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S6/4e_S6_Etapa8_eleve.html" }
+          ]}
+        ]}
     ]
   },
   {
@@ -498,8 +602,60 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S4/1_S4_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "1-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
-      { id: "1-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
+      { id: "1-S5", emoji: "🌿", titre: "Séquence 5", sousTitre: "¿Puede la naturaleza tener derechos?", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Mar Menor: cronología de una crisis", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«Mar Menor: hablan los científicos» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Ley 19/2022: el Mar Menor, persona jurídica", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE · Entraînement : la Constitución de Ecuador (art. 71)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "El río Atrato, sujeto de derechos (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Doñana: la laguna que se seca", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S5/1_S5_Etapa8_eleve.html" }
+          ]}
+        ]},
+      { id: "1-S6", emoji: "🏔️", titre: "Séquence 6", sousTitre: "Los Andes: ¿una herencia en peligro?", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Ficha: los Andes, la columna vertebral de América del Sur", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«Inti Raymi: Cusco celebra a lo grande la Fiesta del Sol» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Renata Flores, la reina del rap en quechua", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – CO-EE · Entraînement : la pista de esquí de Chacaltaya (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "Un campesino de los Andes contra un gigante alemán", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "«El litio deja sin agua a Atacama» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S6/1_S6_Etapa8_eleve.html" }
+          ]}
+        ]}
     ]
   },
   {
@@ -647,8 +803,60 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S4/T_S4_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "T-S5", emoji: "5️⃣", titre: "Séquence 5", sousTitre: "Titre à compléter", notions: [], etapas: [] },
-      { id: "T-S6", emoji: "6️⃣", titre: "Séquence 6", sousTitre: "Titre à compléter", notions: [], etapas: [] }
+      { id: "T-S5", emoji: "🦋", titre: "Séquence 5", sousTitre: "Macondo y otros mundos", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Ficha: «Cien años de soledad», la novela de Macondo", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«¿Macondo existe?» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Horacio Quiroga, «El almohadón de plumas»", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – Doblaje en binôme · Entraînement : «¿Macondo existe?» sin sonido (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "«Masacre de las bananeras» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "Dos opiniones sobre la serie (documento de clase)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S5/T_S5_Etapa8_eleve.html" }
+          ]}
+        ]},
+      { id: "T-S6", emoji: "🧬", titre: "Séquence 6", sousTitre: "Somos mezcla", notions: [],
+        etapas: [
+          { titre: "Etapa 1", sousTitre: "Ficha: una historia de encuentros… y de heridas", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 1 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa1_eleve.html" }
+          ]},
+          { titre: "Etapa 2", sousTitre: "«América y el 12 de octubre» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa2_eleve.html" }
+          ]},
+          { titre: "Etapa 3", sousTitre: "Guadalupe y Tonantzin: dos nombres para una madre", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 3 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa3_eleve.html" }
+          ]},
+          { titre: "Etapa 4", sousTitre: "Conversación – EO", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa4_eleve.html" }
+          ]},
+          { titre: "Etapa 5", sousTitre: "Evaluación 1 – CO-EE · Entraînement : el spanglish en Texas (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa5_eleve.html" }
+          ]},
+          { titre: "Etapa 6", sousTitre: "«Mestizaje culinario» (vídeo)", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa6_eleve.html" }
+          ]},
+          { titre: "Etapa 7", sousTitre: "La tercera raíz: los afromexicanos salen del olvido", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa7_eleve.html" }
+          ]},
+          { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto", ressources: [
+            { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S6/T_S6_Etapa8_eleve.html" }
+          ]}
+        ]}
     ]
   },
   {
