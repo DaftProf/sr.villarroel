@@ -354,7 +354,7 @@ var NIVEAUX = [
           ]},
           { titre: "Etapa 2", sousTitre: "La vidéo « Estar + gerundio »", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa2_eleve.html" },
-            { type: "co", titre: "Vidéo — Estar + gerundio (regulares)", lien: "docs/4-Quatrieme/4-S3/Estar%20%2B%20gerundio%20(regulares).%20Nivel%20A2.mp4" },
+            { type: "co", titre: "Vidéo — Estar + gerundio (regulares)", lien: "docs/4-Quatrieme/4-S3/videos/4e_S3_Etapa2.mp4" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/4-Quatrieme/4-S3/E2-flashcards-vocabulaire.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire (está / están + gérondif)", lien: "docs/4-Quatrieme/4-S3/E2-flashcards-grammaire.html" }
           ]},
@@ -746,7 +746,7 @@ var NIVEAUX = [
           ]},
           { titre: "Etapa 2", sousTitre: "El muralismo mexicano", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Etapa 2 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S3/T_S3_Etapa2_eleve.html" },
-            { type: "co", titre: "Vidéo — El muralismo mexicano", lien: "docs/0-Terminale/T-S3/El%20muralismo%20mexicano.mp4" },
+            { type: "co", titre: "Vidéo — El muralismo mexicano", lien: "docs/0-Terminale/T-S3/videos/T_S3_Etapa2.mp4" },
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_Etapa2_vocabulario.html" },
             { type: "flashcards", titre: "Flashcards sonores — grammaire", lien: "docs/0-Terminale/T-S3/Flashcards_T-S3_gramatica.html" },
             { type: "kahoot", titre: "Kahoot — El muralismo mexicano (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/06892810?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795867696881" }
