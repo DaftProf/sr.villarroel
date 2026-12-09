@@ -167,3 +167,29 @@ button { font: inherit; cursor: pointer; }
 .banniere { display: block; background: #FDF3DC; line-height: 0; }
 .banniere img { display: block; width: 100%; max-width: 1600px; height: auto; margin: 0 auto; }
 @media (max-width: 560px) { .logo-img { width: 42px; height: 42px; } }
+
+/* Accueil : niveaux par étape (Colegio, Liceo, Superior) + étiquette « J'étais absent(e) » */
+.niveaux-zone { display: grid; grid-template-columns: 1fr 210px; gap: 20px; align-items: start; margin-top: 12px; }
+.etapes { display: flex; flex-direction: column; gap: 14px; }
+.etape { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: center; }
+.etape-nom { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.35rem; color: #0B2545; display: flex; flex-direction: column; align-items: center; text-align: center; background: #fff; border-radius: 16px; padding: 10px 6px; box-shadow: var(--ombre); line-height: 1.1; }
+.etape-nom span { font-size: 1.8rem; }
+.etape-grille { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.etiquette-absent { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; background: #FFF3C4; border: 3px dashed #F2B705; border-radius: 18px; padding: 14px; color: #5a4300; transition: transform .12s ease; }
+.etiquette-absent:hover, .etiquette-absent:focus-visible { transform: translateY(-3px); background: #FFEDA0; }
+.ea-emoji { font-size: 2rem; line-height: 1; }
+.ea-titre { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.2rem; color: #2B2D42; }
+.ea-sous { font-size: .88rem; }
+.ea-fleche { align-self: flex-end; font-weight: 800; font-size: 1.2rem; }
+@media (max-width: 860px) {
+  .niveaux-zone { grid-template-columns: 1fr; }
+  .etiquette-absent { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .etiquette-absent .ea-sous { flex-basis: 100%; }
+  .etiquette-absent .ea-fleche { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .etape { grid-template-columns: 1fr; gap: 6px; }
+  .etape-nom { flex-direction: row; gap: 8px; justify-content: flex-start; background: none; box-shadow: none; padding: 0; font-size: 1.2rem; }
+  .etape-nom span { font-size: 1.3rem; }
+  .etape-grille { grid-template-columns: 1fr 1fr; }
+}

@@ -131,12 +131,24 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) +
       tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true) + "</div>";
     h += "<h2>🔒 Mon niveau</h2><p class='intro'>Choisis ton niveau puis tape le code donné par ton professeur.</p>";
-    h += '<div class="grille">';
-    NIVEAUX.filter(function (n) { return !n.horsEspagnol; }).forEach(function (n) {
-      h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " séquence" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
-        estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
+    // Niveaux rangés par étape : Colegio, Liceo, Superior ; à droite, l'étiquette pour les absents
+    var ETAPES = [["🏫", "Colegio", ["5", "4"]], ["🎒", "Liceo", ["1", "0"]], ["🎓", "Superior", ["B"]]];
+    var dejaRanges = [];
+    ETAPES.forEach(function (e) { dejaRanges = dejaRanges.concat(e[2]); });
+    var autresNiv = NIVEAUX.filter(function (n) { return !n.horsEspagnol && dejaRanges.indexOf(n.id) < 0; }).map(function (n) { return n.id; });
+    if (autresNiv.length) ETAPES[2][2] = ETAPES[2][2].concat(autresNiv);
+    h += '<div class="niveaux-zone"><div class="etapes">';
+    ETAPES.forEach(function (e) {
+      var niv = NIVEAUX.filter(function (n) { return !n.horsEspagnol && e[2].indexOf(n.id) >= 0; });
+      if (!niv.length) return;
+      h += '<div class="etape"><div class="etape-nom"><span>' + e[0] + "</span>" + e[1] + '</div><div class="grille etape-grille">';
+      niv.forEach(function (n) {
+        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " séquence" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
+          estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
+      });
+      h += "</div></div>";
     });
-    h += "</div>";
+    h += '</div><a class="etiquette-absent" href="rattrapage/"><span class="ea-emoji">🙋</span><span class="ea-titre">Je suis absent(e)</span><span class="ea-sous">Je rattrape un cours avec le code de mon professeur</span><span class="ea-fleche">→</span></a></div>';
     var vies = NIVEAUX.filter(function (n) { return n.rubrique === "vie"; });
     if (vies.length) {
       h += "<h2>🌿 Vie de classe</h2><p class='intro'>Ton livret de vie de classe : tape le code donné par ton professeur principal.</p>";
