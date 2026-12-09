@@ -66537,7 +66537,7 @@ Réponds UNIQUEMENT avec ce JSON :
       ${boiteCode()}
       <ul class="items">
         <li><span class="ic">⏱</span><span class="lab">Durée : <b>${d ? Math.round(d) + ' minutes' : 'pas de limite'}</b>${E.eleve.tt ? ' (tiers-temps compris)' : ''}. Le compte à rebours démarre quand tu cliques sur « Commencer ».${d ? ' À la fin du temps, ta copie est rendue automatiquement.' : ''}</span></li>
-        ${E.exam.type === 'co' ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ''}.</span></li>
+        ${E.exam.type === 'co' ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ' ; tu peux faire pause pour écrire, mais pas revenir en arrière'}.</span></li>
         <li><span class="ic">✍️</span><span class="lab">Réponds aux questions ${E.exam.langueReponses === 'espagnol' ? 'en espagnol' : 'en français'}. Il n'y a pas de correcteur.</span></li>` : `<li><span class="ic">✍️</span><span class="lab">Il n'y a pas de correcteur : relis-toi bien. Les boutons <b>á é í ó ú ñ ¿ ¡</b> t'aident à écrire.</span></li>
         <li><span class="ic">🖍️</span><span class="lab">Surligne le vocabulaire et la grammaire obligatoires avec le surligneur.</span></li>`}
         <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page : chaque sortie est comptée et ton professeur la voit.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
