@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4ème – S2 – Ficha de entrenamiento gramatical</title>
+<style>
+  :root { --bleu:#1f5fa8; --rouge:#d7432e; --violet:#7b2fa6; --vert:#0e8a6b; --c1:#c55a11; --c2:#2e75b6; --c3:#7030a0; --c4:#00897b; --synth:#2e7d32; --jaune:#fff4c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background:#f3f6fb; color:#1d2433; line-height:1.45; }
+  header { background:linear-gradient(135deg,#c55a11,#2e75b6); color:#fff; padding:22px 18px 18px; text-align:center; }
+  header .sup { font-size:14px; opacity:.9; }
+  header h1 { margin:6px 0 4px; font-size:26px; }
+  header p { margin:0; font-size:15px; opacity:.95; }
+  main { max-width:900px; margin:0 auto; padding:16px 12px 40px; }
+  .aide { background:#fff; border-radius:14px; padding:12px 16px; margin:0 0 16px; box-shadow:0 2px 8px rgba(0,0,0,.06); font-size:15px; }
+  section { background:#fff; border-radius:16px; margin:0 0 20px; box-shadow:0 3px 12px rgba(0,0,0,.08); overflow:hidden; }
+  section > h2 { margin:0; padding:12px 16px; color:#fff; font-size:20px; display:flex; gap:10px; align-items:center; }
+  section > h2 .n { background:rgba(255,255,255,.25); border-radius:8px; padding:0 10px; }
+  .corps { padding:14px 16px; }
+  .regle { margin:0 0 10px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 12px; font-size:15px; }
+  th, td { border:1px solid #d8dde6; padding:6px 8px; text-align:center; }
+  th { color:#fff; }
+  .ex-modele { background:var(--jaune); border-left:5px solid #f0b400; padding:8px 12px; border-radius:8px; margin:10px 0; font-style:italic; }
+  .consigne { font-weight:700; margin:12px 0 6px; }
+  .item { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 8px; border-top:1px dashed #dde3ec; font-size:17px; }
+  .lettre { display:inline-flex; width:28px; height:28px; border-radius:50%; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex:none; }
+  input.rep { font:inherit; font-size:17px; border:2px solid #b7c2d3; border-radius:8px; padding:4px 8px; width:150px; background:#fbfcff; }
+  input.rep.court { width:80px; }
+  input.rep.long { width:100%; max-width:560px; }
+  input.rep.ok { border-color:#2ea44f; background:#e8f7ec; }
+  input.rep.ko { border-color:#d7432e; background:#fdecea; }
+  .actions { display:flex; gap:6px; margin-left:auto; }
+  button { font:inherit; cursor:pointer; border:none; border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; }
+  .b-piste { background:#fff1b8; color:#6b4e00; }
+  .b-verif { background:#dfeafc; color:#1f5fa8; }
+  .piste { flex-basis:100%; background:#fffbe6; border:1px solid #f3d36b; border-radius:8px; padding:6px 10px; font-size:15px; display:none; }
+  .piste.vue { display:block; }
+  .retour { flex-basis:100%; font-size:15px; font-weight:600; min-height:0; }
+  .retour.ok { color:#2ea44f; } .retour.ko { color:#d7432e; }
+  .vlog { background:#f1f8f1; border:1px solid #b9dcbb; border-radius:12px; padding:14px; font-size:18px; line-height:2.3; }
+  .vlog input.rep { width:130px; }
+  .bas { text-align:center; margin:20px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .score { font-size:20px; font-weight:700; text-align:center; margin-top:10px; }
+  .fin { text-align:center; font-size:22px; font-weight:800; color:#2e7d32; margin-top:16px; }
+  .clavier { position:sticky; bottom:0; z-index:10; background:#1f5fa8; padding:8px 10px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; box-shadow:0 -3px 10px rgba(0,0,0,.15); }
+  .clavier span { color:#fff; font-weight:700; font-size:15px; margin-right:4px; }
+  .clavier button { background:#fff; color:#1f5fa8; font-size:22px; font-weight:700; min-width:46px; padding:6px 10px; border-radius:10px; }
+  .clavier button:active { background:#ffe27a; }
+  @media (max-width:600px){ .clavier button { min-width:38px; font-size:20px; padding:5px 8px; } }
+  @media (max-width:600px){ .actions { margin-left:0; } input.rep { width:120px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="sup">Español – 4ème – Secuencia 2 – ¿Tú puedes o tú debes?</div>
+  <h1>⏰ Ficha de entrenamiento gramatical</h1>
+  <p>Version interactive · entraîne-toi seul(e) !</p>
+</header>
+<main>
+  <div class="aide">
+    ✏️ Écris tes réponses dans les cases. <b>💡 Piste</b> te donne un coup de pouce (pas la réponse !).
+    <b>✅ Vérifier</b> te dit si c'est juste : <span style="color:#2ea44f;font-weight:700">vert</span> = bravo,
+    <span style="color:#d7432e;font-weight:700">rouge</span> = cherche encore. ⚠️ Attention aux accents !
+    Pour écrire á, é, í, ó, ú, ñ, ¿ ou ¡ : clique dans la case, puis sur la lettre dans la <b>barre bleue en bas de l'écran</b>.
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <h2 style="background:var(--c1)"><span class="n">1</span> 🔀 Les verbes à diphtongue</h2>
+    <div class="corps">
+      <p class="regle">📌 Pour certains verbes, la voyelle du radical devient une <b>diphtongue</b> quand on les conjugue : <b>o → ue</b>, <b>e → ie</b>, <b>u → ue</b>. Cela arrive à <b>toutes les personnes sauf nosotros et vosotros</b> !</p>
+<table>
+<tr><th style="background:var(--c1)">Pronom</th><th style="background:var(--c1)">PODER (o → ue)</th><th style="background:var(--c1)">QUERER (e → ie)</th><th style="background:var(--c1)">JUGAR (u → ue)</th></tr>
+<tr><td>yo</td><td>p<b>ue</b>do</td><td>qu<b>ie</b>ro</td><td>j<b>ue</b>go</td></tr>
+<tr><td>tú</td><td>p<b>ue</b>des</td><td>qu<b>ie</b>res</td><td>j<b>ue</b>gas</td></tr>
+<tr><td>él / ella / usted</td><td>p<b>ue</b>de</td><td>qu<b>ie</b>re</td><td>j<b>ue</b>ga</td></tr>
+<tr><td>nosotros/as</td><td>podemos</td><td>queremos</td><td>jugamos</td></tr>
+<tr><td>vosotros/as</td><td>podéis</td><td>queréis</td><td>jugáis</td></tr>
+<tr><td>ellos / ellas / ustedes</td><td>p<b>ue</b>den</td><td>qu<b>ie</b>ren</td><td>j<b>ue</b>gan</td></tr>
+</table>
+<table>
+<tr><th style="background:var(--c1)">Verbe</th><th style="background:var(--c1)">Sens</th><th style="background:var(--c1)">Verbe</th><th style="background:var(--c1)">Sens</th></tr>
+<tr><td>acostarse (o>ue)</td><td>se coucher</td><td>poder (o>ue)</td><td>pouvoir</td></tr>
+<tr><td>almorzar (o>ue)</td><td>déjeuner</td><td>preferir (e>ie)</td><td>préférer</td></tr>
+<tr><td>empezar (e>ie)</td><td>commencer</td><td>querer (e>ie)</td><td>vouloir</td></tr>
+<tr><td>jugar (u>ue)</td><td>jouer</td><td>soler (o>ue)</td><td>avoir l’habitude de</td></tr>
+</table>
+      <div class="ex-modele">💡 Exemple : Yo no <b>puedo</b> salir porque <b>juego</b> al fútbol, pero nosotros <b>podemos</b> quedar mañana.</div>
+      <div class="consigne">✏️ Conjugue les verbes entre parenthèses au présent.</div>
+      <div id="ex1"></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2 style="background:var(--c2)"><span class="n">2</span> 💪 L’obligation : TENER QUE ou DEBER</h2>
+    <div class="corps">
+      <p class="regle">📌 <b>TENER QUE + infinitif</b> : obligation forte, on n’a pas le choix. <b>DEBER + infinitif</b> : un conseil, un devoir moral.</p>
+<table>
+<tr><th style="background:var(--c2)"></th><th style="background:var(--c2)">TENER QUE + infinitif</th><th style="background:var(--c2)">DEBER + infinitif</th></tr>
+<tr><td>Sens</td><td>obligation (pas le choix)</td><td>conseil, devoir moral</td></tr>
+<tr><td>yo</td><td><b>tengo que</b> estudiar</td><td><b>debo</b> estudiar</td></tr>
+<tr><td>tú</td><td><b>tienes que</b> estudiar</td><td><b>debes</b> estudiar</td></tr>
+<tr><td>él / ella</td><td><b>tiene que</b> estudiar</td><td><b>debe</b> estudiar</td></tr>
+<tr><td>nosotros/as</td><td><b>tenemos que</b> estudiar</td><td><b>debemos</b> estudiar</td></tr>
+<tr><td>ellos / ellas</td><td><b>tienen que</b> estudiar</td><td><b>deben</b> estudiar</td></tr>
+</table>
+      <p class="regle">⚠️ Plusieurs réponses sont parfois possibles : choisis la plus logique.</p>
+      <div class="ex-modele">💡 Exemple : Mañana hay examen: <b>tengo que</b> estudiar. Para estar en forma, <b>debes</b> dormir bien.</div>
+      <div class="consigne">✏️ Complète avec tener que ou deber conjugué.</div>
+      <div id="ex2"></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2 style="background:var(--c3)"><span class="n">3</span> 🌍 Traduire : diphtongue et obligation</h2>
+    <div class="corps">
+      <p class="regle">📌 Réutilise les <b>verbes à diphtongue</b> (poder, querer, empezar, soler, almorzar) et <b>tener que / deber</b>.</p>
+      <div class="ex-modele">💡 Exemple : Je dois étudier. → <b>Tengo que</b> estudiar.</div>
+      <div class="consigne">✏️ Traduis les phrases en espagnol.</div>
+      <div id="ex3"></div>
+    </div>
+  </section>
+
+  <!-- Synthèse -->
+  <section style="display:none">
+    <h2 style="background:var(--synth)"><span class="n">★</span> 📝 Synthèse</h2>
+    <div class="corps">
+      <div class="consigne">✏️ </div>
+      <div class="vlog" id="vlog"></div>
+      <div class="item" style="border:none;padding-left:0">
+        <div class="actions" style="margin-left:0">
+          <button class="b-piste" onclick="pisteVlog()">💡 Piste</button>
+          <button class="b-verif" onclick="verifVlog()">✅ Vérifier</button>
+        </div>
+        <div class="piste" id="piste-vlog"></div>
+        <div class="retour" id="ret-vlog"></div>
+      </div>
+    </div>
+  </section>
+
+<div class="bas">
+    <button class="b-verif" style="font-size:17px;padding:10px 22px" onclick="toutVerifier()">✅ Tout vérifier</button>
+    <button class="b-piste" style="font-size:17px;padding:10px 22px;background:#eceff4;color:#333" onclick="toutEffacer()">🔄 Recommencer</button>
+  </div>
+  <div class="score" id="score"></div>
+  <div class="fin">🌟 ¡Buen trabajo! 🌟</div>
+</main>
+
+<div class="clavier" id="clavier"><span>⌨️ Lettres espagnoles :</span><button type="button" data-c="á">á</button><button type="button" data-c="é">é</button><button type="button" data-c="í">í</button><button type="button" data-c="ó">ó</button><button type="button" data-c="ú">ú</button><button type="button" data-c="ñ">ñ</button><button type="button" data-c="ü">ü</button><button type="button" data-c="¿">¿</button><button type="button" data-c="¡">¡</button><button type="button" data-c="Ñ">Ñ</button></div>
+<script>
+/* Chaque case : liste des réponses acceptées (aucune n'est affichée à l'élève). */
+const EX = {
+ "ex1": {
+  "couleur": "var(--c1)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "Mi hermano y yo",
+     {
+      "r": [
+       "almorzamos"
+      ]
+     },
+     "(almorzar, o>ue) en el instituto a la una."
+    ],
+    "piste": "Mi hermano y yo = <b>nosotros</b> → pas de diphtongue."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "¿Tú",
+     {
+      "r": [
+       "quieres"
+      ]
+     },
+     "(querer, e>ie) venir a mi casa esta tarde?"
+    ],
+    "piste": "tú → e devient <b>ie</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "Yo no",
+     {
+      "r": [
+       "puedo"
+      ]
+     },
+     "(poder, o>ue) salir, tengo muchos deberes."
+    ],
+    "piste": "yo → o devient <b>ue</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "Mis amigos",
+     {
+      "r": [
+       "juegan"
+      ]
+     },
+     "(jugar, u>ue) al fútbol en el parque."
+    ],
+    "piste": "ellos → u devient <b>ue</b>."
+   },
+   {
+    "l": "e",
+    "parts": [
+     "La clase de español",
+     {
+      "r": [
+       "empieza"
+      ]
+     },
+     "(empezar, e>ie) a las nueve."
+    ],
+    "piste": "la clase = ella → <b>ie</b>."
+   },
+   {
+    "l": "f",
+    "parts": [
+     "Generalmente, me",
+     {
+      "r": [
+       "acuesto"
+      ]
+     },
+     "(acostar, o>ue) a las diez de la noche."
+    ],
+    "piste": "me → yo → acostarse : <b>acuesto</b>."
+   },
+   {
+    "l": "g",
+    "parts": [
+     "¿Y vosotros, qué",
+     {
+      "r": [
+       "preferís"
+      ]
+     },
+     "(preferir, e>ie), el cine o el deporte?"
+    ],
+    "piste": "vosotros → <b>pas</b> de diphtongue."
+   },
+   {
+    "l": "h",
+    "parts": [
+     "Nosotros",
+     {
+      "r": [
+       "solemos"
+      ]
+     },
+     "(soler, o>ue) escuchar música por la tarde."
+    ],
+    "piste": "nosotros → pas de diphtongue."
+   }
+  ]
+ },
+ "ex2": {
+  "couleur": "var(--c2)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "Si quieres aprobar el examen,",
+     {
+      "r": [
+       "tienes que",
+       "debes"
+      ]
+     },
+     "estudiar mucho."
+    ],
+    "piste": "tú → <b>tienes que</b> (ou debes)."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "Para ser un buen amigo,",
+     {
+      "r": [
+       "debes",
+       "tienes que",
+       "hay que"
+      ]
+     },
+     "escuchar a los demás."
+    ],
+    "piste": "Un devoir moral → <b>deber</b>."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "Mañana hay un partido importante, los jugadores",
+     {
+      "r": [
+       "tienen que",
+       "deben"
+      ]
+     },
+     "entrenar hoy."
+    ],
+    "piste": "los jugadores = ellos → <b>tienen que</b>."
+   },
+   {
+    "l": "d",
+    "parts": [
+     "No entiendo la lección,",
+     {
+      "r": [
+       "tengo que",
+       "debo"
+      ]
+     },
+     "preguntar al profesor."
+    ],
+    "piste": "yo → <b>tengo que</b> / <b>debo</b>."
+   },
+   {
+    "l": "e",
+    "parts": [
+     "Nosotros",
+     {
+      "r": [
+       "debemos",
+       "tenemos que"
+      ]
+     },
+     "ayudar en casa con las tareas domésticas."
+    ],
+    "piste": "nosotros → <b>debemos</b> / tenemos que."
+   },
+   {
+    "l": "f",
+    "parts": [
+     "¡La casa está muy sucia! Todos",
+     {
+      "r": [
+       "tenemos que",
+       "tienen que",
+       "debemos",
+       "deben"
+      ]
+     },
+     "limpiar un poco."
+    ],
+    "piste": "todos → nosotros ou ellos."
+   }
+  ]
+ },
+ "ex3": {
+  "couleur": "var(--c3)",
+  "items": [
+   {
+    "l": "a",
+    "parts": [
+     "Je ne peux pas jouer, je dois faire mes devoirs. →",
+     {
+      "r": [
+       "no puedo jugar tengo que hacer mis deberes",
+       "no puedo jugar tengo que hacer los deberes",
+       "no puedo jugar debo hacer mis deberes",
+       "no puedo jugar debo hacer los deberes"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "poder → <b>puedo</b> ; obligation → <b>tengo que</b>."
+   },
+   {
+    "l": "b",
+    "parts": [
+     "Nous avons l’habitude de déjeuner en famille le dimanche. →",
+     {
+      "r": [
+       "solemos almorzar en familia el domingo",
+       "solemos almorzar en familia los domingos",
+       "nosotros solemos almorzar en familia el domingo",
+       "nosotros solemos almorzar en familia los domingos"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "avoir l’habitude de = <b>soler</b> → solemos + almorzar."
+   },
+   {
+    "l": "c",
+    "parts": [
+     "Tu veux commencer le match à quelle heure ? →",
+     {
+      "r": [
+       "a qué hora quieres empezar el partido",
+       "quieres empezar el partido a qué hora"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "querer → <b>quieres</b> ; à quelle heure = <b>¿a qué hora…?</b>"
+   },
+   {
+    "l": "d",
+    "parts": [
+     "Ils doivent se lever tôt pour prendre le bus. →",
+     {
+      "r": [
+       "tienen que levantarse temprano para coger el autobús",
+       "tienen que levantarse pronto para coger el autobús",
+       "tienen que levantarse temprano para coger el bus",
+       "tienen que levantarse pronto para coger el bus",
+       "deben levantarse temprano para coger el autobús",
+       "deben levantarse temprano para coger el bus",
+       "tienen que levantarse temprano para tomar el autobús",
+       "tienen que levantarse temprano para tomar el bus"
+      ],
+      "L": 1
+     }
+    ],
+    "piste": "ellos → <b>tienen que levantarse</b> ; prendre le bus = coger el autobús."
+   }
+  ]
+ }
+};
+
+const VLOG = [];
+const PISTE_VLOG = "";
+
+/* ---------- construction ---------- */
+let compteur = 0;
+function champ(p){
+  const i = document.createElement("input");
+  i.type = "text"; i.className = "rep" + (p.c ? " court" : "") + (p.L ? " long" : "");
+  i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false;
+  i.setAttribute("autocorrect","off");
+  i.dataset.rep = JSON.stringify(p.r); i.id = "c" + (compteur++);
+  i.addEventListener("input", () => { i.classList.remove("ok","ko"); });
+  return i;
+}
+function construire(){
+  for (const id in EX){
+    const box = document.getElementById(id);
+    EX[id].items.forEach((it, k) => {
+      const row = document.createElement("div"); row.className = "item";
+      const L = document.createElement("span"); L.className = "lettre"; L.style.background = EX[id].couleur; L.textContent = it.l;
+      row.appendChild(L);
+      it.champs = [];
+      it.parts.forEach(p => {
+        if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; row.appendChild(s); }
+        else { const c = champ(p); it.champs.push(c); row.appendChild(c); }
+      });
+      const act = document.createElement("div"); act.className = "actions";
+      const bp = document.createElement("button"); bp.className = "b-piste"; bp.textContent = "💡 Piste";
+      const bv = document.createElement("button"); bv.className = "b-verif"; bv.textContent = "✅ Vérifier";
+      act.append(bp, bv); row.appendChild(act);
+      const pi = document.createElement("div"); pi.className = "piste"; pi.innerHTML = "💡 " + it.piste; row.appendChild(pi);
+      const re = document.createElement("div"); re.className = "retour"; row.appendChild(re);
+      bp.onclick = () => pi.classList.toggle("vue");
+      bv.onclick = () => verifItem(it, re);
+      it.retour = re;
+      box.appendChild(row);
+    });
+  }
+  const v = document.getElementById("vlog");
+  window.vlogChamps = [];
+  VLOG.forEach(p => {
+    if (typeof p === "string"){ const s = document.createElement("span"); s.innerHTML = p; v.appendChild(s); }
+    else { const c = champ(p); window.vlogChamps.push(c); v.appendChild(c); }
+  });
+}
+
+/* ---------- vérification (sans jamais afficher la réponse) ---------- */
+const norm = s => s.trim().toLowerCase().replace(/[.!¡?¿,;:]/g, "").replace(/\s+/g, " ");
+function juste(c){ return JSON.parse(c.dataset.rep).some(r => norm(r) === norm(c.value)); }
+function marquer(c, ok){ c.classList.remove("ok","ko"); if (c.value.trim()) c.classList.add(ok ? "ok" : "ko"); }
+
+function verifItem(it, re){
+  let ok;
+  if (it.combos){
+    const v = it.champs.map(c => norm(c.value));
+    ok = it.combos.some(cb => norm(cb[0]) === v[0] && norm(cb[1]) === v[1]);
+    it.champs.forEach(c => marquer(c, ok));
+  } else {
+    ok = true;
+    it.champs.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; });
+  }
+  const vide = it.champs.some(c => !c.value.trim());
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Muy bien! C'est juste." : "🔎 Pas encore… regarde les cases en rouge (et les accents !).";
+  return ok && !vide;
+}
+function verifVlog(){
+  let ok = true, vide = false;
+  window.vlogChamps.forEach(c => { const j = juste(c); marquer(c, j); if (!j) ok = false; if (!c.value.trim()) vide = true; });
+  const re = document.getElementById("ret-vlog");
+  re.className = "retour " + (ok ? "ok" : "ko");
+  re.textContent = vide ? "✍️ Complète toutes les cases." : ok ? "🎉 ¡Genial! Tout est juste." : "🔎 Pas encore… regarde les cases en rouge.";
+  return window.vlogChamps.filter(c => juste(c)).length;
+}
+function pisteVlog(){ const p = document.getElementById("piste-vlog"); p.innerHTML = "💡 " + PISTE_VLOG; p.classList.toggle("vue"); }
+
+function toutVerifier(){
+  let bons = 0, total = 0;
+  for (const id in EX) EX[id].items.forEach(it => { total++; if (verifItem(it, it.retour)) bons++; });
+  const v = verifVlog(); total += window.vlogChamps.length; bons += v;
+  document.getElementById("score").textContent = "⭐ Score : " + bons + " / " + total;
+}
+function toutEffacer(){
+  document.querySelectorAll("input.rep").forEach(c => { c.value = ""; c.classList.remove("ok","ko"); });
+  document.querySelectorAll(".retour").forEach(r => { r.textContent = ""; });
+  document.querySelectorAll(".piste").forEach(p => p.classList.remove("vue"));
+  document.getElementById("score").textContent = "";
+}
+/* ---------- clavier espagnol : insère la lettre dans la dernière case utilisée ---------- */
+let derniere = null;
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches("input.rep")) derniere = e.target; });
+document.querySelectorAll("#clavier button").forEach(b => {
+  b.addEventListener("mousedown", e => e.preventDefault());   // garde le curseur dans la case
+  b.addEventListener("touchstart", e => e.preventDefault(), {passive:false});
+  const ins = () => {
+    if (!derniere) { alert("Clique d'abord dans une case 🙂"); return; }
+    const c = b.dataset.c, i = derniere, d = i.selectionStart ?? i.value.length, f = i.selectionEnd ?? i.value.length;
+    i.value = i.value.slice(0, d) + c + i.value.slice(f);
+    i.focus(); i.setSelectionRange(d + c.length, d + c.length);
+    i.dispatchEvent(new Event("input", {bubbles:true}));
+  };
+  b.addEventListener("click", ins);
+  b.addEventListener("touchend", e => { e.preventDefault(); ins(); });
+});
+construire();
+</script>
+<!-- ===== Audio : prononciation des mots et lecture des phrases (voix espagnole) ===== -->
+<style>
+  .w { cursor:pointer; border-radius:4px; transition:background .15s; }
+  .w:hover { background:#fff1b8; }
+  .w.parle, td.parle { background:#ffd84d; }
+  td.tdes { cursor:pointer; }
+  td.tdes:hover { background:#fff8d6; }
+  .b-son { background:#e6f4ea; color:#1e6b34; }
+  .ex-modele .b-son, .ejemplo .b-son { font-style:normal; margin-left:8px; padding:3px 10px; font-size:14px; }
+  .audio-barre { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .audio-barre button { font-size:14px; padding:5px 12px; }
+  .audio-barre .on { background:#2ea44f; color:#fff; }
+  .audio-barre .off { background:#eceff4; color:#555; }
+</style>
+<script>
+(function(){
+  const S = window.speechSynthesis;
+  if (!S) return;
+  let voix = null, auto = true, lent = false, enLot = false;
+  function choisirVoix(){
+    const v = S.getVoices().filter(x => /^es[-_]/i.test(x.lang) || x.lang === "es");
+    voix = v.find(x => /es[-_]ES/i.test(x.lang) && /google|monica|mónica|paulina|helena|elvira|lucia/i.test(x.name))
+        || v.find(x => /es[-_]ES/i.test(x.lang)) || v.find(x => /es[-_](MX|US|419)/i.test(x.lang)) || v[0] || null;
+  }
+  choisirVoix(); if (S.onvoiceschanged !== undefined) S.onvoiceschanged = choisirVoix;
+  function dire(t, el){
+    t = (t || "").replace(/\s+/g, " ").trim(); if (!t) return;
+    S.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = voix ? voix.lang : "es-ES"; if (voix) u.voice = voix;
+    u.rate = lent ? 0.65 : 0.9;
+    if (el){ el.classList.add("parle"); u.onend = u.onerror = () => el.classList.remove("parle"); }
+    S.speak(u);
+  }
+  window.direES = dire;
+
+  /* Mots français à ne pas prononcer en espagnol */
+  const FR = /\b(avant|après|verbe|verbes|diminutif|moi|aussi|plus|pas|deux|possibilités|singulier|pluriel|personne|consonne|irréguliers|fréquents|pour|insister|français|règle|exemple|jamais|ne|non|si|accord|d'accord|toujours|déjà|encore|phrase|mot|pronom|infinitif|gérondif|participes?|imparfait|passé|présent|forme|avec|sans|le|les|des|une|du|au|aux|et|ou|en train de|futur|terminaison)\b/i;
+  const FR_TD = /\b(non plus|avant|après|verbe|diminutif|moi|aussi|pas|jamais|personne|consonne|irréguliers|fréquents|insister|français|règle|passé|présent|lié|imparfait|singulier|pluriel)\b/i;
+  const ZONES = ".ex-modele, .ejemplo, .item > span:not(.lettre), .vlog, .synth";
+  const MOT = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:['’][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?)/g;
+
+  function estFR(n){
+    for (let e = n.parentElement; e; e = e.parentElement){
+      if (e.classList && (e.classList.contains("fr") || e.classList.contains("piste") || e.classList.contains("retour"))) return true;
+      if (e.tagName === "TH" || e.tagName === "BUTTON") return true;
+    }
+    return false;
+  }
+  function envelopper(racine){
+    const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    noeuds.forEach(n => {
+      if (estFR(n) || !n.nodeValue.trim()) return;
+      let t = n.nodeValue;
+      // segments entre parenthèses ou après « Exemple : » contenant du français : on les laisse tels quels
+      const frag = document.createDocumentFragment();
+      const parts = t.split(/(\([^()]*\)|💡 Exemple :|Exemple :)/);
+      parts.forEach(p => {
+        if (!p) return;
+        if (/^\(/.test(p) && FR.test(p) || /Exemple/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+        let i = 0, m; MOT.lastIndex = 0;
+        while ((m = MOT.exec(p))){
+          const avant = p.slice(i, m.index);
+          if (avant) frag.appendChild(document.createTextNode(avant));
+          const prec = p[m.index - 1], suiv = p[m.index + m[0].length];
+          if (prec === "-" || suiv === "-" ) frag.appendChild(document.createTextNode(m[0]));
+          else { const s = document.createElement("span"); s.className = "w"; s.textContent = m[0]; frag.appendChild(s); }
+          i = m.index + m[0].length;
+        }
+        if (i < p.length) frag.appendChild(document.createTextNode(p.slice(i)));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  /* cellules entièrement françaises */
+  document.querySelectorAll("td").forEach(td => {
+    const t = td.textContent.trim();
+    const sansPar = t.replace(/\([^()]*\)/g, "");
+    if (FR_TD.test(sansPar) && !/\b(el|los|las|yo|tú|él|nosotros|ellos)\b/.test(sansPar)) td.classList.add("fr");
+    if (/^-?\w*\s*→\s*-/.test(t) || /^-[a-z]/i.test(t)) td.classList.add("fr");
+  });
+  document.querySelectorAll(ZONES).forEach(envelopper);
+  document.querySelectorAll("td:not(.fr)").forEach(td => { if (/[a-záéíóúñ]/i.test(td.textContent)) td.classList.add("tdes"); });
+  document.addEventListener("click", e => {
+    if (!e.target.closest) return;
+    const w = e.target.closest(".w");
+    if (w) { dire(w.textContent, w); return; }
+    const tile = e.target.closest(".tile");
+    if (tile) { dire(tile.textContent); return; }
+    const td = e.target.closest("td.tdes");
+    if (td) dire(texteES(td).replace(/\s*[·\/]\s*/g, ", "), td);
+  });
+
+  /* texte espagnol d'un élément (sans le français, avec les réponses écrites) */
+  function texteES(el, seulementCases){
+    let out = "";
+    (function parcourir(n){
+      if (n.nodeType === 3){ if (!seulementCases && !estFR(n)) out += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      if (n.matches(".lettre, .actions, .piste, .retour, .fr, button, .b-son")) return;
+      if (n.tagName === "INPUT"){ out += " " + n.value + " "; return; }
+      if (n.tagName === "BR"){ out += ". "; return; }
+      n.childNodes.forEach(parcourir);
+    })(el);
+    return out.replace(/💡?\s*(Exemple|Ejemplo)\s*:/g, "").replace(/_{2,}/g, " ").replace(/\([^()]*\)/g, " ").replace(/\(\d+\)/g, " ")
+              .replace(/→/g, ", ").replace(/ +/g, ". ").replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").replace(/([,.])(\s*[,.])+/g, "$1").replace(/[,\s]+$/, "").trim();
+  }
+  function texteItem(row){
+    const long = row.querySelector("input.long");
+    return texteES(row, !!(long && long.value.trim()));
+  }
+
+  /* bouton 🔊 sur chaque exemple et chaque exercice */
+  function boutonSon(fn){
+    const b = document.createElement("button"); b.type = "button"; b.className = "b-son"; b.textContent = "🔊 Écouter";
+    b.onclick = e => { e.stopPropagation(); fn(); }; return b;
+  }
+  document.querySelectorAll(".ex-modele, .ejemplo").forEach(ex => ex.appendChild(boutonSon(() => dire(texteES(ex)))));
+  document.querySelectorAll(".item").forEach(row => {
+    const act = row.querySelector(".actions"); if (!act || row.querySelector(".scr")) return;
+    const vl = row.parentElement && row.parentElement.querySelector(".vlog, .synth");
+    if (vl && row.parentElement.contains(vl) && !row.querySelector(".lettre")) act.prepend(boutonSon(() => dire(texteES(vl))));
+    else act.prepend(boutonSon(() => dire(texteItem(row))));
+  });
+
+  /* lecture automatique quand la réponse est juste */
+  if (typeof verifItem === "function"){
+    const v0 = verifItem;
+    verifItem = function(it, re){
+      const ok = v0(it, re);
+      if (ok && auto && !enLot && it.champs && it.champs[0]) dire(texteItem(it.champs[0].closest(".item")));
+      return ok;
+    };
+  }
+  function lireSynthese(n, id, champs){
+    const vl = document.getElementById(id);
+    if (auto && !enLot && vl && champs && n === champs.length) dire(texteES(vl));
+  }
+  if (typeof verifVlog === "function"){
+    const vv = verifVlog;
+    verifVlog = function(){ const n = vv(); lireSynthese(n, "vlog", window.vlogChamps); return n; };
+  }
+  if (typeof verifSynth === "function"){
+    const vs = verifSynth;
+    verifSynth = function(){ const n = vs(); lireSynthese(n, "synth", window.synthChamps); return n; };
+  }
+  /* phrases en désordre : quand la phrase devient juste, on la lit */
+  document.querySelectorAll(".scr").forEach(scr => {
+    const row = scr.closest(".item"), act = row && row.querySelector(".actions");
+    if (act) act.prepend(boutonSon(() => dire([...scr.querySelectorAll(".line .tile")].map(t => t.textContent).join(" "))));
+    new MutationObserver(() => {
+      if (scr.classList.contains("ok") && auto && !enLot)
+        dire([...scr.querySelectorAll(".line .tile")].map(t => t.textContent).join(" "));
+    }).observe(scr, {attributes:true, attributeFilter:["class"]});
+  });
+  if (typeof toutVerifier === "function"){
+    const tv = toutVerifier;
+    toutVerifier = function(){ enLot = true; try { tv(); } finally { enLot = false; } };
+  }
+
+  /* barre de réglages dans l'encadré d'aide */
+  const aide = document.querySelector(".aide");
+  if (aide){
+    const p = document.createElement("div"); p.className = "audio-barre";
+    p.innerHTML = '<span>🔊 <b>Écoute :</b> touche un mot espagnol pour l\'entendre. Quand ta réponse est juste, la phrase est lue toute seule.</span>';
+    const bA = document.createElement("button"); bA.type = "button";
+    const bL = document.createElement("button"); bL.type = "button";
+    const bS = document.createElement("button"); bS.type = "button"; bS.className = "off"; bS.textContent = "⏹️ Stop";
+    const maj = () => { bA.className = auto ? "on" : "off"; bA.textContent = auto ? "🔁 Lecture auto : oui" : "🔁 Lecture auto : non";
+                        bL.className = lent ? "on" : "off"; bL.textContent = lent ? "🐢 Lent : oui" : "🐢 Lent : non"; };
+    bA.onclick = () => { auto = !auto; maj(); }; bL.onclick = () => { lent = !lent; maj(); }; bS.onclick = () => S.cancel();
+    maj(); p.append(bA, bL, bS); aide.appendChild(p);
+  }
+})();
+</script>
+
+<script>/* fiches de grammaire : séance en classe et séance à la maison (module commun) */
+(function(){var m=document.querySelector('main');if(m&&!document.getElementById('app'))m.id='app';
+document.querySelectorAll('#app input.rep').forEach(function(i){i.classList.add('gap');try{i.dataset.a=JSON.parse(i.dataset.rep).join('/');}catch(e){}});
+window.__SVK=window.__SVK||{};})();</script>
+<script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
+</body>
+</html>
