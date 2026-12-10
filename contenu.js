@@ -1123,6 +1123,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · La agenda de Rosita", lien: "docs/Prof/4e_S3_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S3_Etapa4_prof.html" },
+            { type: "kahoot", titre: "Kahoot — Révision de l'Evaluación 1 (estar + gérondif, Enriqueta)", lien: "https://create.kahoot.it/details/13cffde2-7998-45d6-a6d8-e52e8f5ec031" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 · Enriqueta (Macanudo)", lien: "docs/Prof/4e_S3_Etapa5_prof.html" },
             { type: "jeu", emoji: "🌙", titre: "Jeu de révision El día de Enriqueta — créer la partie de la classe", lien: "docs/4-Quatrieme/4-S3/El_dia_de_Enriqueta_4e_S3.html?prof" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · Los gustos", lien: "docs/Prof/4e_S3_Etapa6_prof.html" },
