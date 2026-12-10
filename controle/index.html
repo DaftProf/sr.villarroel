@@ -66537,7 +66537,7 @@ Réponds UNIQUEMENT avec ce JSON :
       ${boiteCode()}
       <ul class="items">
         <li><span class="ic">⏱</span><span class="lab">Durée : <b>${d ? Math.round(d) + ' minutes' : 'pas de limite'}</b>${E.eleve.tt ? ' (tiers-temps compris)' : ''}. Le compte à rebours démarre quand tu cliques sur « Commencer ».${d ? ' À la fin du temps, ta copie est rendue automatiquement.' : ''}</span></li>
-        ${E.exam.type === 'co' ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ' ; tu peux faire pause pour écrire, mais pas revenir en arrière'}.</span></li>
+        ${(E.exam.type === 'co' || E.exam.audio) ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ' ; tu peux faire pause pour écrire, mais pas revenir en arrière'}.</span></li>
         <li><span class="ic">✍️</span><span class="lab">Réponds aux questions ${E.exam.langueReponses === 'espagnol' ? 'en espagnol' : 'en français'}. Il n'y a pas de correcteur.</span></li>` : `<li><span class="ic">✍️</span><span class="lab">Il n'y a pas de correcteur : relis-toi bien. Les boutons <b>á é í ó ú ñ ¿ ¡</b> t'aident à écrire.</span></li>
         <li><span class="ic">🖍️</span><span class="lab">Surligne le vocabulaire et la grammaire obligatoires avec le surligneur.</span></li>`}
         <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page : chaque sortie est comptée et ton professeur la voit.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
@@ -66598,6 +66598,7 @@ Réponds UNIQUEMENT avec ce JSON :
     topbar(quiSuisJe(E.exam.classe, E.test ? ' · <span class="pill red">aperçu</span>' : '') + '<div class="timer" id="timer">--:--</div>');
     app.innerHTML = `<div class="banner red" id="sortieBan" style="display:none"></div>
       <div class="card">${enteteSujet(E.exam, E.sujet, true)}</div>
+      ${E.exam.audio ? `<div class="card"><h2>${E.exam.video ? '🎬 Vídeo' : '🎧 Documento'}</h2><div class="muted small">${+E.exam.ecoutes ? E.exam.ecoutes + ' écoutes' : 'Écoutes illimitées'}${E.exam.pauseOk === false ? ', sans pause' : ' · tu peux faire pause, mais pas revenir en arrière'}</div>${E.exam.video ? `<div class="vidbox"><video id="vid" playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" oncontextmenu="return false"></video><div class="vidcover" id="vidcover">🎬 Clique sur ▶ pour lancer la vidéo</div></div>` : ''}<div class="player"><button class="playbtn" id="play">▶</button><div class="pbody"><div class="ptitle" id="plab">Écouter le document</div><div class="pbar"><div id="pfill"></div></div><div class="small muted" id="pinfo"></div></div></div></div>` : ''}
       <div class="card">
         <h2>Expression écrite</h2>
         <div class="toolbar noprint" id="tbar">
@@ -66613,6 +66614,7 @@ Réponds UNIQUEMENT avec ce JSON :
         <div class="edfoot"><span class="muted small" id="wc">0 mot</span>
           <div class="row"><button class="btn danger" id="clear">Tout effacer</button><button class="btn primary big" id="rendre">Rendre ma copie</button></div></div>
       </div>`;
+    if (E.exam.audio) brancherLecteurEE(E.exam);
     const ed = $('#ed');
     if (!E.test) { const b = LS.get(key, null); if (b) ed.innerHTML = b; }
     try { document.execCommand('styleWithCSS', false, true); } catch (e) { }
@@ -66688,6 +66690,42 @@ Réponds UNIQUEMENT avec ce JSON :
     const buf = new Uint8Array(await (await fetch(new URL(m[1], location.href))).arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
     return URL.createObjectURL(new Blob([clair], { type: 'video/mp4' }));
+  }
+  /* Document audio/vidéo dans une expression écrite : même lecteur que la compréhension orale (écoutes limitées, pause sans retour en arrière). */
+  function brancherLecteurEE(x) {
+    const keyE = 'acc_ecoutes_' + x.id + '_' + E.eleve.id;
+    let ecoutes = E.test ? 0 : LS.get(keyE, 0);
+    const maxE = +x.ecoutes || 0, pauseOk = x.pauseOk !== false;
+    const au = x.video ? $('#vid') : new Audio(); au.preload = 'auto'; let pret = false, autorise = false;
+    $('#plab').textContent = 'Chargement du document…';
+    mediaSrc(x.audio, !!E.test).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
+    // toute lecture lancée autrement que par le bouton ▶ est bloquée et comptée comme une sortie
+    au.addEventListener('play', () => { if (autorise) return; au.pause(); if (E.horsJeu) E.horsJeu(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
+    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = 'fini'; if (E.horsJeu) E.horsJeu(); maj(); } });
+    au.addEventListener('ratechange', () => { if (au.playbackRate !== 1) au.playbackRate = 1; });
+    if (x.video) { au.onplay = () => { const c = $('#vidcover'); if (c) c.style.display = 'none'; }; au.addEventListener('seeking', () => { if (au._ok) return; if (Math.abs(au.currentTime - (au._last || 0)) > 1) { au._ok = true; au.currentTime = au._last || 0; au._ok = false; } }); au.addEventListener('timeupdate', () => { if (!au.seeking) au._last = au.currentTime; }); }
+    let etat = 'pret';
+    const maj = () => {
+      const reste = maxE ? maxE - ecoutes : null;
+      $('#play').textContent = etat === 'lecture' ? (pauseOk ? '❚❚' : '♪') : '▶';
+      $('#play').disabled = !pret || (etat !== 'lecture' && etat !== 'pause' && maxE && reste <= 0) || (etat === 'lecture' && !pauseOk);
+      $('#plab').textContent = !pret ? 'Chargement du document…' : etat === 'lecture' ? 'Écoute en cours…' : etat === 'pause' ? 'En pause' : (maxE && reste <= 0 ? 'Tu as utilisé toutes tes écoutes' : 'Écouter le document');
+      $('#pinfo').textContent = maxE ? 'Écoutes : ' + ecoutes + ' / ' + maxE : (ecoutes ? 'Écoutes : ' + ecoutes : '');
+    };
+    au.ontimeupdate = () => { if (au.duration) $('#pfill').style.width = (au.currentTime / au.duration * 100) + '%'; };
+    au.onended = () => { autorise = false; etat = 'fini'; $('#pfill').style.width = '100%'; maj(); };
+    au.onerror = () => { $('#plab').textContent = 'Le son ne se charge pas : préviens ton professeur.'; };
+    $('#play').onclick = () => {
+      if (!pret) return;
+      if (etat === 'lecture') { if (pauseOk) { etat = 'pause'; autorise = false; au.pause(); } return maj(); }
+      if (etat === 'pause') { autorise = true; au.play(); etat = 'lecture'; return maj(); }
+      if (maxE && ecoutes >= maxE) return;
+      autorise = true;
+      ecoutes++; if (!E.test) LS.set(keyE, ecoutes);
+      au._ok = true; au.currentTime = 0; au._last = 0; au._ok = false; au.play().catch(() => { $('#plab').textContent = 'Le son ne se lance pas : préviens ton professeur.'; }); etat = 'lecture'; maj();
+    };
+    E.audio = au; E.ecoutesUtilisees = () => ecoutes;
+    maj();
   }
   function vueControleCO() {
     E.rendu = false; E.enCours = true;
@@ -67392,8 +67430,8 @@ Réponds UNIQUEMENT avec ce JSON :
     <div class="card"><h2>Élèves de la classe</h2><textarea id="eleves" style="min-height:160px;font-family:monospace;font-size:14px" placeholder="NOM;Prénom;Liste;TT">${esc(x.eleves)}</textarea>
       <div class="hint">Une ligne par élève : <b>NOM;Prénom</b>. Facultatif : la liste (A, B, C…) puis <b>TT</b> pour le tiers-temps. Exemple : <b>MOREAU;Hugo;B;TT</b>. Vous pouvez aussi coller « NOM Prénom » depuis Pronote. Sans lettre, les listes sont distribuées à tour de rôle dans l'ordre alphabétique : le 1er a la A, le 2e la B, etc.</div>
       <div id="repart" class="small" style="margin-top:10px"></div></div>
-    <div id="blocCO" ${co ? '' : 'style="display:none"'}>
-      <div class="card"><h2>🎧 Document audio ou vidéo</h2>
+    <div id="blocCO">
+      <div class="card"><h2>🎧 Document audio ou vidéo${co ? '' : ' (facultatif)'}</h2>
         <label class="f">Lien du fichier audio (MP3) ou vidéo (MP4)</label>
         <div class="row"><input id="audio" value="${esc(x.audio || '')}" placeholder="Lien Google Drive ou adresse d'un fichier .mp3 / .mp4" style="flex:1;min-width:260px"><button class="btn" id="testAudio">Tester le son</button></div>
         <div class="hint"><b>Le plus simple :</b> déposez le MP3 dans Google Drive › clic droit › Partager › « Tous les utilisateurs disposant du lien » › Copier le lien, et collez-le ici. Vous pouvez aussi mettre le MP3 sur GitHub Pages à côté du fichier élève.</div>
@@ -67403,9 +67441,9 @@ Réponds UNIQUEMENT avec ce JSON :
           <div><label class="f">Les élèves répondent en</label><select id="langueRep"><option value="français" ${x.langueReponses !== 'espagnol' ? 'selected' : ''}>français</option><option value="espagnol" ${x.langueReponses === 'espagnol' ? 'selected' : ''}>espagnol</option></select></div></div>
           <div><label class="switch" style="margin-top:34px"><input type="checkbox" id="pauseOk" ${x.pauseOk !== false ? 'checked' : ''}> Pause autorisée pendant l'écoute</label></div></div>
       </div>
-      <div class="card"><h2>Transcription du document</h2><textarea id="transcription" style="min-height:120px" placeholder="Collez ici le texte de l'enregistrement.">${esc(x.transcription || '')}</textarea>
+      <div class="card" ${co ? '' : 'style="display:none"'}><h2>Transcription du document</h2><textarea id="transcription" style="min-height:120px" placeholder="Collez ici le texte de l'enregistrement.">${esc(x.transcription || '')}</textarea>
         <div class="hint">Elle sert à Claude pour corriger les questions ouvertes. Elle n'est <b>jamais</b> envoyée aux élèves, pas plus que les réponses attendues.</div></div>
-      <div class="card"><h2>Questions</h2><div id="qs"></div>
+      <div class="card" ${co ? '' : 'style="display:none"'}><h2>Questions</h2><div id="qs"></div>
         <div class="row" style="margin-top:8px"><button class="btn" data-addq="ouverte">+ Question ouverte</button><button class="btn" data-addq="qcm">+ QCM</button><button class="btn" data-addq="vrai_faux">+ Vrai / Faux</button></div>
         <div class="row" style="margin-top:12px;justify-content:space-between"><b id="qtotal"></b><label class="switch"><input type="checkbox" id="sur20" ${x.sur20 !== false ? 'checked' : ''}> Ramener la note sur 20</label></div>
       </div>
@@ -67491,6 +67529,7 @@ Réponds UNIQUEMENT avec ce JSON :
       x.exigerSurlignage = $('#exs').checked; x.pleinEcran = $('#fs').checked; x.montrerCorrection = $('#mc').checked; x.sortiesMax = +$('#smax').value || 0;
       $$('[data-b]').forEach(i => B[i.dataset.b] = +i.value); B.format = $('#format').value; B.ponctuation = { non: false, signes: 'signes', tout: true }[$('#ponct').value]; B.poidsLourd = +$('#poids').value; B.majuscule = $('#majus').checked; B.sensStrict = $('#sensStrict').checked; x.bareme = B;
       const pb = [];
+      x.audio = $('#audio').value.trim(); x.video = $('#isVideo').checked; x.ecoutes = +$('#ecoutes').value || 0; x.pauseOk = $('#pauseOk').checked;
       if (co) {
         x.audio = $('#audio').value.trim(); x.video = $('#isVideo').checked; x.ecoutes = +$('#ecoutes').value || 0; x.pauseOk = $('#pauseOk').checked; x.langueReponses = $('#langueRep').value; x.transcription = $('#transcription').value; x.sur20 = $('#sur20').checked;
         if (!x.audio) pb.push('le lien du fichier audio');
