@@ -6,7 +6,7 @@
    Dans doPost, à côté de la ligne « rt_ » :
      if (String(b.a || '').indexOf('pt_') === 0) return points_(b, lock);
    ===================================================================== */
-const NOTAS_ID = '1hbCB7WBH_cyJ4bJ57Uy-GJ8CRdYK7nOS1OJfKVZiDK8';
+const NOTAS_ID = 'ID_DU_TABLEUR_NOTAS'; // identifiant réel uniquement dans le script Google
 const NOTAS_ONGLET = { '5AF': '5AF', '5C': '5C', '5D': '5D', '4A': '4A', '4B': '4B', '4C': '4C', '1BC': '1D', 'TAB': 'TAB', 'Bachelor': 'Bach-26-27' };
 function ptNorm_(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
 // « Mandy B. » contre « BLAIN Mandy » (NOM en majuscules, puis prénom)
