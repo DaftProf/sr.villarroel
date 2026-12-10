@@ -657,6 +657,7 @@
     if (C && words) r.score = Math.round((prodScore / 2 + C.pts / C.tot * 10) * 10) / 10;
     else if (C) r.score = Math.round(C.pts / C.tot * 200) / 10;
     else r.score = Math.round(prodScore * 10) / 10;
+    r.sorties = PENN; r.malus = malusSorties(); // le tableau de bord du professeur retire ce malus de la note
     return r;
   }
   /* ---------- trace écrite envoyée par le professeur (gardée dans la fiche) ---------- */
@@ -1018,6 +1019,8 @@
   function setAway(on) {
     if (MIRROR || !LIVE || !LIVE.link || AWAY === on) return;
     AWAY = on; if (on) AWAYN++;
+    if (on && LIVE.prof && !LOCK) { PENN++; lsSet(penKey(), PENN); }
+    if (!on && LIVE.prof && PENN) sortieAlerte();
     try { LIVE.link.send({ t: 'state', away: AWAY, awayN: AWAYN, name: ME ? ME.n : '?', c: ME ? ME.c : '' }); } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { setAway(document.hidden); });
@@ -1042,6 +1045,7 @@
     setInterval(function () { if (LIVE) sendState(true); }, 8000);
   }
   function onLiveMsg(d) {
+    if (LIVE && !LIVE.prof && d && d.t !== 'end') { LIVE.prof = true; setTimeout(gateLycee, 0); }
     if (d.t === 'roster') { LIVE.roster = d; LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
     else if (d.t === 'teams') { LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (WHO_REDRAW) WHO_REDRAW(); orgCheck(); }
     else if (d.t === 'hello?') { hello(); }
@@ -1083,7 +1087,7 @@
   // quand l'élève choisit son nom pendant une séance, son identifiant de connexion change
   var _setMe = function () { if (LIVE && LIVE.link && ME) { LIVE.link.id = ME.id; hello(); } };
   var _who = openWho; openWho = function (after, r) { _who(function () { _setMe(); if (after) after(); }, r); };
-  function leaveLive() { if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); }
+  function leaveLive() { if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); setTimeout(gateLycee, 0); }
   function openJoin() {
     var card = $('.sv-card', modal); modal.classList.add('on');
     card.innerHTML = '<h3>🎓 Séance en classe</h3><div class="sv-muted">Écris le code donné par ton professeur.</div><div style="margin:12px 0"><input class="sv-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"></div>' +
@@ -1102,6 +1106,66 @@
     if ($('[data-a="who"]', card)) $('[data-a="who"]', card).onclick = function () { whoForLive(); };
   }
 
+  /* ---------- sorties d'écran pendant la séance : avertissement puis malus ----------
+     1re sortie : avertissement seulement ; ensuite -0,5 point par sortie (maximum -5 points) sur la note de la correction. */
+  var PENN = 0;
+  function penKey() { return 'sv-sorties-' + FID + '-' + (LIVE && LIVE.code || ''); }
+  function malusSorties() { return Math.min(5, Math.max(0, PENN - 1) * 0.5); }
+  function sortieAlerte() {
+    var w = $('.sv-sortie'); if (!w) { w = document.createElement('div'); w.className = 'sv-sortie'; document.body.appendChild(w); }
+    var m = malusSorties();
+    w.innerHTML = '<b>⚠️ Tu es sorti(e) de la fiche</b><div>Sorties : <b>' + PENN + '</b>' + (m ? ' · <b>−' + String(m).replace('.', ',') + ' point' + (m > 1 ? 's' : '') + '</b> sur ta note' : ' · la prochaine fois, tu perds 0,5 point') + '</div><small>Reste sur la fiche pendant la séance : ton professeur voit chaque sortie.</small><button type="button">J\'ai compris</button>';
+    w.style.display = 'block'; $('button', w).onclick = function () { w.style.display = 'none'; };
+    var c = $('.sv-sortie-n'); if (!c) { c = document.createElement('div'); c.className = 'sv-sortie-n'; document.body.appendChild(c); }
+    c.textContent = '🚪 ' + PENN + (m ? ' · −' + String(m).replace('.', ',') : ''); c.style.display = 'block';
+  }
+
+  /* ---------- Lycée (1re, Terminale) : « En clase » fermé hors de la séance, pas de copier-coller ---------- */
+  var LYCEE = (NIV === 'T' || NIV === '1') && !MIRROR;
+  var GATED = null;
+  function gateLycee() {
+    if (LIVE && LIVE.code) { var k = lsGet(penKey(), 0); if (+k > PENN) PENN = +k; }
+    if (!LYCEE) return;
+    var open = !!(LIVE && LIVE.prof) || maisonOn();
+    var change = GATED !== !open; GATED = !open;
+    document.body.classList.toggle('sv-ecferme', !open);
+    if (!open) $$('textarea.enclase-t').forEach(function (t) { t.readOnly = true; t.classList.add('sv-locked'); });
+    else if (change) $$('textarea.enclase-t').forEach(function (t) { t.readOnly = LOCK; t.classList.toggle('sv-locked', LOCK); });
+    $$('.box.enclase .sv-wt').forEach(function (w) { w.style.display = open ? '' : 'none'; });
+    if (!open) {
+      var cibles = $$('.sv-ecbox'); document.body.classList.toggle('sv-ecsans', !cibles.length); if (!cibles.length) cibles = $$('.box.enclase');
+      cibles.forEach(function (bx) {
+        if (bx.querySelector('.sv-ecmsg')) return;
+        var m = document.createElement('div'); m.className = 'sv-ecmsg';
+        m.innerHTML = '🔒 <b>En clase</b> : cette partie s\'ouvre en classe, quand tu rejoins la séance de ton professeur.';
+        var lab = bx.querySelector('.svu-ec'); bx.insertBefore(m, lab ? lab.nextSibling : bx.firstChild);
+      });
+    }
+    if (open) $$('.sv-ecmsg').forEach(function (m) { m.remove(); });
+  }
+  if (LYCEE) {
+    var stL = document.createElement('style');
+    stL.textContent = 'body.sv-ecferme .sv-ecbox > :not(.sv-ecmsg):not(.svu-ec){display:none!important}' +
+      'body.sv-ecferme:not(.sv-ecsans) .box.enclase{display:none!important}' +
+      'body.sv-ecferme.sv-ecsans .box.enclase > :not(.sv-ecmsg):not(b){display:none!important}' +
+      '.sv-ecmsg{background:#eef3fb;border:2px dashed #90b4e6;border-radius:12px;padding:12px 14px;margin:6px 0;color:#1a3a6b;font-size:16px}' +
+      '.box.tarea, .box.tarea *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+    document.head.appendChild(stL);
+    var nonCopie = function (e) { var t = e.target; if (!t || !t.closest) return; if (t.closest('.box.tarea, .prod, #tarea, .box.enclase, .sv-ecbox')) { e.preventDefault(); toast('✋ Le copier-coller est désactivé sur cette fiche : écris toi-même.'); } };
+    ['copy', 'cut', 'paste', 'drop'].forEach(function (ev) { document.addEventListener(ev, nonCopie, true); });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.closest && e.target.closest('.box.tarea')) e.preventDefault(); }, true);
+    // texte inséré d'un coup (clavier prédictif mis à part) : on le refuse aussi
+    document.addEventListener('beforeinput', function (e) { if (/^insertFrom(Paste|Drop)/.test(e.inputType || '') && e.target && e.target.closest && e.target.closest('.prod, #tarea, .box.enclase')) { e.preventDefault(); toast('✋ Le copier-coller est désactivé sur cette fiche : écris toi-même.'); } }, true);
+  }
+  if (!MIRROR) {
+    var stS = document.createElement('style');
+    stS.textContent = '.sv-sortie{display:none;position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9800;background:#fff3cd;border:3px solid #e0a800;border-radius:16px;padding:16px 20px;max-width:440px;width:88%;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:17px;color:#5a4300;text-align:center}' +
+      '.sv-sortie div{margin:6px 0}.sv-sortie small{display:block;color:#7a6520}.sv-sortie button{margin-top:10px;font:inherit;font-weight:800;border:none;border-radius:999px;padding:8px 18px;background:#e0a800;color:#fff;cursor:pointer}' +
+      '.sv-sortie-n{display:none;position:fixed;left:10px;bottom:10px;z-index:9500;background:#fff3cd;border:2px solid #e0a800;border-radius:999px;padding:4px 12px;font-weight:800;color:#5a4300;font-size:14px}';
+    document.head.appendChild(stS);
+  }
+  setTimeout(gateLycee, 0); setInterval(gateLycee, 1500);
+
   /* ---------- présentation commune des fiches : Tarea en casa en jaune, encadré « En clase » ---------- */
   (function () {
     var st = document.createElement('style');
@@ -1115,6 +1179,7 @@
       var cons = null, tar = root.querySelector('.box.tarea');
       if (tar) { var n = tar.nextElementSibling; while (n && !(n.classList && n.classList.contains('box'))) n = n.nextElementSibling; if (n && !n.classList.contains('obj') && !n.id) cons = n; }
       if (!cons) cons = boxes.filter(function (b) { return !b.id && !b.classList.contains('tarea') && !b.classList.contains('obj') && (b.querySelector('.gx') || b.querySelector('.ej')); })[0] || null;
+      if (cons) cons.classList.add('sv-ecbox');
       if (!cons || cons.querySelector('.enclase, .svu-ec')) return;
       // « En clase : » écrit dans la consigne elle-même : on l'enlève, l'étiquette le remplace
       Array.prototype.slice.call(cons.querySelectorAll('b, strong')).forEach(function (b) { if (/^\s*En clase\s*:?\s*$/i.test(b.textContent)) b.remove(); });
