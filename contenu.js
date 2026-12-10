@@ -378,7 +378,8 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 4 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa4_eleve.html" }
           ]},
           { titre: "Etapa 5", sousTitre: "Evaluación 1 – EE (fiche de révision)", ressources: [
-            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa5_eleve.html" }
+            { type: "fiche", emoji: "🧠", titre: "Etapa 5 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa5_eleve.html" },
+            { type: "kahoot", titre: "Kahoot — Révision de l'Evaluación 1 (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/07205322?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1796909749109" }
           ]},
           { titre: "Etapa 6", sousTitre: "Los gustos (gustar / encantar)", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Etapa 6 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa6_eleve.html" }
