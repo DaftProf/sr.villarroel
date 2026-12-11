@@ -86,6 +86,7 @@
     if (ifr) return ifr;
     ifr = document.createElement('iframe');
     var u = SEANCE + '?embed=1' + (NIV ? '&c=' + NIV : '') + (QS.has('testbus') ? '&testbus=1' : '');
+    if (QS.get('seance')) u += '&reprendre=' + encodeURIComponent(QS.get('seance'));
     // pas de reprise automatique : l'accueil du tableau de bord propose « Reprendre une séance » ou une nouvelle séance
     ifr.src = u; $('.in', ov).appendChild(ifr);
     return ifr;
@@ -271,5 +272,5 @@
     else if (d.sv === 'end') { SESSION = null; lsSet('svp-session', null); codeEl.style.display = 'none'; $('.svp-el', bar).textContent = '👥 Élèves'; }
   });
   // reprendre automatiquement une séance ouverte récemment
-  var sv = lsGet('svp-session', null); if (sv && Date.now() - sv.t < 4 * 3600e3) frame();
+  var sv = lsGet('svp-session', null); if (QS.get('seance') || (sv && Date.now() - sv.t < 4 * 3600e3)) frame();
 })();
