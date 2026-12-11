@@ -249,6 +249,12 @@ ol.steps li{margin-bottom:8px}
 .cmp-head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px;flex-wrap:wrap}
 .cmp-id .t{font-size:11.5px;color:var(--mute)}.cmp-id .nm{font-size:19px;font-weight:800;margin:1px 0}.cmp-id .d{font-size:11.5px;color:var(--mute)}
 .cmp-notes{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap}
+.cmp-droite{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto}
+.pix{display:flex;align-items:center;gap:5px;max-width:340px;text-align:right}
+.pix .pix-logo{flex:none;font:800 11px/1 system-ui,sans-serif;color:#fff;background:#6d4fd8;border-radius:5px;padding:3px 5px;letter-spacing:.3px}
+.pix .pix-txt{font-size:8.5px;line-height:1.2;color:var(--mute)}
+.pix .pix-txt b{color:var(--ink)}
+.card .pix{margin-left:auto;margin-bottom:6px}
 .cmp-notes .b{border:1px solid #cfc7b9;border-radius:7px;padding:2px 7px;text-align:center;min-width:64px;max-width:118px}
 .cmp-notes .b span{display:block;font-size:10px;color:var(--mute);line-height:1.15}
 .cmp-notes .b b{font-size:15px}
@@ -67160,6 +67166,7 @@ Réponds UNIQUEMENT avec ce JSON :
   }
   function annuleA4(racine) { (racine || document).querySelectorAll('.pcopy').forEach(function (p) { p.style.zoom = ''; p.style.width = ''; p.style.maxWidth = ''; }); }
   // correction compacte (impression, aperçu professeur, fichier) : tout sur une page
+  const PIX_BADGE = '<div class="pix" title="Compétences numériques Pix travaillées pendant ce contrôle en ligne"><span class="pix-logo">Pix</span><span class="pix-txt"><b>Compétences numériques Pix travaillées :</b> 3.1 Développer des documents textuels · 5.2 Évoluer dans un environnement numérique</span></div>';
   function htmlCorrectionCompacte(copie, opts) {
     if (copie.type === 'co' || (copie.resultat && copie.resultat.type === 'co')) return htmlCorrectionCO(copie, opts || {});
     const r = affiner(copie.resultat), s = r.scores, d = r.details;
@@ -67189,7 +67196,7 @@ Réponds UNIQUEMENT avec ce JSON :
       <div class="cmp-head"><div class="cmp-id"><div class="t">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div>
         <div class="nm">${nomHtml(copie)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(nomClasse(copie.classe))}</span></div>
         <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && !prof ? ' · sorties de page : ' + (copie.sorties || 0) + (copie.tt ? ' · tiers-temps' : '') : ''}</div></div>
-        <div class="cmp-notes">${crits}${total}</div></div>
+        <div class="cmp-droite">${PIX_BADGE}<div class="cmp-notes">${crits}${total}</div></div></div>
       ${nf != null && nf !== s.note ? '<div class="hc">Note modifiée par le professeur (auto : ' + fmt(s.note) + ').</div>' : ''}
       ${r.pertinence && r.pertinence.remarque ? '<div class="hc" style="font-size:.9em;margin:2px 0"><b>Pertinence' + (r.pertinence.note != null ? ' ' + fmt(r.pertinence.note) + ' / 5' : '') + ' :</b> ' + esc(r.pertinence.remarque) + '</div>' : ''}
       ${r.simplifiee ? '<div class="ban">Correction simplifiée (sans Claude) : le sens n\'est pas vérifié.</div>' : ''}
@@ -67733,7 +67740,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const nf = copie.noteFinale != null && copie.noteFinale !== '' ? +copie.noteFinale : null;
     const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur à partir du brouillon enregistré.' }[copie.raison] || '';
     const ic = st => st === 'ok' ? '<span class="ic ok">✔</span>' : st === 'partiel' ? '<span class="ic mid">◐</span>' : st === 'attente' ? '<span class="ic mid">…</span>' : '<span class="ic no">✘</span>';
-    return `<div class="card">
+    return `<div class="card">${PIX_BADGE}
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${nomHtml(copie)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
