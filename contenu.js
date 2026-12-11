@@ -50,23 +50,23 @@ var GRAMMAIRE = [
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
     videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" },
   { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
-    videos: [{ titre: "La négation", youtube: "" }], fiche: "" },
+    videos: [{ titre: "La négation", youtube: "https://youtu.be/Xwl4Eca0xdo" }], fiche: "" },
   { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],
-    videos: [{ titre: "Les diminutifs", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Les diminutifs", youtube: "https://youtu.be/-nC3SJxD1Zs" }], fiche: "" },
   { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
-    videos: [{ titre: "Le gérondif et estar + gérondif", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le gérondif et estar + gérondif", youtube: "https://youtu.be/M6GxV05O31Y" }], fiche: "" },
   { id: "tambien-tampoco", emoji: "💬", titre: "También, tampoco, a mí sí, a mí no", sousTitre: "Réagir : moi aussi, moi non plus", niveaux: ["4"],
-    videos: [{ titre: "Réagir : también, tampoco…", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Réagir : también, tampoco…", youtube: "https://youtu.be/21yZjv3TKVs" }], fiche: "" },
   { id: "on", emoji: "👥", titre: "Traducir « on »", sousTitre: "Se, nosotros, dicen, uno", niveaux: ["1", "0"],
-    videos: [{ titre: "Traduire « on »", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Traduire « on »", youtube: "https://youtu.be/XJtndlhEDuQ" }], fiche: "" },
   { id: "condicional", emoji: "🔮", titre: "El condicional", sousTitre: "Le conditionnel", niveaux: ["1", "0"],
-    videos: [{ titre: "Le conditionnel", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le conditionnel", youtube: "https://youtu.be/6d9h18Q8CAo" }], fiche: "" },
   { id: "perifrasis", emoji: "🔁", titre: "Las perífrasis con gerundio", sousTitre: "Seguir, llevar, ir + gérondif", niveaux: ["1", "0"],
-    videos: [{ titre: "Les périphrases avec le gérondif", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Les périphrases avec le gérondif", youtube: "https://youtu.be/RqCDiFfOgiU" }], fiche: "" },
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
-    videos: [{ titre: "Le pretérito perfecto", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Le pretérito perfecto", youtube: "https://youtu.be/zgic22FtUyU" }], fiche: "" },
   { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],
-    videos: [{ titre: "Les indéfinis", youtube: "" }], fiche: "" }
+    videos: [{ titre: "Les indéfinis", youtube: "https://youtu.be/iKQuMg8xUto" }], fiche: "" }
 ];
 
 /* ---------------------------------------------------------------------
