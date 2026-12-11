@@ -1019,8 +1019,7 @@
   function setAway(on) {
     if (MIRROR || !LIVE || !LIVE.link || AWAY === on) return;
     AWAY = on; if (on) AWAYN++;
-    if (on && LIVE.prof && !LOCK) { PENN++; lsSet(penKey(), PENN); }
-    if (!on && LIVE.prof && PENN) sortieAlerte();
+    // sorties d'écran : plus de compteur ni de pénalité en classe (demande du 11/12/2026)
     try { LIVE.link.send({ t: 'state', away: AWAY, awayN: AWAYN, name: ME ? ME.n : '?', c: ME ? ME.c : '' }); } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { setAway(document.hidden); });
@@ -1110,7 +1109,7 @@
      1re sortie : avertissement seulement ; ensuite -0,5 point par sortie (maximum -5 points) sur la note de la correction. */
   var PENN = 0;
   function penKey() { return 'sv-sorties-' + FID + '-' + (LIVE && LIVE.code || ''); }
-  function malusSorties() { return Math.min(5, Math.max(0, PENN - 1) * 0.5); }
+  function malusSorties() { return 0; }
   function sortieAlerte() {
     var w = $('.sv-sortie'); if (!w) { w = document.createElement('div'); w.className = 'sv-sortie'; document.body.appendChild(w); }
     var m = malusSorties();
