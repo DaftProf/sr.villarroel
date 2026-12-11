@@ -103,6 +103,13 @@
     var G = $$('#gramList .gitem').map(function (d) { var l = $('.lbl', d), s = $('select', d); return [l ? l.textContent.trim() : '', s ? +s.value : 0]; }).filter(function (x) { return x[0] && x[1] > 0; });
     return { v: V, g: G };
   }
+  /* envoi automatique : ce qui est glissé dans les encadrés de la fiche part tout seul à toute la classe (séance ouverte) */
+  var autoT = null;
+  function autoSel() { if (!ifr || !SESSION) return; var s = selection(); if (!s.v.length && !s.g.length) return; toFrame({ sv: 'sel', sel: s, auto: true }); }
+  function autoSoon() { clearTimeout(autoT); autoT = setTimeout(autoSel, 800); }
+  ['#drop', '#gramList'].forEach(function (q) { var el = $(q); if (!el) return;
+    try { new MutationObserver(autoSoon).observe(el, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    el.addEventListener('change', autoSoon); });
   var aside = $('#reset');
   if (aside) {
     var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'btn svp-att'; ab.textContent = '📌 Attribuer aux élèves…';
@@ -256,7 +263,7 @@
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || !d.svp || !ifr || e.source !== ifr.contentWindow) return;
     if (!ifr._ok) { ifr._ok = true; (ifr._q || []).forEach(function (f) { f(); }); ifr._q = []; }
-    if (d.sv === 'session') { SESSION = d; lsSet('svp-session', { code: d.code, c: d.c, t: Date.now() }); codeEl.style.display = 'inline-block'; codeEl.innerHTML = 'Code <b>' + esc(d.code) + '</b>'; if (TIMER) toFrame({ sv: 'timer', timer: TIMER }); }
+    if (d.sv === 'session') { SESSION = d; setTimeout(autoSel, 300); lsSet('svp-session', { code: d.code, c: d.c, t: Date.now() }); codeEl.style.display = 'inline-block'; codeEl.innerHTML = 'Code <b>' + esc(d.code) + '</b>'; if (TIMER) toFrame({ sv: 'timer', timer: TIMER }); }
     else if (d.sv === 'count') { $('.svp-el', bar).textContent = '👥 Élèves · ' + d.on; }
     else if (d.sv === 'timer') { setTimer(d.timer, true); }
     else if (d.sv === 'tracesent') { var tbx = $('#trSend'); if (tbx) tbx.textContent = '✅ Trace écrite envoyée à ' + d.n + ' élève' + (d.n > 1 ? 's' : '') + ' (renvoyer)'; }
