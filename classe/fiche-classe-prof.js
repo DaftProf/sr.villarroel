@@ -73,7 +73,7 @@
 
   /* ---------- barre ---------- */
   var bar = document.createElement('div'); bar.className = 'svp-bar';
-  bar.innerHTML = '<span class="svp-grip" title="Glisser pour déplacer">✥</span><span class="svp-code"></span><button type="button" class="svp-tm" title="Minuteur">⏱️</button><button type="button" class="svp-el">👥 Élèves</button>';
+  bar.innerHTML = '<span class="svp-grip" title="Glisser pour déplacer">✥</span><span class="svp-code"></span><button type="button" class="svp-tm" title="Minuteur">⏱️</button><button type="button" class="svp-el" title="Ouvre la séance en classe reliée à cette fiche">🎓 Ouvrir la séance en classe</button>';
   document.body.appendChild(bar);
   var codeEl = $('.svp-code', bar);
 
@@ -269,7 +269,7 @@
     else if (d.sv === 'timer') { setTimer(d.timer, true); }
     else if (d.sv === 'tracesent') { var tbx = $('#trSend'); if (tbx) tbx.textContent = '✅ Trace écrite envoyée à ' + d.n + ' élève' + (d.n > 1 ? 's' : '') + ' (renvoyer)'; }
     else if (d.sv === 'getsel') { toFrame({ sv: 'sel', sel: selection(), open: true }); }
-    else if (d.sv === 'end') { SESSION = null; lsSet('svp-session', null); codeEl.style.display = 'none'; $('.svp-el', bar).textContent = '👥 Élèves'; }
+    else if (d.sv === 'end') { SESSION = null; lsSet('svp-session', null); codeEl.style.display = 'none'; $('.svp-el', bar).textContent = '🎓 Ouvrir la séance en classe'; }
   });
   // reprendre automatiquement une séance ouverte récemment
   var sv = lsGet('svp-session', null); if (QS.get('seance') || (sv && Date.now() - sv.t < 4 * 3600e3)) frame();
