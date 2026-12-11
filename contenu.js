@@ -33,9 +33,9 @@ var GRAMMAIRE = [
     videos: [{ titre: "Le présent des verbes réguliers (-AR, -ER, -IR)", youtube: "https://youtu.be/PausaCYhVwM" }], fiche: "" },
   { id: "ser-estar", emoji: "⚖️", titre: "Ser y estar", sousTitre: "Les deux verbes « être »", niveaux: ["5", "4"],
     videos: [{ titre: "Ser ou estar ?", youtube: "https://youtu.be/nczvCG73QuE" }], fiche: "" },
-  { id: "gustar", emoji: "❤️", titre: "Me gusta / me gustan", sousTitre: "Exprimer ses goûts", niveaux: ["5"],
+  { id: "gustar", emoji: "❤️", titre: "Me gusta / me gustan", sousTitre: "Exprimer ses goûts", niveaux: ["5", "4"],
     videos: [{ titre: "Le verbe gustar", youtube: "https://youtu.be/ZX30vJ42GoU" }], fiche: "" },
-  { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5"],
+  { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5", "0"],
     videos: [{ titre: "Les adjectifs possessifs", youtube: "https://youtu.be/JIlaPyTHLLk" }], fiche: "" },
   { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4"],
     videos: [{ titre: "Les verbes à diphtongue", youtube: "https://youtu.be/ZwaEdR2fCfo" }], fiche: "" },
@@ -48,7 +48,25 @@ var GRAMMAIRE = [
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
     videos: [{ titre: "Le futur simple", youtube: "https://youtu.be/RmmEDskjD5I" }], fiche: "" },
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
-    videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" }
+    videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" },
+  { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
+    videos: [{ titre: "La négation", youtube: "" }], fiche: "" },
+  { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],
+    videos: [{ titre: "Les diminutifs", youtube: "" }], fiche: "" },
+  { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
+    videos: [{ titre: "Le gérondif et estar + gérondif", youtube: "" }], fiche: "" },
+  { id: "tambien-tampoco", emoji: "💬", titre: "También, tampoco, a mí sí, a mí no", sousTitre: "Réagir : moi aussi, moi non plus", niveaux: ["4"],
+    videos: [{ titre: "Réagir : también, tampoco…", youtube: "" }], fiche: "" },
+  { id: "on", emoji: "👥", titre: "Traducir « on »", sousTitre: "Se, nosotros, dicen, uno", niveaux: ["1", "0"],
+    videos: [{ titre: "Traduire « on »", youtube: "" }], fiche: "" },
+  { id: "condicional", emoji: "🔮", titre: "El condicional", sousTitre: "Le conditionnel", niveaux: ["1", "0"],
+    videos: [{ titre: "Le conditionnel", youtube: "" }], fiche: "" },
+  { id: "perifrasis", emoji: "🔁", titre: "Las perífrasis con gerundio", sousTitre: "Seguir, llevar, ir + gérondif", niveaux: ["1", "0"],
+    videos: [{ titre: "Les périphrases avec le gérondif", youtube: "" }], fiche: "" },
+  { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
+    videos: [{ titre: "Le pretérito perfecto", youtube: "" }], fiche: "" },
+  { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],
+    videos: [{ titre: "Les indéfinis", youtube: "" }], fiche: "" }
 ];
 
 /* ---------------------------------------------------------------------
@@ -98,7 +116,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S1/5_S1_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: [],
+      { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: ["presente", "gustar", "posesivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf" },
@@ -134,7 +152,7 @@ var NIVEAUX = [
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire de toute la séquence", lien: "docs/5-Cinquieme/5-S2/5e_S2_Vocabulario_Flashcards.html" }
           ]}
         ]},
-      { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: [],
+      { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: ["negacion", "diptongos", "diminutivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf" },
@@ -275,7 +293,7 @@ var NIVEAUX = [
     id: "4", dossier: "4-Quatrieme", nom: "4ème", emoji: "🚀", couleur: "#E63946",
     code: "23c97f3cbbddadf84b693fd87eaa8b9cc9fcb611c4f7907b65165aa0d8ae5081",
     sequences: [
-      { id: "4-S1", emoji: "🌎", titre: "Séquence 1", sousTitre: "¡Hola, mundo hispano!", notions: ["presente", "ser-estar"],
+      { id: "4-S1", emoji: "🌎", titre: "Séquence 1", sousTitre: "¡Hola, mundo hispano!", notions: ["presente", "diptongos", "ser-estar"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S1_26-27.pdf" },
@@ -307,7 +325,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S1/4e_S1_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S2", emoji: "⏰", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: [],
+      { id: "4-S2", emoji: "⏰", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: ["diptongos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf" },
@@ -339,7 +357,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S2/4e_S2_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: [],
+      { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: ["gerundio", "gustar", "tambien-tampoco"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf" },
@@ -493,7 +511,7 @@ var NIVEAUX = [
     id: "1", dossier: "1-Premiere", nom: "1ère", emoji: "🎓", couleur: "#2A9D8F",
     code: "0ef7e5043d737499ff9ea8e0075a44784f53ff438cda37a24256c3457d8a5318",
     sequences: [
-      { id: "1-S1", emoji: "🏖️", titre: "Séquence 1", sousTitre: "¿Masificación del turismo o turismofobia?", notions: [],
+      { id: "1-S1", emoji: "🏖️", titre: "Séquence 1", sousTitre: "¿Masificación del turismo o turismofobia?", notions: ["imperfecto"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S1_26-27.pdf" },
@@ -525,7 +543,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S1/1_S1_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "1-S2", emoji: "🖼️", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito"],
+      { id: "1-S2", emoji: "🖼️", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito", "preterito-perfecto"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf" },
@@ -557,7 +575,7 @@ var NIVEAUX = [
             { type: "flashcards", titre: "Flashcards sonores — vocabulaire de toute la séquence", lien: "docs/1-Premiere/1-S2/1e_S2_Flashcards_Vocabulario.html" }
           ]}
         ]},
-      { id: "1-S3", emoji: "🤖", titre: "Séquence 3", sousTitre: "El trabajo en tiempos de algoritmos", notions: [],
+      { id: "1-S3", emoji: "🤖", titre: "Séquence 3", sousTitre: "El trabajo en tiempos de algoritmos", notions: ["on", "condicional", "gerundio", "perifrasis"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf" },
@@ -694,7 +712,7 @@ var NIVEAUX = [
     id: "0", dossier: "0-Terminale", nom: "Terminale", emoji: "🏅", couleur: "#6A4C93",
     code: "b56241358f9b0470942bff4a226a9d84f958f458302f8f7f2c2277d5dcfbddbf",
     sequences: [
-      { id: "T-S1", emoji: "🇪🇸", titre: "Séquence 1", sousTitre: "España, ¿más allá de los clichés?", notions: [],
+      { id: "T-S1", emoji: "🇪🇸", titre: "Séquence 1", sousTitre: "España, ¿más allá de los clichés?", notions: ["preterito"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S1_26-27.pdf" },
@@ -726,7 +744,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S1/T_S1_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "T-S2", emoji: "🇪🇺", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: [],
+      { id: "T-S2", emoji: "🇪🇺", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: ["futuro", "subjuntivo"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf" },
@@ -758,7 +776,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/0-Terminale/T-S2/T_S2_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: [],
+      { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: ["preterito-perfecto", "imperfecto", "preterito", "posesivos", "indefinidos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf" },
