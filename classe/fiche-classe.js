@@ -1024,7 +1024,7 @@
   }
   document.addEventListener('visibilitychange', function () { setAway(document.hidden); });
   window.addEventListener('pagehide', function () { setAway(true); });
-  window.addEventListener('blur', function () { setTimeout(function () { if (!document.hasFocus() && !(document.activeElement && document.activeElement.tagName === 'IFRAME')) setAway(true); }, 300); });
+  // plus de « sortie » sur une simple perte de focus (son, vidéo, clavier, centre de contrôle) : seulement onglet changé ou page fermée
   window.addEventListener('focus', function () { setAway(false); });
   function sendState(force) {
     if (!LIVE || !LIVE.link) return;
@@ -1123,7 +1123,7 @@
   var LYCEE = (NIV === 'T' || NIV === '1') && !MIRROR;
   var GATED = null;
   function gateLycee() {
-    if (LIVE && LIVE.code) { var k = lsGet(penKey(), 0); if (+k > PENN) PENN = +k; }
+    PENN = 0;
     if (!LYCEE) return;
     var open = !!(LIVE && LIVE.prof) || maisonOn();
     var change = GATED !== !open; GATED = !open;

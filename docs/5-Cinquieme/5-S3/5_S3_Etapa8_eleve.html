@@ -617,6 +617,6 @@ const go=document.getElementById('ckGo'); if(go) go.onclick=()=>{ let ok=0, n=0;
   b.classList.remove('ok','ko','miss'); if(PROF){ b.classList.add(a?'ok':'ko'); b.textContent=(a?'☑ ':'✗ ')+b.dataset.w; return; }
   if(s&&a){ b.classList.add('ok'); ok++; } else if(s&&!a){ b.classList.add('ko'); } else if(!s&&a){ b.classList.add('miss'); } if(a) n++; });
   const fb=document.getElementById('ckFb'); if(fb&&!PROF){ const bad=g.querySelectorAll('.ko').length; fb.className='fb '+(ok===n&&!bad?'ok':'ko'); fb.textContent=ok===n&&!bad?'✅ ¡Perfecto! Tu as trouvé les 8 mots.':'Tu as trouvé '+ok+' / '+n+' mots.'+(bad?' En rouge : ces mots ne sont pas dans la chanson.':'')+(ok<n?' En pointillés : des mots que tu as oubliés.':''); } };
-})();</script><script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js"></script>
+})();</script><script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js?v=20261211b"></script>
 </body>
 </html>
