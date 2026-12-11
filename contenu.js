@@ -37,7 +37,7 @@ var GRAMMAIRE = [
     videos: [{ titre: "Le verbe gustar", youtube: "https://youtu.be/ZX30vJ42GoU" }], fiche: "" },
   { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5", "0"],
     videos: [{ titre: "Les adjectifs possessifs", youtube: "https://youtu.be/JIlaPyTHLLk" }], fiche: "" },
-  { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4"],
+  { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4", "1"],
     videos: [{ titre: "Les verbes à diphtongue", youtube: "https://youtu.be/ZwaEdR2fCfo" }], fiche: "" },
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],
     videos: [{ titre: "Le prétérit des verbes réguliers", youtube: "https://youtu.be/WGO1ps8fed8" }], fiche: "" },
@@ -191,7 +191,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S4", emoji: "🌮", titre: "Séquence 4", sousTitre: "¡Qué rico es México!", notions: [],
+      { id: "5-S4", emoji: "🌮", titre: "Séquence 4", sousTitre: "¡Qué rico es México!", notions: ["gustar"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S4_26-27.pdf" },
@@ -409,7 +409,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: [],
+      { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: ["imperfecto"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S4_26-27.pdf" },
@@ -610,7 +610,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/1-Premiere/1-S3/1_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "1-S4", emoji: "🏀", titre: "Séquence 4", sousTitre: "¿Cómo dar visibilidad a la diferencia?", notions: [],
+      { id: "1-S4", emoji: "🏀", titre: "Séquence 4", sousTitre: "¿Cómo dar visibilidad a la diferencia?", notions: ["subjuntivo", "diptongos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S4_26-27.pdf" },
