@@ -106,7 +106,8 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     }
     return '<div class="ressource-video" style="--c:' + couleur + '">' + entete +
       '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="' + esc(titre) +
-      '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div></div>';
+      '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>' +
+      '<a class="yt-ouvrir" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-weight:700">▶️ La vidéo ne s’affiche pas ? Ouvrir sur YouTube</a></div>';
   }
   function ressource(r, couleur) {
     var t = TYPES[r.type] || TYPES.lien;
