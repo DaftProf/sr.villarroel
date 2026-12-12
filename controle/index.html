@@ -66150,10 +66150,10 @@ Réponds UNIQUEMENT avec ce JSON :
     const g = clamp(grammaire.reduce((a, r) => a + r.gagne, 0), 0, +B.maxGram || 5);
     if (B.format === 'projet') {
       const l = quart(Math.max(0, 5 * (p == null ? exact : (1 - PART_PERTINENCE) * exact + PART_PERTINENCE * p / 5) - retraitConj));
-      return { format: 'projet', vocab: v, grammaire: g, langue: l, pertinence: p == null ? null : round05(p), poids, nConj, retraitConj, note: round05(v + g + l), sur: 15 };
+      return { format: 'projet', vocab: v, grammaire: g, langue: l, pertinence: p == null ? null : round05(p), poids, nConj, retraitConj, note: quart(v + g + l), sur: 15 };
     }
     const l = quart(Math.max(0, 5 * exact - retraitConj)), pe = p == null ? null : round05(p);
-    return { format: 'complet', vocab: v, grammaire: g, langue: l, pertinence: pe, poids, nConj, retraitConj, note: round05(v + g + l + (pe == null ? l : pe)), sur: 20 };
+    return { format: 'complet', vocab: v, grammaire: g, langue: l, pertinence: pe, poids, nConj, retraitConj, note: quart(v + g + l + (pe == null ? l : pe)), sur: 20 };
   }
   function noter(c, ia, items) {
     const text = c.texte || '';
@@ -66344,7 +66344,7 @@ Réponds UNIQUEMENT avec ce JSON :
     set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
   };
   const app = $('#app');
-  const fmt = n => (Math.round(n * 2) / 2).toString().replace('.', ',');
+  const fmt = n => (Math.round(n * 4) / 4).toString().replace('.', ',');
   const fmtDate = d => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? d : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const fmtHeure = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
   const slug = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
