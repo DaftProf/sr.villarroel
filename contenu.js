@@ -66,7 +66,7 @@ var GRAMMAIRE = [
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
     videos: [{ titre: "Le pretérito perfecto", youtube: "https://youtu.be/zgic22FtUyU" }], fiche: "" },
   { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],
-    videos: [{ titre: "Les indéfinis", youtube: "https://youtu.be/iKQuMg8xUto" }], fiche: "" },
+    videos: [{ titre: "Les indéfinis", youtube: "https://youtu.be/B__OZCX7cGU" }], fiche: "" },
   { id: "encantar", emoji: "😍", titre: "Me encanta / me encantan", sousTitre: "Dire que l'on adore", niveaux: ["5", "4"],
     videos: [{ titre: "Me encanta / me encantan", youtube: "https://youtu.be/5-KAiSgUK7E" }], fiche: "" },
   { id: "tiempos-pasado", emoji: "🕰️", titre: "¿Indefinido, imperfecto o perfecto?", sousTitre: "Choisir le temps du passé", niveaux: ["1", "0"],
@@ -78,7 +78,7 @@ var GRAMMAIRE = [
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
     videos: [{ titre: "Les nombres et les prix", youtube: "https://youtu.be/Z0yhSBP5MYc" }], fiche: "" },
   { id: "antes-hoy", emoji: "⏳", titre: "Antes y hoy", sousTitre: "Imparfait et présent", niveaux: ["4"],
-    videos: [{ titre: "Antes (imparfait) / hoy (présent)", youtube: "https://youtu.be/yENbRD7Fy0s" }], fiche: "" },
+    videos: [{ titre: "Antes (imparfait) / hoy (présent)", youtube: "https://youtu.be/keNUU_SGL4M" }], fiche: "" },
   { id: "relativos", emoji: "🔗", titre: "Los relativos", sousTitre: "Que, quien, donde, lo que", niveaux: ["1"],
     videos: [{ titre: "Les relatifs", youtube: "https://youtu.be/4LbazoHYkH8" }], fiche: "" },
   { id: "voz-pasiva", emoji: "🔁", titre: "La voz pasiva", sousTitre: "Ser + participe passé", niveaux: ["0"],
@@ -86,7 +86,7 @@ var GRAMMAIRE = [
   { id: "pluscuamperfecto", emoji: "⏪", titre: "El pluscuamperfecto", sousTitre: "Había + participe", niveaux: ["0"],
     videos: [{ titre: "Le plus-que-parfait", youtube: "https://youtu.be/WkVSguCGzbg" }], fiche: "" },
   { id: "subjuntivo-imperfecto", emoji: "📝", titre: "El imperfecto de subjuntivo", sousTitre: "Que buscara, que tuviera…", niveaux: ["0"],
-    videos: [{ titre: "Le subjonctif imparfait", youtube: "https://youtu.be/-i31CsPVgAc" }], fiche: "" },
+    videos: [{ titre: "Le subjonctif imparfait", youtube: "https://youtu.be/_Hmfu7uMed4" }], fiche: "" },
   { id: "concordancia", emoji: "⚖️", titre: "La concordancia de tiempos", sousTitre: "Piden que… / pidieron que…", niveaux: ["0"],
     videos: [{ titre: "La concordance des temps", youtube: "https://youtu.be/VLWUgB25GVA" }], fiche: "" },
   { id: "obligacion", emoji: "💪", titre: "Tener que, deber, poder", sousTitre: "Obligation, conseil, possibilité", niveaux: ["4", "0"],
@@ -104,9 +104,9 @@ var GRAMMAIRE = [
   { id: "comparativos", emoji: "📈", titre: "Los comparativos", sousTitre: "Más que, menos que, tan como", niveaux: ["1"],
     videos: [{ titre: "Les comparatifs", youtube: "https://youtu.be/74Zg_Bp79Kk" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
-    videos: [{ titre: "Opposer et nuancer", youtube: "https://youtu.be/676jMuxRgnY" }], fiche: "" },
+    videos: [{ titre: "Opposer et nuancer", youtube: "https://youtu.be/ouCg2zw6uHo" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
-    videos: [{ titre: "Les prépositions de temps", youtube: "https://youtu.be/seGWhrj95A0" }], fiche: "" }
+    videos: [{ titre: "Les prépositions de temps", youtube: "https://youtu.be/XQ7-PpLiLps" }], fiche: "" }
 ];
 
 /* ---------------------------------------------------------------------
