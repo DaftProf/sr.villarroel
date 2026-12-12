@@ -66076,7 +66076,7 @@ Pour chaque faute :
   · Si la phrase fonctionne et qu'il n'y a qu'une petite faute (orthographe, accent, accord, conjugaison) : corrige seulement ce mot et garde le reste de l'élève tel quel (ex. « pelutche » → « peluche »).
   · Si la phrase NE fonctionne PAS (connecteur mal employé, verbe ou expression mal choisi, idée incohérente, phrase sans sens) : la correction est une phrase espagnole correcte et naturelle, au niveau de l'élève, qui dit ce que l'élève voulait dire. Ne recopie jamais l'erreur dans la correction : remplace le connecteur faux par le bon (ex. « Sin embargo » sans opposition → « Además » ; « Así que » sans conséquence → « Por eso » ou « porque » selon le sens), le verbe ou l'expression mal choisi par le bon.
   · Un mot espagnol existant mal écrit est une faute de "langue", pas de "sens" ; n'ajoute pas d'idée que l'élève n'a pas eue.
-- "conjugaison" : true si la faute porte sur la FORME D'UN VERBE (mauvaise personne, mauvais temps, mauvaise terminaison, participe faux, ser/estar, auxiliaire), sinon false. Ces fautes comptent double. Une faute d'orthographe DANS UN VERBE qui abîme sa forme est aussi une faute de conjugaison (true) : terminaison mal écrite, incomplète ou avec une lettre en trop ou en moins, radical faux, gérondif ou participe mal formé (« levantandon », « levantado » ou « levantendo » pour levantando ; « comindo » pour comiendo ; « dormiendo » pour durmiendo ; « leiendo » pour leyendo). ACCENT SUR UN VERBE : un accent oublié ou ajouté sur un verbe est une faute de conjugaison ("conjugaison": true, "autreMot": true) quand il donne un AUTRE mot espagnol qui existe (esta → está, estan → están, hablo → habló, trabajo → trabajó, este → esté, cambio → cambió). Quand la forme sans accent n'existe pas (leyo → leyó, comio → comió), c'est une simple faute d'orthographe : "conjugaison": false, "autreMot": false.
+- "conjugaison" : true si la faute porte sur la FORME D'UN VERBE (mauvaise personne, mauvais temps, mauvaise terminaison, participe faux, ser/estar, auxiliaire), sinon false. Chacune de ces fautes retire 0,25 point de la note de langue. Une faute d'orthographe DANS UN VERBE qui abîme sa forme est aussi une faute de conjugaison (true) : terminaison mal écrite, incomplète ou avec une lettre en trop ou en moins, radical faux, gérondif ou participe mal formé (« levantandon », « levantado » ou « levantendo » pour levantando ; « comindo » pour comiendo ; « dormiendo » pour durmiendo ; « leiendo » pour leyendo). ACCENT SUR UN VERBE : un accent oublié ou ajouté sur un verbe est une faute de conjugaison ("conjugaison": true, "autreMot": true) quand il donne un AUTRE mot espagnol qui existe (esta → está, estan → están, hablo → habló, trabajo → trabajó, este → esté, cambio → cambió). Quand la forme sans accent n'existe pas (leyo → leyó, comio → comió), c'est une simple faute d'orthographe : "conjugaison": false, "autreMot": false.
   ACCENTS IMPOSSIBLES : un accent grave (à, è, ì, ò, ù) ou deux accents dans un même mot n'existent pas en espagnol ; relève-les toujours (faute de "langue", elle compte double).
 - "explication" : en français, au tutoiement, 15 mots maximum, simple pour un élève (ex. « Avec un nom pluriel : me gustan. »).
 Si un élément obligatoire est mal employé (connecteur sans le bon lien logique, verbe faux…), relève AUSSI cet endroit dans "fautes" (avec "element") et donne la bonne formulation en "correction", pour que le texte corrigé de l'élève soit juste.
@@ -66133,22 +66133,27 @@ Réponds UNIQUEMENT avec ce JSON :
   const PART_PERTINENCE = 0.2;
   function poidsFaute(e, B) {
     const lourd = B && B.poidsLourd != null && +B.poidsLourd > 0 ? +B.poidsLourd : 2;
-    if (e.cat === 'langue') return e.conjugaison || e.accentImpossible ? 2 : 1;
+    // accent grave ou double : compte double ; faute de conjugaison : retrait fixe de 0,25 pt (pas dans le rapport fautes / mots)
+    if (e.cat === 'langue') return e.accentImpossible ? 2 : e.conjugaison ? 0 : 1;
     return lourd;
   }
   function baremeFormat(B, erreurs, nw, vocab, grammaire, pertinence) {
     const fLong = +B.longueur > 0 ? Math.min(1, nw / +B.longueur) : 1;
     const poids = erreurs.reduce((a, e) => a + poidsFaute(e, B), 0);
     const exact = nw ? Math.max(0, 1 - Math.min(1, poids / nw)) * fLong : 0;
+    // chaque verbe mal conjugué retire 0,25 point de la note de langue
+    const nConj = erreurs.filter(e => e.cat === 'langue' && e.conjugaison && !e.accentImpossible).length;
+    const retraitConj = 0.25 * nConj;
+    const quart = x => Math.round(x * 4) / 4;
     const p = pertinence && pertinence.note != null && pertinence.note !== '' && !isNaN(+pertinence.note) ? clamp(+pertinence.note, 0, 5) : null;
     const v = clamp(vocab.reduce((a, r) => a + r.gagne, 0), 0, +B.maxVocab || 5);
     const g = clamp(grammaire.reduce((a, r) => a + r.gagne, 0), 0, +B.maxGram || 5);
     if (B.format === 'projet') {
-      const l = round05(5 * (p == null ? exact : (1 - PART_PERTINENCE) * exact + PART_PERTINENCE * p / 5));
-      return { format: 'projet', vocab: v, grammaire: g, langue: l, pertinence: p == null ? null : round05(p), poids, note: round05(v + g + l), sur: 15 };
+      const l = quart(Math.max(0, 5 * (p == null ? exact : (1 - PART_PERTINENCE) * exact + PART_PERTINENCE * p / 5) - retraitConj));
+      return { format: 'projet', vocab: v, grammaire: g, langue: l, pertinence: p == null ? null : round05(p), poids, nConj, retraitConj, note: round05(v + g + l), sur: 15 };
     }
-    const l = round05(5 * exact), pe = p == null ? null : round05(p);
-    return { format: 'complet', vocab: v, grammaire: g, langue: l, pertinence: pe, poids, note: round05(v + g + l + (pe == null ? l : pe)), sur: 20 };
+    const l = quart(Math.max(0, 5 * exact - retraitConj)), pe = p == null ? null : round05(p);
+    return { format: 'complet', vocab: v, grammaire: g, langue: l, pertinence: pe, poids, nConj, retraitConj, note: round05(v + g + l + (pe == null ? l : pe)), sur: 20 };
   }
   function noter(c, ia, items) {
     const text = c.texte || '';
@@ -67199,7 +67204,7 @@ Réponds UNIQUEMENT avec ce JSON :
     const tabObl = (titre, l) => `<div><table class="t"><tr><th colspan="3">${titre}</th></tr>${l.map(ligne).join('') || '<tr><td colspan="3" class="hc">—</td></tr>'}</table></div>`;
     const errs = (r.erreurs || []).filter(e => e.n != null).slice().sort((a, b) => a.n - b.n);
     const cls = { syntaxe: 's', sens: 'm' };
-    const lErr = e => `<tr><td class="nc"><span class="nn ${cls[e.cat] || ''}">${e.n}</span></td><td>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span>' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? ' → <span class="g">' + esc(e.fix) + '</span>' : ''}</td><td>${esc(e.msg || '')}${e.horsCompte ? ' <span class="hc">(déjà compté)</span>' : e.poids > 1 ? ' <span class="hc">(×2)</span>' : ''}</td></tr>`;
+    const lErr = e => `<tr><td class="nc"><span class="nn ${cls[e.cat] || ''}">${e.n}</span></td><td>${e.wrong ? '<span class="w">' + esc(e.wrong) + '</span>' : ''}${e.fix && e.fix !== '?' && e.fix !== '—' && e.wrong ? ' → <span class="g">' + esc(e.fix) + '</span>' : ''}</td><td>${esc(e.msg || '')}${e.horsCompte ? ' <span class="hc">(déjà compté)</span>' : e.poids > 1 ? ' <span class="hc">(×2)</span>' : e.cat === 'langue' && e.conjugaison && !e.horsCompte ? ' <span class="hc">(−0,25 pt)</span>' : ''}</td></tr>`;
     const tabErr = errs.length ? `<table class="t"><tr><th></th><th>Erreur → correction</th><th>Pourquoi</th></tr>${errs.map(lErr).join('')}</table>` : '<p class="muted" style="margin:4px 0">Aucune erreur trouvée. ¡Muy bien!</p>';
     const raison = { temps: 'Rendue automatiquement (temps écoulé).', sorties: 'Rendue automatiquement (trop de sorties de page).', professeur: 'Rendue par le professeur.' }[copie.raison] || '';
     const tc = texteCorrige(r);
@@ -67472,7 +67477,7 @@ Réponds UNIQUEMENT avec ce JSON :
       <label class="f">Format de la note</label>
       <select id="format"><option value="projet" ${B.format === 'projet' ? 'selected' : ''}>Projet : écrit sur 15 (vocabulaire 5 + grammaire 5 + langue 5), l'oral est noté à part sur 5</option><option value="complet" ${B.format !== 'projet' ? 'selected' : ''}>Expression écrite sur 20 (vocabulaire 5 + grammaire 5 + langue 5 + pertinence 5)</option></select>
       <div class="hint" style="margin-top:8px">      <b>Vocabulaire et grammaire :</b> <span id="regleObl">${texteRegleObl(B.sensStrict)}</span> Une erreur qui fait perdre ses points à un mot obligatoire n'est pas recomptée dans la langue.<br>
-      <b>Langue :</b> 5 × (1 − fautes ÷ nombre de mots écrits). Une faute d'orthographe, d'accent ou d'accord compte 1 ; une faute de <b>conjugaison</b> compte 2 ; une faute de syntaxe ou de sens compte selon le réglage ci-dessous. La majuscule en début de phrase compte ; les noms propres en minuscule, les espaces et les formes d'Amérique latine ne comptent jamais.<br>
+      <b>Langue :</b> 5 × (1 − fautes ÷ nombre de mots écrits). Une faute d'orthographe, d'accent ou d'accord compte 1 ; un accent grave ou deux accents dans un mot comptent 2 ; chaque faute de <b>conjugaison</b> (y compris un accent qui change le verbe : esta / está) retire 0,25 point de la note de langue ; une faute de syntaxe ou de sens compte selon le réglage ci-dessous. La majuscule en début de phrase compte ; les noms propres en minuscule, les espaces et les formes d'Amérique latine ne comptent jamais.<br>
       <b>Pertinence et qualité de l'expression</b> (réponse à la consigne : tout ce qui est demandé, idées développées ; et qualité d'ensemble du texte : clair, soigné, assez riche, pas bâclé) : notée par Claude sur 5. Projet sur 15 : elle compte pour 20 % des 5 points de langue. Expression écrite sur 20 : elle a ses propres 5 points.</div>
       <div class="grid2" style="margin-top:10px">
         <div><label class="f">Ponctuation</label><select id="ponct"><option value="non" ${!B.ponctuation ? 'selected' : ''}>Pas comptée (conseillé en 5ème)</option><option value="signes" ${B.ponctuation === 'signes' ? 'selected' : ''}>Seulement ¿ ? ¡ ! (points et virgules tolérés)</option><option value="tout" ${B.ponctuation === true ? 'selected' : ''}>Toute la ponctuation</option></select></div>
