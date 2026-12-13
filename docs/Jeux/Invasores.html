@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>👾 Los invasores de la gramática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #000; color: #fff; font-family: 'Press Start 2P', monospace; overflow: hidden; touch-action: manipulation; }
+#wrap { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#cv { image-rendering: pixelated; image-rendering: crisp-edges; display: block; background: #000; }
+#pad { display: flex; gap: 14px; margin-top: 8px; user-select: none; -webkit-user-select: none; }
+#pad button { font-family: inherit; font-size: 22px; width: 92px; height: 64px; border-radius: 14px; border: 3px solid #49ff6b; background: #062b10; color: #49ff6b; }
+#pad button.fire { border-color: #ff4fd8; color: #ff4fd8; background: #2b0626; width: 120px; }
+#pad button:active { filter: brightness(1.8); }
+#qbox { position: absolute; display: none; width: 290px; background: #0a0a2a; border: 3px solid #ffe14d; box-shadow: 0 0 0 3px #000, 0 0 24px rgba(255,225,77,.55);
+  padding: 10px; font-size: 10px; line-height: 1.6; z-index: 5; }
+#qbox .notion { color: #39d0ff; font-size: 8px; margin-bottom: 6px; }
+#qbox .q { color: #fff; margin-bottom: 8px; }
+#qbox input { width: 100%; font-family: inherit; font-size: 12px; padding: 7px; background: #000; color: #49ff6b; border: 2px solid #49ff6b; outline: none; }
+#qbox .acc { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+#qbox .acc button { font-family: inherit; font-size: 10px; width: 28px; height: 26px; background: #222; color: #fff; border: 1px solid #666; }
+#qbox .row { display: flex; align-items: center; gap: 8px; }
+#qbox .bar { flex: 1; height: 8px; background: #333; }
+#qbox .bar i { display: block; height: 100%; background: #ffe14d; width: 100%; }
+#qbox .ok { font-family: inherit; font-size: 10px; padding: 7px 10px; background: #49ff6b; color: #000; border: 0; }
+#qbox .fb { margin-top: 8px; font-size: 10px; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px;
+  background: rgba(0,0,0,.88); z-index: 8; padding: 20px; overflow: auto; }
+.screen h1 { font-size: 22px; color: #49ff6b; line-height: 1.5; text-shadow: 3px 3px 0 #ff4fd8; }
+.screen p { font-size: 10px; line-height: 2; max-width: 620px; color: #ddd; }
+.screen .lv { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 720px; }
+.screen .lv button, .screen .big { font-family: inherit; font-size: 11px; padding: 14px 16px; background: #000; border: 3px solid #39d0ff; color: #39d0ff; cursor: pointer; line-height: 1.6; }
+.screen .lv button:hover, .screen .big:hover { background: #39d0ff; color: #000; }
+.screen .big { border-color: #ffe14d; color: #ffe14d; }
+.screen table { font-size: 9px; border-collapse: collapse; max-width: 680px; text-align: left; line-height: 1.6; }
+.screen td { border-bottom: 1px solid #333; padding: 6px; vertical-align: top; }
+.demo { display: flex; gap: 22px; justify-content: center; font-size: 10px; }
+#mute { position: absolute; top: 8px; right: 8px; z-index: 9; font-size: 18px; background: none; border: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="224" height="256"></canvas>
+  <div id="pad"><button id="bl">◀</button><button id="bf" class="fire">FUEGO</button><button id="br">▶</button></div>
+  <div id="qbox">
+    <div class="notion"></div><div class="q"></div>
+    <input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="acc"></div>
+    <div class="row"><div class="bar"><i></i></div><button class="ok">OK</button></div>
+    <div class="fb"></div>
+  </div>
+  <div class="screen" id="start">
+    <h1>LOS INVASORES<br>DE LA GRAMÁTICA</h1>
+    <p>◀ ▶ pour bouger · ESPACE pour tirer (sur tablette : les boutons sous le jeu).<br>
+      Tous les <b style="color:#ffe14d">20 invasores</b> abattus, une question s'ouvre.<br>
+      ❌ Mauvaise réponse ou pas de réponse : ils vont <b style="color:#ff4fd8">plus vite</b>.<br>
+      ✅ Bonne réponse : même vitesse. ✅✅ Deux bonnes réponses de suite : <b style="color:#49ff6b">plus lents</b> !<br>
+      ⚠️ Les accents comptent.</p>
+    <p style="color:#ffe14d">Choisis ta classe :</p>
+    <div class="lv" id="lvl"></div>
+  </div>
+  <div class="screen" id="over" style="display:none"></div>
+  <button id="mute" title="Son">🔊</button>
+</div>
+<script>
+/* =====================================================================
+   QUESTIONS — une banque par séquence (a = réponses acceptées)
+   ===================================================================== */
+const BANKS = {
+"5-S3": { nom: "5e · Séquence 3 · Navidad", q: [
+ {n:"La negación", q:"Papá Noel ___ llega el 6 de enero. (ne… pas)", a:["no"]},
+ {n:"La negación", q:"Yo no como turrón. —Yo ___. (moi non plus)", a:["tampoco"]},
+ {n:"La negación", q:"En Venezuela, ___ Papá Noel ___ los Reyes traen los regalos. (ni… ni) → écris les 2 mots", a:["ni ni","ni, ni","ni… ni","ni...ni","ni ... ni","ni…ni"]},
+ {n:"La negación", q:"« jamais » en espagnol ?", a:["nunca"]},
+ {n:"La negación", q:"Adri ___ cree en los Reyes. (ne… plus)", a:["ya no"]},
+ {n:"La negación", q:"En el cuadro ___ hay nieve. (il n'y a pas)", a:["no"]},
+ {n:"La negación", q:"Los Reyes ___ llegan el 24. (non plus)", a:["tampoco"]},
+ {n:"Presente 3.ª persona", q:"Su padre ___ (decir) que los Reyes existen.", a:["dice"]},
+ {n:"Presente 3.ª persona", q:"Adri ya no ___ (creer) en los Reyes Magos.", a:["cree"]},
+ {n:"Diptongo", q:"Este año (yo) ___ (querer) una bicicleta.", a:["quiero"]},
+ {n:"Diptongo", q:"(Yo) ___ (soñar) con la paz.", a:["sueño"]},
+ {n:"Diptongo", q:"¿Y tú, qué ___ (preferir)?", a:["prefieres"]},
+ {n:"Diptongo", q:"Nosotros ___ (poder) jugar.", a:["podemos"]},
+ {n:"Diptongo", q:"Los niños ___ (poder) patinar.", a:["pueden"]},
+ {n:"Diptongo", q:"Los niños ___ (jugar) en la calle.", a:["juegan"]},
+ {n:"Diptongo", q:"—¿Qué velita ___ (querer, tú)?", a:["quieres"]},
+ {n:"Diptongo", q:"Yo ___ (jugar) con mi primo.", a:["juego"]},
+ {n:"Diptongo", q:"Mi hermana ___ (preferir) el turrón.", a:["prefiere"]},
+ {n:"Diptongo", q:"(Yo) No ___ (poder) ir. (diptongo)", a:["puedo"]},
+ {n:"Hay", q:"En el centro ___ un árbol de Navidad. (il y a)", a:["hay"]},
+ {n:"Los diminutivos", q:"la vela → la ___", a:["velita"]},
+ {n:"Los diminutivos", q:"el pan → el ___", a:["panecito"]},
+ {n:"Los diminutivos", q:"la estrella → la ___", a:["estrellita"]},
+ {n:"Los diminutivos", q:"el árbol → el ___", a:["arbolito"]},
+ {n:"Los diminutivos", q:"el burro → el ___", a:["burrito"]},
+ {n:"Los diminutivos", q:"la casa → la ___", a:["casita"]},
+ {n:"Los diminutivos", q:"el caballo → el ___", a:["caballito"]},
+ {n:"Los diminutivos", q:"delgada → ___", a:["delgadita"]},
+ {n:"Los diminutivos", q:"el farol → el ___", a:["farolito"]},
+ {n:"Simbolizar", q:"La velita verde ___ la prosperidad.", a:["simboliza"]},
+ {n:"Simbolizar", q:"Las velitas ___ la paz.", a:["simbolizan"]},
+ {n:"El juego", q:"« Dis-moi un nombre » : ___ un número.", a:["dime"]},
+ {n:"Los colores", q:"La velita roja simboliza el ___. (l'amour)", a:["amor"]},
+ {n:"Los colores", q:"« violet » en espagnol ?", a:["morado"]},
+ {n:"Los colores", q:"« jaune » en espagnol ?", a:["amarillo"]}
+]},
+"4-S3": { nom: "4e · Séquence 3 · ¡Moviéndonos!", q: [
+ {n:"Estar + gerundio", q:"mirar → gérondif :", a:["mirando"]},
+ {n:"Estar + gerundio", q:"beber → gérondif :", a:["bebiendo"]},
+ {n:"Estar + gerundio", q:"escribir → gérondif :", a:["escribiendo"]},
+ {n:"Estar + gerundio", q:"leer → gérondif :", a:["leyendo"]},
+ {n:"Estar + gerundio", q:"dormir → gérondif :", a:["durmiendo"]},
+ {n:"Estar + gerundio", q:"ver → gérondif :", a:["viendo"]},
+ {n:"Estar + gerundio", q:"llover → gérondif :", a:["lloviendo"]},
+ {n:"Estar + gerundio", q:"hacer → gérondif :", a:["haciendo"]},
+ {n:"Estar + gerundio", q:"Los niños ___ jugando en la plaza.", a:["están"]},
+ {n:"Estar + gerundio", q:"Un señor ___ pintando un jarrón.", a:["está"]},
+ {n:"Estar + gerundio", q:"La chica está ___ (leer) un libro.", a:["leyendo"]},
+ {n:"Estar + gerundio", q:"—¿Qué ___ haciendo? (tú)", a:["estás"]},
+ {n:"Estar + gerundio", q:"Ahora mismo ___ desayunando. (yo)", a:["estoy"]},
+ {n:"Estar + gerundio", q:"Enriqueta está ___ (dormir).", a:["durmiendo"]},
+ {n:"Estar + gerundio", q:"Nosotros ___ estudiando. (estar)", a:["estamos"]},
+ {n:"Estar + gerundio", q:"Mis padres están ___ (comer).", a:["comiendo"]},
+ {n:"Estar + gerundio", q:"A las diez me estoy ___ (acostarse).", a:["acostando"]},
+ {n:"Estar + gerundio", q:"« Je suis en train de me lever » : Me ___ levantando.", a:["estoy"]},
+ {n:"Poder", q:"No ___ (poder, yo), estoy estudiando.", a:["puedo"]},
+ {n:"Poder", q:"« Tu peux ? » : ¿___?", a:["puedes"]},
+ {n:"Gustar / encantar", q:"Me ___ (encantar) los videojuegos.", a:["encantan"]},
+ {n:"Gustar / encantar", q:"Me ___ (encantar) dibujar.", a:["encanta"]},
+ {n:"Gustar / encantar", q:"Me ___ (gustar) los deportes.", a:["gustan"]},
+ {n:"Gustar / encantar", q:"A ella ___ gusta cantar.", a:["le"]},
+ {n:"Gustar / encantar", q:"¿___ gusta el fútbol? (à toi)", a:["te"]},
+ {n:"Gustar / encantar", q:"A Nico le ___ (gustar) hablar de fútbol.", a:["gusta"]},
+ {n:"Gustar / encantar", q:"A mis amigos les ___ (encantar) bailar.", a:["encanta"]},
+ {n:"Gustar / encantar", q:"—Me encanta bailar. ¿Y a ___? (toi)", a:["ti"]},
+ {n:"También / tampoco", q:"—Me gusta el fútbol. —A mí ___. (aussi)", a:["también"]},
+ {n:"También / tampoco", q:"—No me gusta madrugar. —A mí ___. (non plus)", a:["tampoco"]},
+ {n:"Las preguntas", q:"¿___ qué le gusta hablar a Nico? (de quoi)", a:["de"]},
+ {n:"Presente", q:"Nico ___ (grabar) vídeos con sus padres.", a:["graba"]},
+ {n:"Presente", q:"Nico ___ (colgar) vídeos en su canal. (diptongo)", a:["cuelga"]},
+ {n:"La hora", q:"7 h 30 → Son las siete y ___.", a:["media"]},
+ {n:"Los conectores", q:"« D'abord » en espagnol ?", a:["primero"]}
+]},
+"1-S3": { nom: "1re · Séquence 3 · El trabajo en tiempos de algoritmos", q: [
+ {n:"«on» (se)", q:"On utilise des robots. → ___ robots. (se)", a:["se utilizan","se usan"]},
+ {n:"«on» (se)", q:"On cherche un ingénieur. → ___ un ingeniero. (se)", a:["se busca"]},
+ {n:"«on» (se)", q:"On travaille beaucoup. → ___ mucho. (se)", a:["se trabaja"]},
+ {n:"«on» (se)", q:"On remplace les caissiers. → ___ los cajeros. (se)", a:["se reemplazan","se sustituyen","se reemplaza a","se sustituye a"]},
+ {n:"«on» (3e pl.)", q:"On dit que la IA destruirá empleos. → ___ que…", a:["dicen"]},
+ {n:"«on» (3e pl.)", q:"On parle beaucoup d'IA. → ___ mucho de IA.", a:["hablan"]},
+ {n:"«on» (uno)", q:"On a peur de perdre son travail. → ___ tiene miedo…", a:["uno"]},
+ {n:"«on» (uno)", q:"Avec l'IA, on pense que… → Con la IA, uno ___ que…", a:["piensa"]},
+ {n:"Condicional", q:"Con un robot, (yo) ___ (tener) más tiempo.", a:["tendría"]},
+ {n:"Condicional", q:"¿Qué ___ (hacer) tú si una IA te juzgara?", a:["harías"]},
+ {n:"Condicional", q:"Los jueces no ___ (decidir) nada.", a:["decidirían"]},
+ {n:"Condicional", q:"(Nosotros) ___ (deber) controlar los algoritmos.", a:["deberíamos"]},
+ {n:"Condicional", q:"Nadie ___ (poder) apelar.", a:["podría"]},
+ {n:"Condicional", q:"La justicia ___ (ser) más rápida.", a:["sería"]},
+ {n:"Condicional", q:"(Yo) ___ (decir) que no.", a:["diría"]},
+ {n:"Condicional", q:"___ (haber) menos empleos. (hay → ?)", a:["habría"]},
+ {n:"Condicional", q:"Vosotros ___ (trabajar) menos.", a:["trabajaríais"]},
+ {n:"Condicional", q:"Los robots ___ (salir) más baratos.", a:["saldrían"]},
+ {n:"Condicional", q:"(Yo) ___ (querer) un trabajo creativo.", a:["querría"]},
+ {n:"Condicional", q:"Usted ___ (saber) usar la IA.", a:["sabría"]},
+ {n:"Gerundio", q:"leer →", a:["leyendo"]},
+ {n:"Gerundio", q:"decir →", a:["diciendo"]},
+ {n:"Gerundio", q:"dormir →", a:["durmiendo"]},
+ {n:"Gerundio", q:"sustituir →", a:["sustituyendo"]},
+ {n:"Gerundio", q:"pedir →", a:["pidiendo"]},
+ {n:"Gerundio", q:"construir →", a:["construyendo"]},
+ {n:"Gerundio", q:"sonreír →", a:["sonriendo"]},
+ {n:"Gerundio", q:"aprender →", a:["aprendiendo"]},
+ {n:"Gerundio", q:"ayudar + los →", a:["ayudándolos"]},
+ {n:"Gerundio", q:"explicar + lo →", a:["explicándolo"]},
+ {n:"Perífrasis", q:"Los humanos ___ (seguir + trabajar).", a:["siguen trabajando"]},
+ {n:"Perífrasis", q:"La empresa ___ (estar + automatizar) el almacén.", a:["está automatizando"]},
+ {n:"Perífrasis", q:"Las máquinas ___ (ir + reemplazar) a los cajeros.", a:["van reemplazando"]},
+ {n:"Perífrasis", q:"La desconfianza ___ (ir + crecer).", a:["va creciendo"]},
+ {n:"Perífrasis", q:"El trabajo se ___ (estar + transformar).", a:["está transformando"]},
+ {n:"Perífrasis", q:"(Yo) ___ (seguir + estudiar).", a:["sigo estudiando"]}
+]},
+"T-S3": { nom: "Terminale · Séquence 3 · El arte, ¿poder o contrapoder?", q: [
+ {n:"Pretérito perfecto", q:"Este año, los vecinos ___ (defender) su obra.", a:["han defendido"]},
+ {n:"Pretérito perfecto", q:"Residente ___ (escribir) canciones.", a:["ha escrito"]},
+ {n:"Pretérito perfecto", q:"¿(Vosotros) ___ (ver) un mural de Rivera?", a:["habéis visto"]},
+ {n:"Pretérito perfecto", q:"Hoy, el Guernica se ___ (convertir) en un icono.", a:["ha convertido"]},
+ {n:"Pretérito perfecto", q:"Nunca (yo) ___ (pintar) un mural.", a:["he pintado"]},
+ {n:"Pretérito perfecto", q:"Este año, nuestra clase ___ (estudiar) el arte.", a:["ha estudiado"]},
+ {n:"Participio", q:"hacer → participe :", a:["hecho"]},
+ {n:"Participio", q:"poner → participe :", a:["puesto"]},
+ {n:"Participio", q:"volver → participe :", a:["vuelto"]},
+ {n:"Participio", q:"abrir → participe :", a:["abierto"]},
+ {n:"Participio", q:"romper → participe :", a:["roto"]},
+ {n:"Participio", q:"decir → participe :", a:["dicho"]},
+ {n:"Participio", q:"descubrir → participe :", a:["descubierto"]},
+ {n:"Imperfecto / indefinido", q:"En el siglo XVII, los pintores ___ (trabajar) para el rey.", a:["trabajaban"]},
+ {n:"Imperfecto / indefinido", q:"En 1937, Picasso ___ (pintar) el Guernica.", a:["pintó"]},
+ {n:"Imperfecto / indefinido", q:"Cuando era niño, Residente ___ (escuchar) canciones protesta.", a:["escuchaba"]},
+ {n:"Imperfecto / indefinido", q:"En aquella época, el rey ___ (ser) muy poderoso.", a:["era"]},
+ {n:"Imperfecto / indefinido", q:"En 1921, el gobierno ___ (encargar) los murales.", a:["encargó"]},
+ {n:"Imperfecto / indefinido", q:"Cuando Rivera pintaba, muchos mexicanos no ___ (saber) leer.", a:["sabían"]},
+ {n:"Imperfecto / indefinido", q:"Velázquez ___ (hacer) Las Meninas en 1656.", a:["hizo"]},
+ {n:"Imperfecto", q:"ir (nosotros) → imperfecto :", a:["íbamos"]},
+ {n:"Imperfecto", q:"ver (yo) → imperfecto :", a:["veía"]},
+ {n:"Imperfecto", q:"ser (ellos) → imperfecto :", a:["eran"]},
+ {n:"Los posesivos", q:"Picasso pintó ___ cuadro. (son)", a:["su"]},
+ {n:"Los posesivos", q:"Los vecinos defendieron ___ mural. (leur)", a:["su"]},
+ {n:"Los posesivos", q:"—¿Es tu dibujo? —Sí, es ___. (le mien)", a:["mío","el mío"]},
+ {n:"Los posesivos", q:"(Nosotras) Hemos presentado ___ proyecto. (notre)", a:["nuestro"]},
+ {n:"Los posesivos", q:"Las vecinas lo pintaron con ___ propias manos. (leurs)", a:["sus"]},
+ {n:"Los posesivos", q:"Esta idea es ___. (la tienne)", a:["tuya","la tuya"]},
+ {n:"Los indefinidos", q:"___ controlaba a los artistas. (personne)", a:["nadie"]},
+ {n:"Los indefinidos", q:"Sin el arte, no cambiaría ___. (rien)", a:["nada"]},
+ {n:"Los indefinidos", q:"___ rey lo aceptaba. (aucun)", a:["ningún"]},
+ {n:"Los indefinidos", q:"___ los vecinos se concentraron. (tous)", a:["todos"]},
+ {n:"Los indefinidos", q:"Rep hizo ___ versión del Guernica. (une autre)", a:["otra"]},
+ {n:"Los indefinidos", q:"___ artista tiene su mensaje. (chaque)", a:["cada"]},
+ {n:"Los indefinidos", q:"¿Conoces ___ mural de Rivera? (quelque, masc.)", a:["algún"]}
+]}
+};
+
+/* =====================================================================
+   SPRITES (pixel art d'origine)
+   ===================================================================== */
+const SPR = {
+ squid: [["...##...","..####..",".######.","##.##.##","########","..#..#..",".#.##.#.","#.#..#.#"],
+         ["...##...","..####..",".######.","##.##.##","########",".#.##.#.","#......#",".#....#."]],
+ crab:  [["..#.....#..","...#...#...","..#######..",".##.###.##.","###########","#.#######.#","#.#.....#.#","...##.##..."],
+         ["..#.....#..","#..#...#..#","#.#######.#","###.###.###","###########",".#########.","..#.....#..",".#.......#."]],
+ octo:  [["....####....",".##########.","############","###..##..###","############","...##..##...","..##.##.##..","##........##"],
+         ["....####....",".##########.","############","###..##..###","############","..###..###..",".##..##..##.","..##....##.."]],
+ ship:  [["......#......",".....###.....",".....###.....",".###########.","#############","#############","#############","#############"]],
+ ufo:   [[".....######.....","...##########...","..############..",".##.##.##.##.##.","################","..###..##..###..","...#........#..."]],
+ boom:  [["#...#...#..#",".#...#.#..#.","..#......#..","##........##","..#......#..",".#..#.#...#.","#..#...#...#"]]
+};
+function mkSprite(rows, color) {
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d"); g.fillStyle = color;
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "#") g.fillRect(x, y, 1, 1); }));
+  return c;
+}
+const COL = { squid: "#ff4fd8", crab: "#39d0ff", octo: "#49ff6b", ship: "#49ff6b", ufo: "#ff3b3b", boom: "#ffe14d" };
+const IMG = {};
+for (const k in SPR) IMG[k] = SPR[k].map(r => mkSprite(r, COL[k]));
+
+/* =====================================================================
+   SON (bips 8 bits)
+   ===================================================================== */
+let AC = null, muted = false;
+function beep(f, d, type = "square", vol = 0.06, slide = 0) {
+  if (muted || !AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), AC.currentTime + d);
+  g.gain.value = vol; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
+  o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d);
+}
+const SND = { shoot: () => beep(880, .12, "square", .05, -600), kill: () => beep(200, .18, "sawtooth", .07, -150),
+  march: i => beep([98, 87, 78, 73][i % 4], .09, "square", .07), hit: () => beep(120, .5, "sawtooth", .09, -90),
+  good: () => { beep(660, .1); setTimeout(() => beep(990, .15), 110); }, bad: () => beep(150, .4, "triangle", .1, -80) };
+document.getElementById("mute").onclick = () => { muted = !muted; document.getElementById("mute").textContent = muted ? "🔇" : "🔊"; };
+
+/* =====================================================================
+   JEU
+   ===================================================================== */
+const W = 224, H = 256, cv = document.getElementById("cv"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const KILLS_PER_Q = 20, Q_TIME = 30, PLAYER_Y = 216, ROWS = ["squid", "crab", "crab", "octo", "octo"], PTS = { squid: 30, crab: 20, octo: 10 };
+let S = null, bankKey = null, order = [], qi = 0;
+let hi = 0; try { hi = +localStorage.getItem("invasores_hi") || 0; } catch (e) {}
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newWave() {
+  S.inv = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 11; c++) S.inv.push({ r, c, t: ROWS[r], alive: true });
+  S.ox = 24; S.oy = 48; S.dir = 1; S.stepT = 0; S.frame = 0;
+}
+function newBunkers() {
+  const shape = ["....##############....","...################...","..##################..",".####################.",
+    "######################","######################","######################","######################",
+    "######################","######################","#######........#######","######..........######",
+    "#####............#####","#####............#####"];
+  S.bunk = [16, 68, 120, 172].map(x => ({ x, y: 184, px: shape.map(r => [...r].map(ch => ch === "#")) }));
+}
+function start(key) {
+  bankKey = key; order = shuffle(BANKS[key].q.map((_, i) => i)); qi = 0;
+  S = { score: 0, lives: 3, level: 0, streak: 0, kills: 0, px: 104, bullet: null, bombs: [], boom: [], ufo: null, ufoT: 18,
+        paused: false, dead: 0, over: false, nq: 0, ok: 0, errors: [], msg: "", msgT: 0, bombT: 1.5 };
+  newWave(); newBunkers();
+  document.getElementById("start").style.display = "none"; document.getElementById("over").style.display = "none";
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  last = performance.now(); requestAnimationFrame(loop);
+}
+const stepInterval = () => Math.max(0.035, 0.62 * Math.pow(0.8, S.level));
+const dropAmount = () => 4 + Math.min(6, S.level);
+
+function invPos(v) { const wdt = v.t === "squid" ? 8 : v.t === "crab" ? 11 : 12; return { x: S.ox + v.c * 16 + (16 - wdt) / 2, y: S.oy + v.r * 16, w: wdt, h: 8 }; }
+
+const keys = {};
+addEventListener("keydown", e => { if (qOpen) return; if (["ArrowLeft","ArrowRight"," ","Spacebar"].includes(e.key)) e.preventDefault(); keys[e.key] = true; });
+addEventListener("keyup", e => { keys[e.key] = false; });
+function hold(id, k) { const b = document.getElementById(id);
+  const on = e => { e.preventDefault(); keys[k] = true; }, off = e => { e.preventDefault(); keys[k] = false; };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); }
+hold("bl", "ArrowLeft"); hold("br", "ArrowRight"); hold("bf", " ");
+
+let last = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!S || S.over) return;
+  if (!S.paused) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+function flash(m) { S.msg = m; S.msgT = 2.6; }
+
+function update(dt) {
+  if (S.msgT > 0) S.msgT -= dt;
+  S.boom = S.boom.filter(b => (b.t -= dt) > 0);
+  // joueur
+  if (S.dead > 0) { S.dead -= dt; if (S.dead <= 0 && S.lives <= 0) return gameOver(); }
+  else {
+    if (keys.ArrowLeft) S.px = Math.max(8, S.px - 80 * dt);
+    if (keys.ArrowRight) S.px = Math.min(W - 21, S.px + 80 * dt);
+    if ((keys[" "] || keys.Spacebar) && !S.bullet) { S.bullet = { x: S.px + 6, y: PLAYER_Y - 4 }; SND.shoot(); }
+  }
+  // tir du joueur
+  if (S.bullet) {
+    S.bullet.y -= 260 * dt;
+    if (S.bullet.y < 20) S.bullet = null;
+    else {
+      for (const v of S.inv) { if (!v.alive) continue; const p = invPos(v);
+        if (S.bullet.x >= p.x && S.bullet.x <= p.x + p.w && S.bullet.y >= p.y && S.bullet.y <= p.y + p.h) {
+          v.alive = false; S.bullet = null; S.score += PTS[v.t]; S.kills++; S.boom.push({ x: p.x + p.w / 2 - 6, y: p.y, t: .25 }); SND.kill();
+          if (S.kills % KILLS_PER_Q === 0) openQuestion(p.x + p.w / 2, p.y + 4);
+          break; } }
+      if (S.bullet && S.ufo && S.bullet.y < 40 && S.bullet.y > 28 && S.bullet.x > S.ufo.x && S.bullet.x < S.ufo.x + 16) {
+        const pts = [50, 100, 150, 300][Math.floor(Math.random() * 4)]; S.score += pts; S.boom.push({ x: S.ufo.x + 2, y: 30, t: .5, txt: pts });
+        S.ufo = null; S.bullet = null; SND.kill(); }
+      if (S.bullet && hitBunker(S.bullet.x, S.bullet.y, 3)) S.bullet = null;
+      if (S.bullet) for (const b of S.bombs) if (Math.abs(b.x - S.bullet.x) < 3 && Math.abs(b.y - S.bullet.y) < 5) { b.dead = true; S.bullet = null; break; }
+    }
+  }
+  // marche des envahisseurs
+  const alive = S.inv.filter(v => v.alive);
+  if (!alive.length) { newWave(); flash("¡NUEVA OLA!"); return; }
+  S.stepT += dt;
+  if (S.stepT >= stepInterval()) {
+    S.stepT = 0; S.frame ^= 1; SND.march(S.march = (S.march || 0) + 1);
+    let minX = 1e9, maxX = -1e9; alive.forEach(v => { const p = invPos(v); minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x + p.w); });
+    if ((S.dir > 0 && maxX + 2 > W - 4) || (S.dir < 0 && minX - 2 < 4)) { S.oy += dropAmount(); S.dir *= -1; }
+    else S.ox += 2 * S.dir;
+    // les envahisseurs rongent les abris / atteignent le sol
+    for (const v of alive) { const p = invPos(v);
+      for (const bk of S.bunk) if (p.y + 8 > bk.y && p.y < bk.y + 14 && p.x + p.w > bk.x && p.x < bk.x + 22)
+        for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < p.w; xx++) { const bx = Math.floor(p.x + xx - bk.x), by = Math.floor(p.y + yy - bk.y); if (bk.px[by] && bk.px[by][bx]) bk.px[by][bx] = false; }
+      if (p.y + 8 >= PLAYER_Y) return gameOver(true); }
+  }
+  // bombes
+  S.bombT -= dt;
+  if (S.bombT <= 0) {
+    S.bombT = Math.max(0.35, 1.4 - S.level * 0.1) * (0.6 + Math.random() * 0.8);
+    const cols = {}; alive.forEach(v => { if (!cols[v.c] || v.r > cols[v.c].r) cols[v.c] = v; });
+    const shooters = Object.values(cols), s = shooters[Math.floor(Math.random() * shooters.length)], p = invPos(s);
+    if (S.bombs.length < 3 + Math.floor(S.level / 2)) S.bombs.push({ x: p.x + p.w / 2, y: p.y + 8, k: Math.floor(Math.random() * 2) });
+  }
+  for (const b of S.bombs) {
+    b.y += (70 + S.level * 6) * dt;
+    if (b.y > PLAYER_Y + 12) b.dead = true;
+    else if (hitBunker(b.x, b.y + 4, 3)) b.dead = true;
+    else if (S.dead <= 0 && b.y + 4 >= PLAYER_Y && b.y <= PLAYER_Y + 8 && b.x >= S.px && b.x <= S.px + 13) {
+      b.dead = true; S.lives--; S.dead = 1.4; SND.hit(); S.boom.push({ x: S.px, y: PLAYER_Y, t: 1.2 }); S.bombs = []; }
+  }
+  S.bombs = S.bombs.filter(b => !b.dead);
+  // soucoupe
+  S.ufoT -= dt;
+  if (!S.ufo && S.ufoT <= 0) { S.ufoT = 20 + Math.random() * 10; S.ufo = Math.random() < .5 ? { x: -16, v: 40 } : { x: W, v: -40 }; }
+  if (S.ufo) { S.ufo.x += S.ufo.v * dt; if (S.ufo.x < -20 || S.ufo.x > W + 4) S.ufo = null; }
+}
+function hitBunker(x, y, r) {
+  for (const bk of S.bunk) { const bx = Math.floor(x - bk.x), by = Math.floor(y - bk.y);
+    if (bk.px[by] && bk.px[by][bx]) {
+      for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r + Math.random() * 3 && bk.px[by + yy]) bk.px[by + yy][bx + xx] = false;
+      return true; } }
+  return false;
+}
+
+function txt(s, x, y, col = "#fff", size = 8, align = "left") { g.fillStyle = col; g.font = size + "px 'Press Start 2P', monospace"; g.textAlign = align; g.textBaseline = "top"; g.fillText(s, x, y); }
+function draw() {
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  txt("SCORE", 8, 4, "#fff"); txt(String(S.score).padStart(5, "0"), 8, 14, "#ffe14d");
+  txt("HI", 96, 4, "#fff"); txt(String(Math.max(hi, S.score)).padStart(5, "0"), 88, 14, "#ffe14d");
+  txt("VEL", 168, 4, "#fff"); for (let i = 0; i < 8; i++) { g.fillStyle = i <= S.level ? (i < 3 ? "#49ff6b" : i < 6 ? "#ffe14d" : "#ff3b3b") : "#222"; g.fillRect(168 + i * 6, 15, 5, 6); }
+  // envahisseurs
+  for (const v of S.inv) if (v.alive) { const p = invPos(v); g.drawImage(IMG[v.t][S.frame], Math.round(p.x), Math.round(p.y)); }
+  if (S.ufo) g.drawImage(IMG.ufo[0], Math.round(S.ufo.x), 30);
+  // abris
+  g.fillStyle = "#49ff6b";
+  for (const bk of S.bunk) bk.px.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(bk.x + x, bk.y + y, 1, 1); }));
+  // joueur
+  if (S.dead <= 0) g.drawImage(IMG.ship[0], Math.round(S.px), PLAYER_Y);
+  // tirs
+  g.fillStyle = "#fff"; if (S.bullet) g.fillRect(Math.round(S.bullet.x), Math.round(S.bullet.y), 1, 4);
+  g.fillStyle = "#ffe14d";
+  for (const b of S.bombs) { const y = Math.round(b.y), x = Math.round(b.x);
+    for (let i = 0; i < 6; i++) g.fillRect(x + (((i + (b.k ? Math.floor(b.y / 3) : 0)) % 2) ? 1 : -1) * (b.k ? 1 : 0), y + i, 1, 1); }
+  for (const b of S.boom) { if (b.txt) txt(String(b.txt), b.x, b.y, "#ff3b3b"); else g.drawImage(IMG.boom[0], Math.round(b.x), Math.round(b.y)); }
+  // sol et vies
+  g.fillStyle = "#49ff6b"; g.fillRect(0, 232, W, 1);
+  txt(String(Math.max(0, S.lives)), 8, 238, "#fff");
+  for (let i = 0; i < S.lives - 1; i++) g.drawImage(IMG.ship[0], 24 + i * 16, 238);
+  txt("P:" + S.nq, 120, 238, "#39d0ff"); txt("OK:" + S.ok, 168, 238, "#49ff6b");
+  const left = KILLS_PER_Q - (S.kills % KILLS_PER_Q);
+  txt("PREGUNTA EN " + left, W / 2, 248 - 0, "#888", 6, "center");
+  if (S.msgT > 0) { g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(0, 120, W, 20); txt(S.msg, W / 2, 126, "#ffe14d", 7, "center"); }
+}
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+let qOpen = false, qTimer = null, qLeft = 0, qCur = null;
+const QB = document.getElementById("qbox"), ANS = document.getElementById("ans");
+"á é í ó ú ñ ü ¿ ¡".split(" ").forEach(ch => { const b = document.createElement("button"); b.type = "button"; b.textContent = ch;
+  b.onpointerdown = e => { e.preventDefault(); const s = ANS.selectionStart ?? ANS.value.length, en = ANS.selectionEnd ?? s;
+    ANS.value = ANS.value.slice(0, s) + ch + ANS.value.slice(en); ANS.setSelectionRange(s + 1, s + 1); ANS.focus(); };
+  QB.querySelector(".acc").appendChild(b); });
+const norm = s => s.toLowerCase().replace(/[.…,;:!?¡¿«»"'()]/g, " ").replace(/\s+/g, " ").trim();
+const noAcc = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+function placeBox(gx, gy) {
+  const r = cv.getBoundingClientRect(), sc = r.width / W, wr = document.getElementById("wrap").getBoundingClientRect();
+  QB.style.display = "block";
+  const bw = QB.offsetWidth, bh = QB.offsetHeight;
+  let x = r.left - wr.left + gx * sc - bw / 2, y = r.top - wr.top + gy * sc - bh / 2;
+  x = Math.max(4, Math.min(wr.width - bw - 4, x)); y = Math.max(4, Math.min(wr.height - bh - 4, y));
+  QB.style.left = x + "px"; QB.style.top = y + "px";
+}
+function openQuestion(gx, gy) {
+  S.paused = true; qOpen = true; Object.keys(keys).forEach(k => keys[k] = false);
+  if (qi >= order.length) { order = shuffle(order); qi = 0; }
+  qCur = BANKS[bankKey].q[order[qi++]];
+  QB.querySelector(".notion").textContent = "PREGUNTA " + (S.nq + 1) + " · " + qCur.n;
+  QB.querySelector(".q").textContent = qCur.q;
+  QB.querySelector(".fb").textContent = ""; ANS.value = ""; ANS.disabled = false; QB.querySelector(".ok").disabled = false;
+  placeBox(gx, gy); setTimeout(() => ANS.focus(), 50);
+  qLeft = Q_TIME; const bar = QB.querySelector(".bar i"); bar.style.width = "100%";
+  clearInterval(qTimer);
+  qTimer = setInterval(() => { qLeft -= 0.1; bar.style.width = Math.max(0, qLeft / Q_TIME * 100) + "%"; if (qLeft <= 0) answer(true); }, 100);
+}
+function answer(timeout) {
+  if (!qOpen || ANS.disabled) return;
+  clearInterval(qTimer); ANS.disabled = true; QB.querySelector(".ok").disabled = true;
+  const v = norm(ANS.value), goods = qCur.a.map(norm);
+  const ok = !timeout && goods.includes(v), accentOnly = !ok && !timeout && goods.map(noAcc).includes(noAcc(v)) && v;
+  S.nq++; const fb = QB.querySelector(".fb");
+  if (ok) {
+    S.ok++; S.streak++; S.score += 100; SND.good();
+    if (S.streak % 2 === 0 && S.level > 0) { S.level--; flash("¡2 SEGUIDAS! MÁS LENTOS"); fb.innerHTML = "<span style='color:#49ff6b'>✔ ¡Muy bien! Ils ralentissent.</span>"; }
+    else { flash("¡BIEN! MISMA VELOCIDAD"); fb.innerHTML = "<span style='color:#49ff6b'>✔ ¡Correcto!</span>"; }
+  } else {
+    S.streak = 0; S.level++; SND.bad(); flash("¡MÁS RÁPIDO!");
+    S.errors.push({ q: qCur.q, a: qCur.a[0], r: timeout ? "(pas de réponse)" : ANS.value });
+    fb.innerHTML = "<span style='color:#ff4fd8'>✘ " + (timeout ? "Temps écoulé." : accentOnly ? "Presque : attention à l'accent !" : "Non.") +
+      "</span><br>Réponse : <span style='color:#ffe14d'>" + qCur.a[0] + "</span>";
+  }
+  setTimeout(() => { QB.style.display = "none"; qOpen = false; ANS.blur(); if (S && !S.over) { S.paused = false; last = performance.now(); } }, ok ? 1300 : 2600);
+}
+QB.querySelector(".ok").onclick = () => answer(false);
+ANS.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); answer(false); } e.stopPropagation(); });
+
+function gameOver(landed) {
+  S.over = true; if (S.score > hi) { hi = S.score; try { localStorage.setItem("invasores_hi", hi); } catch (e) {} }
+  const o = document.getElementById("over");
+  let h = `<h1>GAME OVER</h1><p>${landed ? "Les invasores ont atteint le sol !" : "Plus de vies !"}<br>
+    Score : <b style="color:#ffe14d">${S.score}</b> · Questions : <b style="color:#39d0ff">${S.nq}</b> · Bonnes réponses : <b style="color:#49ff6b">${S.ok}</b></p>`;
+  if (S.errors.length) h += `<p style="color:#ff4fd8">À revoir :</p><table>` + S.errors.slice(-12).map(e =>
+      `<tr><td>${e.q}</td><td style="color:#ff4fd8">${e.r.replace(/</g, "&lt;")}</td><td style="color:#49ff6b">${e.a}</td></tr>`).join("") + `</table>`;
+  h += `<button class="big" onclick="start('${bankKey}')">REJOUER</button><button class="big" style="border-color:#39d0ff;color:#39d0ff" onclick="location.reload()">CHANGER DE CLASSE</button>`;
+  o.innerHTML = h; o.style.display = "flex";
+}
+addEventListener("resize", fit);
+function fit() {
+  const pad = 84, sc = Math.max(1, Math.min((innerWidth - 8) / W, (innerHeight - pad) / H));
+  cv.style.width = Math.floor(W * sc) + "px"; cv.style.height = Math.floor(H * sc) + "px";
+}
+fit();
+document.addEventListener("visibilitychange", () => { if (document.hidden && S && !S.over && !qOpen) { S.paused = true; } else if (!document.hidden && S && !S.over && !qOpen) { S.paused = false; last = performance.now(); } });
+
+// écran d'accueil
+const lv = document.getElementById("lvl"), want = new URLSearchParams(location.search).get("seq");
+Object.entries(BANKS).forEach(([k, b]) => { if (want && want !== k) return;
+  const bt = document.createElement("button"); bt.textContent = b.nom; bt.onclick = () => document.fonts.load("8px 'Press Start 2P'").finally(() => start(k)); lv.appendChild(bt); });
+// démo : dessiner les envahisseurs sur l'accueil
+(function () { const d = document.createElement("div"); d.className = "demo";
+  [["squid", "= 30"], ["crab", "= 20"], ["octo", "= 10"], ["ufo", "= ???"]].forEach(([k, t]) => {
+    const c = document.createElement("canvas"); c.width = IMG[k][0].width; c.height = IMG[k][0].height; c.getContext("2d").drawImage(IMG[k][0], 0, 0);
+    c.style.cssText = "width:" + c.width * 4 + "px;height:" + c.height * 4 + "px;image-rendering:pixelated;vertical-align:middle;margin-right:8px";
+    const s = document.createElement("span"); s.appendChild(c); s.appendChild(document.createTextNode(t)); d.appendChild(s); });
+  document.getElementById("start").insertBefore(d, document.getElementById("start").children[1]); })();
+</script>
+</body>
+</html>
