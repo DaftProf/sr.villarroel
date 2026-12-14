@@ -1126,6 +1126,7 @@
     else if (d.t === 'trace') { gotTrace(d.tr, d.quiet); }
     else if (d.t === 'winner') { winner(d); }
     else if (d.t === 'gom') { gotGom(d.g || {}); }
+    else if (d.t === 'dlg' || d.t === 'dlgtick' || d.t === 'dlgtx') { dlgMsg(d); }
   }
   function hello() { if (LIVE && LIVE.link && ME) { LIVE.link.send({ t: 'hello', name: ME.n, c: ME.c, mode: ME.mode || 'solo', g: ME.g || '', w: ME.w || [], wn: ME.wn || [], fiche: FID, url: location.href.split('?')[0].split('#')[0], title: document.title }); sendState(true); } }
   function whoForLive() {
@@ -1493,6 +1494,143 @@
     document.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); }, true);
     document.addEventListener('keydown', function (e) { e.preventDefault(); }, true);
     try { parent.postMessage({ sv: 'ready', fiche: FID }, '*'); } catch (e) {}
+  }
+
+
+  /* =====================================================================
+     Dialogue écrit entre groupes (séance en classe)
+     ===================================================================== */
+  var DLG = null, DLG_SENT = '', DLG_T = null;
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = [
+      '.sv-dlg{border:3px solid #7a3cc2;border-radius:16px;background:#faf6ff;padding:12px 14px;margin:14px 0;font-size:17px}',
+      '.sv-dlg h3{margin:0 0 6px;color:#5a2a99;font-size:20px}',
+      '.sv-dlg .dl-who{font-size:15px;margin-bottom:8px}',
+      '.sv-dlg .dl-clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0 10px;border:2px solid #e3d6f5}',
+      '.sv-dlg .dl-clock .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:86px}',
+      '.sv-dlg .dl-clock .ph{font-weight:700;font-size:18px}',
+      '.sv-dlg .dl-bar{flex:1;min-width:120px;height:10px;background:#eee;border-radius:6px;overflow:hidden}.sv-dlg .dl-bar i{display:block;height:100%;background:#7a3cc2}',
+      '.sv-dlg.mine .dl-clock{border-color:#2e9e4f;background:#effbf2}.sv-dlg.mine .dl-bar i{background:#2e9e4f}',
+      '.sv-dlg .dl-thread{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:2px}',
+      '.sv-dlg .dl-turn{border-radius:14px;padding:8px 12px;max-width:88%}',
+      '.sv-dlg .dl-turn.me{align-self:flex-end;background:#dff3e5;border:2px solid #9ad3ab}',
+      '.sv-dlg .dl-turn.them{align-self:flex-start;background:#fff;border:2px solid #d7c6ee}',
+      '.sv-dlg .dl-turn .lab{font-size:13px;font-weight:700;color:#5a2a99;margin-bottom:2px}',
+      '.sv-dlg .dl-turn .ln{white-space:pre-wrap;line-height:1.45}.sv-dlg .dl-turn .ln b{font-size:13px;color:#666;font-weight:600}',
+      '.sv-dlg .dl-turn.live{border-style:dashed}.sv-dlg .dl-turn.live .lab:after{content:" ✍️ en direct";color:#c2185b}',
+      '.sv-dlg textarea{width:100%;box-sizing:border-box;min-height:90px;font-size:18px;padding:10px;border-radius:12px;border:2px solid #2e9e4f;margin-top:10px;font-family:inherit}',
+      '.sv-dlg textarea:disabled{background:#f2f2f2;border-color:#ccc}',
+      '.sv-dlg .dl-hint{font-size:14px;color:#666;margin-top:4px}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+  function dlgMe() { return (LIVE && LIVE.link && LIVE.link.id) || (ME && ME.id) || ''; }
+  function dlgFmt(n) { n = Math.max(0, Math.ceil(n)); return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
+  function dlgMsg(d) {
+    if (MIRROR) return;
+    if (d.t === 'dlg') {
+      if (!d.on) { dlgEnd(d); return; }
+      var keep = DLG && DLG.mid === d.mid ? DLG : null;
+      DLG = { mid: d.mid, teams: d.teams, me: d.me, think: d.think, write: d.write, turns: d.turns, task: d.task || '',
+        turn: d.turn || 0, phase: d.phase || 'wait', left: d.left || 0, dur: 1, paused: !!d.paused,
+        thread: d.thread || (keep ? keep.thread : {}), cur: keep ? keep.cur : {} };
+      dlgBuild(); dlgDraw();
+      if (!keep) { toast('💬 Dialogue écrit : ton groupe est face à « ' + DLG.teams.filter(function (t, i) { return i !== DLG.me; }).map(function (t) { return t.role || t.lab; }).join(', ') + ' ».', 7000); var b = $('.sv-dlg'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
+    if (!DLG) return;
+    if (d.t === 'dlgtick') {
+      var prevTurn = DLG.turn;
+      DLG.turn = d.turn; DLG.phase = d.phase; DLG.left = d.left; DLG.dur = d.dur || 1; DLG.paused = !!d.paused;
+      if (d.turn !== prevTurn) { dlgFreeze(prevTurn); DLG_SENT = ''; var ta = $('.sv-dlg textarea'); if (ta) ta.value = ''; }
+      dlgDraw();
+      if (d.phase === 'write' && dlgMine() && !DLG._wn) { DLG._wn = d.turn; var t2 = $('.sv-dlg textarea'); if (t2) t2.focus(); }
+      if (d.phase !== 'write') DLG._wn = 0;
+      return;
+    }
+    if (d.t === 'dlgtx' && d.mid === DLG.mid) {
+      if (d.from === dlgMe()) return;
+      (DLG.cur[d.turn] = DLG.cur[d.turn] || {})[d.from] = { n: d.name, tx: d.txt, team: d.team };
+      dlgDraw(true);
+    }
+  }
+  function dlgMine() { return DLG && DLG.turn > 0 && ((DLG.turn - 1) % DLG.teams.length) === DLG.me; }
+  function dlgFreeze(turn) {
+    if (!turn) return;
+    var cur = DLG.cur[turn] || {}, mine = $('.sv-dlg textarea');
+    var th = DLG.thread[turn] = DLG.thread[turn] || {};
+    Object.keys(cur).forEach(function (k) { if (cur[k].tx && cur[k].tx.trim()) th[k] = cur[k]; });
+    var me = dlgMe(); if (DLG_SENT.trim()) th[me] = { n: ME ? ME.n : 'moi', tx: DLG_SENT, team: DLG.me };
+  }
+  function dlgBuild() {
+    var box = $('.sv-dlg');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'box sv-dlg';
+      var host = $('#enclase');
+      if (host) host.parentNode.insertBefore(box, host); else { var app = $('#app') || document.body; app.insertBefore(box, app.firstChild); }
+    }
+    var me = DLG.teams[DLG.me] || {}, others = DLG.teams.filter(function (t, i) { return i !== DLG.me; });
+    box.innerHTML = '<h3>💬 Diálogo escrito</h3>' +
+      '<div class="dl-who">Vous êtes <b>' + esc(me.role || 'Equipo ' + (DLG.me + 1)) + '</b> (' + esc(me.lab || '') + ') · face à ' + others.map(function (t) { return '<b>' + esc(t.role || t.lab) + '</b> (' + esc(t.lab) + ')'; }).join(', ') + '</div>' +
+      (DLG.task ? '<div class="dl-hint" style="font-size:16px;color:#333;margin-bottom:6px">📝 ' + esc(DLG.task) + '</div>' : '') +
+      '<div class="dl-clock"><span class="ph"></span><span class="big"></span><span class="dl-bar"><i></i></span></div>' +
+      '<div class="dl-thread"></div>' +
+      '<textarea placeholder="Attends ton tour…" spellcheck="true"></textarea><div class="dl-hint"></div>';
+    var ta = $('textarea', box);
+    ta.addEventListener('input', function () {
+      DLG_SENT = ta.value;
+      clearTimeout(DLG_T);
+      DLG_T = setTimeout(function () { if (LIVE && LIVE.link && DLG) LIVE.link.send({ t: 'dlgtx', mid: DLG.mid, turn: DLG.turn, txt: ta.value.slice(0, 1500) }); }, 350);
+    });
+  }
+  function dlgDraw(onlyThread) {
+    var box = $('.sv-dlg'); if (!box || !DLG) return;
+    var T = DLG.teams, mine = dlgMine(), cur = DLG.turn ? T[(DLG.turn - 1) % T.length] : null;
+    box.classList.toggle('mine', !!mine);
+    if (!onlyThread) {
+      var ph = $('.ph', box), big = $('.big', box), bar = $('.dl-bar i', box), ta = $('textarea', box), hint = $('.dl-hint:last-child', box);
+      if (DLG.phase === 'wait' || !DLG.turn) { ph.textContent = '⏳ Le dialogue va commencer…'; big.textContent = ''; bar.style.width = '0'; }
+      else {
+        var who = mine ? 'Votre tour' : 'Tour de ' + (cur.role || cur.lab);
+        ph.textContent = (DLG.paused ? '⏸️ Pause · ' : '') + 'Tour ' + DLG.turn + '/' + DLG.turns + ' · ' + who + ' · ' + (DLG.phase === 'think' ? '🤔 Réflexion' : '✍️ Écriture');
+        big.textContent = dlgFmt(DLG.left); bar.style.width = Math.max(0, Math.min(100, DLG.left / DLG.dur * 100)) + '%';
+      }
+      var can = mine && DLG.phase === 'write' && !DLG.paused;
+      ta.disabled = !can;
+      ta.placeholder = can ? 'Écris ta réplique en espagnol… (ton camarade écrit aussi la sienne)' : mine && DLG.phase === 'think' ? 'Réfléchissez ensemble : vous écrirez dans un instant.' : 'Lis ce que l\'autre groupe écrit en direct…';
+      hint.textContent = can ? 'L\'autre groupe voit ce que tu écris en direct.' : '';
+    }
+    var th = $('.dl-thread', box), h = '', me = dlgMe();
+    function bubble(turn, data, live) {
+      var ti = (turn - 1) % T.length, t = T[ti], keys = Object.keys(data || {});
+      if (!keys.length && !live) return '';
+      var lines = keys.map(function (k) { return '<div class="ln"><b>' + esc((data[k].n || '').split(' ')[0]) + ' :</b> ' + esc(data[k].tx || '') + '</div>'; }).join('');
+      return '<div class="dl-turn ' + (ti === DLG.me ? 'me' : 'them') + (live ? ' live' : '') + '"><div class="lab">' + esc(t.role || t.lab) + '</div>' + (lines || '<div class="ln" style="color:#999">…</div>') + '</div>';
+    }
+    for (var k = 1; k < DLG.turn; k++) h += bubble(k, DLG.thread[k], false);
+    if (DLG.turn) {
+      var liveD = {}; var c = DLG.cur[DLG.turn] || {};
+      Object.keys(c).forEach(function (x) { liveD[x] = c[x]; });
+      if (mine) delete liveD[me];
+      if (!mine || Object.keys(liveD).length) h += bubble(DLG.turn, liveD, DLG.phase === 'write');
+    }
+    var atBottom = th.scrollHeight - th.scrollTop - th.clientHeight < 40;
+    th.innerHTML = h; if (atBottom || !onlyThread) th.scrollTop = th.scrollHeight;
+  }
+  function dlgEnd(d) {
+    if (!DLG) return;
+    if (DLG.turn) dlgFreeze(DLG.turn);
+    var T = DLG.teams, txt = '💬 Diálogo escrito\n';
+    Object.keys(DLG.thread).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+      var t = T[(k - 1) % T.length], data = DLG.thread[k];
+      Object.keys(data).forEach(function (x) { txt += '— ' + (t.role || t.lab) + ' (' + (data[x].n || '').split(' ')[0] + ') : ' + data[x].tx.trim() + '\n'; });
+    });
+    var ta = $('textarea.enclase-t') || $('#enclase textarea');
+    if (ta && txt.split('\n').length > 2) { ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + txt.trim(); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    var box = $('.sv-dlg'); if (box) { var ta2 = $('textarea', box); if (ta2) { ta2.disabled = true; ta2.style.display = 'none'; } $('.ph', box).textContent = '✅ Dialogue terminé' + (ta ? ' : il est recopié dans ton brouillon « En clase ».' : '.'); $('.big', box).textContent = ''; $('.dl-bar i', box).style.width = '0'; }
+    DLG = null;
+    toast('✅ Dialogue terminé.');
   }
 
   /* ---------- démarrage ---------- */
