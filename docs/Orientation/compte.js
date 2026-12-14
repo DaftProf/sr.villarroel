@@ -138,6 +138,13 @@
   if (!S) { quandPret(voile); return; }
   toucher(S);
   quandPret(badge);
+  /* séance en direct avec le professeur (bouton « 🎓 Séance en classe ») */
+  if (!S.visiteur) quandPret(function () {
+    window.ORC_ME = { prenom: S.prenom || S.nom || '', initiale: S.initiale || '', nom: S.nom || '' };
+    var src = (document.currentScript && document.currentScript.src) || '';
+    var tag = document.querySelector('script[src*="compte.js"]'); if (tag) src = tag.src;
+    var s = document.createElement('script'); s.src = src.replace(/compte\.js(\?.*)?$/, 'seance.js'); document.body.appendChild(s);
+  });
   if (S.demo || S.visiteur) return;
   /* Mise à jour depuis le serveur (travail fait sur un autre ordinateur) : on recharge une fois si besoin. */
   api('or_ouvrir', ident(S)).then(function (r) {
