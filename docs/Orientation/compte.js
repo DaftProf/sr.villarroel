@@ -11,7 +11,7 @@
   'use strict';
   var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzPcAltdQ4ZI2W9xwX6hMrESy322fZ770IXH1oNpyIvBLA_3q49C7hE2D4mGegj9az1/exec';
   var CLASSE = '4OR'; // la classe orientation : une seule classe, élèves de 4e venus de plusieurs classes
-  var CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers'];
+  var CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers', 'orientation-gommettes'];
   var SESSION = 'or-session', DUREE = 3 * 3600 * 1000; // déconnexion automatique après 3 h sans activité
 
   var LS = window.localStorage, setOrig = Storage.prototype.setItem, getOrig = Storage.prototype.getItem, delOrig = Storage.prototype.removeItem;

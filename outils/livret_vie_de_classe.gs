@@ -170,7 +170,7 @@ function lvRoute_(p) {
    ===================================================================== */
 var OR_FEUILLE = 'Orientation';
 var OR_CODE_CLASSE = 'xxxx'; // code de la classe orientation : à remplir seulement dans le script Google, jamais dans le dépôt
-var OR_CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers'];
+var OR_CLES = ['boussole4e_v1', 'cv4e_v1', 'lettre4e_v1', 'orientation-parcours-4e', 'orientation-jeu-odyssee', 'orientation-prepa-metiers', 'orientation-gommettes'];
 function orFeuille_() {
   var sh = feuille_(OR_FEUILLE, ['id', 'classe', 'nom', 'code_empreinte', 'essais', 'cree_le', 'maj'].concat(OR_CLES));
   var ent = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];

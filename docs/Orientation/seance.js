@@ -36,6 +36,15 @@
     '#ors-voile .b1{background:#235b8c;color:#fff}#ors-voile .b2{background:#eef2f6;color:#1c2635}#ors-voile .b3{background:#fde4dc;color:#9c3a1f}' +
     '#ors-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10001;max-width:560px;width:calc(100% - 32px);background:#1c2635;color:#fff;border-radius:16px;padding:14px 18px;font:600 17px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;text-align:center;line-height:1.4}' +
     '#ors-toast button{display:block;margin:10px auto 0;border:0;border-radius:10px;padding:6px 14px;background:#e76f51;color:#fff;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}' +
+    '#ors-gom{border:0;border-radius:9px;padding:5px 9px;background:#fff3c4;color:#7a5200;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer}' +
+    '#ors-win{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(15,34,54,.6);font-family:"Segoe UI",Arial,sans-serif;animation:orsF .3s}' +
+    '#ors-win .bx{background:#fff;border-radius:24px;padding:26px 34px;text-align:center;box-shadow:0 10px 50px rgba(0,0,0,.4);animation:orsP .5s cubic-bezier(.2,1.6,.4,1)}' +
+    '#ors-win .rond{width:150px;height:150px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe082 60%,#ffb300);border:6px solid #fff;box-shadow:0 0 0 4px #f9a825,0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:76px}' +
+    '#ors-win b{display:block;font-size:22px;color:#235b8c}#ors-win small{display:block;margin-top:6px;color:#567;font-size:14px}' +
+    '#ors-album .gl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}#ors-album .g{width:96px;text-align:center;font-size:12px;color:#456}' +
+    '#ors-album .g span{display:flex;width:70px;height:70px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;font-size:36px;background:radial-gradient(circle at 35% 30%,#fff,#ffe082 60%,#ffb300);box-shadow:0 0 0 3px #f9a825}' +
+    '@keyframes orsF{from{opacity:0}}@keyframes orsP{from{transform:scale(.3)}}' +
+    '@media print{#ors-gom,#ors-win{display:none!important}}' +
     '@media print{#ors-btn,#ors-voile,#ors-toast{display:none!important}}';
   document.head.appendChild(st);
 
@@ -51,6 +60,39 @@
     b.className = LIVE ? (LIVE.st === 'on' ? 'on' : 'wait') : '';
     b.textContent = LIVE ? (LIVE.st === 'on' ? '🎓 Séance ' + LIVE.code + ' ✔' : '🎓 Connexion…') : '🎓 Séance en classe';
   }
+  /* ---------- gommettes (gardées dans le compte de l'élève) ---------- */
+  var GK = 'orientation-gommettes';
+  function mesGoms() { var l = lsGet(GK); return Array.isArray(l) ? l : []; }
+  function boutonGom() {
+    var n = mesGoms().length, b = document.getElementById('ors-gom');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      var bad = document.getElementById('orc-badge'); if (!bad) return;
+      b = document.createElement('button'); b.type = 'button'; b.id = 'ors-gom'; b.title = 'Mes gommettes';
+      bad.insertBefore(b, document.getElementById('ors-btn') || document.getElementById('orc-out'));
+      b.onclick = album;
+    }
+    b.textContent = '🏅 ' + n;
+  }
+  function album() {
+    var l = mesGoms().slice().reverse();
+    var v = voile('<div id="ors-album"><h2>🏅 Mes gommettes (' + l.length + ')</h2><div class="gl">' + l.map(function (g) {
+      return '<div class="g"><span>' + esc(g.e || '🏅') + '</span>' + esc(g.l || '') + '<br><small>' + (g.t ? new Date(g.t).toLocaleDateString('fr-FR') : '') + '</small></div>'; }).join('') +
+      '</div></div><div class="act"><button type="button" class="b1" data-a="ok">Fermer</button></div>');
+    v.querySelector('[data-a="ok"]').onclick = fermer;
+  }
+  function gommette(g) {
+    if (!g || !g.e) return;
+    var l = mesGoms(); if (l.some(function (x) { return x.t === g.t && x.id === g.id; })) return;
+    l.push({ id: g.id, e: g.e, l: g.l, t: g.t || Date.now(), page: PAGE });
+    try { localStorage.setItem(GK, JSON.stringify(l)); } catch (e) {}
+    boutonGom();
+    var w = document.getElementById('ors-win'); if (w) w.remove();
+    w = document.createElement('div'); w.id = 'ors-win';
+    w.innerHTML = '<div class="bx"><div class="rond">' + esc(g.e) + '</div><b>Bravo ! Nouvelle gommette</b><small>« ' + esc(g.l) + ' » · ton professeur te l\'a donnée</small><small>Elle reste dans ton compte : bouton 🏅 en bas.</small></div>';
+    document.body.appendChild(w); w.onclick = function () { w.remove(); }; setTimeout(function () { if (w.parentNode) w.remove(); }, 8000);
+  }
+
   function voile(html) {
     var v = document.getElementById('ors-voile'); if (v) v.remove();
     v = document.createElement('div'); v.id = 'ors-voile'; v.innerHTML = '<div class="bx">' + html + '</div>';
@@ -122,6 +164,7 @@
       toast('➡️ Ton professeur t\'envoie sur une autre activité…');
       setTimeout(function () { location.href = DIR + encodeURIComponent(d.page); }, 1200);
     }
+    else if (d.t === 'gom') gommette(d.g);
     else if (d.t === 'end') { quitter(false); toast('La séance est terminée. Ton travail reste enregistré.', true); }
   }
 
@@ -197,7 +240,7 @@
   }
 
   function demarrer() {
-    bouton(); surveiller();
+    bouton(); boutonGom(); surveiller();
     var l = lsGet(LK);
     if (l && l.code && Date.now() - l.t < DUREE) connecter(l.code, true);
   }
