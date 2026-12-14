@@ -67594,8 +67594,8 @@ Réponds UNIQUEMENT avec ce JSON :
     const x = P.exam, el = parseEleves(x.eleves), co = x.type === 'co', fmtEE = (x.bareme && x.bareme.format) || 'projet';
     const ids = new Set(el.map(e => e.id));
     P.copies.filter(c => !ids.has(c.eleveId)).forEach(c => el.push({ id: c.eleveId, nom: c.nom, prenom: c.prenom, liste: c.liste }));
-    el.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
-    if (anonActif()) el.sort((a, b) => anonCode({ eleveId: a.id }).localeCompare(anonCode({ eleveId: b.id })));
+    /* Toujours l'ordre alphabétique (nom puis prénom), avec ou sans anonymat : les copies restent à la même place dans les deux vues. */
+    el.sort((a, b) => String(a.nom || '').localeCompare(String(b.nom || ''), 'fr', { sensitivity: 'base' }) || String(a.prenom || '').localeCompare(String(b.prenom || ''), 'fr', { sensitivity: 'base' }));
     const rows = el.map(e => {
       const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
       return { e, c, s, note: c && (c.noteFinale != null || c.resultat) ? (c.noteFinale != null ? c.noteFinale : c.resultat.scores.note) : null };
