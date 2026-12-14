@@ -202,7 +202,7 @@
   var COLOR_NOUN = { violeta: 1, naranja: 1, rosa: 1, lila: 1, rojo: 1, azul: 1, verde: 1, amarillo: 1, negro: 1, blanco: 1, gris: 1, morado: 1 };
   var NOT_NOUN = { y: 1, o: 1, e: 1, u: 1, que: 1, de: 1, en: 1, con: 1, por: 1, para: 1, a: 1, muy: 1, 'más': 1, menos: 1, no: 1, se: 1, me: 1, te: 1, le: 1, lo: 1, nos: 1, les: 1, es: 1, son: 1, 'está': 1, 'están': 1, era: 1, fue: 1, otro: 1, otra: 1, otros: 1, otras: 1, mismo: 1, misma: 1, todo: 1, toda: 1, todos: 1, todas: 1, primer: 1, primero: 1, primera: 1, 'último': 1, 'última': 1, segundo: 1, segunda: 1, gran: 1, buen: 1, mal: 1, nuevo: 1, nueva: 1, 'pequeño': 1, 'pequeña': 1, gran: 1, mejor: 1, peor: 1, cual: 1, cuales: 1, 'cuál': 1, 'qué': 1, poco: 1, poca: 1, mucho: 1, mucha: 1, muchos: 1, muchas: 1, cada: 1, tan: 1, tanto: 1, tanta: 1, sino: 1, pero: 1, si: 1, 'sí': 1 };
   var SUBJ = { yo: '1s', 'tú': '2s', tu: '2s?', 'él': '3s', ella: '3s', usted: '3s', nosotros: '1p', nosotras: '1p', vosotros: '2p', vosotras: '2p', ellos: '3p', ellas: '3p', ustedes: '3p' };
-  var SKIP_AFTER_SUBJ = { no: 1, me: 1, te: 1, se: 1, nos: 1, os: 1, lo: 1, la: 1, los: 1, las: 1, le: 1, les: 1, 'también': 1, tampoco: 1, siempre: 1, nunca: 1, ya: 1, 'todavía': 1, solo: 1, 'sólo': 1, casi: 1, a: 0 };
+  var SKIP_AFTER_SUBJ = { no: 1, non: 1, me: 1, te: 1, se: 1, nos: 1, os: 1, lo: 1, la: 1, los: 1, las: 1, le: 1, les: 1, 'también': 1, tampoco: 1, siempre: 1, nunca: 1, ya: 1, 'todavía': 1, solo: 1, 'sólo': 1, casi: 1, a: 0 };
   var STOP_AFTER_SUBJ = { y: 1, o: 1, que: 1, pero: 1, de: 1, en: 1, con: 1, por: 1, para: 1, a: 1, 'sí': 1, mismo: 1, misma: 1, mismos: 1, mismas: 1, dos: 1, tres: 1, todos: 1, todas: 1, solos: 1, solas: 1, solo: 0, 'tampoco': 0, bien: 1, mal: 1, 'aquí': 1, 'allí': 1, 'también': 0, como: 1, cuando: 1, porque: 1, 'qué': 1, 'cómo': 1, si: 1, sino: 1, 'más': 1, menos: 1, muy: 1, ahora: 1, hoy: 1, entonces: 1 };
   var YO_IRR = { soy: 1, estoy: 1, voy: 1, doy: 1, he: 1, 'sé': 1, fui: 1, era: 1, iba: 1, 'veía': 1, tengo: 1, hago: 1, pongo: 1, salgo: 1, vengo: 1, digo: 1, traigo: 1, oigo: 1, conozco: 1, quepo: 1, valgo: 1, estuve: 1, tuve: 1, hice: 1, pude: 1, puse: 1, quise: 1, supe: 1, vine: 1, dije: 1, traje: 1, anduve: 1, hubo: 0, 'había': 1, 'podía': 1 };
   var EL_ONLY = { es: 1, 'está': 1, tiene: 1, va: 1, hace: 1, hay: 1, ha: 1, sabe: 1, puede: 1, quiere: 1, prefiere: 1, juega: 1, vive: 1, come: 1, habla: 1, pone: 1, sale: 1, viene: 1, dice: 1, piensa: 1, siente: 1, duerme: 1, vuelve: 1, empieza: 1, cuesta: 1, gusta: 1, encanta: 1, trabaja: 1, estudia: 1, lleva: 1, mira: 1, escucha: 1, escribe: 1, lee: 1, ve: 1, da: 1, sigue: 1, pide: 1 };
@@ -225,6 +225,42 @@
     if (/ó$/.test(w)) return '3s';
     return '';
   }
+  var EXTRA_W = { hallaca: 1, hallacas: 1, aguinaldo: 1, aguinaldos: 1, parranda: 1, parrandas: 1, comecocos: 1, posada: 1, posadas: 1, 'buñuelo': 1, 'buñuelos': 1, turrones: 1, villancico: 1, villancicos: 1, nochebuena: 1, nochevieja: 1, roscón: 1 };
+  function extraKnown(w) {
+    var lw = (w || '').toLowerCase(); if (!lw) return false;
+    if (EXTRA_W[lw]) return true;
+    var m = lw.match(/^(.+?)(c?it[oa]s?|cit[oa]s?)$/);
+    if (m) { var st = m[1]; if (kn(st) || kn(st + 'a') || kn(st + 'o') || kn(st + 'e') || kn(st.replace(/c$/, ''))) return true; }
+    var E = [['ar', /(o|as|a|amos|áis|an|aba|abas|ábamos|aban|é|aste|ó|aron|ando|ado|ada|ados|adas|ar)$/], ['er', /(o|es|e|emos|éis|en|ía|ías|íamos|ían|í|iste|ió|ieron|iendo|ido|ida|idos|idas|er)$/], ['ir', /(o|es|e|imos|ís|en|ía|ías|íamos|ían|í|iste|ió|ieron|iendo|ido|ida|idos|idas|ir)$/]];
+    for (var i = 0; i < E.length; i++) { var mm = lw.match(E[i][1]); if (mm) { var stem = lw.slice(0, -mm[1].length); if (stem.length > 2 && kn(stem + E[i][0])) return true; } }
+    return false;
+  }
+  var START_COMMON = {}; ('cuando donde como si que porque pero y e o u ni luego hoy mañana ayer ahora entonces aquí allí ahí allá después antes primero segundo tercero finalmente también tampoco además siempre nunca jamás ya sí no en con para por de a al del sin según hacia hasta desde entre sobre bajo cómo dónde qué quién cuánto cuánta cuál mucha mucho poca poco cada toda todo otra otro esta este esa ese aquella aquel cierto cierta ninguna ninguno alguna alguno nadie nada algo uno una el la lo un gran buen mal mejor peor solo sólo casi muy tan bien mal quizás quizá tal así claro bueno vale hola adiós gracias perdón').split(' ').forEach(function (w) { START_COMMON[w] = 1; });
+  var NAMES = (function () {
+    var set = {}, tx = ((document.getElementById('app') || document.body).innerText || '');
+    var re = /([^.!?¿¡\n:;«"—]\s+)([A-ZÁÉÍÓÚÑ][a-záéíóúñü]+)/g, m;
+    while ((m = re.exec(tx))) set[m[2].toLowerCase()] = 1;
+    var caps = {}, low = {}, r2 = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g;
+    while ((m = r2.exec(tx))) { var w = m[0]; if (w[0] !== w[0].toLowerCase()) caps[w.toLowerCase()] = 1; else low[w] = 1; }
+    Object.keys(caps).forEach(function (w) { if (!low[w] && w.length > 1 && !SUBJ[w] && !DET[w] && !POSS[w]) set[w] = 1; });
+    return set;
+  })();
+  var DIPH_BAD = (function () {
+    var V = { querer: ['quier', 'quer'], poder: ['pued', 'pod'], jugar: ['jueg', 'jug'], preferir: ['prefier', 'prefer'], dormir: ['duerm', 'dorm'], pensar: ['piens', 'pens'],
+      volver: ['vuelv', 'volv'], sentir: ['sient', 'sent'], entender: ['entiend', 'entend'], empezar: ['empiez', 'empez'], cerrar: ['cierr', 'cerr'], encontrar: ['encuentr', 'encontr'],
+      contar: ['cuent', 'cont'], 'soñar': ['sueñ', 'soñ'], recordar: ['recuerd', 'record'], costar: ['cuest', 'cost'], perder: ['pierd', 'perd'], despertar: ['despiert', 'despert'],
+      acostar: ['acuest', 'acost'], mover: ['muev', 'mov'], volar: ['vuel', 'vol'], merendar: ['meriend', 'merend'], tener: ['tien', 'ten'], venir: ['vien', 'ven'], colgar: ['cuelg', 'colg'], almorzar: ['almuerz', 'almorz'], llover: ['lluev', 'llov'], nevar: ['niev', 'nev'] };
+    var bad = {}, SKIP = { jugo: 1, costa: 1, costas: 1, pode: 0, ven: 1, vene: 0, nevas: 0, cont: 1, vola: 0, volo: 1, mova: 1 };
+    Object.keys(V).forEach(function (inf) {
+      var ar = /ar$/.test(inf), ir = /ir$/.test(inf), L = V[inf][0], S = V[inf][1];
+      var ends = ar ? ['as', 'a', 'an'] : ['es', 'e', 'en'];
+      if (!ar) ends.push('o');
+      if (inf === 'tener' || inf === 'venir') ends = ['es', 'e', 'en'];
+      ends.forEach(function (en) { var w = S + en, ok = L + en; if (!SKIP[w]) bad[w] = ok; });
+    });
+    bad.teno = 'tengo'; bad.veno = 'vengo';
+    return bad;
+  })();
   var PERS_FR = { '1s': 'yo', '2s': 'tú', '3s': 'él / ella', '1p': 'nosotros', '2p': 'vosotros', '3p': 'ellos / ellas' };
   function syntaxe(text) {
     var out = [], toks = [], re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+|[^\sA-Za-zÁÉÍÓÚÜÑáéíóúüñ\d]/g, m;
@@ -278,7 +314,7 @@
         if (POSS[lw] === 'p' && !sgp && INVAR[nl] === undefined && pluralOf(nl)) add(t, nx, 'Accord : « ' + lw + ' » est au pluriel → « ' + lw.slice(0, -1) + ' ' + nl + ' » ou « ' + lw + ' ' + pluralOf(nl) + ' ».');
       }
       // sujet + verbe
-      if (SUBJ[lw] && SUBJ[lw] !== '2s?' && nx && adj(t, nx)) {
+      if (SUBJ[lw] && SUBJ[lw] !== '2s?' && nx && adj(t, nx) && !(pv && adj(pv, t) && /^(y|e|ni|o)$/.test(pl))) {
         var j = i + 1; while (W[j] && SKIP_AFTER_SUBJ[W[j].t.toLowerCase()] && adj(W[j - 1], W[j])) j++;
         var v = W[j];
         if (v && v.w && adj(W[j - 1], v) && !STOP_AFTER_SUBJ[v.t.toLowerCase()] && kn(v.t) && v.t[0] === v.t[0].toLowerCase()) {
@@ -287,6 +323,36 @@
             add(t, v, 'Le verbe ne correspond pas au sujet « ' + lw + ' » : il faut la forme de « ' + PERS_FR[sp] + ' » (ici : ' + PERS_FR[vp] + ').');
         }
       }
+      // groupe nominal sujet (nom propre, déterminant/possessif + nom) + verbe
+      (function () {
+        var sp = '', k = -1, start = t;
+        var sentStart = !pv || /[.!?¿¡\n:;]/.test(text.slice(pv.e, t.s));
+        var isName = t.w && t.t[0] !== t.t[0].toLowerCase() && !SUBJ[lw] && !DET[lw] && !POSS[lw] && (!kn(lw) || NAMES[lw] || !sentStart || (!START_COMMON[lw] && !/(s|mente)$/.test(lw) && !SER[lw] && !ESTARF[lw] && !EL_ONLY[lw] && !personOf(lw))) && t.t.length > 1 && !(pv && adj(pv, t) && (DET[pl] || POSS[pl] || /^(de|del|y|e|o|u|ni|a|al|con|para|por|en|sin|que)$/.test(pl)));
+        if (isName && !(pv && adj(pv, t) && pv.t[0] !== pv.t[0].toLowerCase() && !sentStart)) {
+          k = i + 1; while (W[k] && adj(W[k - 1], W[k]) && W[k].w && W[k].t[0] !== W[k].t[0].toLowerCase()) k++;
+          sp = '3s';
+          if (W[k] && /^(y|e|ni|o)$/i.test(W[k].t) && adj(W[k - 1], W[k])) return;
+        } else if ((DET[lw] || POSS[lw]) && !clit && nx && adj(t, nx) && nx.w && !proper && kn(nl) && !NOT_NOUN[nl] && (sentStart || /^(que|pero|porque|cuando|si)$/.test(pl) || /[,]/.test(text.slice(pv.e, t.s)))) {
+          var plur = DET[lw] ? DET[lw][1] === 'p' : POSS[lw] === 'p';
+          if (lw === 'el' || lw === 'la' || lw === 'los' || lw === 'las' || !DET[lw] || true) { sp = plur ? '3p' : '3s'; k = i + 2; }
+          if (nl === 'gente') sp = '3s';
+        }
+        if (!sp || !W[k] || !adj(W[k - 1], W[k])) return;
+        while (W[k] && SKIP_AFTER_SUBJ[W[k].t.toLowerCase()] && adj(W[k - 1], W[k])) k++;
+        var v = W[k]; if (!v || !v.w || !adj(W[k - 1], v)) return;
+        var vl = v.t.toLowerCase();
+        if (STOP_AFTER_SUBJ[vl] || v.t[0] !== vl[0] || !kn(vl) || DET[vl] || POSS[vl] || NOT_NOUN[vl] && !SER[vl] && !ESTARF[vl]) return;
+        var vp = personOf(vl);
+        if (!(vp === '3s' || vp === '3p') || vp === sp) return;
+        if (vp === '3p' && !/(an|en|án|én)$/.test(vl)) return;
+        if (vp === '3s' && !(EL_ONLY[vl] || SER[vl] || ESTARF[vl] || /[aeó]$/.test(vl))) return;
+        var subjEnd = W[k - 1]; var kk = k - 1; while (kk > i && SKIP_AFTER_SUBJ[W[kk].t.toLowerCase()]) kk--; add(v, v, 'Le verbe ne correspond pas au sujet : « ' + text.slice(start.s, W[kk].e) + ' » est ' + (sp === '3s' ? 'singulier (comme él / ella)' : 'pluriel (comme ellos / ellas)') + ', le verbe aussi.');
+      })();
+      // mots français
+      var FRW = { non: 'no', oui: 'sí', mais: 'pero', avec: 'con', pour: 'para', 'très': 'muy', aussi: 'también', et: 'y', parce: 'porque', est: 'es / está', je: 'yo', il: 'él', elle: 'ella', nous: 'nosotros', vous: 'vosotros', ils: 'ellos', elles: 'ellas', le: 0, les: 0 };
+      if (FRW[lw]) add(t, t, '« ' + t.t + ' » est un mot français. En espagnol : « ' + FRW[lw] + ' ».');
+      // verbes à diphtongue écrits sans diphtongue
+      if (DIPH_BAD[lw]) add(t, t, 'Verbe à diphtongue : écris « ' + DIPH_BAD[lw] + ' ».');
       // ser / estar
       if (ESTARF[lw] && nx && adj(t, nx) && CARACT.test(nl) && !ESTADO.test(nl)) add(t, nx, 'Une caractéristique (nationalité, profession, description) → ser, pas estar.');
       if (SER[lw] && nx && adj(t, nx) && ESTADO.test(nl)) add(t, nx, 'Un état passager (cansado, enfermo, contento…) → estar, pas ser.');
@@ -309,7 +375,7 @@
     if (K.getA) {
       var _an = K.getA();
       K.setA(function (text) {
-        var base = _an(text) || [];
+        var base = (_an(text) || []).filter(function (x) { return !(x.type === 'sp' && extraKnown(text.slice(x.s, x.e))); });
         var extra = [];
         try { extra = syntaxe(text); } catch (e) { extra = []; }
         extra.forEach(function (x) { if (!base.some(function (b) { return x.s < b.e && b.s < x.e; })) base.push(x); });
