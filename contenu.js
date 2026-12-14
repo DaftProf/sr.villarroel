@@ -1074,10 +1074,11 @@ var NIVEAUX = [
     id: "P", prof: true, dossier: "Prof", nom: "Espace prof", sousTitre: "", emoji: "🧑‍🏫", couleur: "#6D597A",
     code: "",
     sequences: [
-      { id: "P-O", emoji: "🧰", titre: "Outils de classe", sousTitre: "Groupes, minuteur", notions: [], etapas: [
+      { id: "P-O", emoji: "🧰", titre: "Outils de classe", sousTitre: "Groupes, minuteur, notes", notions: [], etapas: [
           { titre: "Outils", sousTitre: "À projeter en classe", ressources: [
             { type: "jeu", emoji: "👥", titre: "Grupos de clase (binômes et groupes avec rôles)", lien: "outils/Grupos_de_clase.html" },
-            { type: "jeu", emoji: "⏱️", titre: "Minuteur (compte à rebours plein écran)", lien: "outils/minuteur.html" }
+            { type: "jeu", emoji: "⏱️", titre: "Minuteur (compte à rebours plein écran)", lien: "outils/minuteur.html" },
+            { type: "lien", emoji: "📊", titre: "Tableau des notes Notas_2026_2027 (Google Drive, compte du professeur)", lien: "https://docs.google.com/spreadsheets/d/1hbCB7WBH_cyJ4bJ57Uy-GJ8CRdYK7nOS1OJfKVZiDK8/edit" }
           ]}
         ]},
       { id: "P-L", emoji: "🎓", titre: "Séance en direct", sousTitre: "Les écrans de tous les élèves", notions: [], etapas: [
