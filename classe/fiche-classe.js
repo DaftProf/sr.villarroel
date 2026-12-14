@@ -1,7 +1,7 @@
 /* =====================================================================
    Fiches pédagogiques d'apprentissage – module commun « classe »
    · syntaxe dans le brouillon de la Tarea en casa
-   · encadré « En clase (brouillon) » sans correction (écoute + pistes)
+   · encadré « En clase (brouillon) » avec correction automatique (écoute + pistes)
    · élève identifié (classe + prénom), sauvegarde en ligne (Google Sheets)
    · séance en direct avec le professeur (code), mode miroir pour le prof
    ===================================================================== */
@@ -84,6 +84,8 @@
     'body.sv-noaide #app .fb,body.sv-noaide #app .vfr,body.sv-noaide #app [data-score],body.sv-noaide .prod .corr,body.sv-noaide .prod .legend{visibility:hidden!important}',
     'body.sv-noaide .prod .hl span:not(.pen-v):not(.pen-g){background:none!important;border:0!important;text-decoration:none!important}',
     'body.sv-noaide .prod .hl span[class^="e-"]{background:none!important;text-decoration:none!important}',
+    'body.sv-noaide .enclase .hl span[class^="e-"]{background:none!important;border:0!important;text-decoration:none!important}',
+    'body.sv-noaide .enclase .sv-ecorr{display:none!important}',
     '.sv-fine{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(680px,94vw);max-height:75vh;overflow:auto;z-index:10001;background:#fff;border:3px solid #1565c0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:16px;line-height:1.5}',
     '.sv-fine>button{float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}',
     '.box.sv-trace{border:2px solid #2e7d32;background:#f1f8e9}',
@@ -396,7 +398,7 @@
     try { ta.focus(); ta.setSelectionRange(r[1], r[1]); } catch (e) {}
   }
   function renderHLfor(ta) {
-    if (ta.classList.contains('enclase-t')) renderHL(ta);
+    if (ta.classList.contains('enclase-t')) { if (ta._svCorr) ta._svCorr(); else renderHL(ta); }
     else { var p = ta.closest('.prod'); if (p && K.getL) { try { K.getL()(p.dataset.p); } catch (e) {} } else renderHL(ta); }
   }
   function writingTools(ta) {
@@ -426,18 +428,30 @@
     var P = pistes();
     var box = document.createElement('div');
     box.className = 'box enclase'; box.id = 'enclase';
-    box.innerHTML = '<b>✍️ En clase (brouillon)</b><div class="ec-note">Écris ici ta réponse à la consigne <b>En clase</b>. Ici, pas de correction : tu écris librement. Ton texte est gardé, même si tu fermes la fiche.</div>' +
+    box.innerHTML = '<b>✍️ En clase (brouillon)</b><div class="ec-note">Écris ici ta réponse à la consigne <b>En clase</b>. Je te corrige au fur et à mesure (fautes soulignées en couleur, explications en dessous). Ton texte est gardé, même si tu fermes la fiche.</div>' +
       '<div class="sv-oblig" hidden></div>' +
       '<div class="hlwrap"><div class="hl" aria-hidden="true"></div><textarea class="draft enclase-t" data-k="enclase" rows="7" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="Escribe aquí…"></textarea></div>' +
       '<div class="toolbar" style="margin-top:8px"><button class="btn sec" type="button" data-ec="listen">🔊 Écouter ce que j\'ai écrit</button><button class="btn sec" type="button" data-ec="piste">💡 Une piste</button><span class="sv-muted" data-ec="cnt"></span></div>' +
-      '<ol class="ec-pistes"></ol>';
+      '<div class="sv-ecorr" style="display:none;margin-top:8px"></div><ol class="ec-pistes"></ol>';
     anchor.parentNode.insertBefore(box, anchor.nextSibling);
     var ta = $('textarea', box), ol = $('.ec-pistes', box), shown = 0;
     ta.value = sget('enclase') || '';
     var cnt = function () { var n = (ta.value.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; $('[data-ec="cnt"]', box).textContent = n ? n + ' mot' + (n > 1 ? 's' : '') : ''; };
     var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(230, ta.scrollHeight + 4) + 'px'; };
-    cnt(); setTimeout(function () { grow(); renderHL(ta); }, 50);
-    ta.addEventListener('input', function () { if (MIRROR) { cnt(); grow(); renderHL(ta); return; } sset('enclase', ta.value); cnt(); grow(); renderHL(ta); changed(); renderOblig(); });
+    var corrBox = $('.sv-ecorr', box), tmC;
+    var corr = function () {
+      var tx = ta.value, iss = [];
+      try { iss = tx.trim() && K.getA ? (K.getA()(tx) || []) : []; } catch (e) { iss = []; }
+      renderHL(ta, iss);
+      if (!tx.trim()) { corrBox.style.display = 'none'; return; }
+      corrBox.style.display = 'block';
+      corrBox.innerHTML = iss.length ? '<b>À revoir (' + iss.length + ') :</b><ol class="notes">' + iss.map(function (x) {
+          return '<li>« <b>' + esc(tx.slice(x.s, x.e).trim() || tx.slice(x.s, x.e)) + '</b> » : ' + esc(x.msg || '') + (x.extra ? ' ' + x.extra.map(esc).join(' ') : '') + '</li>'; }).join('') + '</ol>'
+        : '<span class="fb ok">✅ Je ne vois pas d\'erreur. Relis quand même ton texte : je repère les fautes fréquentes (orthographe, accents, accords, sujet-verbe, ser/estar…), pas toutes.</span>';
+    };
+    ta._svCorr = corr;
+    cnt(); setTimeout(function () { grow(); corr(); }, 50);
+    ta.addEventListener('input', function () { cnt(); grow(); renderHL(ta); clearTimeout(tmC); tmC = setTimeout(corr, 500); if (MIRROR) return; sset('enclase', ta.value); changed(); renderOblig(); });
     writingTools(ta);
     $('[data-ec="listen"]', box).onclick = function () { if (ta.value.trim()) speak(ta.value); else toast('Écris d\'abord quelque chose 🙂'); };
     $('[data-ec="piste"]', box).onclick = function () {
@@ -763,7 +777,7 @@
       try { t.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
     });
     $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
-    $$('textarea.enclase-t').forEach(function (t) { renderHL(t); });
+    $$('textarea.enclase-t').forEach(function (t) { if (t._svCorr) t._svCorr(); else renderHL(t); });
     renderOblig();
     APPLYING = false;
   }
