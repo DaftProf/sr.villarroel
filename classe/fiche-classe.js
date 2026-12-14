@@ -733,7 +733,7 @@
     var mm = Math.floor(left / 60), ss = left % 60;
     timerEl.style.display = 'block';
     timerEl.className = 'sv-timer' + (left <= 60 ? ' low' : '') + (left === 0 ? ' end' : '') + (TIMER.paused ? ' pause' : '');
-    timerEl.innerHTML = left === 0 ? '⏰ Temps écoulé !' : '⏱️ ' + mm + ':' + String(ss).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
+    timerEl.innerHTML = left === 0 ? '⏰ ¡Se acabó el tiempo!' : '⏱️ ' + mm + ':' + String(ss).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
     if (left === 0 && !timerDone && !TIMER.paused) { timerDone = true; beep(); if (TIMER.lock !== false) { setLock(true); sendState(true); } }
   }
   setInterval(tickTimer, 250);

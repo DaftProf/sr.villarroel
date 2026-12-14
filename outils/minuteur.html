@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compte à rebours</title>
+<title>Temporizador</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +63,7 @@
     </div>
     <div class="sep">:</div>
     <div class="picker">
-      <label for="sec">Secondes</label>
+      <label for="sec">Segundos</label>
       <div class="row">
         <button class="small" data-step="sec" data-d="-5">−</button>
         <input id="sec" type="number" min="0" max="59" value="0" inputmode="numeric">
@@ -78,16 +78,16 @@
 <div class="endinfo" id="endinfo">&nbsp;</div>
 
 <div class="controls">
-  <button class="primary" id="startBtn">▶ Démarrer</button>
-  <button id="resetBtn">↺ Réinitialiser</button>
-  <button id="fsBtn">⛶ Plein écran</button>
+  <button class="primary" id="startBtn">▶ Empezar</button>
+  <button id="resetBtn">↺ Reiniciar</button>
+  <button id="fsBtn">⛶ Pantalla completa</button>
 </div>
 
 <div class="opts">
-  <label><input type="checkbox" id="soundOn" checked> Sonnerie à la fin</label>
-  <label><input type="checkbox" id="tickOn"> Bips les 5 dernières secondes</label>
+  <label><input type="checkbox" id="soundOn" checked> Alarma al final</label>
+  <label><input type="checkbox" id="tickOn"> Pitidos en los 5 últimos segundos</label>
 </div>
-<div class="hint">Espace : démarrer / pause · R : réinitialiser · F : plein écran</div>
+<div class="hint">Espacio: empezar / pausa · R: reiniciar · F: pantalla completa</div>
 
 <script>
 (() => {
@@ -133,7 +133,7 @@
     const p = n => String(n).padStart(2, '0');
     return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
   };
-  const hhmm = d => d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const hhmm = d => d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
   function render() {
     const txt = fmt(remaining);
@@ -143,7 +143,7 @@
     const cls = remaining <= 10000 && total > 0 ? 'danger' : (ratio <= .25 ? 'warn' : '');
     clock.className = 'clock ' + cls;
     fill.style.background = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--accent)';
-    document.title = (running ? '⏳ ' : done ? '⏰ ' : '') + txt + ' – Compte à rebours';
+    document.title = (running ? '⏳ ' : done ? '⏰ ' : '') + txt + ' – Temporizador';
   }
 
   function tick() {
@@ -161,8 +161,8 @@
     endAt = Date.now() + remaining;
     running = true; lastBeep = null;
     setup.classList.add('hidden');
-    endinfo.innerHTML = `Fin à <b>${hhmm(new Date(endAt))}</b>`;
-    startBtn.textContent = '⏸ Pause';
+    endinfo.innerHTML = `Termina a las <b>${hhmm(new Date(endAt))}</b>`;
+    startBtn.textContent = '⏸ Pausa';
     clearInterval(timer); timer = setInterval(tick, 200);
     requestWake();
     tick();
@@ -171,8 +171,8 @@
   function pause() {
     running = false; clearInterval(timer);
     remaining = Math.max(0, endAt - Date.now());
-    endinfo.innerHTML = 'En pause';
-    startBtn.textContent = '▶ Reprendre';
+    endinfo.innerHTML = 'En pausa';
+    startBtn.textContent = '▶ Seguir';
     render();
   }
 
@@ -181,7 +181,7 @@
     done = false; document.body.classList.remove('done');
     setup.classList.remove('hidden');
     endinfo.innerHTML = '&nbsp;';
-    startBtn.textContent = '▶ Démarrer';
+    startBtn.textContent = '▶ Empezar';
     applyInputs(); releaseWake();
   }
 
@@ -189,8 +189,8 @@
     clearInterval(timer); running = false; done = true; remaining = 0;
     render();
     document.body.classList.add('done');
-    endinfo.innerHTML = '<b>Temps écoulé !</b>';
-    startBtn.textContent = '▶ Relancer';
+    endinfo.innerHTML = '<b>¡Se acabó el tiempo!</b>';
+    startBtn.textContent = '▶ Otra vez';
     if ($('soundOn').checked) alarm();
     releaseWake();
   }

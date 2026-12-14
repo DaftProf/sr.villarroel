@@ -73,7 +73,7 @@
 
   /* ---------- barre ---------- */
   var bar = document.createElement('div'); bar.className = 'svp-bar';
-  bar.innerHTML = '<span class="svp-grip" title="Glisser pour déplacer">✥</span><span class="svp-code"></span><button type="button" class="svp-tm" title="Minuteur">⏱️</button><button type="button" class="svp-el" title="Ouvre la séance en classe reliée à cette fiche">🎓 Ouvrir la séance en classe</button>';
+  bar.innerHTML = '<span class="svp-grip" title="Glisser pour déplacer">✥</span><span class="svp-code"></span><button type="button" class="svp-tm" title="Temporizador">⏱️</button><button type="button" class="svp-el" title="Ouvre la séance en classe reliée à cette fiche">🎓 Ouvrir la séance en classe</button>';
   document.body.appendChild(bar);
   var codeEl = $('.svp-code', bar);
 
@@ -217,13 +217,13 @@
 
   /* ---------- minuteur ---------- */
   var TIMER = lsGet('svp-timer', null), done = false;
-  var tEl = document.createElement('div'); tEl.className = 'svp-timer'; tEl.title = 'Régler le minuteur'; document.body.appendChild(tEl);
+  var tEl = document.createElement('div'); tEl.className = 'svp-timer'; tEl.title = 'Ajustar el temporizador (arrástralo para moverlo)'; document.body.appendChild(tEl);
   var pop = document.createElement('div'); pop.className = 'svp-pop';
-  pop.innerHTML = '<h4>⏱️ Minuteur <small style="font-weight:normal;color:#667">(visible par les élèves connectés)</small></h4>' +
+  pop.innerHTML = '<h4>⏱️ Temporizador <small style="font-weight:normal;color:#667">(visible para los alumnos conectados)</small></h4>' +
     '<div class="r">' + [1, 2, 3, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '">' + m + ' min</button>'; }).join('') + '</div>' +
-    '<div class="r"><input type="number" data-k="m" min="0" max="120" value="5"> min <input type="number" data-k="s" min="0" max="59" value="0"> s</div>' +
-    '<div class="r"><input class="lab" type="text" data-k="l" placeholder="Libellé (ex. En clase, Tarea…)"></div>' +
-    '<div class="r"><button type="button" class="pri" data-t="go">▶ Lancer</button><button type="button" data-t="pause">⏸ / ▶</button><button type="button" data-t="add">＋1 min</button><button type="button" data-t="stop">⏹</button></div>';
+    '<div class="r"><input type="number" data-k="m" min="0" max="120" value="5"> min <input type="number" data-k="s" min="0" max="59" value="0"> seg</div>' +
+    '<div class="r"><input class="lab" type="text" data-k="l" placeholder="Título (ej. En clase, Tarea…)"></div>' +
+    '<div class="r"><button type="button" class="pri" data-t="go">▶ Empezar</button><button type="button" data-t="pause">⏸ / ▶</button><button type="button" data-t="add">＋1 min</button><button type="button" data-t="stop">⏹</button></div>';
   document.body.appendChild(pop);
   $('.svp-tm', bar).onclick = function () { pop.classList.toggle('on'); };
   function resume() { setTimer(null); toFrame({ sv: 'resume' }); }
@@ -235,7 +235,7 @@
     if (!TIMER) { tEl.style.display = 'none'; return; }
     var l = left(); tEl.style.display = 'block';
     tEl.className = 'svp-timer' + (l <= 60 ? ' low' : '') + (l === 0 ? ' end' : '') + (TIMER.paused ? ' pause' : '');
-    tEl.innerHTML = l === 0 ? '⏰ ¡Tiempo! <button type="button" class="svp-res">▶ Reprendre la séance</button>' : '⏱️ ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
+    tEl.innerHTML = l === 0 ? '⏰ ¡Se acabó el tiempo! <button type="button" class="svp-res">▶ Seguir la clase</button>' : '⏱️ ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + (TIMER.paused ? ' ⏸' : '') + (TIMER.label ? ' <small>' + esc(TIMER.label) + '</small>' : '');
     if (l === 0 && !done && !TIMER.paused) { done = true; beep(); }
   }
   setInterval(tick, 250); tick();

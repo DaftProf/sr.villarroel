@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,10 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
   #f{position:fixed;inset:0;width:100%;height:100%;border:0}
   #tm{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;user-select:none;-webkit-user-select:none}
-  #tm.left{right:auto;left:14px;align-items:flex-start}
-  #fab{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;background:#0f172a;color:#fff;font:800 22px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;font-variant-numeric:tabular-nums}
+  #tm.left{align-items:flex-start}
+  #tm.down{flex-direction:column-reverse}
+  #fab{touch-action:none;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;background:#0f172a;color:#fff;font:800 22px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:grab;font-variant-numeric:tabular-nums}
+  #fab.drag{cursor:grabbing}
   #fab.run{background:#16a34a}#fab.warn{background:#d97706}#fab.danger{background:#dc2626}
   #fab.done{animation:fl 1s steps(2,end) infinite}
   @keyframes fl{0%{background:#dc2626}50%{background:#0f172a}}
@@ -34,42 +36,43 @@
 </head>
 <body>
 <iframe id="f" title="Fiche"></iframe>
-<div id="ov"><b id="ovT">05:00</b><small>Touchez l'écran pour revenir à la fiche</small></div>
+<div id="ov"><b id="ovT">05:00</b><small>Toca la pantalla para volver a la ficha</small></div>
 <div id="tm">
   <div id="pn">
     <div class="big" id="pT">05:00</div>
     <div class="bar"><i id="pB"></i></div>
     <div class="row" id="pre"></div>
     <div class="adj"><button data-d="-60">−1 min</button><span id="pS">5 min</span><button data-d="60">+1 min</button></div>
-    <div class="adj" style="margin-top:6px"><button data-d="-10">−10 s</button><button data-d="10">+10 s</button></div>
-    <div class="row" style="margin-top:10px"><button class="go" id="bGo">▶ Démarrer</button><button id="bRe">↺</button><button id="bBig" title="Afficher en grand sur toute la classe">⛶ En grand</button></div>
-    <label><input type="checkbox" id="snd" checked> Sonnerie à la fin</label>
-    <div class="row"><button id="bSide" title="Changer de côté">⇆ Côté</button><button id="bOpen">↗ Fiche seule</button><button id="bClose">✕ Réduire</button></div>
+    <div class="adj" style="margin-top:6px"><button data-d="-10">−10 seg</button><button data-d="10">+10 seg</button></div>
+    <div class="row" style="margin-top:10px"><button class="go" id="bGo">▶ Empezar</button><button id="bRe" title="Reiniciar">↺</button><button id="bBig" title="Mostrar en grande para toda la clase">⛶ En grande</button></div>
+    <label><input type="checkbox" id="snd" checked> Alarma al final</label>
+    <div class="row"><button id="bSide" title="Volver a la esquina de abajo a la derecha">⟲ Recolocar</button><button id="bOpen">↗ Ficha sola</button><button id="bClose">✕ Cerrar</button></div>
   </div>
-  <button id="fab" title="Minuteur">⏱️ <span id="fT">Minuteur</span></button>
+  <button id="fab" title="Temporizador (arrástralo para moverlo)">⏱️ <span id="fT">Temporizador</span></button>
 </div>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i);};
   var q=new URLSearchParams(location.search), f=q.get('f')||'';
-  if(!/^docs\/[^?#]*\.html$/i.test(f)||/\.\./.test(f)){document.body.innerHTML='<p style="padding:30px;font-size:20px">Fiche introuvable.</p>';return;}
+  if(!/^docs\/[^?#]*\.html$/i.test(f)||/\.\./.test(f)){document.body.innerHTML='<p style="padding:30px;font-size:20px">Ficha no encontrada.</p>';return;}
   var src='../'+f.split('/').map(encodeURIComponent).join('/');
   $('f').src=src;
   $('f').addEventListener('load',function(){try{var t=$('f').contentDocument.title;if(t)document.title='⏱ '+t;}catch(e){}});
   var LS='fiche-minuteur';
   var st={total:300000,rem:300000,end:0,run:false,done:false};
-  try{var sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv){st.total=sv.total||300000;st.rem=st.total;if(sv.left)$('tm').classList.add('left');}}catch(e){}
-  function save(){try{localStorage.setItem(LS,JSON.stringify({total:st.total,left:$('tm').classList.contains('left')}));}catch(e){}}
+  var pos=null;
+  try{var sv=JSON.parse(localStorage.getItem(LS)||'null');if(sv){st.total=sv.total||300000;st.rem=st.total;pos=sv.pos||null;}}catch(e){}
+  function save(){try{localStorage.setItem(LS,JSON.stringify({total:st.total,pos:pos}));}catch(e){}}
   function fmt(ms){var t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
   var timer=null,ac=null,alarmT=null;
   function cls(){return st.rem<=10000&&st.total>0&&(st.run||st.done)?'danger':(st.total&&st.rem/st.total<=.25&&(st.run||st.done)?'warn':'');}
   function render(){var t=fmt(st.rem),c=cls();
     $('pT').textContent=t;$('pT').className='big '+c;$('ovT').textContent=t;$('ov').className=($('ov').classList.contains('on')?'on ':'')+c;
     $('pB').style.width=(st.total?st.rem/st.total*100:0)+'%';$('pB').style.background=c==='danger'?'#ef4444':c==='warn'?'#f59e0b':'#22c55e';
-    $('fT').textContent=(st.run||st.done||st.rem!==st.total)?t:'Minuteur';
+    $('fT').textContent=(st.run||st.done||st.rem!==st.total)?t:'Temporizador';
     $('fab').className=st.done?'done':st.run?(c||'run'):'';
-    var m=Math.floor(st.total/60000),s=Math.round(st.total/1000)%60;$('pS').textContent=m+' min'+(s?' '+s+' s':'');
-    $('bGo').textContent=st.run?'⏸ Pause':st.done?'▶ Relancer':(st.rem!==st.total?'▶ Reprendre':'▶ Démarrer');}
+    var m=Math.floor(st.total/60000),s=Math.round(st.total/1000)%60;$('pS').textContent=m+' min'+(s?' '+s+' seg':'');
+    $('bGo').textContent=st.run?'⏸ Pausa':st.done?'▶ Otra vez':(st.rem!==st.total?'▶ Seguir':'▶ Empezar');}
   function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
   function beep(fq,d,v,w){if(!ac)return;try{var t=ac.currentTime+(w||0),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
   function alarm(){var n=0;function ring(){[0,.18,.36].forEach(function(d,i){beep(i===2?1320:990,.16,.5,d);});if(++n>=6)clearInterval(alarmT);}ring();alarmT=setInterval(ring,1000);}
@@ -82,14 +85,32 @@
   [].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=function(){setTotal(st.total+(+b.dataset.d)*1000);};});
   $('bGo').onclick=function(){st.run?pause():start();};
   $('bRe').onclick=reset;
-  $('fab').onclick=function(){if(st.done){reset();}$('pn').classList.toggle('open');};
-  $('bClose').onclick=function(){$('pn').classList.remove('open');};
-  $('bSide').onclick=function(){$('tm').classList.toggle('left');save();};
+  /* déplacer le minuteur : on fait glisser le bouton ⏱️ ; la position est retenue */
+  var tm=$('tm'),fab=$('fab'),drag=null,moved=0;
+  function place(){
+    if(!pos){tm.style.left=tm.style.top='';tm.style.right='14px';tm.style.bottom='14px';tm.classList.remove('left','down');return;}
+    var W=window.innerWidth,H=window.innerHeight,fw=fab.offsetWidth,fh=fab.offsetHeight;
+    var x=Math.max(4,Math.min(W-fw-4,pos.x)),y=Math.max(4,Math.min(H-fh-4,pos.y));
+    var gauche=x+fw/2<W/2,haut=y+fh/2<H/2;
+    tm.classList.toggle('left',gauche);tm.classList.toggle('down',haut);
+    tm.style.right=tm.style.bottom='auto';
+    var tw=tm.offsetWidth,th=tm.offsetHeight;
+    var l=gauche?x:x+fw-tw,t=haut?y:y+fh-th;
+    tm.style.left=Math.max(4,Math.min(W-tw-4,l))+'px';tm.style.top=Math.max(4,Math.min(H-th-4,t))+'px';
+  }
+  fab.addEventListener('pointerdown',function(e){var r=fab.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false};try{fab.setPointerCapture(e.pointerId);}catch(er){}});
+  fab.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on&&Math.abs(dx)+Math.abs(dy)<6)return;drag.on=true;fab.classList.add('drag');pos={x:drag.l+dx,y:drag.t+dy};place();});
+  function finDrag(){if(drag&&drag.on){moved=Date.now();save();}drag=null;fab.classList.remove('drag');}
+  fab.addEventListener('pointerup',finDrag);fab.addEventListener('pointercancel',finDrag);
+  window.addEventListener('resize',place);
+  fab.onclick=function(){if(Date.now()-moved<300)return;if(st.done){reset();}$('pn').classList.toggle('open');place();};
+  $('bClose').onclick=function(){$('pn').classList.remove('open');place();};
+  $('bSide').onclick=function(){pos=null;save();place();};
   $('bOpen').onclick=function(){window.open(src,'_blank');};
   $('bBig').onclick=function(){$('ov').classList.add('on');$('pn').classList.remove('open');render();};
   $('ov').onclick=function(){$('ov').classList.remove('on');};
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.run)tick();});
-  render();
+  render();place();
 })();
 </script>
 </body>
