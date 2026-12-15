@@ -195,7 +195,7 @@ var NIVEAUX = [
       { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: ["negacion", "diptongos", "diminutivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261215b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S3G_Navidad_26-27.pdf" },
             { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/03109534?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979932479" }
           ]},
@@ -404,7 +404,7 @@ var NIVEAUX = [
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: ["gerundio", "gustar", "encantar", "tambien-tampoco"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261215b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S3G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
