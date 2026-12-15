@@ -665,15 +665,30 @@
     if (act !== 'comp') $$('.prod').forEach(function (p) { try { if (K.getL) K.getL()(p.dataset.p); } catch (e) {} });
   }
   var nrm = function (v) { return (v || '').trim().replace(/\s+/g, ' ').replace(/[.!?¿¡,;:«»"]/g, '').trim(); };
-  function gapScore(v, ans) {
+  function svLev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; var d = [], i, j; for (j = 0; j <= b.length; j++) d[j] = j; for (i = 1; i <= a.length; i++) { var p = d[0]; d[0] = i; for (j = 1; j <= b.length; j++) { var t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
+  function svNear(a, b) { var L = Math.max(a.length, b.length); return L >= 4 && svLev(a, b) <= (L >= 8 ? 2 : 1); }
+  function svToks(x) { return noAcc(nrm(String(x)).toLowerCase()).split(' ').filter(Boolean); }
+  function svCtx(x) { var c = x && x.closest && x.closest('li, .q, td, p'); if (!c) return []; var k = c.cloneNode(true); $$('input, textarea, .fb, small', k).forEach(function (e) { e.remove(); }); return svToks((k.textContent || '').replace(/\(\d+\)/g, ' ')); }
+  // x (facultatif) = le champ : les mots déjà écrits dans la phrase sont acceptés ; data-w = il suffit que le mot attendu soit dans la réponse ; orthographe proche = 0,5
+  function gapScore(v, ans, x) {
     v = nrm(v); if (!v) return 0;
     for (var i = 0; i < ans.length; i++) { var a = nrm(ans[i]); if (v === a) return 1; if (v.toLowerCase() === a.toLowerCase()) return 0.75; if (noAcc(v) === noAcc(a)) return 0.5; }
+    var vt = svToks(v), raw = v.toLowerCase().split(' '), word = x && x.dataset && x.dataset.w, ctx = x ? svCtx(x) : [];
+    for (i = 0; i < ans.length; i++) {
+      var at = svToks(ans[i]); if (!at.length) continue;
+      for (var k = 0; k + at.length <= vt.length; k++) {
+        if (!at.every(function (w, j) { return vt[k + j] === w; })) continue;
+        var rest = vt.slice(0, k).concat(vt.slice(k + at.length));
+        if (word || rest.every(function (w) { return ctx.indexOf(w) >= 0; })) return raw.slice(k, k + at.length).join(' ') === nrm(ans[i]).toLowerCase() ? 1 : 0.5;
+      }
+    }
+    for (i = 0; i < ans.length; i++) { var as = svToks(ans[i]).join(' '); if (svNear(vt.join(' '), as)) return 0.5; if (word && vt.some(function (w) { return svNear(w, as); })) return 0.5; }
     return 0;
   }
   function mustScore(v, must) {
     v = (v || '').trim(); if (!v) return 0;
     var lw = (v.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).map(function (w) { return w.toLowerCase(); }), acc = false, miss = false;
-    (must || []).forEach(function (alts) { alts = [].concat(alts); if (alts.some(function (a) { return lw.indexOf(a.toLowerCase()) >= 0; })) return; if (alts.some(function (a) { return lw.map(noAcc).indexOf(noAcc(a)) >= 0; })) acc = true; else miss = true; });
+    (must || []).forEach(function (alts) { alts = [].concat(alts); if (alts.some(function (a) { return lw.indexOf(a.toLowerCase()) >= 0; })) return; if (alts.some(function (a) { return lw.map(noAcc).indexOf(noAcc(a)) >= 0; })) acc = true; else if (alts.some(function (a) { return lw.some(function (w) { return svNear(noAcc(w), noAcc(a.toLowerCase())); }); })) acc = true; else miss = true; });
     return miss ? 0 : acc ? 0.5 : 1;
   }
   function questionOf(x) { // texte de la question autour d'un champ de réponse (sans les réponses des élèves)
@@ -683,7 +698,7 @@
   }
   function compReport() {
     var pts = 0, tot = 0, det = [];
-    $$('#app input.gap[data-a]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var g = gapScore(x.value, x.dataset.a.split('/')); pts += g; det.push([x.value, x.dataset.a.split('/')[0], g]); });
+    $$('#app input.gap[data-a]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var g = gapScore(x.value, x.dataset.a.split('/'), x); pts += g; det.push([x.value, x.dataset.a.split('/')[0], g]); });
     $$('#app input[data-must]').forEach(function (x) { if (x.closest('#qz')) return; tot++; var must = []; try { must = JSON.parse(x.dataset.must); } catch (e) {} var g = mustScore(x.value, must); pts += g; det.push([x.value, '', g, questionOf(x), must]); });
     $$('#app table.vf tbody tr').forEach(function (tr) {
       var a = tr.dataset.a, ch = tr.querySelector('input[type=radio]:checked'), ok = ch && ch.value === a;

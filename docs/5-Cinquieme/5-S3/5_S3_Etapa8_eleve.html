@@ -83,6 +83,8 @@
   .fb{font-size:14px;margin-top:6px;font-weight:bold}
   .fb.ok{color:#16702f}.fb.ko{color:var(--red)}.fb.acc{color:var(--orange)}
   input.gap{line-height:1.3;height:2em;font:inherit;border:none;border-bottom:2px solid #555;background:#fffef5;width:9.5em;padding:2px 4px;text-align:center}
+  .qfill .qq{display:block;font-weight:bold;line-height:2.1}
+  input.gap.fillg{width:8.5em;font-weight:normal}
   input.gap.ok{border-color:var(--green);background:#e6f6ea;color:#16702f;font-weight:bold}
   input.gap.ko{border-color:var(--red);background:#fde9e6;color:var(--red)}
   input.gap.acc{border-color:var(--orange);background:#fff4e0}
@@ -347,19 +349,44 @@ function renderCorr(text,box){
 const LEG='<div class="legend"><span class="e-sp">orthographe</span><span class="e-ac">accent</span><span class="e-pu">ponctuation, majuscule</span><span class="e-gr">grammaire</span></div>';
 
 /* ---------- Vérification d'une réponse attendue ---------- */
+/* SV-CORR v2 : questions à points (…) = une case à la place de chaque … */
+const SV_DOTS=/…|\.{3}/g;
+function svQItem(it){
+  const q=String(it.q), must=(it.must||[]).map(g=>[].concat(g)), dots=(q.match(SV_DOTS)||[]).length;
+  if(dots===1 && must.length>1) return `<div class="q qfill"><span class="qq">${q.replace(SV_DOTS,()=>`<input type="text" class="gap fillg" style="width:15em" data-must="${esc(JSON.stringify(it.must))}" autocomplete="off" spellcheck="false">`)}</span><div class="fb"></div></div>`;
+  if(dots && dots===must.length){ let i=0;
+    return `<div class="q qfill"><span class="qq">${q.replace(SV_DOTS,()=>`<input type="text" class="gap fillg" data-w="1" data-a="${esc(must[i++].join('/'))}" autocomplete="off" spellcheck="false">`)}</span><div class="fb"></div></div>`; }
+  return `<div class="q"><b>${q}</b><input type="text" class="gap long" data-must="${esc(JSON.stringify(it.must))}" autocomplete="off" spellcheck="false"><div class="fb"></div></div>`;
+}
+function svQSub(b){ return (b.items||[]).some(it=>/…|\.{3}/.test(String(it.q))) ? 'Écris dans chaque case seulement le ou les mots qui manquent. Si tu réécris des mots déjà écrits, ce n\'est pas grave.' : 'Écris une réponse complète en espagnol.'; }
 const norm=s=>s.trim().replace(/\s+/g,' ').replace(/[.!?¿¡,;:«»"]/g,'').trim();
-function checkGap(val,answers){
+/* SV-CORR v2 : mots déjà écrits acceptés, orthographe proche signalée */
+function svLev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
+function svLo(x){ return strip(String(x).toLowerCase()); }
+function svToks(x){ return svLo(norm(String(x))).split(' ').filter(Boolean); }
+function svCtx(inp){ const c=inp&&inp.closest('li,.q,td,p'); if(!c) return []; const k=c.cloneNode(true); k.querySelectorAll('input,textarea,.fb,small').forEach(e=>e.remove()); return svToks(k.textContent.replace(/\(\d+\)/g,' ')); }
+function svNear(a,b){ const L=Math.max(a.length,b.length); return L>=4 && svLev(a,b)<=(L>=8?2:1); }
+function checkGap(val,answers,inp){
   const v=norm(val); if(!v) return 'empty';
   for(const a of answers){ const n=norm(a); if(v===n) return 'ok'; }
   for(const a of answers){ const n=norm(a); if(v.toLowerCase()===n.toLowerCase()) return 'case'; }
   for(const a of answers){ const n=norm(a); if(strip(v.toLowerCase())===strip(n.toLowerCase())) return 'acc'; }
+  const vt=svToks(v), raw=norm(v).toLowerCase().split(' '), word=inp&&inp.dataset.w, ctx=inp?svCtx(inp):[];
+  for(const a of answers){ const at=svToks(a); if(!at.length) continue;
+    for(let i=0;i+at.length<=vt.length;i++){ if(!at.every((w,j)=>vt[i+j]===w)) continue;
+      const rest=vt.slice(0,i).concat(vt.slice(i+at.length));
+      if(word||rest.every(w=>ctx.includes(w))) return raw.slice(i,i+at.length).join(' ')===norm(a).toLowerCase()?'ok':'acc'; } }
+  for(const a of answers){ const at=svToks(a).join(' ');
+    if(svNear(vt.join(' '),at)) return 'spell';
+    if(word && vt.some(w=>svNear(w,at))) return 'spell'; }
   return 'ko';
 }
 function bindGap(inp,answers,fb){
   let tries=0;
-  const run=()=>{ const r=checkGap(inp.value,answers); inp.classList.remove('ok','ko','acc');
+  const run=()=>{ const r=checkGap(inp.value,answers,inp); inp.classList.remove('ok','ko','acc');
     if(r==='empty'){ if(fb) fb.textContent=''; return; }
     if(r==='ok'){ inp.classList.add('ok'); if(fb){fb.className='fb ok';fb.textContent='✅ ¡Muy bien!';} return; }
+    if(r==='spell'){ inp.classList.add('acc'); if(fb){fb.className='fb acc';fb.textContent='Presque ! Vérifie l\'orthographe.';} return; }
     if(r==='acc'||r==='case'){ inp.classList.add('acc'); if(fb){fb.className='fb acc';fb.textContent=r==='acc'?'Presque ! Vérifie les accents.':'Presque ! Vérifie la majuscule.';} return; }
     tries++; inp.classList.add('ko');
     if(fb){ fb.className='fb ko'; fb.textContent='❌ Pas encore.'+(tries>=2?' Indice : ça commence par « '+answers[0].slice(0,Math.min(3,Math.ceil(answers[0].length/3)))+'… »':''); }
@@ -430,7 +457,7 @@ function renderBlock(b,bi){
   if(b.k==='html') return b.html;
   if(b.k==='trans') return `<div class="box" id="transBox"><b>${ic('memo')}${b.title}</b><div style="font-size:14px;color:#555;margin:2px 0 8px"><i>${b.sub}</i> — Écris le mot : la case devient <span style="color:#16702f;font-weight:bold">verte</span> si c'est juste, <span style="color:var(--orange);font-weight:bold">orange</span> s'il manque un accent, <span style="color:var(--red);font-weight:bold">rouge</span> si c'est faux.</div>
      <ol class="tr">${b.lines.map(l=>`<li>${l.replace(/\{(\d+)\|([^}]+)\}/g,(m,n,a)=>`<b>(${n})</b> <input type="text" class="gap" data-a="${esc(a)}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}</li>`).join('')}</ol><div class="fb" data-score></div><div class="tonote">📒 Quand la transcription est complète, recopie-la dans ton cahier d'espagnol.</div></div>`;
-  if(b.k==='qs') return `<div class="box"><b>${ic('tv')}${b.title}</b><div style="font-size:14px;color:#555;margin:2px 0 8px">${b.sub||'Écris une réponse complète en espagnol.'}</div><div class="qgrid">${b.items.map(it=>`<div class="q"><b>${it.q}</b><input type="text" class="gap long" data-must="${esc(JSON.stringify(it.must))}" autocomplete="off" spellcheck="false"><div class="fb"></div></div>`).join('')}</div><div class="tonote">📒 Recopie ensuite tes réponses dans ton cahier d'espagnol.</div></div>`;
+  if(b.k==='qs') return `<div class="box"><b>${ic('tv')}${b.title}</b><div style="font-size:14px;color:#555;margin:2px 0 8px">${b.sub||svQSub(b)}</div><div class="qgrid">${b.items.map(it=>`${svQItem(it)}`).join('')}</div><div class="tonote">📒 Recopie ensuite tes réponses dans ton cahier d'espagnol.</div></div>`;
   if(b.k==='vf') return `<div class="box"><b>${ic('check')}${b.title}</b><table class="vf" style="margin-top:8px"><thead><tr><th>Frase</th><th>V / F</th><th>Corrección</th></tr></thead><tbody>${b.items.map((it,i)=>`<tr data-a="${it.a}" data-must="${esc(JSON.stringify(it.must||[]))}"><td>${it.f}</td><td class="r"><label><input type="radio" name="vf${bi}_${i}" value="V"> V</label><label><input type="radio" name="vf${bi}_${i}" value="F"> F</label><div class="vfr"></div></td><td><input type="text" class="gap long" autocomplete="off" spellcheck="false" placeholder="${it.a==='F'?'Corrige la phrase…':'—'}"><div class="fb"></div></td></tr>`).join('')}</tbody></table><div class="tonote">📒 Recopie ensuite le tableau et tes corrections dans ton cahier d'espagnol.</div></div>`;
   return '';
 }
@@ -487,24 +514,26 @@ document.addEventListener('click',()=>tip.style.display='none');
 if($('#readTx')) $('#readTx').onclick=()=>say($('#tx').innerText,'es');
 
 // transcription
-document.querySelectorAll('input.gap[data-a]').forEach(inp=>{ inp._run=bindGap(inp,inp.dataset.a.split('/'),null); });
+document.querySelectorAll('input.gap[data-a]').forEach(inp=>{ inp._run=bindGap(inp,inp.dataset.a.split('/'),inp.closest('.qfill')?inp.closest('.qfill').querySelector('.fb'):null); });
 const upScore=box=>{ const ins=[...box.querySelectorAll('input.gap[data-a]')], sc=box.querySelector('[data-score]'); if(sc) sc.textContent=ins.filter(i=>i.classList.contains('ok')).length+' / '+ins.length+' mots trouvés'; };
-document.querySelectorAll('input.gap').forEach(inp=>{ inp.addEventListener('input',()=>{ const a=inp.dataset.a; if(a && checkGap(inp.value,a.split('/'))==='ok'){ inp._run(); } else inp.classList.remove('ok','ko','acc'); const b=inp.closest('.box'); if(b) upScore(b); });
+document.querySelectorAll('input.gap').forEach(inp=>{ inp.addEventListener('input',()=>{ const a=inp.dataset.a; if(a && checkGap(inp.value,a.split('/'),inp)==='ok'){ inp._run(); } else inp.classList.remove('ok','ko','acc'); const b=inp.closest('.box'); if(b) upScore(b); });
   inp.addEventListener('change',()=>{ const b=inp.closest('.box'); if(b) upScore(b); }); });
 document.querySelectorAll('[data-score]').forEach(sc=>upScore(sc.closest('.box')));
 // phrases avec mots obligatoires
 function checkMust(inp,must,fb){
   const v=inp.value.trim(); inp.classList.remove('ok','ko','acc'); if(!v){fb.textContent='';return;}
   const ws=(v.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+/g)||[]); const lw=ws.map(w=>w.toLowerCase()); let acc=false, miss=false;
-  must.forEach(alts=>{ alts=[].concat(alts); if(alts.some(a=>lw.includes(a.toLowerCase()))) return; if(alts.some(a=>lw.map(strip).includes(strip(a.toLowerCase())))) acc=true; else miss=true; });
-  const iss=analyse(v).filter(x=>x.type!=='pu'||true);
+  let sp=false; must.forEach(alts=>{ alts=[].concat(alts); if(alts.some(a=>lw.includes(a.toLowerCase()))) return; if(alts.some(a=>lw.map(strip).includes(strip(a.toLowerCase())))) acc=true; else if(typeof svNear==='function'&&alts.some(a=>lw.some(w=>svNear(strip(w),strip(a.toLowerCase()))))) sp=true; else miss=true; });
+  const iss=analyse(v).filter(x=>!inp.closest('.qfill')||!/Majuscule|Termine ta phrase/.test(x.msg));
   if(miss){ inp.classList.add('ko'); fb.className='fb ko'; fb.textContent='❌ Pas encore : il manque une information (réécoute la vidéo).'; }
+  else if(sp){ inp.classList.add('acc'); fb.className='fb acc'; fb.textContent='Le sens est juste ! Vérifie l\'orthographe des mots importants.'; }
   else if(acc||iss.some(x=>x.type==='ac')){ inp.classList.add('acc'); fb.className='fb acc'; fb.textContent='Presque ! Vérifie les accents.'; }
   else if(iss.length){ inp.classList.add('acc'); fb.className='fb acc'; fb.textContent='Le sens est juste ! Mais : '+iss.map(x=>x.msg).join(' '); }
   else { inp.classList.add('ok'); fb.className='fb ok'; fb.textContent='✅ ¡Muy bien!'; }
 }
-document.querySelectorAll('input[data-must]').forEach(i=>{ i.addEventListener('change',()=>checkMust(i,JSON.parse(i.dataset.must),i.nextElementSibling)); i.addEventListener('input',()=>{ i.classList.remove('ok','ko','acc'); i.nextElementSibling.textContent=''; }); });
-document.querySelectorAll('input[data-must]').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkMust(i,JSON.parse(i.dataset.must),i.nextElementSibling);} }));
+const svFb=i=>i.closest('.qfill')?i.closest('.qfill').querySelector('.fb'):i.nextElementSibling;
+document.querySelectorAll('input[data-must]').forEach(i=>{ i.addEventListener('change',()=>checkMust(i,JSON.parse(i.dataset.must),svFb(i))); i.addEventListener('input',()=>{ i.classList.remove('ok','ko','acc'); svFb(i).textContent=''; }); });
+document.querySelectorAll('input[data-must]').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkMust(i,JSON.parse(i.dataset.must),svFb(i));} }));
 // vrai/faux
 document.querySelectorAll('table.vf tbody tr').forEach(tr=>{ const a=tr.dataset.a, must=JSON.parse(tr.dataset.must), r=tr.querySelector('.vfr'), inp=tr.querySelector('input.gap'), fb=tr.querySelectorAll('.fb')[0];
   tr.querySelectorAll('input[type=radio]').forEach(rd=>rd.onchange=()=>{ const ok=rd.value===a; r.className='vfr '+(ok?'ok':'ko'); r.textContent=ok?'✅':'❌'; });
@@ -617,6 +646,6 @@ const go=document.getElementById('ckGo'); if(go) go.onclick=()=>{ let ok=0, n=0;
   b.classList.remove('ok','ko','miss'); if(PROF){ b.classList.add(a?'ok':'ko'); b.textContent=(a?'☑ ':'✗ ')+b.dataset.w; return; }
   if(s&&a){ b.classList.add('ok'); ok++; } else if(s&&!a){ b.classList.add('ko'); } else if(!s&&a){ b.classList.add('miss'); } if(a) n++; });
   const fb=document.getElementById('ckFb'); if(fb&&!PROF){ const bad=g.querySelectorAll('.ko').length; fb.className='fb '+(ok===n&&!bad?'ok':'ko'); fb.textContent=ok===n&&!bad?'✅ ¡Perfecto! Tu as trouvé les 8 mots.':'Tu as trouvé '+ok+' / '+n+' mots.'+(bad?' En rouge : ces mots ne sont pas dans la chanson.':'')+(ok<n?' En pointillés : des mots que tu as oubliés.':''); } };
-})();</script><script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js?v=20261215c"></script>
+})();</script><script src="https://daftprof.github.io/sr.villarroel/classe/fiche-classe.js?v=20261215d"></script>
 </body>
 </html>
