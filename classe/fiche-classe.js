@@ -759,10 +759,10 @@
   function compBox() { var x = $('#app input.gap[data-a], #app input[data-must], #app table.vf'); return x ? x.closest('.box') : null; }
   function showMyFine(m) {
     $$('.box.sv-corr').forEach(function (b) { b.remove(); }); m = fineMap(m); if (!m) return;
-    ['comp', 'clase'].forEach(function (a) {
+    ['comp', 'clase', 'dlg'].forEach(function (a) {
       var f = m[a]; if (!f || !(f.html || f.txt)) return;
       var box = document.createElement('div'); box.className = 'box sv-corr'; box.id = 'sv-corr-' + a;
-      box.innerHTML = '<b>🧠 Correction de ton professeur – ' + (a === 'comp' ? 'compréhension' : 'travail en classe') + '</b>' + (f.note ? ' — <b>' + esc(f.note) + '</b>' : '') + '<div>' + (f.html || esc(f.txt || '')) + '</div>';
+      box.innerHTML = '<b>🧠 Correction de ton professeur – ' + (a === 'comp' ? 'compréhension' : a === 'dlg' ? 'dialogue écrit' : 'travail en classe') + '</b>' + (f.note ? ' — <b>' + esc(f.note) + '</b>' : '') + '<div>' + (f.html || esc(f.txt || '')) + '</div>';
       var cb = a === 'comp' ? compBox() : null;
       if (cb && cb.parentNode) cb.parentNode.insertBefore(box, cb.nextSibling); else placeBox(box);
     });
@@ -1536,6 +1536,7 @@
         turn: d.turn || 0, phase: d.phase || 'wait', left: d.left || 0, dur: 1, paused: !!d.paused,
         thread: d.thread || (keep ? keep.thread : {}), cur: keep ? keep.cur : {} };
       dlgBuild(); dlgDraw();
+      if (!keep && LIVE && LIVE.link) { try { var docTx = $$('#app .box').filter(function (x) { return !x.closest('.sv-dlg') && !x.matches('#enclase,#tarea,.prod,.sv-corr,.sv-oblig'); }).map(function (x) { return x.innerText; }).join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 7000); LIVE.link.send({ t: 'dlgdoc', mid: d.mid, doc: docTx, task: (typeof taskText === 'function' ? taskText() : '') || '', fiche: FID, title: document.title }); } catch (e) {} }
       if (!keep) { toast('💬 Dialogue écrit : ton groupe est face à « ' + DLG.teams.filter(function (t, i) { return i !== DLG.me; }).map(function (t) { return t.role || t.lab; }).join(', ') + ' ».', 7000); var b = $('.sv-dlg'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return;
     }
