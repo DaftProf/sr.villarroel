@@ -727,7 +727,7 @@
   }
   /* ---------- trace écrite envoyée par le professeur (gardée dans la fiche) ---------- */
   var TRACE = lsGet('sv-trace-' + FID, null), MYFINE = fineMap(lsGet('sv-fine-' + FID, null));
-  function fineMap(f) { if (!f) return null; if (f.html || f.txt) { var m = {}; m[f.act || 'clase'] = f; return m; } return (f.comp || f.clase) ? f : null; }
+  function fineMap(f) { if (!f) return null; if (f.html || f.txt) { var m = {}; m[f.act || 'clase'] = f; return m; } return (f.comp || f.clase || f.dlg) ? f : null; }
   function cleanHTML(h) { // seulement du texte mis en forme : <span class="tv|tgN">, <b>, <i>, <br>
     var t = document.createElement('template'); t.innerHTML = String(h || ''); var out = '';
     (function walk(n) { [].forEach.call(n.childNodes, function (c) {
