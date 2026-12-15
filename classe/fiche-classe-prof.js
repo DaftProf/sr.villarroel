@@ -162,6 +162,14 @@
     var box = $('.svr-in', ov2), ROSTER = null, S = { c: '', el: {}, tous: false, jours: 15 }, TR = null;
     ov2.onclick = function (e) { if (e.target === ov2) ov2.classList.remove('on'); };
     function cle() { try { return sessionStorage.getItem('mcp-k') || ''; } catch (e) { return ''; } }
+    /* Mot de passe du tableau de bord : chiffré avec le code professeur (clé gardée dans ce navigateur après l'ouverture d'une fiche prof). */
+    function svCleServeur(){ try{ var k=sessionStorage.getItem('mcp-k'); if(k) return Promise.resolve(k); }catch(e){}
+      try{ var raw=localStorage.getItem('profe-cle-prof'); if(!raw||!window.crypto||!crypto.subtle) return Promise.resolve('');
+        var b=function(s){ return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);}); };
+        return crypto.subtle.importKey('raw',b(raw),'AES-GCM',false,['decrypt']).then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b('Szhyz9HAH3agyBVY')},key,b('FRUvxwOrb3gis+ytvDsqiVK9LrG8d0bcxjiH')); })
+          .then(function(p){ var k=new TextDecoder().decode(p); try{ sessionStorage.setItem('mcp-k',k); }catch(e){} return k; }).catch(function(){ return ''; });
+      }catch(e){ return Promise.resolve(''); } }
+    svCleServeur();
     function post(o) { o.k = cle(); return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
     function titreFiche() { var t = document.title.replace(/\s*[–-]\s*Fiche de classe.*$/i, '').replace(/\bS(\d+)\b/, 'Secuencia $1').trim(); return t || document.title; }
     function dt(t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }

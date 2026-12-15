@@ -101,6 +101,13 @@ var SITE='https://daftprof.github.io/sr.villarroel/';
 var LAB={'5AF':'5e A-F','5C':'5e C','5D':'5e D','4A':'4e A','4B':'4e B','4C':'4e C','1BC':'1re','TAB':'Terminale','Bachelor':'Bachelor'};
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+/* Mot de passe du tableau de bord : chiffré avec le code professeur (clé gardée dans ce navigateur après l'ouverture d'une fiche prof). */
+function svCleServeur(){ try{ var k=sessionStorage.getItem('mcp-k'); if(k) return Promise.resolve(k); }catch(e){}
+  try{ var raw=localStorage.getItem('profe-cle-prof'); if(!raw||!window.crypto||!crypto.subtle) return Promise.resolve('');
+    var b=function(s){ return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);}); };
+    return crypto.subtle.importKey('raw',b(raw),'AES-GCM',false,['decrypt']).then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b('Szhyz9HAH3agyBVY')},key,b('FRUvxwOrb3gis+ytvDsqiVK9LrG8d0bcxjiH')); })
+      .then(function(p){ var k=new TextDecoder().decode(p); try{ sessionStorage.setItem('mcp-k',k); }catch(e){} return k; }).catch(function(){ return ''; });
+  }catch(e){ return Promise.resolve(''); } }
 var K=sessionStorage.getItem('mcp-k')||'', ROSTER={}, FICHES={}, DATA={codes:[],envois:[]}, CUR={c:'',e:'',n:''}, VIEW=null;
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},4000)}
 function post(o){o.k=K;return fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
@@ -202,7 +209,7 @@ $('#cle').onkeydown=function(e){if(e.key==='Enter')$('#go').onclick()};
 fetch(API+'?a=classes').then(function(r){return r.json()}).then(function(r){if(r&&r.ok){ROSTER=r.classes;drawCls()}}).catch(function(){});
 fetch(SITE+'classe/maison-fr.json').then(function(r){return r.json()}).then(function(j){FICHES=j||{};
   $('#cfiche').innerHTML='<option value="">— aucune fiche précise —</option>'+Object.keys(FICHES).sort().map(function(k){return '<option value="'+esc(k)+'">'+esc(FICHES[k].t)+'</option>'}).join(''); if(DATA.envois.length)drawEnv();}).catch(function(){});
-drawCls(); if(K)load();
+drawCls(); if(K)load(); else svCleServeur().then(function(k){ if(k){ K=k; load(); } });
 })();
 </script>
 </body>
