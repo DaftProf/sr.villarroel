@@ -1244,6 +1244,13 @@
       var cons = null, tar = root.querySelector('.box.tarea');
       if (tar) { var n = tar.nextElementSibling; while (n && !(n.classList && n.classList.contains('box'))) n = n.nextElementSibling; if (n && !n.classList.contains('obj') && !n.id) cons = n; }
       if (!cons) cons = boxes.filter(function (b) { return !b.id && !b.classList.contains('tarea') && !b.classList.contains('obj') && (b.querySelector('.gx') || b.querySelector('.ej')); })[0] || null;
+      // fiche d'évaluation : la consigne de l'évaluation reste visible hors séance (lycée compris)
+      var EVF = /Evaluaci[oó]n/i.test((K.D && K.D.etapa) || document.title || '');
+      if (cons && EVF) {
+        if (cons.querySelector('.svu-ec')) return;
+        var le = document.createElement('div'); le.className = 'svu-ec'; le.textContent = '📋 Consigne de l\'évaluation';
+        cons.insertBefore(le, cons.firstChild); return;
+      }
       if (cons) cons.classList.add('sv-ecbox');
       if (!cons || cons.querySelector('.enclase, .svu-ec')) return;
       // « En clase : » écrit dans la consigne elle-même : on l'enlève, l'étiquette le remplace
@@ -1330,7 +1337,7 @@
   function maisonLabels() {
     var bt = $('#tarea b.t'); if (bt) bt.textContent = 'Tarea en casa (à faire avant le cours, puis envoyer)';
     $$('#app .enclase .el').forEach(function (el) { if (!el._svl) { el._svl = 1; el.insertAdjacentHTML('beforeend', ' <small>(à faire le jour du cours)</small>'); } });
-    $$('.svu-ec').forEach(function (el) { el.textContent = '🏫 En clase (à faire le jour du cours)'; });
+    $$('.svu-ec').forEach(function (el) { if (/évaluation/.test(el.textContent)) return; el.textContent = '🏫 En clase (à faire le jour du cours)'; });
     var eb = $('#enclase > b'); if (eb) eb.textContent = '✍️ En clase (à faire le jour du cours) – mon brouillon';
   }
   function maisonMethod() {
