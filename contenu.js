@@ -202,7 +202,7 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🎄", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S3/5e_S3G_Navidad_entrenamiento_interactivo.html" }
           ]},
-          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 20 invasores", ressources: [
+          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 10 invasores", ressources: [
             { type: "jeu", emoji: "👾", titre: "Los invasores de la gramática — joue seul(e), en classe ou à la maison", lien: "docs/Jeux/Invasores.html?seq=5-S3" }
           ]},
           { titre: "🎮 Jeux de Noël", sousTitre: "Calendario de Adviento", ressources: [
@@ -410,7 +410,7 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🏃", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S3/4e_S3G_entrenamiento_interactivo.html" }
           ]},
-          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 20 invasores", ressources: [
+          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 10 invasores", ressources: [
             { type: "jeu", emoji: "👾", titre: "Los invasores de la gramática — joue seul(e), en classe ou à la maison", lien: "docs/Jeux/Invasores.html?seq=4-S3" }
           ]},
           { titre: "🏁 Jeu : La carrera", sousTitre: "En classe avec le professeur, ou à la maison seul(e) / avec des amis", ressources: [
@@ -632,7 +632,7 @@ var NIVEAUX = [
             { type: "grammaire", emoji: "🧩", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S3/1_S3_G_eleve.html" },
             { type: "kahoot", titre: "Kahoot — Gramática: los robots torpes 🤖 («on», condicional, gerundio) (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/01739860?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979846043" }
           ]},
-          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 20 invasores", ressources: [
+          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 10 invasores", ressources: [
             { type: "jeu", emoji: "👾", titre: "Los invasores de la gramática — joue seul(e), en classe ou à la maison", lien: "docs/Jeux/Invasores.html?seq=1-S3" }
           ]},
           { titre: "Etapa 1", sousTitre: "CE-EE", ressources: [
@@ -835,7 +835,7 @@ var NIVEAUX = [
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
             { type: "grammaire", emoji: "🎨", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S3/T-S3G_entrenamiento_interactivo_alumno.html" }
           ]},
-          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 20 invasores", ressources: [
+          { titre: "👾 Jeu : Los invasores de la gramática", sousTitre: "Space Invaders · une question tous les 10 invasores", ressources: [
             { type: "jeu", emoji: "👾", titre: "Los invasores de la gramática — joue seul(e), en classe ou à la maison", lien: "docs/Jeux/Invasores.html?seq=T-S3" }
           ]},
           { titre: "🎄 Jeu", sousTitre: "El laberinto · seul, entre amis ou en classe", ressources: [

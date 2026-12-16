@@ -55,7 +55,7 @@ html, body { height: 100%; background: #000; color: #fff; font-family: 'Press St
   <div class="screen" id="start">
     <h1>LOS INVASORES<br>DE LA GRAMÁTICA</h1>
     <p>◀ ▶ pour bouger · ESPACE pour tirer (sur tablette : les boutons sous le jeu).<br>
-      Tous les <b style="color:#ffe14d">20 invasores</b> abattus, une question s'ouvre.<br>
+      Tous les <b style="color:#ffe14d">10 invasores</b> abattus, une question s'ouvre.<br>
       ❌ Mauvaise réponse ou pas de réponse : ils vont <b style="color:#ff4fd8">plus vite</b>.<br>
       ✅ Bonne réponse : même vitesse. ✅✅ Deux bonnes réponses de suite : <b style="color:#49ff6b">plus lents</b> !<br>
       ⚠️ Les accents comptent.</p>
@@ -267,7 +267,7 @@ document.getElementById("mute").onclick = () => { muted = !muted; document.getEl
    ===================================================================== */
 const W = 224, H = 256, cv = document.getElementById("cv"), g = cv.getContext("2d");
 g.imageSmoothingEnabled = false;
-const KILLS_PER_Q = 20, Q_TIME = 30, PLAYER_Y = 216, ROWS = ["squid", "crab", "crab", "octo", "octo"], PTS = { squid: 30, crab: 20, octo: 10 };
+const KILLS_PER_Q = 10, Q_TIME = 30, PLAYER_Y = 216, ROWS = ["squid", "crab", "crab", "octo", "octo"], PTS = { squid: 30, crab: 20, octo: 10 };
 let S = null, bankKey = null, order = [], qi = 0;
 let hi = 0; try { hi = +localStorage.getItem("invasores_hi") || 0; } catch (e) {}
 
