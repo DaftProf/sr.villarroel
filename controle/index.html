@@ -66621,7 +66621,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
         ${(E.exam.type === 'co' || E.exam.audio) ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ' ; tu peux faire pause pour écrire, mais pas revenir en arrière'}.</span></li>
         <li><span class="ic">✍️</span><span class="lab">Réponds aux questions ${E.exam.langueReponses === 'espagnol' ? 'en espagnol' : 'en français'}. Il n'y a pas de correcteur.</span></li>` : `<li><span class="ic">✍️</span><span class="lab">Il n'y a pas de correcteur : relis-toi bien. Les boutons <b>á é í ó ú ñ ¿ ¡</b> t'aident à écrire.</span></li>
         <li><span class="ic">🖍️</span><span class="lab">Surligne le vocabulaire et la grammaire obligatoires avec le surligneur.</span></li>`}
-        <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page : chaque sortie est comptée et ton professeur la voit.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
+        <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page (pas d'autre onglet ni d'autre application). Si tu sors de la page, ton professeur le voit : préviens-le tout de suite.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
         <li><span class="ic">📩</span><span class="lab">Quand tu rends ta copie, tu ne peux plus la modifier. Tu as tout de suite ta note et ta correction.</span></li>
       </ul>
       <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="back">← Ce n'est pas moi</button><button class="btn primary big" id="go">Commencer le contrôle</button></div>
@@ -66780,9 +66780,9 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     const au = x.video ? $('#vid') : new Audio(); au.preload = 'auto'; let pret = false, autorise = false;
     $('#plab').textContent = 'Chargement du document…';
     mediaSrc(x.audio, !!E.test).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
-    // toute lecture lancée autrement que par le bouton ▶ est bloquée et comptée comme une sortie
-    au.addEventListener('play', () => { if (autorise) return; au.pause(); if (E.horsJeu) E.horsJeu(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
-    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = 'fini'; if (E.horsJeu) E.horsJeu(); maj(); } });
+    // toute lecture lancée autrement que par le bouton ▶ est bloquée (ce n'est pas une sortie de page)
+    au.addEventListener('play', () => { if (autorise) return; au.pause(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
+    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = pauseOk ? 'pause' : 'fini'; maj(); } });
     au.addEventListener('ratechange', () => { if (au.playbackRate !== 1) au.playbackRate = 1; });
     if (x.video) { au.onplay = () => { const c = $('#vidcover'); if (c) c.style.display = 'none'; }; au.addEventListener('seeking', () => { if (au._ok) return; if (Math.abs(au.currentTime - (au._last || 0)) > 1) { au._ok = true; au.currentTime = au._last || 0; au._ok = false; } }); au.addEventListener('timeupdate', () => { if (!au.seeking) au._last = au.currentTime; }); }
     let etat = 'pret';
@@ -66822,6 +66822,9 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
         ${x.consigne ? `<div class="consigne">${esc(x.consigne)}</div>` : ''}
         ${x.video ? `<div class="vidbox"><video id="vid" playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" oncontextmenu="return false"></video><div class="vidcover" id="vidcover">🎬 Clique sur ▶ pour lancer la vidéo</div></div>` : ''}<div class="player"><button class="playbtn" id="play">▶</button><div class="pbody"><div class="ptitle" id="plab">Écouter le document</div><div class="pbar"><div id="pfill"></div></div><div class="small muted" id="pinfo"></div></div></div>
       </div>
+      <div class="card"><h2>📝 Brouillon</h2><div class="muted small" style="margin:-4px 0 8px">Prends tes notes pendant les écoutes : mots isolés, noms, chiffres, idées. Ce brouillon n'est <b>pas corrigé</b> et ton professeur ne le note pas.</div>
+        <textarea id="notesCO" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-gramm="false" style="min-height:140px" placeholder="Tes notes…">${esc(E.test ? '' : LS.get('acc_notes_' + x.id + '_' + E.eleve.id, ''))}</textarea>
+      </div>
       <div class="card"><h2>Questions</h2>
         <div class="toolbar noprint" id="tbar" style="top:62px;border-radius:12px;border-bottom:1px solid var(--line);margin-bottom:12px">${['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'].map(c => `<button class="tb" data-ch="${c}" tabindex="-1">${c}</button>`).join('')}<button class="tb" id="maj" tabindex="-1">⇧</button></div>
         ${q.map((k, i) => `<div class="qq"><div class="qh"><b>${i + 1}.</b> <span>${esc(k.texte)}</span><span class="pill">${pts(k.pts)}</span></div>
@@ -66830,13 +66833,14 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
           : `<textarea class="rep" data-q="${esc(k.id)}" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-gramm="false" placeholder="Ta réponse…">${esc(brouillon[k.id] || '')}</textarea>`}</div>`).join('')}
         <div class="edfoot"><span></span><button class="btn primary big" id="rendre">Rendre ma copie</button></div>
       </div>`;
+    { const n = $('#notesCO'); if (n) n.addEventListener('input', () => { if (!E.test) LS.set('acc_notes_' + x.id + '_' + E.eleve.id, n.value); }); }
     // lecteur
     const au = x.video ? $('#vid') : new Audio(); au.preload = 'auto'; let pret = false, autorise = false;
     $('#plab').textContent = 'Chargement du document…';
     mediaSrc(x.audio, !!E.test).then(src => { au.src = src; pret = true; maj(); }).catch(() => { $('#plab').textContent = 'Le document ne se charge pas : préviens ton professeur.'; });
-    // toute lecture lancée autrement que par le bouton ▶ est bloquée et comptée comme une sortie
-    au.addEventListener('play', () => { if (autorise) return; au.pause(); if (E.horsJeu) E.horsJeu(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
-    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = 'fini'; if (E.horsJeu) E.horsJeu(); maj(); } });
+    // toute lecture lancée autrement que par le bouton ▶ est bloquée (ce n'est pas une sortie de page)
+    au.addEventListener('play', () => { if (autorise) return; au.pause(); toast('⛔ Le document se lance seulement avec le bouton ▶.'); });
+    au.addEventListener('pause', () => { if (!autorise || au.ended) return; if (etat === 'lecture') { autorise = false; etat = pauseOk ? 'pause' : 'fini'; maj(); } });
     au.addEventListener('ratechange', () => { if (au.playbackRate !== 1) au.playbackRate = 1; });
     if (x.video) { au.onplay = () => { const c = $('#vidcover'); if (c) c.style.display = 'none'; }; au.addEventListener('seeking', () => { if (au._ok) return; if (Math.abs(au.currentTime - (au._last || 0)) > 1) { au._ok = true; au.currentTime = au._last || 0; au._ok = false; } }); au.addEventListener('timeupdate', () => { if (!au.seeking) au._last = au.currentTime; }); }
     let etat = 'pret';
@@ -66992,17 +66996,27 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       E.sorties++;
       api('sortie', { examId: E.exam.id, eleveId: E.eleve.id, sorties: E.sorties }).catch(() => { });
       const ban = $('#sortieBan');
-      if (ban) { ban.style.display = 'block'; ban.textContent = '⚠️ Tu as quitté la page (' + E.sorties + ' fois). Ton professeur le verra sur ta copie.' + (+E.exam.sortiesMax ? ' Au bout de ' + E.exam.sortiesMax + ', ta copie sera rendue automatiquement.' : ''); }
+      if (ban) { ban.style.display = 'block'; ban.textContent = '⚠️ Tu es sorti de la page du contrôle (' + E.sorties + ' fois). Préviens tout de suite ton professeur.' + (+E.exam.sortiesMax ? ' Au bout de ' + E.exam.sortiesMax + ' sorties, ta copie sera rendue automatiquement.' : ''); }
+      E.alerteSortie = true;
       if (+E.exam.sortiesMax && E.sorties >= +E.exam.sortiesMax) rendre('sorties');
     };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) out(); else if (E.sauverMaintenant && E.enCours) setTimeout(() => E.sauverMaintenant(), 400); });
+    // Seule une VRAIE sortie de la page compte (autre onglet, autre application, écran d'accueil de la tablette) :
+    // la page doit rester cachée au moins 1 seconde. Le clavier, les touches de volume, la sortie du plein écran
+    // ou un clic hors de la fenêtre ne comptent pas. Aucun point n'est retiré : l'élève doit prévenir son professeur.
+    let tCache = null;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearTimeout(tCache); tCache = setTimeout(() => { if (document.hidden) out(); }, 1000); }
+      else {
+        clearTimeout(tCache);
+        if (E.sauverMaintenant && E.enCours) setTimeout(() => E.sauverMaintenant(), 400);
+        if (E.alerteSortie && E.enCours && !E.rendu) { E.alerteSortie = false; toast('⚠️ Tu es sorti de la page : préviens tout de suite ton professeur.'); }
+      }
+    });
     window.addEventListener('focus', () => { if (E.sauverMaintenant && E.enCours && Date.now() - lastOut < 600000) setTimeout(() => E.sauverMaintenant(), 400); });
-    window.addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus()) out(); }, 300));
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && E.enCours && !E.rendu && E.exam.pleinEcran !== false) {
-        out();
         const l = document.createElement('div'); l.className = 'lock'; l.id = 'lock';
-        l.innerHTML = '<h2>Tu es sorti du plein écran</h2><p class="muted">C\'est compté comme une sortie de page.</p><button class="btn primary big">Revenir au contrôle</button>';
+        l.innerHTML = '<h2>Tu es sorti du plein écran</h2><p class="muted">Ce n\'est pas une sortie de page : reviens simplement au contrôle.</p><button class="btn primary big">Revenir au contrôle</button>';
         document.body.appendChild(l); $('button', l).onclick = () => { pleinEcran(); l.remove(); const f = $('#ed') || $('.rep'); f && f.focus(); };
       }
     });
