@@ -83,6 +83,10 @@
     'body.sv-noaide #app input.gap,body.sv-noaide #app input.gap.ok,body.sv-noaide #app input.gap.ko,body.sv-noaide #app input.gap.acc{background:#fff!important;border-color:#b8c7e0!important;color:inherit!important;font-weight:normal!important}',
     'body.sv-noaide #app .fb,body.sv-noaide #app .vfr,body.sv-noaide #app [data-score]{visibility:hidden!important}',
     'body.sv-noaide .prod .fb{visibility:visible!important}',
+    // compréhension (écoute / lecture) : jamais d'indicateur de bonne réponse, ni en classe ni à la maison, tant que le professeur n'a pas corrigé
+    'body.sv-nocomp #app input.gap.ok:not(#qz input),body.sv-nocomp #app input.gap.ko:not(#qz input),body.sv-nocomp #app input.gap.acc:not(#qz input),body.sv-noaide #app input.gap.ok{background:#fffef5!important;border-color:#555!important;color:inherit!important;font-weight:normal!important}',
+    'body.sv-nocomp .sv-cbox .fb,body.sv-nocomp .sv-cbox .vfr,body.sv-nocomp .sv-cbox [data-score],body.sv-nocomp #app table.vf .vfr{visibility:hidden!important}',
+    'body.sv-nocomp .sv-cbox .prod .fb{visibility:visible!important}',
     '.sv-fine{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(680px,94vw);max-height:75vh;overflow:auto;z-index:10001;background:#fff;border:3px solid #1565c0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:16px;line-height:1.5}',
     '.sv-fine>button{float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}',
     '.box.sv-trace{border:2px solid #2e7d32;background:#f1f8e9}',
@@ -642,8 +646,11 @@
 
   /* ---------- en classe (séance) : pas d'aides, puis correction ---------- */
   var REVEAL = false;
+  setTimeout(function () { try { noAide(); } catch (e) {} }, 60); setTimeout(function () { try { noAide(); } catch (e) {} }, 1500);
   var convEl = null;
   function noAide() {
+    document.body.classList.toggle('sv-nocomp', !REVEAL);
+    compInputs().forEach(function (x) { var bx = x.closest('.box') || x.parentNode; if (bx && bx.classList) bx.classList.add('sv-cbox'); });
     if (MIRROR) { document.body.classList.add('sv-noaide'); return; }
     document.body.classList.toggle('sv-noaide', !!(LIVE && !REVEAL));
     if (CONV) {
