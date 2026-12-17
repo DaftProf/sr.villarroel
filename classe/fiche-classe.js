@@ -87,6 +87,7 @@
     'body.sv-nocomp #app input.gap.ok:not(#qz input),body.sv-nocomp #app input.gap.ko:not(#qz input),body.sv-nocomp #app input.gap.acc:not(#qz input),body.sv-noaide #app input.gap.ok{background:#fffef5!important;border-color:#555!important;color:inherit!important;font-weight:normal!important}',
     'body.sv-nocomp .sv-cbox .fb,body.sv-nocomp .sv-cbox .vfr,body.sv-nocomp .sv-cbox [data-score],body.sv-nocomp #app table.vf .vfr{visibility:hidden!important}',
     'body.sv-nocomp .sv-cbox .prod .fb{visibility:visible!important}',
+    '#app input.gap.long[data-must="[]"]{width:100%;max-width:100%;box-sizing:border-box;text-align:left;height:2.4em}',
     '.sv-fine{position:fixed;left:50%;top:12%;transform:translateX(-50%);width:min(680px,94vw);max-height:75vh;overflow:auto;z-index:10001;background:#fff;border:3px solid #1565c0;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:16px;line-height:1.5}',
     '.sv-fine>button{float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}',
     '.box.sv-trace{border:2px solid #2e7d32;background:#f1f8e9}',
