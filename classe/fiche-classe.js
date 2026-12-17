@@ -1122,6 +1122,20 @@
   window.addEventListener('pagehide', function () { setAway(true); });
   // plus de « sortie » sur une simple perte de focus (son, vidéo, clavier, centre de contrôle) : seulement onglet changé ou page fermée
   window.addEventListener('focus', function () { setAway(false); });
+  /* travail collaboratif en direct : sous chaque zone d'écriture, ce qu'écrivent les autres membres du binôme / groupe */
+  var MATES = [];
+  function matesDraw() {
+    $$('.sv-mates').forEach(function (b) { b.remove(); });
+    if (!MATES.length || !LIVE) return;
+    $$('textarea.draft, textarea.enclase-t').forEach(function (t) {
+      var k = t.dataset.k; if (!k) return;
+      var parts = MATES.filter(function (m) { return m.texts && String(m.texts[k] || '').trim(); });
+      var b = document.createElement('div'); b.className = 'sv-mates';
+      b.innerHTML = '<div class="svm-h">👥 ' + (MATES.length > 1 ? 'Ton groupe écrit' : esc(String(MATES[0].name || '').split(' ')[0]) + ' écrit') + ' en direct</div>' +
+        (parts.length ? parts.map(function (m) { return '<div class="svm-p"><b>' + esc(String(m.name || '').split(' ')[0]) + ' :</b> ' + esc(m.texts[k]).replace(/\n/g, '<br>') + '</div>'; }).join('') : '<div class="svm-p" style="color:#999">Rien pour l\'instant…</div>');
+      t.parentNode.insertBefore(b, t.nextSibling);
+    });
+  }
   function sendState(force) {
     if (!LIVE || !LIVE.link) return;
     clearTimeout(liveT);
@@ -1142,6 +1156,7 @@
   function onLiveMsg(d) {
     if (LIVE && !LIVE.prof && d && d.t !== 'end') { LIVE.prof = true; setTimeout(gateLycee, 0); }
     if (d.t === 'roster') { LIVE.roster = d; LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
+    else if (d.t === 'mates') { MATES = (d.team || []).filter(function (m) { return m.id !== (ME && ME.id) && m.id !== LIVE.id; }); matesDraw(); }
     else if (d.t === 'teams') { LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (WHO_REDRAW) WHO_REDRAW(); orgCheck(); }
     else if (d.t === 'hello?') { hello(); }
     else if (d.t === 'msg') { toast('💬 Professeur : ' + d.text, 9000); }
@@ -1560,6 +1575,7 @@
       '.sv-dlg textarea{width:100%;box-sizing:border-box;min-height:90px;font-size:18px;padding:10px;border-radius:12px;border:2px solid #2e9e4f;margin-top:10px;font-family:inherit}',
       '.sv-dlg textarea:disabled{background:#f2f2f2;border-color:#ccc}',
       '.sv-dlg .dl-hint{font-size:14px;color:#666;margin-top:4px}',
+      '.sv-mates{margin:6px 0 10px;border:2px dashed #6a1b9a;border-radius:10px;padding:6px 10px;background:#faf7ff;font-size:15px}.sv-mates .svm-h{font-weight:700;color:#6a1b9a;margin-bottom:2px}.sv-mates .svm-p{margin:3px 0;line-height:1.45}',
       '.sv-dlg .dl-turn.t2{background:#fff6e5;border-color:#f0c987}.sv-dlg .dl-L{display:inline-block;background:#5a2a99;color:#fff;border-radius:6px;padding:0 6px;margin-right:4px;font-size:13px}',
       '.sv-dlg.fix .dl-clock{border-color:#c2185b;background:#fff0f6}.sv-dlg.fix .dl-bar i{background:#c2185b}',
       '.sv-dlg .dl-fix{margin-top:10px;border:2px dashed #c2185b;border-radius:12px;padding:8px 10px;background:#fff}.sv-dlg .dl-fix b{color:#c2185b}',
