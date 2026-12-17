@@ -66610,6 +66610,23 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     };
   }
   function dureeEleve() { const d = +E.exam.duree || 0; return d ? d * (E.eleve.tt ? 4 / 3 : 1) : 0; }
+  // « commencer » peut être renvoyé sans risque : le serveur n'enregistre l'heure de début qu'une seule fois.
+  async function commencerAvecEssais(surEssai) {
+    for (let n = 1; ; n++) {
+      let minuteur;
+      try {
+        return await Promise.race([
+          api('commencer', { examId: E.exam.id, eleveId: E.eleve.id }),
+          new Promise((_, non) => { minuteur = setTimeout(() => non(new Error('Le serveur ne répond pas. Clique encore une fois sur « Commencer » ou préviens ton professeur.')), 25000); })
+        ]);
+      } catch (e) { if (n >= 4) throw e; surEssai(n + 1); await new Promise(r => setTimeout(r, 1500 + Math.random() * 2500)); }
+      finally { clearTimeout(minuteur); }
+    }
+  }
+  // Deux appareils pour le même élève : le serveur garde la première copie reçue. À la fin du temps, l'appareil
+  // où l'élève n'écrit plus (rien depuis 5 min) attend donc, pour laisser passer celui où il écrit.
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (E.enCours && e.target && e.target.closest && e.target.closest('#ed, .rep, .opts, #notesCO')) E.derniereFrappe = Date.now(); }, true));
+  const attenteFinDeTemps = () => (E.derniereFrappe && Date.now() - E.derniereFrappe < 300000 ? 0 : 45000) + Math.random() * 15000;
   function vueRegles() {
     const d = dureeEleve();
     topbar(quiSuisJe(E.exam.classe));
@@ -66628,17 +66645,22 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       <div class="err" id="err"></div></div>`;
     $('#back').onclick = () => vueNoms(E.exam);
     $('#go').onclick = async () => {
-      $('#go').disabled = true;
+      const go = $('#go'), err = $('#err'), libelle = go.textContent;
+      go.disabled = true; $('#back').disabled = true; go.textContent = '⏳ Connexion en cours…'; err.textContent = '';
       if (E.exam.pleinEcran !== false) pleinEcran();
       try {
-        const r = await api('commencer', { examId: E.exam.id, eleveId: E.eleve.id });
+        const r = await commencerAvecEssais(n => { err.textContent = 'Le serveur est occupé : nouvel essai automatique (' + n + '). Ne recharge pas la page.'; });
         if (r.copie) return montrerCopie(r.copie);
-        E.debut = r.debut; E.sorties = r.sorties || 0; E.test = false;
+        E.debut = r.debut; E.sorties = r.sorties || 0; E.test = false; E.derniereFrappe = 0;
+        const dejaIci = ['acc_brouillon_', 'acc_rep_', 'acc_notes_'].some(k => LS.get(k + E.exam.id + '_' + E.eleve.id, null));
         vueControle();
-      } catch (er) { $('#err').textContent = er.message; $('#go').disabled = false; }
+        if (!dejaIci && Date.now() - E.debut > 120000) app.insertAdjacentHTML('afterbegin', '<div class="banner info" id="autreApp">📱 Tu as déjà commencé ce contrôle. Si c\'était sur un autre appareil, <b>ferme la page du contrôle sur l\'autre appareil</b> : sinon il peut gêner l\'enregistrement de ta copie.</div>');
+      } catch (er) { err.textContent = er.message; go.disabled = false; $('#back').disabled = false; go.textContent = libelle; }
     };
   }
-  function pleinEcran() { try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { } }
+  // Tablettes et téléphones : pas de plein écran, car le clavier tactile en fait sortir et bloque la page.
+  const ECRAN_TACTILE = (() => { try { return matchMedia('(pointer: coarse)').matches || /iPad|iPhone|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
+  function pleinEcran() { if (ECRAN_TACTILE) return; try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { } }
 
   const texteRegleObl = strict => strict
     ? "un verbe compte s'il est bien conjugué, bien écrit ET employé avec son sens dans une phrase qui le prouve (« yo vivo hambre » ne compte pas) ; un mot compte s'il est bien écrit et employé avec son sens dans la phrase."
@@ -66946,7 +66968,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       try { await api('supprimerCopie', { cle: P.cle, examId: copie.examId, eleveId: copie.eleveId }); } catch (e) { }
     }
     LS.set('acc_attente', copie);
-    if (raison === 'temps' && !E.test) await new Promise(r => setTimeout(r, Math.random() * 15000));
+    if (raison === 'temps' && !E.test) await new Promise(r => setTimeout(r, attenteFinDeTemps()));
     envoyer(copie);
   }
   async function corrigerSurPlaceCO(copie) {
@@ -67014,10 +67036,11 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     });
     window.addEventListener('focus', () => { if (E.sauverMaintenant && E.enCours && Date.now() - lastOut < 600000) setTimeout(() => E.sauverMaintenant(), 400); });
     document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && E.enCours && !E.rendu && E.exam.pleinEcran !== false) {
+      if (!document.fullscreenElement && E.enCours && !E.rendu && E.exam.pleinEcran !== false && !ECRAN_TACTILE && !$('#lock')) {
+        const champ = document.activeElement && document.activeElement.matches('#ed, textarea') ? document.activeElement : null;
         const l = document.createElement('div'); l.className = 'lock'; l.id = 'lock';
         l.innerHTML = '<h2>Tu es sorti du plein écran</h2><p class="muted">Ce n\'est pas une sortie de page : reviens simplement au contrôle.</p><button class="btn primary big">Revenir au contrôle</button>';
-        document.body.appendChild(l); $('button', l).onclick = () => { pleinEcran(); l.remove(); const f = $('#ed') || $('.rep'); f && f.focus(); };
+        document.body.appendChild(l); $('button', l).onclick = () => { pleinEcran(); l.remove(); const f = champ || $('#ed') || $('.rep'); f && f.focus(); };
       }
     });
   }
@@ -67062,7 +67085,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       try { await api('supprimerCopie', { cle: P.cle, examId: copie.examId, eleveId: copie.eleveId }); } catch (e) { }
     }
     LS.set('acc_attente', copie);
-    if (raison === 'temps' && !E.test) await new Promise(r => setTimeout(r, Math.random() * 15000));
+    if (raison === 'temps' && !E.test) await new Promise(r => setTimeout(r, attenteFinDeTemps()));
     envoyer(copie);
   }
   // correction sans tableur : par Claude si la page est ouverte dans Claude, sinon correction simplifiée hors ligne
