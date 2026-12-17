@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page introuvable – Español con el profe</title>
+<script>
+/* Fiches prof rangées hors de docs/Prof (1re S2, 1re S3…) : le tableau de bord de séance les cherche
+   dans docs/Prof. On renvoie vers le bon dossier en gardant ?seance=…&c=… */
+(function(){
+  var MAP={"1_S2_Etapa2_prof":"docs/1-Premiere/1_S2_Etapa2_prof.html","1_S2_Etapa4_prof":"docs/1-Premiere/1_S2_Etapa4_prof.html","1_S2_Etapa1_prof":"docs/1-Premiere/1_S2_Etapa1_prof.html","1_S2_Etapa6_prof":"docs/1-Premiere/1_S2_Etapa6_prof.html","1_S2_Etapa7_prof":"docs/1-Premiere/1_S2_Etapa7_prof.html","1_S2_Etapa8_prof":"docs/1-Premiere/1_S2_Etapa8_prof.html","1_S2_G_prof":"docs/1-Premiere/1_S2_G_prof.html","1_S2_Etapa5_prof":"docs/1-Premiere/1_S2_Etapa5_prof.html","1_S2_Etapa3_prof":"docs/1-Premiere/1_S2_Etapa3_prof.html","1_S3_G_prof":"docs/1-Premiere/1-S3/1_S3_G_prof.html","1_S3_Etapa2_prof":"docs/1-Premiere/1-S3/1_S3_Etapa2_prof.html","1_S3_Etapa6_prof":"docs/1-Premiere/1-S3/1_S3_Etapa6_prof.html","1_S3_Etapa7_prof":"docs/1-Premiere/1-S3/1_S3_Etapa7_prof.html","1_S3_Etapa3_prof":"docs/1-Premiere/1-S3/1_S3_Etapa3_prof.html","1_S3_Etapa5_prof":"docs/1-Premiere/1-S3/1_S3_Etapa5_prof.html","1_S3_Etapa8_prof":"docs/1-Premiere/1-S3/1_S3_Etapa8_prof.html","1_S3_Etapa4_prof":"docs/1-Premiere/1-S3/1_S3_Etapa4_prof.html","1_S3_Etapa1_prof":"docs/1-Premiere/1-S3/1_S3_Etapa1_prof.html"};
+  var m=location.pathname.match(/^(.*?\/)docs\/Prof\/([^\/]+?_prof)\.html$/);
+  if(m&&MAP[m[2]]){ location.replace(m[1]+MAP[m[2]]+location.search+location.hash); return; }
+  m=location.pathname.match(/^(.*?\/)docs\/Prof\/(([0-9T])_S([0-9]+)[^\/]*_prof)\.html$/);
+  if(m){ var dir={'1':'1-Premiere','T':'0-Terminale','4':'4-Quatrieme','5':'5-Cinquieme'}[m[3]];
+    if(dir&&!sessionStorage.getItem('sv404'+m[2])){ sessionStorage.setItem('sv404'+m[2],'1');
+      location.replace(m[1]+'docs/'+dir+'/'+m[3]+'-S'+m[4]+'/'+m[2]+'.html'+location.search+location.hash); return; } }
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#FFF7EC;color:#2b2b2b;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}div{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:28px;max-width:420px;text-align:center}a{color:#c0392b;font-weight:700}</style>
+</head><body><div><h1>Página no encontrada</h1><p>Cette page n’existe pas (ou plus).</p><p><a href="/sr.villarroel/">Revenir à Español con el profe</a></p></div></body></html>
