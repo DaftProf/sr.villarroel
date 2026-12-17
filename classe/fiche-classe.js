@@ -1543,33 +1543,44 @@
       '.sv-dlg .dl-turn.live{border-style:dashed}.sv-dlg .dl-turn.live .lab:after{content:" ✍️ en direct";color:#c2185b}',
       '.sv-dlg textarea{width:100%;box-sizing:border-box;min-height:90px;font-size:18px;padding:10px;border-radius:12px;border:2px solid #2e9e4f;margin-top:10px;font-family:inherit}',
       '.sv-dlg textarea:disabled{background:#f2f2f2;border-color:#ccc}',
-      '.sv-dlg .dl-hint{font-size:14px;color:#666;margin-top:4px}'
+      '.sv-dlg .dl-hint{font-size:14px;color:#666;margin-top:4px}',
+      '.sv-dlg .dl-turn.t2{background:#fff6e5;border-color:#f0c987}.sv-dlg .dl-L{display:inline-block;background:#5a2a99;color:#fff;border-radius:6px;padding:0 6px;margin-right:4px;font-size:13px}',
+      '.sv-dlg.fix .dl-clock{border-color:#c2185b;background:#fff0f6}.sv-dlg.fix .dl-bar i{background:#c2185b}',
+      '.sv-dlg .dl-fix{margin-top:10px;border:2px dashed #c2185b;border-radius:12px;padding:8px 10px;background:#fff}.sv-dlg .dl-fix b{color:#c2185b}',
+      '.sv-dlg .dl-fix textarea{min-height:60px;margin-top:4px;border-color:#c2185b}'
     ].join('');
     document.head.appendChild(st);
   })();
   function dlgMe() { return (LIVE && LIVE.link && LIVE.link.id) || (ME && ME.id) || ''; }
+  function dlgName(t) { return t ? (t.let ? t.let + ' · ' : '') + (t.role || t.lab || '') : ''; }
+  function dlgIni(n) { return String(n || '').trim().split(/[\s-]+/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + '.'; }).join(''); }
   function dlgFmt(n) { n = Math.max(0, Math.ceil(n)); return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2); }
   function dlgMsg(d) {
     if (MIRROR) return;
     if (d.t === 'dlg') {
       if (!d.on) { dlgEnd(d); return; }
       var keep = DLG && DLG.mid === d.mid ? DLG : null;
-      DLG = { mid: d.mid, teams: d.teams, me: d.me, think: d.think, write: d.write, turns: d.turns, task: d.task || '',
+      DLG = { mid: d.mid, teams: d.teams, me: d.me, think: d.think, write: d.write, fix: d.fix, turns: d.turns, task: d.task || '',
         turn: d.turn || 0, phase: d.phase || 'wait', left: d.left || 0, dur: 1, paused: !!d.paused,
         thread: d.thread || (keep ? keep.thread : {}), cur: keep ? keep.cur : {} };
       dlgBuild(); dlgDraw();
       if (!keep && LIVE && LIVE.link) { try { var docTx = $$('#app .box').filter(function (x) { return !x.closest('.sv-dlg') && !x.matches('#enclase,#tarea,.prod,.sv-corr,.sv-oblig'); }).map(function (x) { return x.innerText; }).join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 7000); LIVE.link.send({ t: 'dlgdoc', mid: d.mid, doc: docTx, task: (typeof taskText === 'function' ? taskText() : '') || '', fiche: FID, title: document.title }); } catch (e) {} }
-      if (!keep) { toast('💬 Dialogue écrit : ton groupe est face à « ' + DLG.teams.filter(function (t, i) { return i !== DLG.me; }).map(function (t) { return t.role || t.lab; }).join(', ') + ' ».', 7000); var b = $('.sv-dlg'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (!keep) { toast('💬 Dialogue écrit : ton groupe est face à « ' + DLG.teams.filter(function (t, i) { return i !== DLG.me; }).map(function (t) { return dlgName(t); }).join(', ') + ' ».', 7000); var b = $('.sv-dlg'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return;
     }
     if (!DLG) return;
     if (d.t === 'dlgtick') {
-      var prevTurn = DLG.turn;
+      var prevTurn = DLG.turn, prevPh = DLG.phase;
       DLG.turn = d.turn; DLG.phase = d.phase; DLG.left = d.left; DLG.dur = d.dur || 1; DLG.paused = !!d.paused;
       if (d.turn !== prevTurn) { dlgFreeze(prevTurn); DLG_SENT = ''; var ta = $('.sv-dlg textarea'); if (ta) ta.value = ''; }
+      if (d.phase === 'fix' && prevPh !== 'fix') { if (d.turn === prevTurn) dlgFreeze(d.turn); DLG_SENT = ''; dlgFixBuild(); toast('✏️ Le temps est fini : tu as ' + dlgFmt(d.left) + ' pour corriger tes répliques.', 6000); }
       dlgDraw();
       if (d.phase === 'write' && dlgMine() && !DLG._wn) { DLG._wn = d.turn; var t2 = $('.sv-dlg textarea'); if (t2) t2.focus(); }
       if (d.phase !== 'write') DLG._wn = 0;
+      return;
+    }
+    if (d.t === 'dlgfx' && d.mid === DLG.mid) {
+      var e1 = (DLG.thread[d.turn] || {})[d.from]; if (e1) { e1.tx = d.txt; dlgDraw(true); }
       return;
     }
     if (d.t === 'dlgtx' && d.mid === DLG.mid) {
@@ -1586,6 +1597,27 @@
     Object.keys(cur).forEach(function (k) { if (cur[k].tx && cur[k].tx.trim()) th[k] = cur[k]; });
     var me = dlgMe(); if (DLG_SENT.trim()) th[me] = { n: ME ? ME.n : 'moi', tx: DLG_SENT, team: DLG.me };
   }
+  /* correction finale : chaque élève corrige ses propres répliques */
+  function dlgFixBuild() {
+    var box = $('.sv-dlg'); if (!box || !DLG) return;
+    var me = dlgMe(), old = $('.dl-fix', box); if (old) old.remove();
+    var mine = Object.keys(DLG.thread).map(Number).sort(function (a, b) { return a - b; }).filter(function (k) { return DLG.thread[k][me] && String(DLG.thread[k][me].tx || '').trim(); });
+    var f = document.createElement('div'); f.className = 'dl-fix';
+    f.innerHTML = '<b>✏️ Correction finale</b> : relis tes répliques et corrige tes fautes (accents, conjugaison, orthographe…). Le professeur corrigera cette version.' +
+      (mine.length ? mine.map(function (k) { return '<div style="margin-top:8px"><span class="dl-hint">Tour ' + k + '</span><textarea data-turn="' + k + '" spellcheck="true"></textarea></div>'; }).join('') : '<div class="dl-hint">Tu n\'as pas écrit de réplique : relis le dialogue.</div>');
+    box.appendChild(f);
+    $$('textarea', f).forEach(function (t) {
+      var k = +t.dataset.turn; t.value = DLG.thread[k][me].tx;
+      var tm = null;
+      t.addEventListener('input', function () {
+        if (!DLG || DLG.phase !== 'fix') return;
+        DLG.thread[k][me].tx = t.value; dlgDraw(true);
+        clearTimeout(tm); tm = setTimeout(function () { if (LIVE && LIVE.link && DLG) LIVE.link.send({ t: 'dlgfix', mid: DLG.mid, turn: k, txt: t.value.slice(0, 1500) }); }, 350);
+      });
+    });
+    var mt = $('textarea:not([data-turn])', box); if (mt) mt.style.display = 'none';
+    var first = $('textarea', f); if (first) first.focus();
+  }
   function dlgBuild() {
     var box = $('.sv-dlg');
     if (!box) {
@@ -1595,13 +1627,14 @@
     }
     var me = DLG.teams[DLG.me] || {}, others = DLG.teams.filter(function (t, i) { return i !== DLG.me; });
     box.innerHTML = '<h3>💬 Diálogo escrito</h3>' +
-      '<div class="dl-who">Vous êtes <b>' + esc(me.role || 'Equipo ' + (DLG.me + 1)) + '</b> (' + esc(me.lab || '') + ') · face à ' + others.map(function (t) { return '<b>' + esc(t.role || t.lab) + '</b> (' + esc(t.lab) + ')'; }).join(', ') + '</div>' +
+      '<div class="dl-who">' + ((me.ids || []).length > 1 ? 'Vous êtes' : 'Tu es') + ' <span class="dl-L">' + esc(me.let || (DLG.me + 1)) + '</span><b>' + esc(me.role || me.lab || '') + '</b> (' + esc(me.ini || me.lab || '') + ') · face à ' + others.map(function (t) { return '<span class="dl-L">' + esc(t.let || '') + '</span><b>' + esc(t.role || t.lab) + '</b> (' + esc(t.ini || t.lab) + ')'; }).join(', ') + '</div>' +
       (DLG.task ? '<div class="dl-hint" style="font-size:16px;color:#333;margin-bottom:6px">📝 ' + esc(DLG.task) + '</div>' : '') +
       '<div class="dl-clock"><span class="ph"></span><span class="big"></span><span class="dl-bar"><i></i></span></div>' +
       '<div class="dl-thread"></div>' +
       '<textarea placeholder="Attends ton tour…" spellcheck="true"></textarea><div class="dl-hint"></div>';
     var ta = $('textarea', box);
     ta.addEventListener('input', function () {
+      if (DLG && DLG.phase === 'fix') return;
       DLG_SENT = ta.value;
       clearTimeout(DLG_T);
       DLG_T = setTimeout(function () { if (LIVE && LIVE.link && DLG) LIVE.link.send({ t: 'dlgtx', mid: DLG.mid, turn: DLG.turn, txt: ta.value.slice(0, 1500) }); }, 350);
@@ -1610,29 +1643,38 @@
   function dlgDraw(onlyThread) {
     var box = $('.sv-dlg'); if (!box || !DLG) return;
     var T = DLG.teams, mine = dlgMine(), cur = DLG.turn ? T[(DLG.turn - 1) % T.length] : null;
-    box.classList.toggle('mine', !!mine);
+    box.classList.toggle('mine', !!mine && DLG.phase !== 'fix'); box.classList.toggle('fix', DLG.phase === 'fix');
     if (!onlyThread) {
-      var ph = $('.ph', box), big = $('.big', box), bar = $('.dl-bar i', box), ta = $('textarea', box), hint = $('.dl-hint:last-child', box);
-      if (DLG.phase === 'wait' || !DLG.turn) { ph.textContent = '⏳ Le dialogue va commencer…'; big.textContent = ''; bar.style.width = '0'; }
+      var ph = $('.ph', box), big = $('.big', box), bar = $('.dl-bar i', box), ta = $('textarea:not([data-turn])', box), hint = $('.dl-clock ~ .dl-hint', box) || $('.dl-hint', box);
+      if (DLG.phase === 'fix') {
+        ph.textContent = (DLG.paused ? '⏸️ Pause · ' : '') + '✏️ Correction finale : corrige tes répliques';
+        big.textContent = dlgFmt(DLG.left); bar.style.width = Math.max(0, Math.min(100, DLG.left / DLG.dur * 100)) + '%';
+        if (ta) { ta.disabled = true; ta.style.display = 'none'; }
+        if (!$('.dl-fix', box)) dlgFixBuild();
+      }
+      else if (DLG.phase === 'wait' || !DLG.turn) { ph.textContent = '⏳ Le dialogue va commencer…'; big.textContent = ''; bar.style.width = '0'; }
       else {
-        var who = mine ? 'Votre tour' : 'Tour de ' + (cur.role || cur.lab);
+        var who = mine ? 'Votre tour' : 'Tour de ' + dlgName(cur);
         ph.textContent = (DLG.paused ? '⏸️ Pause · ' : '') + 'Tour ' + DLG.turn + '/' + DLG.turns + ' · ' + who + ' · ' + (DLG.phase === 'think' ? '🤔 Réflexion' : '✍️ Écriture');
         big.textContent = dlgFmt(DLG.left); bar.style.width = Math.max(0, Math.min(100, DLG.left / DLG.dur * 100)) + '%';
       }
+      if (DLG.phase !== 'fix') {
       var can = mine && DLG.phase === 'write' && !DLG.paused;
       ta.disabled = !can;
       ta.placeholder = can ? 'Écris ta réplique en espagnol… (ton camarade écrit aussi la sienne)' : mine && DLG.phase === 'think' ? 'Réfléchissez ensemble : vous écrirez dans un instant.' : 'Lis ce que l\'autre groupe écrit en direct…';
-      hint.textContent = can ? 'L\'autre groupe voit ce que tu écris en direct.' : '';
+      hint.textContent = can ? 'L\'autre côté voit ce que tu écris en direct.' : '';
+      }
     }
     var th = $('.dl-thread', box), h = '', me = dlgMe();
     function bubble(turn, data, live) {
       var ti = (turn - 1) % T.length, t = T[ti], keys = Object.keys(data || {});
       if (!keys.length && !live) return '';
-      var lines = keys.map(function (k) { return '<div class="ln"><b>' + esc((data[k].n || '').split(' ')[0]) + ' :</b> ' + esc(data[k].tx || '') + '</div>'; }).join('');
-      return '<div class="dl-turn ' + (ti === DLG.me ? 'me' : 'them') + (live ? ' live' : '') + '"><div class="lab">' + esc(t.role || t.lab) + '</div>' + (lines || '<div class="ln" style="color:#999">…</div>') + '</div>';
+      var lines = keys.map(function (k) { return '<div class="ln"><b>' + esc((data[k].n || '').split(' ')[0]) + ' (' + esc(dlgIni(data[k].n)) + ') :</b> ' + esc(data[k].tx || '') + '</div>'; }).join('');
+      return '<div class="dl-turn ' + (ti === DLG.me ? 'me' : 'them') + (ti === 2 && ti !== DLG.me ? ' t2' : '') + (live ? ' live' : '') + '"><div class="lab">' + esc(dlgName(t)) + '</div>' + (lines || '<div class="ln" style="color:#999">…</div>') + '</div>';
     }
-    for (var k = 1; k < DLG.turn; k++) h += bubble(k, DLG.thread[k], false);
-    if (DLG.turn) {
+    var lastK = DLG.phase === 'fix' ? DLG.turn : DLG.turn - 1;
+    for (var k = 1; k <= lastK; k++) h += bubble(k, DLG.thread[k], false);
+    if (DLG.turn && DLG.phase !== 'fix') {
       var liveD = {}; var c = DLG.cur[DLG.turn] || {};
       Object.keys(c).forEach(function (x) { liveD[x] = c[x]; });
       if (mine) delete liveD[me];
@@ -1643,11 +1685,12 @@
   }
   function dlgEnd(d) {
     if (!DLG) return;
-    if (DLG.turn) dlgFreeze(DLG.turn);
+    if (d && d.thread && Object.keys(d.thread).length) DLG.thread = d.thread; else if (DLG.turn && DLG.phase !== 'fix') dlgFreeze(DLG.turn);
+    var fx = $('.sv-dlg .dl-fix'); if (fx) fx.remove();
     var T = DLG.teams, txt = '💬 Diálogo escrito\n';
     Object.keys(DLG.thread).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
       var t = T[(k - 1) % T.length], data = DLG.thread[k];
-      Object.keys(data).forEach(function (x) { txt += '— ' + (t.role || t.lab) + ' (' + (data[x].n || '').split(' ')[0] + ') : ' + data[x].tx.trim() + '\n'; });
+      Object.keys(data).forEach(function (x) { if (String(data[x].tx || '').trim()) txt += '— ' + dlgName(t) + ' (' + (data[x].n || '').split(' ')[0] + ') : ' + String(data[x].tx).trim() + '\n'; });
     });
     var ta = $('textarea.enclase-t') || $('#enclase textarea');
     if (ta && txt.split('\n').length > 2) { ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + txt.trim(); ta.dispatchEvent(new Event('input', { bubbles: true })); }
