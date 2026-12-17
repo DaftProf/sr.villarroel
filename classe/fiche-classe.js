@@ -655,8 +655,16 @@
       convEl.innerHTML = '🗣️ Jour de conversation : tu peux relire ton brouillon, mais pas écrire.';
     }
   }
-  function reveal(act) {
+  function reveal(act, d) {
     REVEAL = true; noAide();
+    // travail en classe : pas de correction automatique, seulement la correction fine de Claude
+    if (act === 'clase') {
+      var mf = fineMap(MYFINE); if (mf && mf.clase && d && d.t0 && (mf.clase.t || 0) >= d.t0) return;
+      var old = $('#sv-corr-wait'); if (old) old.remove();
+      var wb = document.createElement('div'); wb.className = 'box sv-corr'; wb.id = 'sv-corr-wait';
+      wb.innerHTML = '<b>🧠 Correction fine en cours</b><div>' + (d && d.pick === false ? 'Claude corrige la copie d\'un camarade de ton groupe, tirée au sort : sa correction arrive ici pour tout le groupe dans quelques instants.' : 'Claude corrige ton travail : la correction arrive ici dans quelques instants.') + '</div>';
+      placeBox(wb); return;
+    }
     if (act !== 'clase') compInputs().forEach(function (x) {
       if (x.type === 'radio') { if (x.checked) try { x.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} return; }
       if (!x.value) return;
@@ -1136,7 +1144,7 @@
     else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; if (d.w) { ME.w = d.w; ME.wn = d.wn || []; ME.mode = !d.w.length ? 'solo' : d.w.length === 1 ? 'binome' : 'groupe'; } lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(ME.wn && ME.wn.length ? '👥 Ton professeur t\'a mis(e) avec ' + ME.wn.join(', ') + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
     else if (d.t === 'lock') { setLock(!!d.on, d.final); sendState(true); }
     else if (d.t === 'correct') { if (LIVE && LIVE.link) LIVE.link.send({ t: 'report', r: report() }); }
-    else if (d.t === 'reveal') { reveal(d.act); }
+    else if (d.t === 'reveal') { reveal(d.act, d); }
     else if (d.t === 'fine') { fineShow(d.f); }
     else if (d.t === 'trace') { gotTrace(d.tr, d.quiet); }
     else if (d.t === 'winner') { winner(d); }
