@@ -13,7 +13,7 @@ var SITE = {
     ecoledirecte: "https://www.ecoledirecte.com",
     youtube: "https://www.youtube.com/@Señor_Villarroel",          // lien de votre chaîne YouTube
     drive: "",            // lien d'un dossier Google Drive partagé
-    kahoot: ""            // lien de votre page Kahoot
+    kahoot: "https://play.kahoot.it/v2/?quizId=94e3e245-a6f2-404b-866d-bac231604e81"   // Kahoot de Noël (« ¡Feliz Navidad! La Navidad hispana »)
   },
   // Empreinte du code professeur (ouvre tous les niveaux).
   // Pour la changer : ouvrir changer-code.html.

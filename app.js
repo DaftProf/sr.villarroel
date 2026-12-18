@@ -369,7 +369,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
   if (L.ecoledirecte) ext += '<a href="' + esc(L.ecoledirecte) + '" target="_blank" rel="noopener">🏫 EcoleDirecte</a>';
   if (L.youtube) ext += '<a href="' + esc(L.youtube) + '" target="_blank" rel="noopener">▶️ YouTube</a>';
   if (L.drive) ext += '<a href="' + esc(L.drive) + '" target="_blank" rel="noopener">📁 Drive</a>';
-  if (L.kahoot) ext += '<a href="' + esc(L.kahoot) + '" target="_blank" rel="noopener">🟣 Kahoot</a>';
+  if (L.kahoot) ext += '<a href="' + esc(L.kahoot) + '" target="_blank" rel="noopener">🎄 Kahoot de Noël</a>';
   document.getElementById("liens-externes").innerHTML = ext;
   majDeconnexion();
   window.addEventListener("hashchange", function () {
