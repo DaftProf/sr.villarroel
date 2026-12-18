@@ -6,8 +6,8 @@
    ===================================================================== */
 
 var SITE = {
-  titre: "¡Español con el profe!",
-  sousTitre: "Clases del Sr. Villarroel",
+  titre: "Clases de español",
+  sousTitre: "del señor Villarroel",
   // Laisser "" pour cacher un bouton
   liens: {
     ecoledirecte: "https://www.ecoledirecte.com",
