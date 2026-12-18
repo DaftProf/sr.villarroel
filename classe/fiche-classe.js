@@ -670,7 +670,7 @@
       var mf = fineMap(MYFINE); if (mf && mf.clase && d && d.t0 && (mf.clase.t || 0) >= d.t0) return;
       var old = $('#sv-corr-wait'); if (old) old.remove();
       var wb = document.createElement('div'); wb.className = 'box sv-corr'; wb.id = 'sv-corr-wait';
-      wb.innerHTML = '<b>🧠 Correction fine en cours</b><div>' + (d && d.pick === false ? 'Claude corrige la copie d\'un camarade de ton groupe, tirée au sort : sa correction arrive ici pour tout le groupe dans quelques instants.' : 'Claude corrige ton travail : la correction arrive ici dans quelques instants.') + '</div>';
+      wb.innerHTML = '<b>🧠 Correction fine en cours</b><div>' + (d && d.team ? 'Claude corrige le texte de ton équipe (la partie de chacun, avec son prénom) : la correction arrive ici dans 1 à 2 minutes.' : 'Claude corrige ton travail : la correction arrive ici dans 1 à 2 minutes.') + '</div>';
       placeBox(wb); return;
     }
     if (act !== 'clase') compInputs().forEach(function (x) {
@@ -733,7 +733,8 @@
 
   /* ---------- rapport de correction (calculé sur la tablette de l'élève) ---------- */
   function report() {
-    var ec = $$('textarea.enclase-t').map(function (t) { return t.value; }).join('\n').trim();
+    // le dialogue écrit (recopié dans le brouillon) est corrigé à part : il ne compte pas dans la copie
+    var ec = $$('textarea.enclase-t').map(function (t) { return t.value; }).join('\n').replace(/💬 Diálogo escrito\n(?:— [^\n]*(?:\n|$))*/g, '').trim();
     var tx = ec || $$('.prod textarea.draft').map(function (t) { return t.value; }).join('\n').trim();
     var words = (tx.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
     var iss = []; try { iss = tx && K.getA ? K.getA()(tx) || [] : []; } catch (e) { iss = []; }
@@ -809,7 +810,7 @@
   function winner(d) {
     var w = document.createElement('div'); w.className = 'sv-win';
     var pl = d.place || 1, med = ['🥇', '🥈', '🥉'][pl - 1] || '🏆', lug = ['¡Primer lugar!', '¡Segundo lugar!', '¡Tercer lugar!'][pl - 1] || '¡Ganaste!';
-    w.innerHTML = '<div>' + med + '</div><b>' + lug + ' ' + (d.self ? 'Ta copie est sur le podium !' : 'La copie de ton équipe est sur le podium !') + '</b>' + (d.names ? '<small>' + esc(d.names) + '</small>' : '');
+    w.innerHTML = '<div>' + med + '</div><b>' + lug + ' ' + (d.dlg ? (d.self ? 'Tu as gagné le dialogue !' : 'Ton côté a gagné le dialogue !') : d.self ? 'Ta copie est sur le podium !' : 'La copie de ton équipe est sur le podium !') + '</b>' + (d.names ? '<small>' + esc(d.names) + '</small>' : '');
     document.body.appendChild(w); w.onclick = function () { w.remove(); }; setTimeout(function () { w.remove(); }, 9000);
   }
 
@@ -930,6 +931,8 @@
     var classes = rosterOverride ? Object.keys(rosterOverride) : (CLASSES[NIV] || Object.keys(CLASSES).reduce(function (a, k) { return a.concat(CLASSES[k]); }, []));
     var cur = { c: ME && classes.indexOf(ME.c) >= 0 ? ME.c : (classes.length === 1 ? classes[0] : ''), id: ME ? ME.id : '', n: ME ? ME.n : '',
       mode: ME && /^(solo|binome|groupe)$/.test(ME.mode || '') ? ME.mode : '', w: ME && ME.w ? ME.w.slice() : [] };
+    // séance en classe : sur les ordinateurs partagés du collège, le prénom et le binôme d'avant ne sont pas repris
+    if (LIVE && LIVE.code && (!ME || ME.live !== LIVE.code)) { cur.id = ''; cur.n = ''; cur.w = []; cur.mode = ''; }
     var ORGN = 'libre'; // les élèves choisissent toujours : seul, binôme (2) ou groupe (3 à 8)
     var MODES = { libre: ['solo', 'binome', 'groupe'], solo: ['solo'], binome: ['binome'], groupe3: ['groupe'], groupe4: ['groupe'], prof: ['solo'] }[ORGN] || ['solo', 'binome', 'groupe'];
     if (MODES.indexOf(cur.mode) < 0) cur.mode = MODES.length === 1 ? MODES[0] : '';
@@ -945,7 +948,7 @@
       var clsH = !cur.mode ? '' : '<div style="margin-top:10px"><b>2. Ma classe :</b><div class="sv-g" data-g="c">' + classes.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === cur.c ? 'sel' : '') + '">' + esc(CLS_LABEL[c] || c) + '</button>'; }).join('') + '</div></div>';
       var nameH = !(cur.mode && cur.c) ? '' : '<div><b>3. Mon prénom :</b>' + (err ? '<div class="sv-muted" style="color:#c62828">' + err + '</div>' : '') + '<div class="sv-g" data-g="n">' + list.map(function (x) { return '<button type="button" data-id="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" class="' + (x[0] === cur.id ? 'sel' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
       var mx = MAXW();
-      var withH = !(mx && cur.id) ? '' : '<div><b>4. ' + (mx === 1 ? 'Mon binôme (touche son prénom) :' : 'Mes camarades de groupe (2 à 7) :') + '</b> <span class="sv-muted">Chacun écrit sur sa propre tablette. Les camarades déjà pris sont grisés.</span><div class="sv-g" data-g="w">' +
+      var withH = !(mx && cur.id) ? '' : '<div><b>4. ' + (mx === 1 ? 'Mon binôme (touche son prénom) :' : 'Mes camarades de groupe (2 à 7) :') + '</b> <span class="sv-muted">Chacun écrit sur son propre ordinateur ou sa tablette. Les camarades déjà pris sont grisés.</span><div class="sv-g" data-g="w">' +
         list.filter(function (x) { return x[0] !== cur.id; }).map(function (x) { var t = takenInfo(x[0]), sel = cur.w.indexOf(x[0]) >= 0, pm = pickedMe(x[0]);
           return '<button type="button" data-id="' + esc(x[0]) + '" class="' + (sel ? 'sel' : '') + (t && !sel ? ' taken' : '') + (pm && !sel ? ' pm' : '') + '"' + (t && !sel ? ' disabled title="' + esc(t.lab) + '"' : '') + '>' + (pm && !sel ? '⭐ ' : '') + esc(x[1]) + (t && !sel ? '<small> · ' + esc(t.lab) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
         (list.some(function (x) { return pickedMe(x[0]); }) ? '<div class="sv-muted">⭐ = ce camarade t\'a déjà choisi(e).</div>' : '') + '</div>';
@@ -967,7 +970,7 @@
         var nm = cur.n || (list.filter(function (x) { return x[0] === cur.id; })[0] || [])[1];
         var wn = cur.w.map(function (id) { return (list.filter(function (x) { return x[0] === id; })[0] || [])[1] || id; });
         var changedId = !ME || ME.id !== cur.id;
-        ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, w: cur.mode === 'solo' ? [] : cur.w.slice(), wn: cur.mode === 'solo' ? [] : wn, g: '' };
+        ME = { c: cur.c, id: cur.id, n: nm, mode: cur.mode, w: cur.mode === 'solo' ? [] : cur.w.slice(), wn: cur.mode === 'solo' ? [] : wn, g: '', live: LIVE && LIVE.code || '' };
         lsSet('sv-moi', ME); WHO_REDRAW = null; closeModal(); pill();
         toast('Bonjour ' + nm + ' !' + (wn.length ? ' Tu travailles avec ' + wn.join(', ') + '.' : '') + ' Ton travail est enregistré.');
         if (changedId) { cloudLoad(); GOM = null; loadGoms(); }
@@ -1178,20 +1181,20 @@
   function whoForLive() {
     var R = LIVE.roster && LIVE.roster.classes;
     if (R && Object.keys(R).length) {
-      if (ME && R[ME.c] && R[ME.c].some(function (x) { return x[0] === ME.id; })) { hello(); return; }
+      if (ME && ME.live === LIVE.code && R[ME.c] && R[ME.c].some(function (x) { return x[0] === ME.id; })) { hello(); return; }
       openWho(function () { hello(); }, R);
     } else openWho(function () { hello(); });
   }
   function joinLive(code) {
     code = (code || '').trim().toUpperCase(); if (!code) return;
     if (LIVE) leaveLive();
-    var tmpId = ME ? ME.id : 'anon-' + rid(6);
+    var tmpId = ME && ME.live === code ? ME.id : 'anon-' + rid(6);
     LIVE = { code: code, st: 'wait' }; pill();
     lsSet('sv-live', { code: code, t: Date.now() });
     loadLibs().then(function () {
       LIVE.link = new Link(code, tmpId, onLiveMsg, function (st) {
         LIVE.st = st; pill();
-        if (st === 'on') { LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' }); if (ME) hello(); else { LIVE.pendingWho = true; setTimeout(function () { if (LIVE && LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }, 2500); } }
+        if (st === 'on') { LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' }); if (ME && ME.live === code) hello(); else if (!LIVE.pendingWho) { LIVE.pendingWho = true; setTimeout(function () { if (LIVE && LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }, 2500); } }
       });
     }).catch(function () { LIVE.st = 'off'; pill(); toast('Impossible de se connecter à la séance (réseau).'); });
   }
