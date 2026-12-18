@@ -1157,7 +1157,7 @@
     setInterval(function () { if (LIVE) sendState(true); }, 8000);
     // connecté à une séance mais pas encore identifié (fenêtre fermée par erreur) : on redemande le prénom
     setInterval(function () {
-      if (!LIVE || !LIVE.link || LIVE.link.mode == null || (ME && ME.live === LIVE.code)) return;
+      if (!LIVE || !LIVE.link || LIVE.link.mode == null || LIVE.ok) return;
       var m = document.querySelector('.sv-modal.on'); if (m) return;
       if (LIVE.roster) whoForLive(); else LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' });
     }, 15000);
@@ -1187,26 +1187,40 @@
   function whoForLive() {
     var R = LIVE.roster && LIVE.roster.classes;
     if (R && Object.keys(R).length) {
-      if (ME && ME.live === LIVE.code && R[ME.c] && R[ME.c].some(function (x) { return x[0] === ME.id; })) { hello(); return; }
+      if (ME && ME.live === LIVE.code && R[ME.c] && R[ME.c].some(function (x) { return x[0] === ME.id; })) { confirmMe(R); return; }
       openWho(function () { hello(); }, R);
     } else openWho(function () { hello(); });
   }
   function joinLive(code) {
     code = (code || '').trim().toUpperCase(); if (!code) return;
     if (LIVE) leaveLive();
-    var tmpId = ME && ME.live === code ? ME.id : 'anon-' + rid(6);
+    // toujours anonyme au départ : sur un ordinateur partagé, l'élève confirme d'abord qui il est
+    var tmpId = 'anon-' + rid(6);
     LIVE = { code: code, st: 'wait' }; pill();
     lsSet('sv-live', { code: code, t: Date.now() });
     loadLibs().then(function () {
       LIVE.link = new Link(code, tmpId, onLiveMsg, function (st) {
         LIVE.st = st; pill();
-        if (st === 'on') { LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' }); if (ME && ME.live === code) hello(); else if (!LIVE.pendingWho) { LIVE.pendingWho = true; setTimeout(function () { if (LIVE && LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }, 2500); } }
+        if (st === 'on') { LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' }); if (LIVE.ok) hello(); else if (ME && ME.live === code) confirmMe(LIVE.roster && LIVE.roster.classes); else if (!LIVE.pendingWho) { LIVE.pendingWho = true; setTimeout(function () { if (LIVE && LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }, 2500); } }
       });
     }).catch(function () { LIVE.st = 'off'; pill(); toast('Impossible de se connecter à la séance (réseau).'); });
   }
   // quand l'élève choisit son nom pendant une séance, son identifiant de connexion change
   var _setMe = function () { if (LIVE && LIVE.link && ME) { LIVE.link.id = ME.id; hello(); } };
-  var _who = openWho; openWho = function (after, r) { _who(function () { _setMe(); if (after) after(); }, r); };
+  var _who = openWho; openWho = function (after, r) { _who(function () { if (LIVE) LIVE.ok = 1; okMark(); _setMe(); if (after) after(); }, r); };
+  // « Tu es bien … ? » : évite qu'un élève soit connecté sous le nom de celui qui a utilisé l'ordinateur avant lui
+  function okMark() { try { if (LIVE && ME) sessionStorage.setItem('sv-ok-' + LIVE.code, ME.id); } catch (e) {} }
+  function confirmMe(R) {
+    if (!LIVE || LIVE.ok || !ME) return;
+    // simple rechargement (F5) dans le même onglet : pas de question
+    try { if (sessionStorage.getItem('sv-ok-' + LIVE.code) === ME.id) { LIVE.ok = 1; _setMe(); return; } } catch (e) {}
+    if (modal.classList.contains('on') && $('[data-a="me-ok"]', modal)) return;
+    var card = $('.sv-card', modal); modal.classList.add('on');
+    card.innerHTML = '<h3>👋 Tu es bien <b>' + esc(ME.n || '') + '</b>' + (ME.c ? ' (' + esc(ME.c) + ')' : '') + ' ?</h3>' + (ME.wn && ME.wn.length ? '<p>Avec : ' + esc(ME.wn.join(', ')) + '</p>' : '') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="sv-b1" data-a="me-ok" style="font-size:18px;padding:12px 18px">✅ Oui, c\'est moi</button><button type="button" class="sv-b2" data-a="me-no" style="font-size:18px;padding:12px 18px">🔄 Non, je choisis mon nom</button></div>';
+    $('[data-a="me-ok"]', card).onclick = function () { closeModal(); LIVE.ok = 1; okMark(); _setMe(); };
+    $('[data-a="me-no"]', card).onclick = function () { ME.live = null; ME.w = []; ME.wn = []; ME.mode = ''; lsSet('sv-moi', ME); closeModal(); var RR = R || (LIVE.roster && LIVE.roster.classes); openWho(function () { hello(); }, RR && Object.keys(RR).length ? RR : undefined); };
+  }
   function leaveLive() { if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); setTimeout(gateLycee, 0); }
   function openJoin() {
     var card = $('.sv-card', modal); modal.classList.add('on');
