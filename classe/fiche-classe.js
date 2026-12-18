@@ -1666,8 +1666,16 @@
       (DLG.task ? '<div class="dl-hint" style="font-size:16px;color:#333;margin-bottom:6px">📝 ' + esc(DLG.task) + '</div>' : '') +
       '<div class="dl-clock"><span class="ph"></span><span class="big"></span><span class="dl-bar"><i></i></span></div>' +
       '<div class="dl-thread"></div>' +
-      '<textarea placeholder="Attends ton tour…" spellcheck="true"></textarea><div class="dl-hint"></div>';
+      '<textarea placeholder="Attends ton tour…" spellcheck="true"></textarea><div class="dl-hint"></div>' +
+      '<div class="dl-go" style="margin-top:8px"><button type="button" class="sv-b1" style="display:none"></button> <span class="dl-hint dl-goh"></span></div>';
     var ta = $('textarea', box);
+    // l'élève (ou son côté) peut passer à la suite sans attendre la fin du temps
+    $('.dl-go button', box).onclick = function () {
+      if (!LIVE || !LIVE.link || !DLG) return;
+      if (DLG.phase === 'write') { clearTimeout(DLG_T); LIVE.link.send({ t: 'dlgtx', mid: DLG.mid, turn: DLG.turn, txt: ta.value.slice(0, 1500) }); }
+      LIVE.link.send({ t: 'dlgnext', mid: DLG.mid, turn: DLG.turn, ph: DLG.phase });
+      DLG.readyAt = DLG.turn + DLG.phase; dlgDraw();
+    };
     ta.addEventListener('input', function () {
       if (DLG && DLG.phase === 'fix') return;
       DLG_SENT = ta.value;
@@ -1698,6 +1706,13 @@
       ta.disabled = !can;
       ta.placeholder = can ? 'Écris ta réplique en espagnol… (ton camarade écrit aussi la sienne)' : mine && DLG.phase === 'think' ? 'Réfléchissez ensemble : vous écrirez dans un instant.' : 'Lis ce que l\'autre groupe écrit en direct…';
       hint.textContent = can ? 'L\'autre côté voit ce que tu écris en direct.' : '';
+      }
+      var gb = $('.dl-go button', box), gh = $('.dl-goh', box);
+      if (gb) {
+        var key = DLG.turn + DLG.phase, done = DLG.readyAt === key;
+        var lab = DLG.paused || !DLG.turn ? '' : DLG.phase === 'fix' ? '✅ J\'ai fini de corriger' : mine && DLG.phase === 'think' ? '✅ Prêt(e) : on écrit !' : mine && DLG.phase === 'write' ? '📤 Envoyer ma réplique' : '';
+        gb.style.display = lab && !done ? '' : 'none'; gb.textContent = lab;
+        gh.textContent = done ? (DLG.phase === 'fix' ? '✅ C\'est noté : on attend les autres.' : '✅ C\'est noté : on passe à la suite dès que tout le monde est prêt.') : '';
       }
     }
     var th = $('.dl-thread', box), h = '', me = dlgMe();
