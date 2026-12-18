@@ -1155,6 +1155,12 @@
     document.addEventListener('click', function () { if (LIVE) setTimeout(sendState, 500); }, true);
     document.addEventListener('focusin', function () { if (LIVE) sendState(); }, true);
     setInterval(function () { if (LIVE) sendState(true); }, 8000);
+    // connecté à une séance mais pas encore identifié (fenêtre fermée par erreur) : on redemande le prénom
+    setInterval(function () {
+      if (!LIVE || !LIVE.link || LIVE.link.mode == null || (ME && ME.live === LIVE.code)) return;
+      var m = document.querySelector('.sv-modal.on'); if (m) return;
+      if (LIVE.roster) whoForLive(); else LIVE.link.send({ t: 'join', fiche: FID, c: ME ? ME.c : '' });
+    }, 15000);
   }
   function onLiveMsg(d) {
     if (LIVE && !LIVE.prof && d && d.t !== 'end') { LIVE.prof = true; setTimeout(gateLycee, 0); }
