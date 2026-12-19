@@ -266,6 +266,7 @@
     bad.teno = 'tengo'; bad.veno = 'vengo';
     return bad;
   })();
+  var NOT_INF_C = {}; 'lugar mar bar par ayer mujer placer hogar azúcar dólar collar militar popular familiar particular escolar cáncer carácter taller alfiler señor color amor dolor mayor menor mejor peor calor olor flor favor sabor exterior interior primer tercer cualquier alrededor pilar altar líder'.split(' ').forEach(function (w) { NOT_INF_C[w] = 1; });
   var PERS_FR = { '1s': 'yo', '2s': 'tú', '3s': 'él / ella', '1p': 'nosotros', '2p': 'vosotros', '3p': 'ellos / ellas' };
   function syntaxe(text) {
     var out = [], toks = [], re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+|[^\sA-Za-zÁÉÍÓÚÜÑáéíóúüñ\d]/g, m;
@@ -353,6 +354,20 @@
         if (vp === '3s' && !(EL_ONLY[vl] || SER[vl] || ESTARF[vl] || /[aeó]$/.test(vl))) return;
         var subjEnd = W[k - 1]; var kk = k - 1; while (kk > i && SKIP_AFTER_SUBJ[W[kk].t.toLowerCase()]) kk--; add(v, v, 'Le verbe ne correspond pas au sujet : « ' + text.slice(start.s, W[kk].e) + ' » est ' + (sp === '3s' ? 'singulier (comme él / ella)' : 'pluriel (comme ellos / ellas)') + ', le verbe aussi.');
       })();
+      // verbe non conjugué, préposition oubliée
+      var INFV = function (w) { var l = (w || '').toLowerCase().replace(/(se|me|te|lo|la|le|nos)$/, function (c, x, i, all) { return all.length - c.length > 3 ? '' : c; }); return /^[a-záéíóúñ]{2,}(ar|er|ir)$/.test(l) && !NOT_INF_C[l] && kn(l); };
+      if (SUBJ[lw] && SUBJ[lw] !== '2s?' && nx && adj(t, nx) && nx.w) {
+        var jj = i + 1; while (W[jj] && /^(no|también|tampoco|siempre|nunca|me|te|se|nos|os)$/.test(W[jj].t.toLowerCase()) && adj(W[jj - 1], W[jj])) jj++;
+        var vv = W[jj]; if (vv && vv.w && adj(W[jj - 1], vv) && INFV(vv.t)) add(vv, vv, 'Le verbe n\'est pas conjugué : après « ' + lw + ' », conjugue « ' + vv.t.toLowerCase() + ' » (ex. : yo hablo, él habla).');
+      }
+      if (/^(voy|vas|va|vamos|vais|van|iba|ibas|íbamos|iban)$/.test(lw) && nx && adj(t, nx) && INFV(nx.t)) add(t, nx, 'Il manque « a » : ir a + infinitif (voy a ' + nl + ').');
+      if (/^(tengo|tienes|tiene|tenemos|tenéis|tienen|tenía|tenías|tenían|tuve|tuvo)$/.test(lw) && nx && adj(t, nx) && INFV(nx.t)) add(t, nx, 'Il manque « que » : tener que + infinitif (tengo que ' + nl + ').');
+      if (/^(empiez|empez|comienz|comenz|aprend|ayud|enseñ|vuelv|volv)[a-záéíóú]*$/.test(lw) && !DET[pl] && nx && adj(t, nx) && INFV(nx.t)) add(t, nx, 'Il manque « a » : ' + lw + ' a + infinitif.');
+      if (/^(acab)[a-záéíóú]*$/.test(lw) && nx && adj(t, nx) && INFV(nx.t)) add(t, nx, 'Il manque « de » : acabar de + infinitif.');
+      if (/^(antes|después)$/.test(lw) && nx && adj(t, nx) && INFV(nx.t)) add(t, nx, 'Il manque « de » : ' + lw + ' de + infinitif.');
+      if (/^(voy|vas|va|vamos|vais|van|fui|fue|fuimos|fueron|llego|llega|llegan|viajo|viaja|viajan|vuelvo|vuelve)$/.test(lw) && nx && adj(t, nx) && (/^(casa|clase|clases)$/.test(nl) || (nx.w && nx.t[0] !== nl[0] && !SUBJ[nl]))) add(t, nx, 'Il manque la préposition « a » (voy a ' + nx.t + ').');
+      if (lw === 'en' && nx && adj(t, nx) && /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo|sábados|domingos)$/.test(nl)) add(t, nx, 'Les jours : « el ' + nl + ' » (sans « en »).');
+      if (/^(gusto|gustas|gustamos|gustáis|encanto|encantas)$/.test(lw) && /^(me|te|le|nos|os|les)$/.test(pl) && adj(pv, t)) add(t, t, 'Avec gustar, le verbe s\'accorde avec la chose aimée : ' + pl + ' gusta (un nom singulier, un verbe) / ' + pl + ' gustan (un nom pluriel).');
       // mots français
       var FRW = { non: 'no', oui: 'sí', mais: 'pero', avec: 'con', pour: 'para', 'très': 'muy', aussi: 'también', et: 'y', parce: 'porque', est: 'es / está', je: 'yo', il: 'él', elle: 'ella', nous: 'nosotros', vous: 'vosotros', ils: 'ellos', elles: 'ellas', le: 0, les: 0 };
       if (FRW[lw]) add(t, t, '« ' + t.t + ' » est un mot français. En espagnol : « ' + FRW[lw] + ' ».');
@@ -375,6 +390,47 @@
     }
     return out;
   }
+
+  /* ---------- ponctuation : on attend que la phrase soit finie ----------
+     Pendant que l'élève écrit sa phrase, pas de reproche sur le point final, ni sur « ? » / « ! » qui ne sont pas encore fermés,
+     ni sur le mot qu'il est en train de taper. La phrase est « finie » quand il met . ? ! …, passe à la ligne ou quitte la case. */
+  var TYPING = null;
+  var QSTART = /^(qué|cómo|dónde|cuándo|cuánto|cuánta|cuántos|cuántas|quién|quiénes|cuál|cuáles|adónde)$/i;
+  function finFiltre(text, res) {
+    var out = res;
+    if (TYPING && TYPING.v === text) {
+      var pos = TYPING.pos, ls = text.lastIndexOf('\n', pos - 1) + 1, le = text.indexOf('\n', pos); if (le < 0) le = text.length;
+      var before = text.slice(ls, pos), m = before.match(/^[\s\S]*[.!?…]/), ss = ls + (m ? m[0].length : 0);
+      var rest = text.slice(pos, le), open = !/[.!?…]/.test(rest);
+      out = res.filter(function (x) {
+        if (x.e === pos || (x.s <= pos && x.e >= pos)) { if (x.type === 'sp' || x.type === 'ac') return false; }
+        if (open && x.type === 'pu' && x.s >= ss && x.s <= le && !/Majuscule/.test(x.msg)) return false;
+        return true;
+      });
+    }
+    // une question commencée sans « ¿ » (phrase finie seulement)
+    var re = /[^.!?…\n]+([.!?…]|\n|$)/g, mm;
+    while ((mm = re.exec(text))) {
+      if (!mm[0].trim()) { if (re.lastIndex === mm.index) re.lastIndex++; continue; }
+      var st = mm.index, seg = mm[0], end = st + seg.length;
+      var closed = /[.!?…\n]$/.test(seg) || !(TYPING && TYPING.v === text && TYPING.pos >= st && TYPING.pos <= end);
+      var w = seg.match(/^\s*[«"(]?\s*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/);
+      if (closed && w && QSTART.test(w[1]) && seg.indexOf('¿') < 0 && seg.indexOf('?') < 0) {
+        var ws = st + seg.indexOf(w[1]);
+        if (!out.some(function (x) { return x.s <= ws && x.e > ws; })) out.push({ s: ws, e: ws + w[1].length, type: 'pu', msg: 'C\'est une question ? Commence par « ¿ » et termine par « ? » (¿' + w[1] + '…?).' });
+      }
+      if (re.lastIndex === mm.index) re.lastIndex++;
+    }
+    out.sort(function (a, b) { return a.s - b.s; });
+    return out;
+  }
+  function majTyping(t) {
+    var p = t.closest('.prod'); if (!p) return;
+    TYPING = { v: t.value, pos: t.selectionEnd || 0 };
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.matches && t.matches('.prod .ptext textarea')) majTyping(t); }, true);
+  ['keyup', 'click'].forEach(function (ev) { document.addEventListener(ev, function (e) { var t = e.target; if (t && t.matches && t.matches('.prod .ptext textarea') && document.activeElement === t) majTyping(t); }, true); });
+  document.addEventListener('focusout', function (e) { var t = e.target; if (!t || !t.matches || !t.matches('.prod .ptext textarea')) return; TYPING = null; var p = t.closest('.prod'); if (p && K.getL) setTimeout(function () { try { K.getL()(p.dataset.p); } catch (er) {} }, 30); }, true);
   window.SV_syntaxe = syntaxe;
   if (!MIRROR || true) {
     if (K.getA) {
@@ -386,7 +442,7 @@
         extra.forEach(function (x) { if (!base.some(function (b) { return x.s < b.e && b.s < x.e; })) base.push(x); });
         base.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
         var res = [], lastE = -1; base.forEach(function (x) { if (x.s >= lastE) { res.push(x); lastE = x.e; } });
-        return res;
+        return finFiltre(text, res);
       });
     }
     if (K.getL) {
@@ -1300,6 +1356,7 @@
   }
   setTimeout(gateLycee, 0); setInterval(gateLycee, 1500);
 
+  var SV_UNIFY = null;
   /* ---------- présentation commune des fiches : Tarea en casa en jaune, encadré « En clase » ---------- */
   (function () {
     var st = document.createElement('style');
@@ -1328,6 +1385,7 @@
       var lab = document.createElement('div'); lab.className = 'svu-ec'; lab.textContent = '🏫 En clase';
       cons.insertBefore(lab, cons.firstChild);
     }
+    SV_UNIFY = unify;
     var tries = 0, t = setInterval(function () { unify(); if (++tries > 8) clearInterval(t); }, 400);
   })();
 
@@ -1768,6 +1826,148 @@
     DLG = null;
     toast('✅ Dialogue terminé.');
   }
+
+
+  /* =====================================================================
+     Disposition des fiches (déc. 2026) :
+     Tarea en casa (drapeau 🇫🇷 pour la traduction) → Gramática exigida (cadre violet :
+     « Je construis la phrase » + flashcards + règle) → brouillon de la Tarea → documents →
+     vocabulaire (cartes plus petites) → mini-quiz → En clase (en bas).
+     ===================================================================== */
+  var FLAG_FR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>');
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = [
+      '.sv-gramf{border:2px solid #b48ad6!important;background:#fbf7ff!important;border-left:7px solid #7030a0!important}',
+      '.sv-gramf .gx,.sv-gramf .gram2{background:transparent!important;border:none!important;padding:0!important;margin:0 0 6px!important}',
+      '.sv-gtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px;border-bottom:2px solid #e3d3f1;padding-bottom:6px}',
+      '.sv-gtabs button{font:inherit;font-size:14.5px;font-weight:700;border:2px solid #d9c6ea;background:#fff;color:#5b2a86;border-radius:999px;padding:5px 12px;cursor:pointer}',
+      '.sv-gtabs button.on{background:#7030a0;border-color:#7030a0;color:#fff}',
+      '.sv-gp[hidden]{display:none!important}',
+      '.sv-gp .box.rule{margin:4px 0}',
+      '.sv-flag{display:inline-flex;align-items:center;gap:5px;border:2px solid #f3d27a;background:#fff;border-radius:999px;padding:2px 9px 2px 5px;margin-left:8px;cursor:pointer;font:inherit;font-size:13px;color:#5a4300;vertical-align:middle}',
+      '.sv-flag img,.sv-flagi{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px #0002;vertical-align:-2px}',
+      '.box.tarea.on .sv-flag,.two.tarea.on .sv-flag{background:#fff3c4}',
+      '#tarea .hint{display:none!important}',
+      '.sv-docs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}',
+      '.sv-docs button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;border:1px solid #c7d6ee;border-radius:9px;background:#fff;padding:3px 8px 3px 3px;cursor:pointer;color:#1a3a6b}',
+      '.sv-docs img{width:46px;height:34px;object-fit:cover;border-radius:6px}',
+      '.sv-lb{position:fixed;inset:0;z-index:10050;background:rgba(10,20,40,.85);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}',
+      '.sv-lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 6px 30px #000a}',
+      '#voc .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:6px!important}',
+      '#voc .card{min-height:40px!important;padding:4px 8px!important;font-size:14.5px!important;gap:6px!important;border-radius:8px!important}',
+      '#voc .card img{width:24px!important;height:24px!important}',
+      '#voc .cat{margin:8px 0 4px!important;font-size:14px!important}',
+      '.sv-ecsep{display:flex;align-items:center;gap:10px;margin:26px 0 8px;color:#1a3a6b;font-weight:800;font-size:18px}',
+      '.sv-ecsep:after{content:"";flex:1;height:3px;border-radius:3px;background:#c7d6ee}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+  function flagTarea() {
+    var tb = $('#tarea'); if (!tb || tb._svf) return; tb._svf = 1;
+    var tr = $('.tr', tb);
+    var gt = $('#goTarea'); if (gt) gt.remove();
+    if (!tr || !tr.textContent.replace(/🇫🇷/g, '').trim()) return;
+    // le drapeau en emoji ne s'affiche pas sous Windows : on met une vraie image
+    var w = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { if (n.nodeValue.indexOf('🇫🇷') >= 0) { n.nodeValue = n.nodeValue.replace(/🇫🇷\s*/, ''); var im = document.createElement('img'); im.className = 'sv-flagi'; im.src = FLAG_FR; im.alt = 'FR'; im.style.marginRight = '6px'; n.parentNode.insertBefore(im, n); break; } }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sv-flag'; b.title = 'Voir la traduction en français';
+    b.innerHTML = '<img src="' + FLAG_FR + '" alt="FR"><span>Traduction</span>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); tb.classList.toggle('on'); });
+    var t = $('b.t', tb), lab = $('.lab', tb);
+    if (t) t.parentNode.insertBefore(b, t.nextSibling); else if (lab) { b.style.margin = '6px 0 0'; lab.appendChild(b); } else tb.insertBefore(b, tb.firstChild);
+  }
+  function lightbox(src) { var d = document.createElement('div'); d.className = 'sv-lb'; d.innerHTML = '<img src="' + src + '" alt="">'; d.onclick = function () { d.remove(); }; document.body.appendChild(d); }
+  function reorganise() {
+    var app = $('#app'); if (!app || app._svr) return;
+    var EVF = /Evaluaci[oó]n/i.test((DD && DD.etapa) || document.title || '');
+    if (EVF) return;
+    app._svr = 1;
+    try { if (SV_UNIFY) SV_UNIFY(); } catch (e) {}
+    var kids = function () { return Array.prototype.slice.call(app.children); };
+    var tarea = $('#tarea'), obj = $('#app > .box.obj');
+    if (!tarea) return;
+    // 1. éléments de grammaire
+    var gx = $('#app .gx'), g2 = $('#app > .gram2'), gcards = $('#gcards');
+    var cardsWrap = gcards ? gcards.parentElement : null;
+    var rules = $$('#app > .box.rule');
+    if (!gx && !g2 && !cardsWrap) return;
+    var frame = document.createElement('div'); frame.className = 'box sv-gramf'; frame.id = 'svGram';
+    var gh = document.createElement('div'); gh.className = 'sv-gh'; frame.appendChild(gh);
+    if (g2) gh.appendChild(g2); else if (gx) gh.appendChild(gx);
+    var tabs = document.createElement('div'); tabs.className = 'sv-gtabs'; frame.appendChild(tabs);
+    var pK = document.createElement('div'); pK.className = 'sv-gp'; pK.dataset.gp = 'k';
+    var pF = document.createElement('div'); pF.className = 'sv-gp'; pF.dataset.gp = 'f';
+    var pR = document.createElement('div'); pR.className = 'sv-gp'; pR.dataset.gp = 'r';
+    if (cardsWrap) pF.appendChild(cardsWrap);
+    rules.forEach(function (r) { pR.appendChild(r); });
+    [pK, pF, pR].forEach(function (p) { frame.appendChild(p); });
+    var T = [['k', '🧱 Je construis la phrase'], ['f', '🃏 Flashcards'], ['r', '📘 La règle']].filter(function (x) { return x[0] === 'k' || (x[0] === 'f' && cardsWrap) || (x[0] === 'r' && rules.length); });
+    tabs.innerHTML = T.map(function (x) { return '<button type="button" data-gt="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    function showTab(k) { $$('button', tabs).forEach(function (b) { b.classList.toggle('on', b.dataset.gt === k); }); [pK, pF, pR].forEach(function (p) { p.hidden = p.dataset.gp !== k; }); lsSet('sv-gtab', k); }
+    $$('button', tabs).forEach(function (b) { b.onclick = function () { showTab(b.dataset.gt); }; });
+    // 2. En clase : encadré des consignes (ce qui reste autour de la grammaire) + brouillon En clase + fiches faites en classe
+    var ec = [];
+    var ecbox = $('#app > .sv-ecbox');
+    if (ecbox && ecbox !== frame) ec.push(ecbox);
+    var two = $('#app > .two.clase');
+    if (two) { ec.push(two); var nx = two.nextElementSibling; while (nx && (/\b(ej2|ej)\b/.test(nx.className) || nx.matches('p.cons'))) { ec.push(nx); nx = nx.nextElementSibling; } }
+    $$('#app > p.cons, #app > .ej2').forEach(function (x) { if (ec.indexOf(x) < 0) ec.push(x); });
+    var ecb = $('#enclase'); if (ecb) ec.push(ecb);
+    var trans = $('#transBox');
+    $$('#app > .box').forEach(function (x) { if (x !== trans && ec.indexOf(x) < 0 && !x.closest('#qz') && !x.querySelector('#qz, #match') && (x.classList.contains('sv-cbox') || x.classList.contains('coBox') || x.querySelector('input.gap, table.vf, input[data-must]'))) ec.push(x); });
+    // 3. travail de la Tarea en casa : brouillon(s), ou vidéo + transcription
+    var prods = $$('#app > .box.prod').filter(function (p) { var t = (p.firstElementChild && p.firstElementChild.textContent) || ''; if (/^\s*En clase/i.test(t)) { ec.push(p); return false; } return true; }), work = [];
+    if (prods.length) work = prods;
+    else if (trans) { var pv = trans.previousElementSibling; if (pv && pv.classList.contains('box') && pv.querySelector('.vframe, video, iframe')) work.push(pv); work.push(trans); }
+    var helpers = $$('#app > .box.tools, #app > .box.ojo');
+    // 4. vocabulaire + mini-quiz
+    var vocab = [], quiz = [];
+    kids().forEach(function (el, k, all) {
+      if ((el.tagName === 'H2' && /Vocabulario/i.test(el.textContent)) || el.classList.contains('vocT')) { vocab.push(el); var n2 = el.nextElementSibling; while (n2 && (n2.id === 'vtabs' || n2.classList.contains('toolbar') || n2.id === 'voc')) { vocab.push(n2); n2 = n2.nextElementSibling; } }
+      if (el.tagName === 'H2' && /Mini-quiz/i.test(el.textContent)) { quiz.push(el); if (el.nextElementSibling) quiz.push(el.nextElementSibling); }
+    });
+    var tail = $$('#app > .box.bonus, #app > .box.kahoot, #app > nav.et');
+    $$('#app > h2.sectit').forEach(function (h) { h.style.display = 'none'; });
+    var placed = [obj, tarea, frame].concat(work, helpers, vocab, quiz, ec, tail);
+    var docs = kids().filter(function (el) { return placed.indexOf(el) < 0 && el !== frame && !el.classList.contains('etapa') && !el.classList.contains('etapaT') && !(el.tagName === 'SPAN' && !el.className) && !(el.tagName === 'H2' && el.classList.contains('sectit')); });
+    // en-tête (étape) puis le reste dans le bon ordre
+    var after = obj || tarea.previousElementSibling;
+    var seq = [tarea, frame].concat(work, helpers, docs, vocab, quiz);
+    var sep = null;
+    if (ec.length) { sep = document.createElement('div'); sep.className = 'sv-ecsep'; sep.textContent = '⬇️ La suite se fait en classe'; seq.push(sep); seq = seq.concat(ec); }
+    seq = seq.concat(tail);
+    var ref = after;
+    seq.forEach(function (el) { if (!el) return; if (ref && ref.parentNode === app) app.insertBefore(el, ref.nextSibling); else app.insertBefore(el, app.firstChild); ref = el; });
+    // miniatures des documents dans le brouillon (pour relire le document sans remonter)
+    var imgs = $$('img.doc', app).filter(function (im) { return docs.some(function (d) { return d.contains(im); }); });
+    if (prods.length && imgs.length) prods.forEach(function (p) {
+      var bar = document.createElement('div'); bar.className = 'sv-docs';
+      bar.innerHTML = imgs.map(function (im, k) { var cap = im.closest('figure') ? ($('figcaption', im.closest('figure')) || {}).textContent || '' : ''; var lab = (cap.match(/Doc\.\s*\d+/) || ['Document ' + (k + 1)])[0]; return '<button type="button" data-k="' + k + '" title="' + esc(cap) + '"><img src="' + im.src + '" alt="">📄 ' + esc(lab) + '</button>'; }).join('');
+      $$('button', bar).forEach(function (b) { b.onclick = function () { lightbox(imgs[+b.dataset.k].src); }; });
+      var head = p.firstElementChild; p.insertBefore(bar, head ? head.nextSibling : null);
+    });
+    // le Constructor de frases
+    function mountK() {
+      if (!window.SV_CONSTRUCTOR) return;
+      var ok = SV_CONSTRUCTOR.mount(pK, {
+        D: DD, say: function (t, l) { if (K.say) K.say(t, l || 'es'); else speak(t); },
+        known: K.known || null,
+        analyse: K.getA ? function (t) { try { return K.getA()(t); } catch (e) { return []; } } : null,
+        store: { get: function (k) { return lsGet('sv-k-' + FID + k, null); }, set: function (k, v) { lsSet('sv-k-' + FID + k, v); } },
+        icons: SRC_DIR + 'img/k-',
+        toBrouillon: prods.length && !MIRROR ? function (tx) {
+          var ta = $('.ptext textarea', prods[0]); if (!ta) return false;
+          ta.value = (ta.value.replace(/\s+$/, '') ? ta.value.replace(/\s+$/, '') + '\n' : '') + tx;
+          ta.dispatchEvent(new Event('input', { bubbles: true })); return true;
+        } : null
+      });
+      if (!ok) { var kb = $('button[data-gt="k"]', tabs); if (kb) kb.remove(); if (lsGet('sv-gtab', 'k') === 'k') showTab(cardsWrap ? 'f' : 'r'); }
+    }
+    var first = lsGet('sv-gtab', 'k'); if (!$('button[data-gt="' + first + '"]', tabs)) first = 'k'; showTab(first);
+    if (window.SV_CONSTRUCTOR) mountK();
+    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261219a'; sc.onload = mountK; document.head.appendChild(sc); }
+  }
+  if (DD) { try { flagTarea(); reorganise(); } catch (e) { if (window.console) console.warn('reorganise', e); } }
 
   /* ---------- démarrage ---------- */
   renderOblig();

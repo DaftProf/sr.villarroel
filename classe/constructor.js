@@ -1,0 +1,415 @@
+/* =====================================================================
+   Constructor de frases – comprendre la grammaire exigée en construisant
+   · 1. Observa  : la phrase modèle en blocs colorés (une couleur = une nature de mot)
+   · 2. Construye : le « moule » de la phrase (cases colorées) + les blocs mélangés,
+                    dont 1 ou 2 pièges (gusta / gustan, está / esta…)
+   · 3. Inventa  : change un mot (vocabulaire de l'Etapa), la fiche vérifie les accords,
+                    puis la phrase part dans le brouillon de la Tarea en casa.
+   Données : D.gram.cards ([français, espagnol]) et D.gram.es (les mots en gras = la grammaire clé).
+   Module commun : SV_CONSTRUCTOR.mount(élément, options)
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.SV_CONSTRUCTOR) return;
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var noAcc = function (w) { return String(w || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var set = function (s) { var o = {}; s.split(' ').forEach(function (w) { if (w) o[w] = 1; }); return o; };
+  var SRC_DIR = (function () { var sc = document.currentScript || document.querySelector('script[src*="constructor.js"]'); return sc ? sc.src.replace(/[^\/]*$/, '') : 'https://daftprof.github.io/sr.villarroel/classe/'; })();
+
+  /* ---------- natures de mots ---------- */
+  var CAT = {
+    suj:  { fr: 'sujet',        c: '#0e9f9a', ex: 'Le pronom sujet dit qui fait l\'action (souvent on peut l\'enlever en espagnol).' },
+    verb: { fr: 'verbe',        c: '#e4572e', ex: 'Le verbe : l\'action. Sa terminaison change selon qui fait l\'action.' },
+    pron: { fr: 'pronom',       c: '#d6539b', ex: 'Le petit pronom (me, te, se, le…) se place juste avant le verbe conjugué.' },
+    det:  { fr: 'déterminant',  c: '#f2a900', ex: 'Le déterminant (el, la, un, mi…) s\'accorde avec le nom : masculin / féminin, singulier / pluriel.' },
+    nom:  { fr: 'nom',          c: '#2f80ed', ex: 'Le nom : une personne, un objet, un lieu, une idée.' },
+    adj:  { fr: 'adjectif',     c: '#27ae60', ex: 'L\'adjectif décrit le nom et s\'accorde avec lui. Il se place souvent après le nom.' },
+    prep: { fr: 'préposition',  c: '#8d6e63', ex: 'La préposition (a, de, en, con…) relie les mots. Al = a + el, del = de + el.' },
+    neg:  { fr: 'négation',     c: '#37474f', ex: 'La négation se place avant le verbe : no + verbe.' },
+    adv:  { fr: 'adverbe',      c: '#8e44ad', ex: 'L\'adverbe précise le verbe ou l\'adjectif (muy, también, bien…).' },
+    lien: { fr: 'mot de liaison', c: '#607d8b', ex: 'Le mot de liaison relie deux idées (y, pero, porque, que…).' },
+    int:  { fr: 'mot interrogatif', c: '#0097c7', ex: 'Le mot interrogatif porte toujours un accent : ¿qué?, ¿cómo?, ¿dónde?…' },
+    pun:  { fr: 'ponctuation',  c: '#90a4ae', ex: 'En espagnol, la question s\'ouvre avec ¿ et l\'exclamation avec ¡.' }
+  };
+  var ORDER = ['suj', 'pron', 'neg', 'verb', 'det', 'nom', 'adj', 'prep', 'adv', 'int', 'lien', 'pun'];
+
+  var SUJ = set('yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes');
+  var PRON = set('me te se nos os le les mí ti conmigo contigo');
+  var PRON_AMB = set('la los las lo');
+  var DET = set('el la los las un una unos unas mi mis tu tus su sus nuestro nuestra nuestros nuestras vuestro vuestra vuestros vuestras este esta estos estas ese esa esos esas aquel aquella aquellos aquellas otro otra otros otras todo toda todos todas cada algún alguna algunos algunas ningún ninguna varios varias mucho mucha muchos muchas poco poca pocos pocas cuánto cuánta cuántos cuántas tanto tanta tantos tantas mismo misma mismos mismas primer primera primero segundo segunda tercer tercera último última');
+  var NUM = set('uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas trescientos trescientas cuatrocientos quinientos seiscientos setecientos ochocientos novecientos mil millón millones media medio');
+  var PREP = set('a al de del en con por para sin sobre desde hasta entre hacia según contra tras ante bajo durante');
+  var NEG = set('no nunca tampoco nada nadie jamás ni');
+  var INT = set('qué cómo dónde cuándo cuánto cuánta cuántos cuántas quién quiénes cuál cuáles adónde');
+  var LIEN = set('ojalá y e o u pero porque que si como cuando donde mientras aunque sino pues entonces quien');
+  var ADV = set('muy también bien mal más menos hoy mañana ayer ahora siempre aquí allí ahí allá ya todavía después antes luego pronto tarde temprano rápido despacio solo sólo casi bastante demasiado así además dentro fuera cerca lejos encima debajo delante detrás juntos juntas mucho poco tanto nunca primero sí claro');
+  var VIRR = set('ir ser ver dar soy eres es somos sois son estoy estás está estamos estáis están voy vas va vamos vais van hay he has ha hemos habéis han tengo tienes tiene tenemos tenéis tienen hago haces hace hacemos hacéis hacen puedo puedes puede podemos podéis pueden quiero quieres quiere queremos queréis quieren fue fui fuiste fuimos fueron era eras éramos erais eran iba ibas íbamos iban había habían hubo sé sabes sabe sabemos saben digo dices dice decimos dicen vengo vienes viene venimos vienen pongo pones pone salgo sales sale doy das da damos dan veo ves ve vemos ven gusta gustan encanta encantan interesa interesan duele duelen cuesta cuestan prefiero prefieres prefiere juego juegas juega jugamos juegan duermo duermes duerme pienso piensas piensa vuelvo vuelve empiezo empieza conozco tuve tuvo hice hizo pude pudo puse puso dije dijo vine vino estuve estuvo quise quiso supe supo fuera fueran fuese estuviera estuvieran tuviera haya hayan hubiera hubieran sea sean esté estén tenga tengan haga hagan pueda puedan vaya vayan sería serían haría podría tendría habría iría seré será serán');
+  var NOT_INF = set('lugar mar bar par ayer mujer placer hogar azúcar dólar collar militar popular familiar particular escolar cáncer carácter taller alfiler álbum señor color amor dolor mayor menor mejor peor calor olor flor favor sabor exterior interior anterior posterior superior inferior primer tercer cualquier alrededor collar pilar altar hangar néctar radar súper láser póster líder cráter chófer');
+  var VEND = /(o|as|a|amos|áis|an|es|e|emos|éis|en|imos|ís|é|aste|ó|asteis|aron|í|iste|ió|isteis|ieron|aba|abas|ábamos|aban|ía|ías|íamos|ían|ará|erá|irá|arán|erán|irán|aría|ería|iría|ara|iera|ase|iese|aran|ieran|aras|ieras)$/;
+  var STRONGV = /(rá|rán|rás|remos|réis|ían|aban|aron|ieron|ía|ías|aba|abas|ábamos|íamos|ó|é|aste|iste|amos|emos|imos|ará|erá|irá|aría|ería|iría)$/;
+  var VENDF = new RegExp('^' + VEND.source);
+  var AUX_PART = set('he has ha hemos habéis han había habían hubo haya hayan hubiera hubieran fue fueron es son era eran sido será serán');
+
+  function tokens(es) {
+    var out = [], re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+(?:[.,]\d+)?|…|\.\.\.|[¿?¡!.,;:—()«»"]/g, m;
+    while ((m = re.exec(es))) out.push(m[0] === '...' ? '…' : m[0]);
+    return out;
+  }
+  function stemsFrom(D) {
+    var st = [];
+    (D && D.vocab || []).forEach(function (s) { (s.cats || []).forEach(function (c) { (c.items || []).forEach(function (it) {
+      var w = noAcc(String(it.es || '').replace(/\([^)]*\)/g, ' ').trim().split(/\s+/)[0] || '').replace(/se$/, '');
+      if (/^[a-zñ]{2,}(ar|er|ir)$/.test(w)) st.push(w.slice(0, -2));
+    }); }); });
+    return st;
+  }
+  function isVerbish(w, STEMS) {
+    var lw = w.toLowerCase(), na = noAcc(lw);
+    if (VIRR[lw]) return true;
+    if (/(ando|iendo|yendo)(me|te|se|nos|os|lo|la|los|las|le|les)*$/.test(na) && na.length > 5) return true;
+    if (/(ar|er|ir)(me|te|se|nos|os|lo|la|los|las|le|les)?$/.test(na) && na.length > 3 && !NOT_INF[lw]) return true;
+    for (var i = 0; i < STEMS.length; i++) { var s = STEMS[i]; if (s.length > 2 && na.indexOf(s) === 0 && VENDF.test(na.slice(s.length)) && na.length - s.length <= 6) return true; }
+    return false;
+  }
+  /* Nature de chaque mot de la phrase (règles simples, suffisantes pour les phrases modèles) */
+  function tag(toks, STEMS) {
+    var T = toks.map(function (t) { return { t: t, c: '' }; });
+    var isW = function (x) { return x && /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(x.t); };
+    var cl = false, sub = false; // le groupe a déjà un verbe ? groupe introduit par que / ojalá / si… ?
+    T.forEach(function (x, i) {
+      if (i && (T[i - 1].c === 'pun' || T[i - 1].c === 'lien')) { cl = false; sub = T[i - 1].c === 'lien'; }
+      tag1(x, i);
+      if (x.c === 'verb') cl = true;
+    });
+    function tag1(x, i) {
+      var w = x.t, lw = w.toLowerCase(), prev = T[i - 1], next = T[i + 1];
+      var pc = prev ? prev.c : '', nlw = next ? next.t.toLowerCase() : '';
+      if (!isW(x)) { x.c = /^\d/.test(w) ? 'det' : 'pun'; return; }
+      var start = !prev || prev.c === 'pun';
+      if (INT[lw]) { x.c = 'int'; return; }
+      if (SUJ[lw]) { x.c = 'suj'; return; }
+      if (NEG[lw]) { x.c = 'neg'; return; }
+      if (PRON[lw]) { x.c = (lw === 'mí' || lw === 'ti') ? 'pron' : 'pron'; return; }
+      if (PRON_AMB[lw] && next && isW(next) && isVerbish(next.t, STEMS) && !DET[nlw] && (start || pc === 'neg' || pc === 'pron' || pc === 'suj' || pc === 'lien' || pc === 'verb')) { x.c = 'pron'; return; }
+      if (lw === 'lo') { x.c = 'det'; return; }
+      if (lw === 'embargo' && prev && prev.t.toLowerCase() === 'sin') { prev.c = 'lien'; x.c = 'lien'; return; }
+      if (PREP[lw]) { x.c = 'prep'; return; }
+      if (NUM[lw]) { x.c = 'det'; return; }
+      if (DET[lw]) {
+        if (/^(mucho|poco|tanto|todo|primero)$/.test(lw) && (!next || !isW(next) || pc === 'verb')) { x.c = 'adv'; return; }
+        x.c = 'det'; return;
+      }
+      if (LIEN[lw]) { x.c = 'lien'; return; }
+      if (ADV[lw] || /mente$/.test(lw)) { x.c = 'adv'; return; }
+      if (!start && w[0] !== lw[0]) { x.c = 'nom'; return; }               // nom propre
+      if (/(ado|ido|ada|ida|ados|idos|adas|idas|to|ta|tos|tas|cho|cha)$/.test(lw) && prev && AUX_PART[prev.t.toLowerCase()]) { x.c = 'verb'; return; }
+      if (pc === 'det') { x.c = 'nom'; return; }
+      var nxF = next && (DET[nlw] || PREP[nlw] || NEG[nlw] || PRON[nlw] || INT[nlw] || /^\d/.test(next.t));
+      if (pc === 'nom' && !cl && !VIRR[lw] && (/[^áé](an|en)$/.test(lw) || /[ae]$/.test(lw) && (nxF || sub))) { x.c = 'verb'; return; }
+      if (pc === 'lien' && !cl && VEND.test(lw) && next && next.c !== 'pun' && !/^[¿?¡!.,;:…]$/.test(next.t) && !DET[lw]) { x.c = 'verb'; return; }
+      if (pc === 'nom' && /([oa]s?|es?|l|les|z|ces)$/.test(lw) && !VIRR[lw] && !STRONGV.test(lw) && !(isVerbish(w, STEMS) && !/[oa]s?$/.test(lw))) { x.c = 'adj'; return; }
+      if (pc === 'int' && next && (PRON[nlw] || SUJ[nlw] || PRON_AMB[nlw] || isVerbish(next.t, STEMS) || STRONGV.test(nlw))) { x.c = 'nom'; return; }
+      if ((pc === 'pron' || pc === 'neg' || pc === 'suj' || pc === 'int') && VEND.test(lw)) { x.c = 'verb'; return; }
+      if (pc === 'verb' && /(e|es|l|les|z|ces|[oa]s?)$/.test(lw) && prev && /^(es|son|está|están|era|eran|soy|estoy|eres|estás|somos|parece|parecen|fue|fueron|sea|sean|estaba|estaban|estuvo|era|eran|será|serán|sería)$/.test(prev.t.toLowerCase()) && !isVerbish(w, STEMS)) { x.c = 'adj'; return; }
+      if (STRONGV.test(lw)) { x.c = 'verb'; return; }
+      if (start && STRONGV.test(lw)) { x.c = 'verb'; return; }
+      if ((pc === 'verb') && /^(contento|contenta|cansad|enfad|nervios|aburrid|interesante|grande|pequeñ)/.test(lw)) { x.c = 'adj'; return; }
+      if (isVerbish(w, STEMS)) { x.c = 'verb'; return; }
+      if (pc === 'verb' && /([oa]s?)$/.test(lw) && prev && /^(es|son|está|están|era|eran|soy|estoy|parece|fue)$/.test(prev.t.toLowerCase())) { x.c = 'adj'; return; }
+      x.c = 'nom';
+    }
+    // un nom suivi d'un mot en -o/-a (sans verbe avant) : adjectif
+    T.forEach(function (x, i) { var p = T[i - 1]; if (x.c === 'nom' && p && p.c === 'nom' && /([oa]s?|e|es)$/.test(x.t) && x.t[0] === x.t[0].toLowerCase()) x.c = 'adj'; });
+    return T;
+  }
+
+  /* ---------- grammaire clé (mots en gras de « Gramática exigida ») ---------- */
+  function keyInfo(D) {
+    var es = String(D && D.gram && D.gram.es || ''), d = document.createElement('div'); d.innerHTML = es;
+    var bold = Array.prototype.map.call(d.querySelectorAll('b,strong'), function (b) { return b.textContent; }).join(' ');
+    var all = noAcc(d.textContent || '');
+    var words = {}; (noAcc(bold).match(/[a-zñ]+/g) || []).forEach(function (w) { if (w.length > 1 && !/^(los|las|el|la|de|con|y|o|un|una|verbos?|presente|pasado|futuro|singular|plural|persona|yo|tu)$/.test(w)) words[w] = 1; });
+    var rx = [];
+    if (/gerundio/.test(all)) rx.push(/(ando|iendo|yendo)(me|te|se|nos|lo|la)*$/);
+    if (/imperfecto/.test(all) && !/subjuntivo/.test(all)) rx.push(/(aba|abas|abamos|aban|ia|ias|iamos|ian)$/);
+    if (/(indefinido|preterito perfecto simple|preterito)/.test(all)) rx.push(/(e|o|aste|iste|aron|ieron|amos|imos)$/);
+    if (/subjuntivo/.test(all)) rx.push(/(ara|aras|aran|iera|ieras|ieran|ase|iese|e|es|en|a|as|an)$/);
+    if (/(pasiva|participio)/.test(all)) rx.push(/(ado|ido|ada|ida|ados|idos|adas|idas)$/);
+    if (/futuro/.test(all)) rx.push(/(are|ere|ire|ara|era|ira|aran|eran|iran)$/);
+    if (/condicional/.test(all)) rx.push(/(aria|eria|iria|arias|erias|irias|arian|erian|irian)$/);
+    if (/(gustar|encantar)/.test(all)) ['gusta', 'gustan', 'encanta', 'encantan', 'me', 'te', 'le', 'nos', 'os', 'les'].forEach(function (w) { words[w] = 1; });
+    if (/\bser\b/.test(all) || /\bestar\b/.test(all)) ['es', 'son', 'soy', 'eres', 'esta', 'estan', 'estoy', 'estas', 'somos', 'estamos'].forEach(function (w) { words[w] = 1; });
+    if (/interrogativ|pregunta/.test(all)) rx.push(/^(que|como|donde|cuando|cuanto|cuanta|cuantos|cuantas|quien|quienes|cual|cuales)$/);
+    return { words: words, rx: rx };
+  }
+  function isKey(x, KI) {
+    if (x.c === 'pun' || x.c === 'det' && /^\d/.test(x.t)) return false;
+    var n = noAcc(x.t);
+    if (KI.words[n]) return true;
+    if (x.c === 'verb' || x.c === 'int') for (var i = 0; i < KI.rx.length; i++) if (KI.rx[i].test(n)) return true;
+    return false;
+  }
+
+  /* ---------- pièges : la même pièce, avec une petite erreur ---------- */
+  var SWAP = { el: 'la', la: 'el', los: 'las', las: 'los', un: 'una', una: 'un', unos: 'unas', unas: 'unos', mi: 'mis', mis: 'mi', tu: 'tus', tus: 'tu', su: 'sus', sus: 'su', este: 'esta', esta: 'este', a: 'en', en: 'a', de: 'en', al: 'a el', del: 'de el', por: 'para', para: 'por', es: 'está', 'está': 'es', son: 'están', 'están': 'son', soy: 'estoy', estoy: 'soy', eres: 'estás', 'estás': 'eres', hay: 'está', muy: 'mucho', mucho: 'muy', 'qué': 'que', 'cómo': 'como', 'dónde': 'donde', 'cuándo': 'cuando', 'cuánto': 'cuanto', 'quién': 'quien', 'él': 'el', 'tú': 'tu', 'mí': 'mi', 'sí': 'si', gusta: 'gustan', gustan: 'gusta', encanta: 'encantan', encantan: 'encanta', me: 'yo', te: 'tú' };
+  var known = null;
+  function variants(x) {
+    var w = x.t, lw = w.toLowerCase(), out = [], cap = function (v) { return w[0] !== lw[0] ? v.charAt(0).toUpperCase() + v.slice(1) : v; };
+    if (SWAP[lw]) out.push(SWAP[lw]);
+    if (x.c === 'verb') {
+      if (/[aeó]n$/.test(lw) && lw.length > 3) out.push(lw.slice(0, -1));
+      else if (/[ae]$/.test(lw) && lw.length > 2) out.push(lw + 'n');
+      if (/o$/.test(lw) && lw.length > 2 && !/(ando|iendo)$/.test(lw)) { out.push(lw.slice(0, -1) + 'a'); out.push(lw.slice(0, -1) + 'e'); }
+      if (/[ae]s$/.test(lw) && lw.length > 3) out.push(lw.slice(0, -1));
+      if (/ó$/.test(lw)) out.push(lw.slice(0, -1) + 'o');
+      if (/é$/.test(lw)) out.push(lw.slice(0, -1) + 'e');
+      if (/ía$/.test(lw)) out.push(lw.replace(/ía$/, 'ia'));
+      if (/ando$/.test(lw)) out.push(lw.replace(/ando$/, 'iendo'));
+      if (/iendo$/.test(lw)) out.push(lw.replace(/iendo$/, 'ando'));
+      if (/aba$/.test(lw)) out.push(lw.replace(/aba$/, 'ía'));
+      if (/(ar|er|ir)$/.test(lw) && lw.length > 3) out.push(lw.slice(0, -2) + 'o');
+    } else if (x.c === 'adj') {
+      if (/o$/.test(lw)) out.push(lw.slice(0, -1) + 'a'); else if (/a$/.test(lw)) out.push(lw.slice(0, -1) + 'o');
+      if (/s$/.test(lw)) out.push(lw.slice(0, -1)); else if (/[aeo]$/.test(lw)) out.push(lw + 's');
+    } else if (x.c === 'nom') {
+      if (/[aeo]$/.test(lw) && w[0] === lw[0]) out.push(lw + 's'); else if (/[aeo]s$/.test(lw)) out.push(lw.slice(0, -1));
+    }
+    var seen = {}; seen[lw] = 1;
+    out = out.filter(function (v) { if (!v || seen[v]) return false; seen[v] = 1; return true; });
+    if (known) { var real = out.filter(function (v) { return /\s/.test(v) || known(v); }); if (real.length) out = real.concat(out.filter(function (v) { return real.indexOf(v) < 0; })); }
+    return out.map(cap);
+  }
+  function hintFor(good, bad, frase) {
+    var g = good.toLowerCase(), b = bad.toLowerCase();
+    if (noAcc(g) === noAcc(b)) return 'Regarde bien l\'accent : « ' + good + ' » et « ' + bad + ' » ne sont pas le même mot.';
+    if (g === b + 'n' || b === g + 'n') return 'Singulier ou pluriel ? Cherche le mot qui commande le verbe' + (/^(gusta|encanta|interesa|duele)/.test(g) ? ' : avec gustar, c\'est la chose aimée (après le verbe).' : '.');
+    if (/^(el|la|los|las|un|una|unos|unas|este|esta)$/.test(g)) return 'Masculin ou féminin, singulier ou pluriel ? Regarde le nom qui suit.';
+    if (/^(mi|mis|tu|tus|su|sus)$/.test(g)) return 'Le possessif s\'accorde avec le nom : un seul objet ou plusieurs ?';
+    if (/^(es|son|soy|eres|está|están|estoy|estás|hay)$/.test(g)) return 'Ser ou estar ? Une caractéristique → ser ; un lieu, un état, une action en cours → estar.';
+    if (/^(por|para)$/.test(g)) return 'Por ou para ? Para = le but, la destination ; por = la cause, le moyen, le lieu traversé.';
+    if (/^(a|en|de|al|del)$/.test(g)) return 'Quelle préposition ? Aller vers un lieu → a ; être dans un lieu → en.';
+    if (/^(muy|mucho)$/.test(g)) return 'Devant un adjectif ou un adverbe → muy ; avec un verbe ou un nom → mucho.';
+    if (/^(me|te|yo|tú)$/.test(g)) return 'Pronom sujet ou petit pronom ? Avec gustar, on dit me gusta (pas yo gusta).';
+    if (/(ando|iendo)$/.test(g)) return 'Le gérondif : -ar → -ando ; -er / -ir → -iendo.';
+    if (/(aba|ía)$/.test(g)) return 'L\'imparfait : -ar → -aba ; -er / -ir → -ía.';
+    if (/s$/.test(b) !== /s$/.test(g)) return 'Singulier ou pluriel ? Relis la phrase en français : ' + frase;
+    return 'Ce n\'est pas la bonne forme. Qui fait l\'action ? Relis la phrase en français : ' + frase;
+  }
+
+  /* ---------- styles ---------- */
+  var CSS = [
+    '.svk{--k:#7030a0;font-size:15.5px}',
+    '.svk-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}',
+    '.svk-steps{display:flex;gap:4px;flex-wrap:wrap}',
+    '.svk-steps span{font-size:13px;padding:3px 9px;border-radius:999px;background:#efe6f7;color:#5b2a86;font-weight:700}',
+    '.svk-steps span.on{background:#7030a0;color:#fff}',
+    '.svk-nav{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13.5px;color:#5b2a86}',
+    '.svk-nav button,.svk-act button{font:inherit;font-size:14.5px;border:2px solid #c9b3de;background:#fff;color:#5b2a86;border-radius:10px;padding:5px 11px;cursor:pointer;font-weight:700}',
+    '.svk-nav button:disabled{opacity:.4;cursor:default}',
+    '.svk-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}',
+    '.svk-act button.pri{background:#7030a0;border-color:#7030a0;color:#fff}',
+    '.svk-fr{display:flex;align-items:center;gap:8px;background:#fff;border:1px dashed #c9b3de;border-radius:10px;padding:6px 10px;margin:4px 0 8px;font-style:italic;color:#3d2a52}',
+    '.svk-fr img{width:22px;height:15px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0002}',
+    '.svk-row{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:flex-end;min-height:62px;padding:6px 2px}',
+    '.svk-b{position:relative;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s}',
+    '.svk-b .p{position:relative;display:flex;align-items:center;gap:5px;font-weight:800;color:#fff;font-size:17px;padding:7px 12px 6px;border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%),var(--c);box-shadow:0 4px 0 rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.15),inset 0 -2px 0 rgba(0,0,0,.12);text-shadow:0 1px 1px rgba(0,0,0,.3);transform:perspective(300px) rotateX(8deg)}',
+    '.svk-b .p:before,.svk-b .p:after{content:"";position:absolute;top:-5px;width:11px;height:6px;border-radius:50% 50% 0 0;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}',
+    '.svk-b .p:before{left:9px}.svk-b .p:after{right:9px}',
+    '.svk-b .p img{width:24px;height:24px;margin:-3px 0 -3px -5px;background:radial-gradient(circle,#fff 58%,rgba(255,255,255,0) 72%);border-radius:50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}',
+    '.svk-slot .h img{width:20px;height:20px;opacity:.55;margin-right:3px}',
+    '.svk-leg img{width:16px;height:16px;vertical-align:-3px;margin-right:2px}',
+    '.svk-b .l{font-size:10.5px;font-weight:700;color:var(--c);margin-top:6px;white-space:nowrap;filter:brightness(.8)}',
+    '.svk-b.pun .p{font-size:20px;padding:5px 8px;min-width:24px;justify-content:center}',
+    '.svk-b.key .p{box-shadow:0 0 0 3px #ffd54f,0 0 14px 3px rgba(255,213,79,.85),0 4px 0 rgba(0,0,0,.28)}',
+    '.svk-b.key .l:after{content:" ⭐"}',
+    '.svk-b:hover{transform:translateY(-2px)}',
+    '.svk-b.used{opacity:.25;pointer-events:none}',
+    '.svk-b.shake{animation:svkshake .4s}',
+    '@keyframes svkshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}',
+    '.svk-b.pop .p{animation:svkpop .35s}',
+    '@keyframes svkpop{0%{transform:perspective(300px) rotateX(8deg) scale(.6)}70%{transform:perspective(300px) rotateX(8deg) scale(1.12)}100%{transform:perspective(300px) rotateX(8deg) scale(1)}}',
+    '.svk-slot{display:inline-flex;flex-direction:column;align-items:center}',
+    '.svk-slot .h{min-width:54px;height:38px;border-radius:9px;border:2.5px dashed var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);display:flex;align-items:center;justify-content:center;color:var(--c);font-size:11px;font-weight:800;padding:0 6px}',
+    '.svk-slot.next .h{animation:svkglow 1.2s infinite}',
+    '@keyframes svkglow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}}',
+    '.svk-tray{background:#f6f0fb;border-radius:12px;padding:8px;margin-top:6px}',
+    '.svk-msg{margin-top:8px;padding:7px 10px;border-radius:9px;font-size:14.5px;display:none}',
+    '.svk-msg.on{display:block}.svk-msg.ok{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}.svk-msg.ko{background:#fff3e0;color:#8a4b00;border:1px solid #ffcc80}.svk-msg.info{background:#f1e9f8;color:#4a2470;border:1px solid #d9c6ea}',
+    '.svk-leg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12px;color:#555}',
+    '.svk-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:3px;vertical-align:-1px}',
+    '.svk-pick{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;padding:8px;border-radius:10px;background:#fff;border:2px solid var(--c)}',
+    '.svk-pick button{font:inherit;font-size:14px;border:1px solid #ddd;border-radius:999px;background:#fafafa;padding:3px 10px;cursor:pointer}',
+    '.svk-stars{font-size:13.5px;color:#7a5200;font-weight:700}',
+    '.svk-done{text-align:center;font-size:17px;padding:10px}'
+  ].join('\n');
+
+  function catImg(o, c) { return o.icons ? '<img src="' + o.icons + c + '.webp" alt="" loading="lazy" onerror="this.remove()">' : ''; }
+  function blockHTML(x, o, extra) {
+    var C = CAT[x.c] || CAT.nom;
+    return '<span class="svk-b ' + x.c + (x.key ? ' key' : '') + (extra || '') + '" style="--c:' + C.c + '" data-t="' + esc(x.t) + '" data-c="' + x.c + '"><span class="p">' + (x.c !== 'pun' ? catImg(o, x.c) : '') + esc(x.t) + '</span>' + (x.c !== 'pun' ? '<span class="l">' + C.fr + '</span>' : '<span class="l">&nbsp;</span>') + '</span>';
+  }
+  var FLAG_FR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>');
+
+  function mount(root, o) {
+    o = o || {};
+    known = o.known || null;
+    var D = o.D || {}, say = o.say || function () {}, store = o.store || { get: function () { return null; }, set: function () {} };
+    if (!document.getElementById('svk-css')) { var st = document.createElement('style'); st.id = 'svk-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var STEMS = stemsFrom(D), KI = keyInfo(D);
+    var cards = (D.gram && D.gram.cards || []).filter(function (c) {
+      var es = String(c[1] || ''); var n = (es.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
+      return n >= 2 && n <= 13 && !/[=→\/+]/.test(es);
+    });
+    if (cards.length < 1) return false;
+    var S = cards.map(function (c) {
+      var T = tag(tokens(c[1]), STEMS); T.forEach(function (x) { x.key = isKey(x, KI); });
+      if (!T.some(function (x) { return x.key; })) T.forEach(function (x) { if (x.c === 'verb' && !T._k) { x.key = true; T._k = 1; } });
+      return { fr: c[0], es: c[1], T: T };
+    });
+    var GL = null; fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GL = g; }).catch(function () { GL = {}; });
+    var i = 0, step = 0, built = [], pool = [], stars = +(store.get('svk-stars') || 0), done = {};
+    try { done = JSON.parse(store.get('svk-done') || '{}') || {}; } catch (e) { done = {}; }
+
+    root.classList.add('svk');
+    var legend = '<div class="svk-leg">' + ORDER.filter(function (k) { return S.some(function (s) { return s.T.some(function (x) { return x.c === k; }); }); }).map(function (k) { return '<span style="--c:' + CAT[k].c + '">' + (o.icons && k !== 'pun' ? catImg(o, k) : '<i></i>') + CAT[k].fr + '</span>'; }).join('') + '<span>⭐ = la grammaire exigée</span></div>';
+
+    function msg(cls, h) { var m = root.querySelector('.svk-msg'); if (!m) return; m.className = 'svk-msg on ' + cls; m.innerHTML = h; }
+    function head() {
+      var labs = ['1. Observa', '2. Construye', '3. Inventa'];
+      return '<div class="svk-top"><div class="svk-steps">' + labs.map(function (l, k) { return '<span class="' + (k === step ? 'on' : '') + '">' + l + '</span>'; }).join('') + '</div>' +
+        '<div class="svk-nav"><button type="button" data-k="prev"' + (i ? '' : ' disabled') + '>◀</button>Frase ' + (i + 1) + ' / ' + S.length + (done[i] ? ' ✅' : '') + '<button type="button" data-k="next"' + (i < S.length - 1 ? '' : ' disabled') + '>▶</button><span class="svk-stars">⭐ ' + stars + '</span></div></div>' +
+        '<div class="svk-fr"><img src="' + FLAG_FR + '" alt="FR">' + esc(S[i].fr) + '</div>';
+    }
+    function bindNav() {
+      var p = root.querySelector('[data-k="prev"]'), n = root.querySelector('[data-k="next"]');
+      if (p) p.onclick = function () { if (i > 0) { i--; step = 0; render(); } };
+      if (n) n.onclick = function () { if (i < S.length - 1) { i++; step = 0; render(); } };
+    }
+    function explain(x) {
+      var C = CAT[x.c] || CAT.nom, tr = GL ? (GL[x.t.toLowerCase()] || GL[noAcc(x.t)] || '') : '';
+      say(x.t, 'es');
+      msg('info', '<b style="color:' + C.c + '">' + esc(x.t) + '</b>' + (tr ? ' (' + esc(tr) + ')' : '') + ' → <b>' + C.fr + '</b>. ' + C.ex + (x.key ? ' <b>⭐ C\'est la grammaire exigée de l\'Etapa.</b>' : ''));
+    }
+
+    function render() {
+      var s = S[i], h = head();
+      if (step === 0) {
+        h += '<div style="font-size:13.5px;color:#555">Touche chaque pièce : tu l\'entends et tu vois sa nature. Les pièces ⭐ sont la grammaire exigée.</div>' +
+          '<div class="svk-row">' + s.T.map(function (x, k) { return blockHTML(x, o).replace('class="svk-b', 'data-i="' + k + '" class="svk-b'); }).join('') + '</div>' +
+          '<div class="svk-act"><button type="button" data-a="listen">🔊 Écouter la phrase</button><button type="button" class="pri" data-a="build">🧱 Je la construis →</button></div><div class="svk-msg"></div>' + legend;
+        root.innerHTML = h; bindNav();
+        Array.prototype.forEach.call(root.querySelectorAll('.svk-row .svk-b'), function (b) { b.onclick = function () { explain(s.T[+b.dataset.i]); }; });
+        root.querySelector('[data-a="listen"]').onclick = function () { say(s.es, 'es'); };
+        root.querySelector('[data-a="build"]').onclick = function () { step = 1; startBuild(); render(); };
+        return;
+      }
+      if (step === 1) {
+        var next = built.length;
+        h += '<div style="font-size:13.5px;color:#555">Remplis le moule dans l\'ordre : chaque case montre la nature du mot qu\'il faut. Attention aux pièges !</div>' +
+          '<div class="svk-row">' + s.T.map(function (x, k) {
+            if (k < built.length) return blockHTML(x, o, ' pop');
+            var C = CAT[x.c] || CAT.nom; return '<span class="svk-slot' + (k === next ? ' next' : '') + '" style="--c:' + C.c + '"><span class="h">' + (x.c === 'pun' ? '?' : catImg(o, x.c) + C.fr) + (x.key ? ' ⭐' : '') + '</span></span>';
+          }).join('') + '</div>' +
+          '<div class="svk-tray"><div class="svk-row">' + pool.map(function (x, k) { return blockHTML({ t: x.t, c: x.c }, o, x.used ? ' used' : '').replace('class="svk-b', 'data-i="' + k + '" class="svk-b'); }).join('') + '</div></div>' +
+          '<div class="svk-act"><button type="button" data-a="undo">↩️ Enlever la dernière pièce</button><button type="button" data-a="help">💡 Aide</button><button type="button" data-a="obs">👀 Revoir le modèle</button></div><div class="svk-msg"></div>';
+        root.innerHTML = h; bindNav();
+        Array.prototype.forEach.call(root.querySelectorAll('.svk-tray .svk-b'), function (b) { b.onclick = function () { place(+b.dataset.i, b); }; });
+        root.querySelector('[data-a="undo"]').onclick = function () { if (!built.length) return; var k = built.pop(); pool[k].used = false; render(); };
+        root.querySelector('[data-a="help"]').onclick = function () { var x = s.T[built.length]; if (!x) return; var C = CAT[x.c]; msg('info', 'Il faut maintenant un <b style="color:' + C.c + '">' + C.fr + '</b>. ' + C.ex); };
+        root.querySelector('[data-a="obs"]').onclick = function () { step = 0; render(); };
+        return;
+      }
+      if (step === 2) { renderInventa(h); return; }
+    }
+    function startBuild() {
+      var s = S[i]; built = [];
+      pool = s.T.map(function (x) { return { t: x.t, c: x.c, key: x.key, good: true }; });
+      var traps = [], keyT = s.T.filter(function (x) { return x.key; });
+      var cand = keyT.concat(s.T.filter(function (x) { return !x.key && /^(det|verb|adj|prep|int)$/.test(x.c); }));
+      for (var k = 0; k < cand.length && traps.length < 2; k++) {
+        var v = variants(cand[k]).filter(function (w) { return !s.T.some(function (y) { return y.t.toLowerCase() === w.toLowerCase(); }) && !traps.some(function (t) { return t.t === w; }); });
+        if (v.length) traps.push({ t: v[0], c: cand[k].c, key: cand[k].key, good: false, of: cand[k].t });
+      }
+      pool = shuffle(pool.concat(traps));
+    }
+    function place(k, el) {
+      var s = S[i], want = s.T[built.length], p = pool[k];
+      if (!want || p.used) return;
+      if (p.c !== want.c) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); var C = CAT[want.c]; msg('ko', 'Pas ici : cette case attend un <b style="color:' + C.c + '">' + C.fr + '</b>, et « ' + esc(p.t) + ' » est un <b style="color:' + CAT[p.c].c + '">' + CAT[p.c].fr + '</b>.'); return; }
+      if (!p.good || p.t !== want.t) {
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        msg('ko', p.good ? 'C\'est bien un ' + CAT[want.c].fr + ', mais pas celui-là ici. Relis la phrase en français.' : '🪤 Piège ! ' + hintFor(p.of || want.t, p.t, '« ' + esc(s.fr) + ' »'));
+        return;
+      }
+      p.used = true; built.push(k); say(p.t, 'es');
+      if (built.length === s.T.length) {
+        if (!done[i]) { done[i] = 1; stars++; store.set('svk-stars', String(stars)); store.set('svk-done', JSON.stringify(done)); }
+        render(); setTimeout(function () { say(s.es, 'es'); }, 350);
+        msg('ok', '🎉 ¡Muy bien! Tu as construit la phrase. ' + (i < S.length - 1 ? '' : 'Tu as fait toutes les phrases !'));
+        var act = root.querySelector('.svk-act');
+        act.innerHTML = (i < S.length - 1 ? '<button type="button" class="pri" data-a="nx">Frase siguiente ▶</button>' : '') + '<button type="button" data-a="inv">✏️ 3. Inventa : je change un mot</button>';
+        if (act.querySelector('[data-a="nx"]')) act.querySelector('[data-a="nx"]').onclick = function () { i++; step = 0; render(); };
+        act.querySelector('[data-a="inv"]').onclick = function () { step = 2; startInventa(); render(); };
+        return;
+      }
+      render(); msg('ok', '✔ ' + esc(p.t));
+    }
+
+    /* ---------- 3. Inventa ---------- */
+    var mine = [];
+    var VOC = (function () {
+      var n = [], v = [], a = [];
+      (D.vocab || []).forEach(function (st) { (st.cats || []).forEach(function (c) { (c.items || []).forEach(function (it) {
+        var es = String(it.es || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); if (!es || /[…?!¿¡=\/]/.test(es)) return;
+        var m = es.match(/^(el|la|los|las|un|una)\s+(.+)$/i);
+        if (m && m[2].split(' ').length <= 2) n.push({ det: m[1].toLowerCase(), w: m[2], fr: it.fr || '' });
+        else if (/^[a-záéíóúñ]+(ar|er|ir)(se)?$/i.test(es)) v.push({ w: es, fr: it.fr || '' });
+        else if (es.split(' ').length === 1 && /[oa]$/.test(es)) a.push({ w: es, fr: it.fr || '' });
+      }); }); });
+      return { nom: n, verb: v, adj: a };
+    })();
+    function startInventa() { mine = S[i].T.map(function (x) { return { t: x.t, c: x.c, key: x.key }; }); }
+    function check() {
+      var tx = mine.map(function (x) { return x.t; }).join(' ').replace(/\s+([?!.,;:…»)])/g, '$1').replace(/([¿¡«(])\s+/g, '$1');
+      var an = o.analyse ? o.analyse(tx) : [];
+      return { tx: tx, iss: an || [] };
+    }
+    function renderInventa(h) {
+      var r = check();
+      h += '<div style="font-size:13.5px;color:#555">Touche une pièce <b style="color:' + CAT.nom.c + '">nom</b>, <b style="color:' + CAT.det.c + '">déterminant</b>, <b style="color:' + CAT.adj.c + '">adjectif</b> ou <b style="color:' + CAT.verb.c + '">verbe</b> pour la changer. La fiche vérifie les accords.</div>' +
+        '<div class="svk-row">' + mine.map(function (x, k) { return blockHTML(x, o).replace('class="svk-b', 'data-i="' + k + '" class="svk-b'); }).join('') + '</div><div class="svk-pickw"></div>' +
+        '<div class="svk-act"><button type="button" data-a="listen">🔊 Écouter ma phrase</button>' + (o.toBrouillon ? '<button type="button" class="pri" data-a="copy">➕ Mettre ma phrase dans mon brouillon</button>' : '') + '<button type="button" data-a="reset">↩️ Revenir au modèle</button>' + (i < S.length - 1 ? '<button type="button" data-a="nx">Frase siguiente ▶</button>' : '') + '</div><div class="svk-msg"></div>';
+      root.innerHTML = h; bindNav();
+      var bad = r.iss.filter(function (x) { return x.type !== 'pu'; });
+      if (!o.analyse) msg('info', '👀 Vérifiez ensemble les accords : « ' + esc(r.tx) + ' »');
+      else if (bad.length) msg('ko', '⚠️ ' + bad.map(function (x) { return esc(x.msg); }).slice(0, 2).join('<br>⚠️ '));
+      else msg('ok', '✔ Je ne vois pas d\'erreur d\'accord : « ' + esc(r.tx) + ' »');
+      Array.prototype.forEach.call(root.querySelectorAll('.svk-row .svk-b'), function (b) { b.onclick = function () { pick(+b.dataset.i); }; });
+      root.querySelector('[data-a="listen"]').onclick = function () { say(r.tx, 'es'); };
+      root.querySelector('[data-a="reset"]').onclick = function () { startInventa(); render(); };
+      if (root.querySelector('[data-a="nx"]')) root.querySelector('[data-a="nx"]').onclick = function () { i++; step = 0; render(); };
+      if (root.querySelector('[data-a="copy"]')) root.querySelector('[data-a="copy"]').onclick = function () { if (o.toBrouillon(r.tx)) msg('ok', '✔ Ta phrase est dans ton brouillon (Tarea en casa), juste en dessous. Tu peux la modifier.'); };
+    }
+    function pick(k) {
+      var x = mine[k], box = root.querySelector('.svk-pickw'), opts = [];
+      if (x.c === 'det') opts = ['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'mi', 'mis'].map(function (w) { return { w: w }; });
+      else if (x.c === 'nom') opts = VOC.nom.map(function (n) { return { w: n.w, fr: n.fr, det: n.det }; });
+      else if (x.c === 'adj') opts = VOC.adj.concat(variants(x).map(function (w) { return { w: w }; }));
+      else if (x.c === 'verb') opts = variants(x).map(function (w) { return { w: w }; }).concat(VOC.verb.slice(0, 12));
+      if (!opts.length) { explain(x); return; }
+      var C = CAT[x.c];
+      box.innerHTML = '<div class="svk-pick" style="--c:' + C.c + '"><b style="color:' + C.c + ';width:100%">Remplacer « ' + esc(x.t) + ' » (' + C.fr + ') par :</b>' + opts.slice(0, 24).map(function (p, n) { return '<button type="button" data-n="' + n + '" title="' + esc(p.fr || '') + '">' + esc(p.w) + '</button>'; }).join('') + '</div>';
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.onclick = function () {
+        var p = opts[+b.dataset.n], w = p.w; if (x.t[0] !== x.t[0].toLowerCase()) w = w.charAt(0).toUpperCase() + w.slice(1);
+        mine[k] = { t: w, c: x.c, key: x.key };
+        say(w, 'es'); render();
+      }; });
+    }
+    render();
+    return true;
+  }
+
+  window.SV_CONSTRUCTOR = { mount: mount, tag: function (es) { return tag(tokens(es), []); }, CAT: CAT, FLAG_FR: FLAG_FR };
+})();

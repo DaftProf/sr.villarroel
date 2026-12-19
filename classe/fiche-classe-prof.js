@@ -281,4 +281,46 @@
   });
   // reprendre automatiquement une séance ouverte récemment
   var sv = lsGet('svp-session', null); if (QS.get('seance') || (sv && Date.now() - sv.t < 4 * 3600e3)) frame();
+
+  /* ---------- Constructor de frases au tableau (même outil que dans la fiche élève) ---------- */
+  (function () {
+    var gx = $('.gx') || $('.gram2'); if (!gx || gx._svk) return; gx._svk = 1;
+    var st = document.createElement('style');
+    st.textContent = '.svk-open{font:inherit;font-size:15px;font-weight:700;border:2px solid #7030a0;background:#fff;color:#7030a0;border-radius:999px;padding:5px 14px;margin:6px 0 0 8px;cursor:pointer}' +
+      '.svk-ov{position:fixed;inset:0;z-index:9600;background:rgba(30,10,50,.55);display:flex;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto}' +
+      '.svk-ov .in{background:#fbf7ff;border:3px solid #7030a0;border-radius:18px;padding:46px 20px 16px;width:min(1300px,96vw);zoom:1.45;position:relative}' +
+      '.svk-ov .x{position:absolute;right:10px;top:8px;font:inherit;font-size:16px;font-weight:800;border:none;background:#7030a0;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}';
+    document.head.appendChild(st);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'svk-open'; b.textContent = '🧱 Construire la phrase (au tableau)';
+    gx.appendChild(b);
+    var NIVD = { '5': '5-Cinquieme', '4': '4-Quatrieme', '1': '1-Premiere', 'T': '0-Terminale' };
+    function eleveD() {
+      var m = FID.match(/^(5|4e?|1|T)_S(\d+)_(Etapa\d+)/); if (!m) return Promise.resolve(null);
+      var n = m[1].charAt(0), seq = (n === 'T' ? 'T' : n) + '-S' + m[2];
+      var url = SRC_DIR.replace(/classe\/$/, '') + 'docs/' + NIVD[n] + '/' + seq + '/' + m[1] + '_S' + m[2] + '_' + m[3] + '_eleve.html';
+      return fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+        var i = h.indexOf('const D='); if (i < 0) return null; var j = h.indexOf('\n', i);
+        try { return JSON.parse(h.slice(i + 8, j).trim().replace(/;$/, '')); } catch (e) { return null; }
+      }).catch(function () { return null; });
+    }
+    function tableD() { // repli : la table « Gramática exigida – fichas » de la fiche prof
+      var cards = []; $$('.pbox table.vf tr, .box table.vf tr').forEach(function (tr) { var td = $$('td', tr); if (td.length === 2) cards.push([td[0].textContent.trim(), td[1].textContent.trim()]); });
+      var c = gx.cloneNode(true); $$('b', c).forEach(function (x) { if (/Gram[aá]tica exigida/.test(x.textContent)) x.remove(); }); $$('button,img', c).forEach(function (x) { x.remove(); });
+      return cards.length ? { gram: { es: c.innerHTML, cards: cards } } : null;
+    }
+    function say(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .9; var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }); if (vs.length) u.voice = vs.filter(function (v) { return /es-ES/i.test(v.lang); })[0] || vs[0]; speechSynthesis.speak(u); }
+    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261219a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+    b.onclick = function (e) {
+      e.stopPropagation(); b.disabled = true;
+      Promise.all([load(), eleveD()]).then(function (r) {
+        b.disabled = false;
+        var D = r[1] || tableD(); if (!D || !window.SV_CONSTRUCTOR) { alert('Je ne trouve pas les phrases de grammaire de cette Etapa.'); return; }
+        var ov = document.createElement('div'); ov.className = 'svk-ov'; ov.innerHTML = '<div class="in"><button class="x" type="button">✕ Fermer</button><div class="k"></div></div>';
+        document.body.appendChild(ov);
+        $('.x', ov).onclick = function () { ov.remove(); };
+        var ok = SV_CONSTRUCTOR.mount($('.k', ov), { D: D, say: say, icons: SRC_DIR + 'img/k-' });
+        if (!ok) { ov.remove(); alert('Pas de phrase modèle pour cette Etapa.'); }
+      });
+    };
+  })();
 })();
