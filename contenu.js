@@ -13,7 +13,7 @@ var SITE = {
     ecoledirecte: "https://www.ecoledirecte.com",
     youtube: "https://www.youtube.com/@Señor_Villarroel",          // lien de votre chaîne YouTube
     drive: "",            // lien d'un dossier Google Drive partagé
-    kahoot: "https://play.kahoot.it/v2/?quizId=94e3e245-a6f2-404b-866d-bac231604e81"   // Kahoot de Noël (« ¡Feliz Navidad! La Navidad hispana »)
+    kahoot: "https://kahoot.it/challenge/04953258"   // Kahoot de Noël en activité attribuée (élèves sans compte, pseudo seulement ; ouvert jusqu'au 17 janv. 2027, 40 joueurs max) (« ¡Feliz Navidad! La Navidad hispana »)
   },
   // Empreinte du code professeur (ouvre tous les niveaux).
   // Pour la changer : ouvrir changer-code.html.
@@ -625,7 +625,7 @@ var NIVEAUX = [
       { id: "1-S3", emoji: "🤖", titre: "Séquence 3", sousTitre: "El trabajo en tiempos de algoritmos", notions: ["on", "condicional", "gerundio", "perifrasis"],
         etapas: [
           { titre: "🎄 Kahoot de Noël", sousTitre: "¡Feliz Navidad! La Navidad hispana", ressources: [
-            { type: "kahoot", titre: "Kahoot — ¡Feliz Navidad! La Navidad hispana 🎄 (tradiciones y gastronomía de España y América Latina)", lien: "https://play.kahoot.it/v2/?quizId=94e3e245-a6f2-404b-866d-bac231604e81" }
+            { type: "kahoot", titre: "Kahoot — ¡Feliz Navidad! La Navidad hispana 🎄 (tradiciones y gastronomía de España y América Latina)", lien: "https://kahoot.it/challenge/04953258" }
           ]},
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf?v=20261214" },
