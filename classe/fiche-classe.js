@@ -638,7 +638,9 @@
     { t: 'El pretérito indefinido', f: 'El_preterito_indefinido.mp4', img: 'El_preterito_indefinido.jpg', niv: '41T',
       ok: function (g) { return /indefinido/.test(g); } },
     { t: 'El pretérito imperfecto', f: 'El_preterito_imperfecto.mp4', img: 'El_preterito_imperfecto.jpg', niv: '41T',
-      ok: function (g) { return /imperfecto/.test(g.replace(/imperfecto de(l)? subjuntivo/g, '')); } }
+      ok: function (g) { return /imperfecto/.test(g.replace(/imperfecto de(l)? subjuntivo/g, '')); } },
+    { t: 'El imperativo', f: 'El_imperativo.mp4', img: 'El_imperativo.jpg', niv: '41',
+      ok: function (g) { return /imperativo/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

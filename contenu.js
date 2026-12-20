@@ -44,7 +44,7 @@ var GRAMMAIRE = [
   { id: "imperfecto", emoji: "🕰️", titre: "El pretérito imperfecto", sousTitre: "L'imparfait", niveaux: ["4", "1", "0"],
     videos: [{ titre: "El pretérito imperfecto", fichier: "docs/videos-grammaire/El_preterito_imperfecto.mp4", image: "docs/videos-grammaire/El_preterito_imperfecto.jpg" }], fiche: "" },
   { id: "imperativo", emoji: "📣", titre: "El imperativo", sousTitre: "Donner un ordre", niveaux: ["4", "1"],
-    videos: [{ titre: "L'impératif", youtube: "https://youtu.be/AXFpBwC8fOw" }], fiche: "" },
+    videos: [{ titre: "El imperativo", fichier: "docs/videos-grammaire/El_imperativo.mp4", image: "docs/videos-grammaire/El_imperativo.jpg" }], fiche: "" },
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
     videos: [{ titre: "Le futur simple", youtube: "https://youtu.be/RmmEDskjD5I" }], fiche: "" },
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
