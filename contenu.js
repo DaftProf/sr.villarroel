@@ -36,7 +36,7 @@ var GRAMMAIRE = [
   { id: "gustar", emoji: "❤️", titre: "Me gusta / Me gustan", sousTitre: "Exprimer ses goûts", niveaux: ["5", "4"],
     videos: [{ titre: "Me gusta · Me encanta", fichier: "docs/videos-grammaire/Me_gusta.mp4", image: "docs/videos-grammaire/Me_gusta.jpg" }], fiche: "" },
   { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5", "0"],
-    videos: [{ titre: "Les adjectifs possessifs", youtube: "https://youtu.be/JIlaPyTHLLk" }], fiche: "" },
+    videos: [{ titre: "Los posesivos", fichier: "docs/videos-grammaire/Los_posesivos.mp4", image: "docs/videos-grammaire/Los_posesivos.jpg" }], fiche: "" },
   { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4", "1"],
     videos: [{ titre: "Les verbes à diphtongue", youtube: "https://youtu.be/ZwaEdR2fCfo" }], fiche: "" },
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],

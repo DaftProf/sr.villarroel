@@ -630,7 +630,9 @@
     { t: 'Ser y Estar', f: 'Ser_y_estar.mp4?v=2', img: 'Ser_y_estar.jpg', niv: '54',
       ok: function (g) { return /\bser\b/.test(g) && /\bestar\b/.test(g) && !/imperfecto|indefinido|gerundio/.test(g); } },
     { t: 'Me gusta · Me encanta', f: 'Me_gusta.mp4', img: 'Me_gusta.jpg', niv: '54',
-      ok: function (g) { g = g.replace(/gustar[ií]a\w*/g, ''); return /gusta|encant/.test(g); } }
+      ok: function (g) { g = g.replace(/gustar[ií]a\w*/g, ''); return /gusta|encant/.test(g); } },
+    { t: 'Los posesivos', f: 'Los_posesivos.mp4', img: 'Los_posesivos.jpg', niv: '5',
+      ok: function (g) { return /posesiv/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
