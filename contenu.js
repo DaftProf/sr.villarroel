@@ -38,7 +38,7 @@ var GRAMMAIRE = [
   { id: "posesivos", emoji: "🎒", titre: "Los posesivos", sousTitre: "Mi, tu, su…", niveaux: ["5", "0"],
     videos: [{ titre: "Los posesivos", fichier: "docs/videos-grammaire/Los_posesivos.mp4", image: "docs/videos-grammaire/Los_posesivos.jpg" }], fiche: "" },
   { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4", "1"],
-    videos: [{ titre: "Les verbes à diphtongue", youtube: "https://youtu.be/ZwaEdR2fCfo" }], fiche: "" },
+    videos: [{ titre: "Los verbos con diptongo", fichier: "docs/videos-grammaire/Los_verbos_con_diptongo.mp4", image: "docs/videos-grammaire/Los_verbos_con_diptongo.jpg" }], fiche: "" },
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],
     videos: [{ titre: "Le prétérit des verbes réguliers", youtube: "https://youtu.be/WGO1ps8fed8" }], fiche: "" },
   { id: "imperfecto", emoji: "🕰️", titre: "El pretérito imperfecto", sousTitre: "L'imparfait", niveaux: ["4", "1", "0"],

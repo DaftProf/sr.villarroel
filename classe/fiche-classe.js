@@ -632,7 +632,9 @@
     { t: 'Me gusta · Me encanta', f: 'Me_gusta.mp4', img: 'Me_gusta.jpg', niv: '54',
       ok: function (g) { g = g.replace(/gustar[ií]a\w*/g, ''); return /gusta|encant/.test(g); } },
     { t: 'Los posesivos', f: 'Los_posesivos.mp4', img: 'Los_posesivos.jpg', niv: '5',
-      ok: function (g) { return /posesiv/.test(g); } }
+      ok: function (g) { return /posesiv/.test(g); } },
+    { t: 'Los verbos con diptongo', f: 'Los_verbos_con_diptongo.mp4', img: 'Los_verbos_con_diptongo.jpg', niv: '541',
+      ok: function (g) { return /diptong/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
