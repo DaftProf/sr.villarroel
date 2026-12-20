@@ -1927,6 +1927,10 @@
     var frame = document.createElement('div'); frame.className = 'box sv-gramf'; frame.id = 'svGram';
     var gh = document.createElement('div'); gh.className = 'sv-gh'; frame.appendChild(gh);
     if (g2) gh.appendChild(g2); else if (gx) gh.appendChild(gx);
+    // 💡 le rappel de grammaire (toutes les notions de l'Etapa), juste avant la construction des phrases
+    var rpBox = document.createElement('div'); rpBox.className = 'sv-rpbox'; frame.appendChild(rpBox);
+    function mountRp() { if (window.SV_RAPPELS && DD && DD.gram) SV_RAPPELS.render(rpBox, DD.gram.es, String(FID).charAt(0)); }
+    if (window.SV_RAPPELS) mountRp(); else { var rsc = document.createElement('script'); rsc.src = SRC_DIR + 'rappels.js?v=20261220a'; rsc.onload = mountRp; document.head.appendChild(rsc); }
     var tabs = document.createElement('div'); tabs.className = 'sv-gtabs'; frame.appendChild(tabs);
     var pK = document.createElement('div'); pK.className = 'sv-gp'; pK.dataset.gp = 'k';
     var pF = document.createElement('div'); pF.className = 'sv-gp'; pF.dataset.gp = 'f';
@@ -2014,7 +2018,7 @@
     }
     var first = lsGet('sv-gtab', 'k'); if (!$('button[data-gt="' + first + '"]', tabs)) first = 'k'; showTab(first);
     if (window.SV_CONSTRUCTOR) mountK();
-    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220b'; sc.onload = mountK; document.head.appendChild(sc); }
+    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220c'; sc.onload = mountK; document.head.appendChild(sc); }
   }
   if (DD) { try { flagTarea(); reorganise(); } catch (e) { if (window.console) console.warn('reorganise', e); } }
 

@@ -309,17 +309,19 @@
       return cards.length ? { gram: { es: c.innerHTML, cards: cards } } : null;
     }
     function say(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .9; var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }); if (vs.length) u.voice = vs.filter(function (v) { return /es-ES/i.test(v.lang); })[0] || vs[0]; speechSynthesis.speak(u); }
-    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220b'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+    function load1(g, f) { return window[g] ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + f; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+    function load() { return Promise.all([load1('SV_CONSTRUCTOR', 'constructor.js?v=20261220c'), load1('SV_RAPPELS', 'rappels.js?v=20261220a')]); }
     b.onclick = function (e) {
       e.stopPropagation(); b.disabled = true;
       Promise.all([load(), eleveD()]).then(function (r) {
         b.disabled = false;
         var D = r[1] || tableD(); if (!D || !window.SV_CONSTRUCTOR) { alert('Je ne trouve pas les phrases de grammaire de cette Etapa.'); return; }
-        var ov = document.createElement('div'); ov.className = 'svk-ov'; ov.innerHTML = '<div class="in"><button class="x" type="button">✕ Fermer</button><div class="k"></div></div>';
+        var ov = document.createElement('div'); ov.className = 'svk-ov'; ov.innerHTML = '<div class="in"><button class="x" type="button">✕ Fermer</button><div class="rp0"></div><div class="k"></div></div>';
         document.body.appendChild(ov);
         $('.x', ov).onclick = function () { ov.remove(); };
+        var nr = window.SV_RAPPELS && D.gram ? SV_RAPPELS.render($('.rp0', ov), D.gram.es, String(FID).charAt(0)) : 0;
         var ok = SV_CONSTRUCTOR.mount($('.k', ov), { D: D, say: say, icons: SRC_DIR + 'img/k-' });
-        if (!ok) { ov.remove(); alert('Pas de phrase modèle pour cette Etapa.'); }
+        if (!ok && !nr) { ov.remove(); alert('Pas de phrase modèle pour cette Etapa.'); }
       });
     };
   })();

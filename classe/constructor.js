@@ -33,11 +33,12 @@
     int:  { fr: 'mot interrogatif', c: '#0097c7', ex: 'Le mot interrogatif porte toujours un accent : ¿qué?, ¿cómo?, ¿dónde?…' },
     coi:  { fr: 'pronom complément', c: '#d6539b', ex: 'Avec gustar, encantar…, le petit pronom dit À QUI ça plaît : me (à moi), te (à toi), le (à lui, à elle, à vous), nos (à nous), os (à vous), les (à eux, à elles). Il est OBLIGATOIRE.' },
     ton:  { fr: 'pronom tonique', c: '#ad1457', ex: 'Après a : a mí, a ti, a él, a ella, a usted, a nosotros, a vosotros, a ellos… Il insiste sur la personne ; on peut l\'enlever (a mí me gusta = me gusta).' },
+    num:  { fr: 'nombre', c: '#00897b', ex: 'Le nombre (uno, dos, siete, veinte, cien…) : pour compter, dire l\'heure ou la date.' },
     pos:  { fr: 'possessif',    c: '#c2185b', ex: 'Le pronom possessif (el mío, la tuya, el nuestro…) remplace un nom déjà dit et s\'accorde avec lui.' },
     pun:  { fr: 'ponctuation', g: 'une',  c: '#90a4ae', ex: 'En espagnol, la question s\'ouvre avec ¿ et l\'exclamation avec ¡.' }
   };
   var un = function (C) { return C.g || 'un'; };
-  var ORDER = ['suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
+  var ORDER = ['suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'num', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
 
   var SUJ = set('yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes');
   var PRON = set('me te se nos os le les mí ti conmigo contigo');
@@ -106,7 +107,7 @@
     function tag1(x, i) {
       var w = x.t, lw = w.toLowerCase(), prev = T[i - 1], next = T[i + 1];
       var pc = prev ? prev.c : '', nlw = next ? next.t.toLowerCase() : '';
-      if (!isW(x)) { x.c = /^\d/.test(w) ? 'det' : 'pun'; return; }
+      if (!isW(x)) { x.c = /^\d/.test(w) ? 'num' : 'pun'; return; }
       var start = !prev || prev.c === 'pun';
       if (INT[lw]) { x.c = 'int'; return; }
       if (SUJ[lw]) { x.c = 'suj'; return; }
@@ -127,7 +128,7 @@
       if (pc === 'verb' && prev && /^(sería|será|es|era|parece)$/.test(prev.t.toLowerCase()) && /^(mejor|peor|necesario|necesaria|importante|posible|imposible|fácil|difícil|normal|útil|justo|justa)$/.test(lw)) { x.c = 'adj'; return; }
       if (lw === 'embargo' && prev && prev.t.toLowerCase() === 'sin') { prev.c = 'lien'; x.c = 'lien'; return; }
       if (PREP[lw]) { x.c = 'prep'; return; }
-      if (NUM[lw]) { x.c = 'det'; return; }
+      if (NUM[lw]) { x.c = 'num'; return; }
       if (DET[lw]) {
         if (/^(mucho|poco|tanto|todo|primero)$/.test(lw) && (!next || !isW(next) || pc === 'verb')) { x.c = 'adv'; return; }
         x.c = 'det'; return;
@@ -398,6 +399,9 @@
       var vs = T.map(function (x, k) { return x.c === 'verb' ? { k: k, sp: splitVerb(x.t, STEMS, T[k - 1] && T[k - 1].t) } : null; }).filter(function (v) { return v && v.sp; });
       var pickV = vs.filter(function (v) { return T[v.k].key; })[0] || vs[0];
       if (pickV) T[pickV.k].sp = pickV.sp;
+      // impératif avec tú (« Sigue todo recto. » / « Continue tout droit. ») : même forme que él au présent
+      var f0 = T.filter(function (x) { return x.c !== 'pun'; })[0];
+      if (f0 && f0.sp && f0.sp.tense === 'présent' && /^(a|e)$/.test(f0.sp.end) && !/^\s*(je|j'|tu|il|elle|on|nous|vous|ils|elles|qu|est-ce|où|quand|comment|pourquoi|combien)\b/i.test(c[0]) && /^[A-ZÀ-Ý]/.test(String(c[0]).trim()) && !/\?/.test(es)) f0.sp.imper = true;
       S.push({ fr: c[0], es: es, T: T });
     });
     // gustar : on ajoute une version avec « a mí / a ti » (pour insister), pour apprendre à les reconnaître et à les choisir
@@ -426,6 +430,7 @@
     function endInfo(sp, e) {
       if (sp.tense === 'gérondif') return e === 'ando' ? '-ando : gérondif des verbes en -ar' : e === 'iendo' ? '-iendo : gérondif des verbes en -er et -ir' : '-' + e + ' : participe passé, pas le gérondif';
       if (sp.tense === 'participe passé') return e === 'ado' ? '-ado : participe passé des verbes en -ar' : e === 'ido' ? '-ido : participe passé des verbes en -er et -ir' : '-' + e + ' : gérondif, pas le participe passé';
+      if (sp.imper) return e === sp.end ? '-' + e + ' : impératif avec tú (c\'est la forme de él au présent)' : '-' + e + ' : ce n\'est pas la terminaison de l\'impératif avec tú (forme de él au présent : -' + sp.end + ')';
       if (GUST.test(noAcc(sp.rad))) return e === 'a' ? '-a : une seule chose aimée (singulier)' : '-an : plusieurs choses aimées (pluriel)';
       var L = sp.cls === 'inf' ? INFT[sp.tense] : TENSES[sp.tense][sp.cls], who = [];
       L.forEach(function (x, k) { if (x === e && who.indexOf(PERS[k]) < 0) who.push(PERS[k]); });
@@ -550,7 +555,7 @@
       var cand = s.T.filter(function (x) { return !x.sp && x.key && !/^(coi|ton)$/.test(x.c); }).concat(s.T.filter(function (x) { return !x.sp && !x.key && /^(det|verb|adj|prep|int|nom|pos|pron)$/.test(x.c); }));
       for (var k = 0; k < cand.length && traps.length < 4; k++) {
         var v = variants(cand[k]).filter(function (w) { return !has(w); });
-        if (v.length) traps.push({ t: v[0], c: cand[k].c, key: cand[k].key, good: false, of: cand[k].t });
+        if (v.length) traps.push({ t: v[0], c: SUJ[v[0].toLowerCase()] ? 'suj' : cand[k].c, key: cand[k].key, good: false, of: cand[k].t });
       }
       var preps = s.T.filter(function (x) { return x.c === 'prep'; });
       ['a', 'en', 'de', 'con', 'por', 'para'].forEach(function (pp) { if (traps.length < 4 && preps.length && !has(pp) && traps.filter(function (t) { return t.c === 'prep'; }).length < (traps.length < 2 ? 3 : 2)) traps.push({ t: pp, c: 'prep', good: false, of: preps[0].t }); });
