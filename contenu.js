@@ -40,7 +40,7 @@ var GRAMMAIRE = [
   { id: "diptongos", emoji: "🔀", titre: "Los verbos con diptongo", sousTitre: "e → ie, o → ue", niveaux: ["5", "4", "1"],
     videos: [{ titre: "Los verbos con diptongo", fichier: "docs/videos-grammaire/Los_verbos_con_diptongo.mp4", image: "docs/videos-grammaire/Los_verbos_con_diptongo.jpg" }], fiche: "" },
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "Le prétérit des verbes réguliers", youtube: "https://youtu.be/WGO1ps8fed8" }], fiche: "" },
+    videos: [{ titre: "El pretérito indefinido", fichier: "docs/videos-grammaire/El_preterito_indefinido.mp4", image: "docs/videos-grammaire/El_preterito_indefinido.jpg" }], fiche: "" },
   { id: "imperfecto", emoji: "🕰️", titre: "El pretérito imperfecto", sousTitre: "L'imparfait", niveaux: ["4", "1", "0"],
     videos: [{ titre: "L'imparfait", youtube: "https://youtu.be/BNBAmL6TSyQ" }], fiche: "" },
   { id: "imperativo", emoji: "📣", titre: "El imperativo", sousTitre: "Donner un ordre", niveaux: ["4", "1"],

@@ -634,7 +634,9 @@
     { t: 'Los posesivos', f: 'Los_posesivos.mp4', img: 'Los_posesivos.jpg', niv: '5',
       ok: function (g) { return /posesiv/.test(g); } },
     { t: 'Los verbos con diptongo', f: 'Los_verbos_con_diptongo.mp4', img: 'Los_verbos_con_diptongo.jpg', niv: '541',
-      ok: function (g) { return /diptong/.test(g); } }
+      ok: function (g) { return /diptong/.test(g); } },
+    { t: 'El pretérito indefinido', f: 'El_preterito_indefinido.mp4', img: 'El_preterito_indefinido.jpg', niv: '41T',
+      ok: function (g) { return /indefinido/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
