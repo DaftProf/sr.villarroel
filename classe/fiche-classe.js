@@ -1865,6 +1865,7 @@
       '#voc .card img{width:24px!important;height:24px!important}',
       '#voc .cat{margin:8px 0 4px!important;font-size:14px!important}',
       '.sv-ecsep{display:flex;align-items:center;gap:10px;margin:26px 0 8px;color:#1a3a6b;font-weight:800;font-size:18px}',
+      '.sv-hint{font-size:14px;font-weight:400;color:#555;margin-top:3px}',
       '.sv-ecsep:after{content:"";flex:1;height:3px;border-radius:3px;background:#c7d6ee}'
     ].join('\n');
     document.head.appendChild(st);
@@ -1891,6 +1892,32 @@
     try { if (SV_UNIFY) SV_UNIFY(); } catch (e) {}
     var kids = function () { return Array.prototype.slice.call(app.children); };
     var tarea = $('#tarea'), obj = $('#app > .box.obj');
+    var CONV = /Conversaci/i.test((DD && DD.etapa) || '');
+    // Conversación : la Tarea en casa = se préparer à un dialogue improvisé avec un camarade
+    if (!tarea && CONV) {
+      tarea = document.createElement('div'); tarea.className = 'box tarea'; tarea.id = 'tarea';
+      var esT = 'Prepárate para un <b>diálogo improvisado</b> con un compañero o una compañera: prepara tus <b>frases</b> y tus <b>comienzos de frase</b> (para empezar a hablar).';
+      esT = esT.replace(/(<[^>]+>)|([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/g, function (m, tg, w) { return tg || '<span class="svw">' + w + '</span>'; });
+      tarea.innerHTML = '<div><b class="t">Tarea en casa</b><div>' + esT + '</div>' +
+        '<div class="tr">🇫🇷 Prépare-toi à un <b>dialogue improvisé</b> avec un ou une camarade : prépare tes <b>phrases</b> et tes <b>débuts de phrases</b> (pour commencer à parler sans lire).</div></div>';
+      if (obj) obj.parentNode.insertBefore(tarea, obj.nextSibling); else app.insertBefore(tarea, app.firstChild);
+      tarea._svf = 0; flagTarea();
+    }
+    if (CONV) $$('#app > .box.prod').forEach(function (p) {
+      var h = p.firstElementChild; if (!h || /^\s*En clase/i.test(h.textContent)) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n, first = true; while ((n = w.nextNode())) { if (first && n.nodeValue.trim()) { n.nodeValue = 'Tarea en casa (brouillon) : je prépare mes phrases et mes débuts de phrases pour le dialogue'; first = false; } else if (!first) n.nodeValue = ''; }
+    });
+    // vocabulaire et mini-quiz : un titre clair et une petite explication
+    $$('#app > h2').forEach(function (h) {
+      if (h._svx) return;
+      if (/Vocabulario/i.test(h.textContent)) {
+        h._svx = 1;
+        var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace(/Vocabulario\s*[–-]\s*Etapas\s/i, 'Vocabulario de las Etapas ').replace(/Vocabulario\s*[–-]\s*Etapa\s/i, 'Vocabulario de la Etapa ');
+        h.insertAdjacentHTML('beforeend', '<div class="sv-hint">🧠 Mémorise : essaie de dire le mot en espagnol <b>avant</b> de retourner la carte.</div>');
+      } else if (/Mini-quiz/i.test(h.textContent)) {
+        h._svx = 1; h.insertAdjacentHTML('beforeend', '<div class="sv-hint">🎯 Un mini-quiz pour apprendre ton vocabulaire et t\'entraîner.</div>');
+      }
+    });
     if (!tarea) return;
     // 1. éléments de grammaire
     var gx = $('#app .gx'), g2 = $('#app > .gram2'), gcards = $('#gcards');
