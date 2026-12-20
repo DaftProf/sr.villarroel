@@ -1987,7 +1987,7 @@
     }
     var first = lsGet('sv-gtab', 'k'); if (!$('button[data-gt="' + first + '"]', tabs)) first = 'k'; showTab(first);
     if (window.SV_CONSTRUCTOR) mountK();
-    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220a'; sc.onload = mountK; document.head.appendChild(sc); }
+    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220b'; sc.onload = mountK; document.head.appendChild(sc); }
   }
   if (DD) { try { flagTarea(); reorganise(); } catch (e) { if (window.console) console.warn('reorganise', e); } }
 

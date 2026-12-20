@@ -31,11 +31,13 @@
     adv:  { fr: 'adverbe',      c: '#8e44ad', ex: 'L\'adverbe précise le verbe ou l\'adjectif (muy, también, bien…).' },
     lien: { fr: 'mot de liaison', c: '#607d8b', ex: 'Le mot de liaison relie deux idées (y, pero, porque, que…).' },
     int:  { fr: 'mot interrogatif', c: '#0097c7', ex: 'Le mot interrogatif porte toujours un accent : ¿qué?, ¿cómo?, ¿dónde?…' },
+    coi:  { fr: 'pronom complément', c: '#d6539b', ex: 'Avec gustar, encantar…, le petit pronom dit À QUI ça plaît : me (à moi), te (à toi), le (à lui, à elle, à vous), nos (à nous), os (à vous), les (à eux, à elles). Il est OBLIGATOIRE.' },
+    ton:  { fr: 'pronom tonique', c: '#ad1457', ex: 'Après a : a mí, a ti, a él, a ella, a usted, a nosotros, a vosotros, a ellos… Il insiste sur la personne ; on peut l\'enlever (a mí me gusta = me gusta).' },
     pos:  { fr: 'possessif',    c: '#c2185b', ex: 'Le pronom possessif (el mío, la tuya, el nuestro…) remplace un nom déjà dit et s\'accorde avec lui.' },
     pun:  { fr: 'ponctuation', g: 'une',  c: '#90a4ae', ex: 'En espagnol, la question s\'ouvre avec ¿ et l\'exclamation avec ¡.' }
   };
   var un = function (C) { return C.g || 'un'; };
-  var ORDER = ['suj', 'pron', 'neg', 'verb', 'det', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
+  var ORDER = ['suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
 
   var SUJ = set('yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes');
   var PRON = set('me te se nos os le les mí ti conmigo contigo');
@@ -151,6 +153,13 @@
       if (pc === 'verb' && /([oa]s?)$/.test(lw) && prev && /^(es|son|está|están|era|eran|soy|estoy|parece|fue)$/.test(prev.t.toLowerCase())) { x.c = 'adj'; return; }
       x.c = 'nom';
     }
+    // gustar, encantar… : a + pronom tonique, puis le pronom complément (me, te, le, nos, os, les)
+    var GV = /^(gusta|gustan|encanta|encantan|interesa|interesan|duele|duelen|apetece|apetecen|molesta|molestan|gustaba|gustaban|gustó|gustaron|encantaba|encantaban)$/;
+    T.forEach(function (x, i) {
+      var nx = T[i + 1], nx2 = T[i + 2], lw = x.t.toLowerCase();
+      if (/^(me|te|le|nos|os|les)$/.test(lw) && nx && (GV.test(nx.t.toLowerCase()) || nx2 && GV.test(nx2.t.toLowerCase()) && /^(no)$/.test(nx.t.toLowerCase()))) x.c = 'coi';
+      if (/^(mí|ti|él|ella|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes)$/.test(lw) && T[i - 1] && T[i - 1].t.toLowerCase() === 'a' && T.some(function (y) { return GV.test(y.t.toLowerCase()); })) x.c = 'ton';
+    });
     // un nom suivi d'un mot en -o/-a (sans verbe avant) : adjectif
     T.forEach(function (x, i) { var p = T[i - 1]; if (x.c === 'nom' && p && p.c === 'nom' && /([oa]s?|e|es)$/.test(x.t) && x.t[0] === x.t[0].toLowerCase()) x.c = 'adj'; });
     return T;
@@ -169,8 +178,38 @@
   var GUST = /^(gust|encant|interes|dol|apetec|molest|fascin|importor)$/;
   /* Découpe un verbe conjugué en radical + terminaison, SEULEMENT si le radical est celui d'un verbe régulier connu
      (vocabulaire de l'Etapa ou liste VINF) : jamais de découpage douteux. prev = mot d'avant (auxiliaire → participe). */
+  /* verbes à diphtongue (e → ie, o → ue, u → ue) et à alternance (e → i) au présent */
+  var DIPH = {
+    jugar: 'u>ue', poder: 'o>ue', soñar: 'o>ue', dormir: 'o>ue', volver: 'o>ue', contar: 'o>ue', costar: 'o>ue', encontrar: 'o>ue', almorzar: 'o>ue', recordar: 'o>ue', llover: 'o>ue', mover: 'o>ue', probar: 'o>ue', morir: 'o>ue', acostar: 'o>ue', colgar: 'o>ue', mostrar: 'o>ue', devolver: 'o>ue', resolver: 'o>ue',
+    querer: 'e>ie', preferir: 'e>ie', empezar: 'e>ie', pensar: 'e>ie', entender: 'e>ie', despertar: 'e>ie', cerrar: 'e>ie', comenzar: 'e>ie', merendar: 'e>ie', nevar: 'e>ie', sentir: 'e>ie', perder: 'e>ie', encender: 'e>ie', divertir: 'e>ie', mentir: 'e>ie', recomendar: 'e>ie', sentar: 'e>ie',
+    pedir: 'e>i', servir: 'e>i', repetir: 'e>i', vestir: 'e>i', elegir: 'e>i', medir: 'e>i', reír: 'e>i', seguir: 'e>i'
+  };
+  var PRES = { ar: ['o', 'as', 'a', 'amos', 'áis', 'an'], er: ['o', 'es', 'e', 'emos', 'éis', 'en'], ir: ['o', 'es', 'e', 'imos', 'ís', 'en'] };
+  function diphVerb(w) {
+    var lw = w.toLowerCase();
+    var infs = Object.keys(DIPH);
+    for (var n = 0; n < infs.length; n++) {
+      var inf = infs[n], cls = noAcc(inf).slice(-2), st = inf.slice(0, -2), ch = DIPH[inf].split('>'), from = ch[0], to = ch[1];
+      if (inf === 'reír') { cls = 'ir'; st = 're'; }
+      var p = st.lastIndexOf(from); if (p < 0) continue;
+      var dst = st.slice(0, p) + to + st.slice(p + from.length);
+      if (inf === 'seguir') dst = 'sig';           // sigo, sigues… (gu → g devant o est géré plus bas)
+      var wrongTo = to === 'ue' ? 'ie' : to === 'ie' ? (st.charAt(p - 1) === 'u' ? 'i' : 'ue') : 'ie', wst = st.slice(0, p) + wrongTo + st.slice(p + from.length);
+      var E = PRES[cls];
+      for (var k = 0; k < 6; k++) {
+        var diph = k !== 3 && k !== 4, rad = diph ? dst : st, e = E[k];
+        if (inf === 'seguir') { rad = diph ? (k === 0 ? 'sig' : 'sigu') : 'segu'; }
+        if (lw === rad + e) {
+          var opts = inf === 'seguir' ? [rad, diph ? 'segu' : 'sigu', 'siegu'] : [st, dst, wst];
+          return { rad: w.slice(0, rad.length), end: e, tense: 'présent', cls: cls, opts: E.filter(function (x, i) { return E.indexOf(x) === i; }), dip: { inf: inf, from: from, to: to, st: st, dst: dst, p: p, ok: rad, radOpts: opts, diph: diph } };
+        }
+      }
+    }
+    return null;
+  }
   function splitVerb(w, STEMS, prev) {
     var lw = w.toLowerCase();
+    var dv = diphVerb(w); if (dv) return dv;
     if (VIRR[lw] && !/^(gusta|gustan|encanta|encantan|interesa|interesan)$/.test(lw)) return null;
     if (/(me|te|se|nos|os|lo|la|los|las|le|les)$/.test(noAcc(lw)) && /[áéí]/.test(lw)) return null; // mirándote, levantándome…
     var pv = String(prev || '').toLowerCase(), aux = !!AUX_PART[pv];
@@ -322,7 +361,9 @@
     '.svk-end{display:inline-block;margin-left:2px;padding:0 4px;border-radius:5px;background:#b71c1c;box-shadow:0 0 0 2px #fff8}',
     '.svk-b.given .p{opacity:.92}',
     '.svk-ends{background:#fdecec;border:2px dashed #e57373}',
-    '.svk-b.endc .p{font-size:18px}'
+    '.svk-b.endc .p{font-size:18px}',
+    '.svk-dv{color:#ffeb3b;text-decoration:underline}',
+    '.svk-slot .h{white-space:nowrap}'
   ].join('\n');
 
   function catImg(o, c) { return o.icons ? '<img src="' + o.icons + c + '.webp" alt="" loading="lazy" onerror="this.remove()">' : ''; }
@@ -342,9 +383,14 @@
     var S = [];
     (D.gram && D.gram.cards || []).forEach(function (c) {
       var es = String(c[1] || ''), n = (es.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
-      if (n < 3 || n > 13 || /[=→\/+()…]|\.\.\./.test(es) || /\b(gerundio|verbo|infinitivo|condicional|subjuntivo|participio|presente|imperfecto)\b/i.test(es)) return;
-      if ((es.match(/,/g) || []).length > 2 || !(/^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(es.trim()) || /[.?!]$/.test(es.trim()))) return;   // conjugaison en liste, morceau de phrase
+      var full = /^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(es.trim()) && /[.?!]$/.test(es.trim());
+      if (n > 13 || /[=→\/+()…]|\.\.\./.test(es) || /\b(gerundio|verbo|infinitivo|condicional|subjuntivo|participio|presente|imperfecto)\b/i.test(es)) return;
+      // carte « verbe seul » (quiero, sueño con…) : seulement si on sait découper le verbe (radical + terminaison)
+      var short = n < (full ? 2 : 3) || !(/^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(es.trim()) || /[.?!]$/.test(es.trim()));
+      if (short) { var w0 = (es.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []); if (n > 2 || !w0.length || !splitVerb(w0[0], STEMS, '') || (n === 2 && !PREP[w0[1].toLowerCase()])) return; }
+      if ((es.match(/,/g) || []).length > 2) return;   // conjugaison en liste
       var T = tag(tokens(es), STEMS);
+      if (short) T[0].c = 'verb';
       if (!T.some(function (x) { return x.c === 'verb'; })) return;
       T.forEach(function (x) { x.key = isKey(x, KI); });
       if (!T.some(function (x) { return x.key; })) T.forEach(function (x) { if (x.c === 'verb' && !T._k) { x.key = true; T._k = 1; } });
@@ -353,6 +399,20 @@
       var pickV = vs.filter(function (v) { return T[v.k].key; })[0] || vs[0];
       if (pickV) T[pickV.k].sp = pickV.sp;
       S.push({ fr: c[0], es: es, T: T });
+    });
+    // gustar : on ajoute une version avec « a mí / a ti » (pour insister), pour apprendre à les reconnaître et à les choisir
+    var addG = {};
+    S.slice().forEach(function (x) {
+      var j = 0; while (x.T[j] && x.T[j].c === 'pun') j++;
+      var p = x.T[j]; if (!p || p.c !== 'coi' || x.T.some(function (y) { return y.c === 'ton'; })) return;
+      var lw = p.t.toLowerCase(), ton = lw === 'me' ? 'mí' : lw === 'te' ? 'ti' : ''; if (!ton || addG[lw]) return;
+      var es = x.es.replace(new RegExp('^([¿¡]?)' + p.t), function (m0, q) { return q + 'A ' + ton + ' ' + lw; });
+      if (es === x.es) return;
+      var fr = (lw === 'me' ? 'Moi, ' : 'Toi, ') + x.fr.charAt(0).toLowerCase() + x.fr.slice(1);
+      var T = tag(tokens(es), STEMS); T.forEach(function (y) { y.key = isKey(y, KI); });
+      var vs = T.map(function (y, k) { return y.c === 'verb' ? { k: k, sp: splitVerb(y.t, STEMS, T[k - 1] && T[k - 1].t) } : null; }).filter(function (v) { return v && v.sp; });
+      if (vs[0]) T[vs[0].k].sp = vs[0].sp;
+      S.splice(S.indexOf(x) + 1, 0, { fr: fr, es: es, T: T }); addG[lw] = 1;
     });
     if (S.length < 1) return false;
     var GL = null; fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GL = g; }).catch(function () { GL = {}; });
@@ -387,7 +447,8 @@
     function explain(x) {
       var C = CAT[x.c] || CAT.nom, tr = GL ? (GL[x.t.toLowerCase()] || GL[noAcc(x.t)] || '') : '';
       say(x.t, 'es');
-      var v = x.sp ? ' <br>🧩 <b style="color:' + C.c + '">' + esc(x.sp.rad) + '</b> = le radical (il ne change pas) + <b style="color:#b71c1c">' + esc(x.sp.end) + '</b> = la terminaison → ' + esc(endInfo(x.sp, x.sp.end)) + '.' : '';
+      var v = x.sp && x.sp.dip ? ' <br>🧩 ' + esc(radInfo(x.sp.dip, x.sp.dip.ok)) : '';
+      v += x.sp ? ' <br>🧩 <b style="color:' + C.c + '">' + esc(x.sp.rad) + '</b> = le radical (il ne change pas) + <b style="color:#b71c1c">' + esc(x.sp.end) + '</b> = la terminaison → ' + esc(endInfo(x.sp, x.sp.end)) + '.' : '';
       msg('info', '<b style="color:' + C.c + '">' + esc(x.t) + '</b>' + (tr ? ' (' + esc(tr) + ')' : '') + ' → <b>' + C.fr + '</b>. ' + C.ex + v + (x.key ? ' <b>⭐ C\'est la grammaire exigée de l\'Etapa.</b>' : ''));
     }
     // un bloc « verbe » découpé : radical | terminaison
@@ -399,36 +460,33 @@
     function render() {
       var s = S[i], h = head();
       if (step === 0) {
-        while (U[built.length] && U[built.length].given) built.push(-1);   // le radical est donné
+        while (U[built.length] && U[built.length].given) built.push(-1);   // pièce donnée (radical régulier)
         var next = built.length, nu = U[next];
-        h += '<div style="font-size:13.5px;color:#555">Les mots sont dans le désordre. Remplis le moule dans l\'ordre : chaque case montre la nature du mot qu\'il faut. ' + (U.some(function (u) { return u.part === 'end'; }) ? 'Pour le verbe, le <b>radical</b> est donné : choisis la bonne <b>terminaison</b>. ' : '') + 'Attention aux intrus !</div>' +
+        h += '<div style="font-size:13.5px;color:#555">Les mots sont dans le désordre. Remplis le moule dans l\'ordre : chaque case montre la nature du mot qu\'il faut. Quand une case est encadrée en <b style="color:#b71c1c">rouge</b>, choisis la bonne forme dans la boîte rouge. Attention aux intrus !</div>' +
           '<div class="svk-row">' + U.map(function (u, k) {
-            var C = CAT[u.c] || CAT.nom;
+            var C = CAT[u.c] || CAT.nom, col = u.opts ? '#b71c1c' : C.c;
             if (k < built.length) {
-              if (u.part === 'rad') return '<span class="svk-b verb given' + (u.key ? ' key' : '') + '" style="--c:' + C.c + '"><span class="p">' + catImg(o, 'verb') + esc(u.t) + '</span><span class="l">radical</span></span>';
-              if (u.part === 'end') return '<span class="svk-b verb pop endp" style="--c:#b71c1c"><span class="p">' + esc(u.t) + '</span><span class="l">terminaison</span></span>';
+              if (u.kind) return '<span class="svk-b ' + u.c + (u.kind === 'end' ? ' endp' : '') + ' pop' + (u.given ? ' given' : '') + '" style="--c:' + (u.kind === 'end' ? '#b71c1c' : C.c) + '"><span class="p">' + (u.kind === 'end' ? '' : catImg(o, u.c)) + (u.html || esc(u.t)) + '</span><span class="l">' + esc(u.lab) + '</span></span>';
               return blockHTML(u, o, ' pop');
             }
-            if (u.part === 'rad') return '<span class="svk-slot" style="--c:' + C.c + '"><span class="h">radical</span></span>';
-            if (u.part === 'end') return '<span class="svk-slot' + (k === next ? ' next' : '') + '" style="--c:#b71c1c"><span class="h">terminaison' + (u.key ? ' ⭐' : '') + '</span></span>';
-            return '<span class="svk-slot' + (k === next ? ' next' : '') + '" style="--c:' + C.c + '"><span class="h">' + (u.c === 'pun' ? 'ponct.' : catImg(o, u.c) + C.fr) + (u.key ? ' ⭐' : '') + '</span></span>';
+            if (u.given) return '<span class="svk-slot" style="--c:' + C.c + '"><span class="h">' + esc(u.lab) + '</span></span>';
+            return '<span class="svk-slot' + (k === next ? ' next' : '') + '" style="--c:' + col + '"><span class="h">' + (u.c === 'pun' ? 'ponct.' : (u.kind ? '' : catImg(o, u.c)) + esc(u.lab || C.fr)) + (u.key ? ' ⭐' : '') + '</span></span>';
           }).join('') + '</div>' +
-          (nu && nu.part === 'end' ? '<div class="svk-tray svk-ends"><div style="font-size:13px;font-weight:700;color:#b71c1c">🧩 ' + esc(U[next - 1].t) + '… : choisis la terminaison</div><div class="svk-row">' + ends.map(function (e, k) { return '<span class="svk-b endc" data-e="' + k + '" style="--c:#b71c1c"><span class="p">-' + esc(e) + '</span><span class="l">terminaison</span></span>'; }).join('') + '</div></div>' : '') +
+          (nu && nu.opts ? '<div class="svk-tray svk-ends"><div style="font-size:13px;font-weight:700;color:#b71c1c">' + esc(nu.ask) + '</div><div class="svk-row">' + nu.optsShuf.map(function (e, k) { return '<span class="svk-b endc" data-e="' + k + '" style="--c:#b71c1c"><span class="p">' + e.html + '</span><span class="l">' + esc(nu.lab) + '</span></span>'; }).join('') + '</div></div>' : '') +
           '<div class="svk-tray"><div class="svk-row">' + pool.map(function (x, k) { return blockHTML({ t: x.t, c: x.c }, o, x.used ? ' used' : '').replace('class="svk-b', 'data-i="' + k + '" class="svk-b'); }).join('') + '</div></div>' +
           '<div class="svk-act"><button type="button" data-a="undo">↩️ Enlever la dernière pièce</button><button type="button" data-a="help">💡 Aide</button></div><div class="svk-msg"></div>';
         root.innerHTML = h; bindNav();
         Array.prototype.forEach.call(root.querySelectorAll('.svk-tray .svk-b[data-i]'), function (b) { b.onclick = function () { place(+b.dataset.i, b); }; });
-        Array.prototype.forEach.call(root.querySelectorAll('.svk-ends .svk-b'), function (b) { b.onclick = function () { placeEnd(+b.dataset.e, b); }; });
+        Array.prototype.forEach.call(root.querySelectorAll('.svk-ends .svk-b'), function (b) { b.onclick = function () { placeChoice(+b.dataset.e, b); }; });
         root.querySelector('[data-a="undo"]').onclick = function () {
-          while (built.length && built[built.length - 1] === -1) built.pop();               // radical donné
+          while (built.length && built[built.length - 1] === -1) built.pop();
           if (!built.length) { render(); return; }
           var k = built.pop(); if (k >= 0 && pool[k]) pool[k].used = false;
-          while (built.length && built[built.length - 1] === -1 && U[built.length - 1] && U[built.length - 1].given) built.pop();
           render();
         };
         root.querySelector('[data-a="help"]').onclick = function () {
           var u = U[built.length]; if (!u) return;
-          if (u.part === 'end') { msg('info', 'Qui fait l\'action ? Cherche le <b>sujet</b> dans la phrase en français : « ' + esc(s.fr) + ' ». La terminaison change selon la personne.'); return; }
+          if (u.opts) { msg('info', u.help); return; }
           var C = CAT[u.c]; msg('info', 'Il faut maintenant ' + un(C) + ' <b style="color:' + C.c + '">' + C.fr + '</b>. ' + C.ex);
         };
         return;
@@ -449,18 +507,47 @@
       }
       if (step === 2) { renderInventa(h); return; }
     }
+    var COI = { me: 'à moi (yo)', te: 'à toi (tú)', le: 'à lui, à elle, à vous (él, ella, usted)', nos: 'à nous (nosotros)', os: 'à vous (vosotros)', les: 'à eux, à elles, à vous (ellos, ellas, ustedes)' };
+    var TON = { 'mí': 'moi', ti: 'toi', 'él': 'lui', ella: 'elle', usted: 'vous (politesse)', nosotros: 'nous', nosotras: 'nous', vosotros: 'vous', vosotras: 'vous', ellos: 'eux', ellas: 'elles', ustedes: 'vous (pluriel)' };
+    var capIf = function (ref, w) { return ref && ref.charAt(0) !== ref.charAt(0).toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w; };
+    function radHTML(r, dp) { var i = dp.p, seg = r.length - dp.st.length + dp.from.length; return esc(r.slice(0, i)) + '<b class="svk-dv">' + esc(r.slice(i, i + seg)) + '</b>' + esc(r.slice(i + seg)); }
+    function radInfo(dp, r) {
+      var want = dp.ok.toLowerCase(), rl = r.toLowerCase();
+      if (rl === want) return dp.diph ? 'Oui : ' + dp.inf + ' est un verbe à diphtongue (' + dp.from + ' → ' + dp.to + ') avec yo, tú, él, ellos.' : 'Oui : avec nosotros et vosotros, pas de diphtongue (' + dp.inf + ' → ' + dp.st + '-).';
+      if (rl === dp.st) return 'Pas ici : ' + dp.inf + ' diphtongue (' + dp.from + ' → ' + dp.to + ') avec yo, tú, él / ella / usted et ellos. Seuls nosotros et vosotros gardent ' + dp.st + '-.';
+      if (rl === dp.dst) return 'Pas ici : avec nosotros et vosotros, le radical ne change pas : ' + dp.st + '-.';
+      return 'Ce n\'est pas la bonne diphtongue : pour ' + dp.inf + ', ' + dp.from + ' devient ' + dp.to + ' (et pas autre chose).';
+    }
     function startBuild() {
       var s = S[i]; built = []; U = [];
-      s.T.forEach(function (x) {
-        if (x.sp) { U.push({ t: x.sp.rad, c: 'verb', part: 'rad', given: true, key: x.key }); U.push({ t: x.sp.end, c: 'verb', part: 'end', key: x.key, sp: x.sp }); }
-        else U.push({ t: x.t, c: x.c, key: x.key });
+      s.T.forEach(function (x, ti) {
+        var lw = x.t.toLowerCase();
+        if (x.sp) {
+          var sp = x.sp, dp = sp.dip;
+          if (dp) U.push({ t: sp.rad, c: 'verb', kind: 'rad', key: x.key, lab: 'radical', ask: '🧩 Quel radical pour ce verbe ? (' + dp.inf + ')', help: 'Regarde qui fait l\'action. ' + dp.inf + ' : ' + dp.from + ' → ' + dp.to + ' avec yo, tú, él, ellos ; pas de changement avec nosotros et vosotros.', html: radHTML(sp.rad.toLowerCase(), dp),
+            opts: dp.radOpts.map(function (r) { return { v: capIf(sp.rad, r), html: radHTML(capIf(sp.rad, r), dp) }; }), info: function (v) { return radInfo(dp, v); } });
+          else U.push({ t: sp.rad, c: 'verb', kind: 'rad', given: true, key: x.key, lab: 'radical' });
+          U.push({ t: sp.end, c: 'verb', kind: 'end', key: x.key, lab: 'terminaison', ask: '🧩 ' + sp.rad + '… : choisis la terminaison', help: 'Qui fait l\'action ? Cherche le sujet dans la phrase en français : « ' + esc(s.fr) + ' ». La terminaison change selon la personne.', html: esc(sp.end),
+            opts: sp.opts.map(function (e) { return { v: e, html: '-' + esc(e) }; }), info: function (v) { return endInfo(sp, v); } });
+        } else if (x.c === 'coi') {
+          U.push({ t: x.t, c: 'coi', kind: 'coi', key: x.key, lab: 'pronom complément', ask: '🧩 À qui ça plaît ? Choisis le pronom', help: CAT.coi.ex + ' Relis : « ' + esc(s.fr) + ' ».', html: esc(x.t),
+            opts: ['me', 'te', 'le', 'nos', 'os', 'les'].map(function (w) { return { v: capIf(x.t, w), html: esc(capIf(x.t, w)) }; }), info: function (v) { var w = v.toLowerCase(); return '« ' + v + ' » = ' + COI[w] + (w === lw ? '.' : '. Relis : « ' + S[i].fr + ' ».'); } });
+        } else if (x.c === 'ton') {
+          U.push({ t: x.t, c: 'ton', kind: 'ton', key: x.key, lab: 'pronom tonique', ask: '🧩 a + … : choisis le pronom tonique', help: CAT.ton.ex, html: esc(x.t),
+            opts: ['mí', 'ti', 'él', 'ella', 'nosotros', 'vosotros', 'ellos'].map(function (w) { return { v: w, html: esc(w) }; }), info: function (v) { return 'a ' + v + ' = à ' + (TON[v] || v) + (v === x.t ? '.' : '. Relis : « ' + S[i].fr + ' ».'); } });
+        } else U.push({ t: x.t, c: x.c, key: x.key });
       });
-      var sv = U.filter(function (u) { return u.part === 'end'; })[0];
-      ends = sv ? shuffle(sv.sp.opts) : [];
-      pool = U.filter(function (u) { return !u.part; }).map(function (x) { return { t: x.t, c: x.c, key: x.key, good: true }; });
+      U.forEach(function (u) { if (u.opts) u.optsShuf = shuffle(u.opts); });
+      pool = U.filter(function (u) { return !u.kind; }).map(function (x) { return { t: x.t, c: x.c, key: x.key, good: true }; });
       // intrus : 3 ou 4 pièces fausses (accord, ser/estar, préposition en double…)
       var traps = [], has = function (w) { w = w.toLowerCase(); return s.T.some(function (y) { return y.t.toLowerCase() === w; }) || traps.some(function (t) { return t.t.toLowerCase() === w; }); };
-      var cand = s.T.filter(function (x) { return !x.sp && x.key; }).concat(s.T.filter(function (x) { return !x.sp && !x.key && /^(det|verb|adj|prep|int|nom|pos|pron)$/.test(x.c); }));
+      var gust = s.T.some(function (x) { return x.c === 'coi'; }), ton = s.T.some(function (x) { return x.c === 'ton'; });
+      if (gust) {
+        // avec gustar : « a mí / a ti » sont des pièges quand la phrase n'en a pas (ils ne sont pas obligatoires), et yo / tú ne vont jamais avec gusta
+        if (!ton && !has('mí')) traps.push({ t: 'mí', c: 'ton', good: false, why: 'Ici, la phrase n\'a pas de « a mí » : il n\'est pas obligatoire (me gusta suffit). On l\'ajoute seulement pour insister.' });
+        if (!has('yo')) traps.push({ t: 'yo', c: 'suj', good: false, why: 'Avec gustar, jamais « yo » : on dit me gusta (à moi, ça plaît).' });
+      }
+      var cand = s.T.filter(function (x) { return !x.sp && x.key && !/^(coi|ton)$/.test(x.c); }).concat(s.T.filter(function (x) { return !x.sp && !x.key && /^(det|verb|adj|prep|int|nom|pos|pron)$/.test(x.c); }));
       for (var k = 0; k < cand.length && traps.length < 4; k++) {
         var v = variants(cand[k]).filter(function (w) { return !has(w); });
         if (v.length) traps.push({ t: v[0], c: cand[k].c, key: cand[k].key, good: false, of: cand[k].t });
@@ -475,27 +562,26 @@
       if (!done[i]) { done[i] = 1; stars++; store.set('svk-stars', String(stars)); store.set('svk-done', JSON.stringify(done)); }
       step = 1; render(); setTimeout(function () { say(s.es, 'es'); }, 350);
       var kv = s.T.filter(function (x) { return x.sp; })[0];
-      msg('ok', '🎉 ¡Muy bien! Tu as construit la phrase.' + (kv ? ' 🧩 <b>' + esc(kv.sp.rad) + '</b> + <b>' + esc(kv.sp.end) + '</b> → ' + esc(endInfo(kv.sp, kv.sp.end)) + '.' : '') + ' Touche les pièces pour comprendre la phrase.');
+      msg('ok', '🎉 ¡Muy bien! Tu as construit la phrase.' + (kv ? ' 🧩 <b>' + esc(kv.sp.rad) + '</b> + <b>' + esc(kv.sp.end) + '</b> → ' + esc(endInfo(kv.sp, kv.sp.end)) + '.' + (kv.sp.dip ? ' ' + esc(radInfo(kv.sp.dip, kv.sp.dip.ok)) : '') : '') + ' Touche les pièces pour comprendre la phrase.');
     }
-    function placeEnd(k, el) {
-      var u = U[built.length]; if (!u || u.part !== 'end') return;
-      var e = ends[k];
-      if (e !== u.t) {
-        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-        msg('ko', '🪤 ' + esc(endInfo(u.sp, e)) + '. Ici, qui fait l\'action ? Relis : « ' + esc(S[i].fr) + ' ».');
-        return;
-      }
-      built.push(-2); say(U[built.length - 2].t + e, 'es');
+    function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    function placeChoice(k, el) {
+      var u = U[built.length]; if (!u || !u.opts) return;
+      var v = u.optsShuf[k].v;
+      if (v.toLowerCase() !== u.t.toLowerCase()) { shake(el); msg('ko', '🪤 ' + esc(u.info(v))); return; }
+      built.push(-2);
+      var whole = u.kind === 'end' ? U[built.length - 2].t + u.t : u.t; say(whole, 'es');
       if (built.length >= U.length) { finished(); return; }
-      render(); msg('ok', '✔ ' + esc(endInfo(u.sp, e)));
+      render(); msg('ok', '✔ ' + esc(u.info(v)));
     }
     function place(k, el) {
       var s = S[i], want = U[built.length], p = pool[k];
       if (!want || p.used) return;
-      if (want.part === 'end') { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); msg('ko', 'Termine d\'abord le verbe : choisis sa <b>terminaison</b> dans la case rouge.'); return; }
-      if (p.c !== want.c) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); var C = CAT[want.c]; msg('ko', 'Pas ici : cette case attend ' + un(C) + ' <b style="color:' + C.c + '">' + C.fr + '</b>, et « ' + esc(p.t) + ' » est ' + un(CAT[p.c]) + ' <b style="color:' + CAT[p.c].c + '">' + CAT[p.c].fr + '</b>.'); return; }
+      if (want.opts) { shake(el); msg('ko', 'Choisis d\'abord dans la <b>boîte rouge</b> : ' + esc(want.ask.replace(/^🧩\s*/, '')) + '.'); return; }
+      if (p.why) { shake(el); msg('ko', '🪤 Intrus ! ' + esc(p.why)); return; }
+      if (p.c !== want.c) { shake(el); var C = CAT[want.c]; msg('ko', 'Pas ici : cette case attend ' + un(C) + ' <b style="color:' + C.c + '">' + C.fr + '</b>, et « ' + esc(p.t) + ' » est ' + un(CAT[p.c]) + ' <b style="color:' + CAT[p.c].c + '">' + CAT[p.c].fr + '</b>.'); return; }
       if (!p.good || p.t !== want.t) {
-        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        shake(el);
         msg('ko', p.good ? 'C\'est bien ' + un(CAT[want.c]) + ' ' + CAT[want.c].fr + ', mais pas celui-là ici. Relis la phrase en français.' : p.extra ? '🪤 Intrus ! Ce mot n\'est pas dans la phrase. Relis : « ' + esc(s.fr) + ' ».' : '🪤 Intrus ! ' + hintFor(p.of || want.t, p.t, '« ' + esc(s.fr) + ' »'));
         return;
       }

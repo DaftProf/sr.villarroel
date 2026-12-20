@@ -309,7 +309,7 @@
       return cards.length ? { gram: { es: c.innerHTML, cards: cards } } : null;
     }
     function say(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .9; var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }); if (vs.length) u.voice = vs.filter(function (v) { return /es-ES/i.test(v.lang); })[0] || vs[0]; speechSynthesis.speak(u); }
-    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220b'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     b.onclick = function (e) {
       e.stopPropagation(); b.disabled = true;
       Promise.all([load(), eleveD()]).then(function (r) {
