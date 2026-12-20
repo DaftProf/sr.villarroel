@@ -153,21 +153,21 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
       });
       h += "</div></div>";
     });
-    // Orientation et vie de classe, côte à côte sur la même ligne
+    // Orientation, vie de classe et contrôle en ligne, côte à côte sur la même ligne
     var annexes = NIVEAUX.filter(function (n) { return n.horsEspagnol && n.rubrique !== "vie"; }).concat(NIVEAUX.filter(function (n) { return n.rubrique === "vie"; }));
     if (annexes.length) {
-      h += '<div class="etape"><h2 class="etape-nom"><span>🧭</span>Orientation et vie de classe</h2><div class="grille etape-grille">';
+      h += '<div class="etape"><h2 class="etape-nom"><span>🧭</span>Orientation, vie de classe et contrôles</h2><div class="grille etape-grille">';
       annexes.forEach(function (n) {
         var sous = n.rubrique === "vie" ? (n.sousTitre || "") : n.sequences.length + " rubrique" + (n.sequences.length > 1 ? "s" : "");
         h += tuile("#/niveau/" + n.id, n.emoji, n.nom, sous, n.couleur, estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
       });
+      h += tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true);
       h += "</div></div>";
     }
     h += '</div><a class="etiquette-absent" href="rattrapage/"><span class="ea-emoji">🙋</span><span class="ea-titre">Je suis absent(e)</span><span class="ea-sous">Je rattrape un cours avec le code de mon professeur</span><span class="ea-fleche">→</span></a></div>';
     // 2. Espace public
     h += '<h2 class="titre-section">🌍 Espace public</h2>';
-    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) +
-      tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true) + "</div>";
+    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) + "</div>";
     // 3. Espace prof (seulement avec le code professeur)
     if (NIVEAUX_PROF.length && lireAcces().indexOf("PROF") >= 0) {
       h += "<h2>👨‍🏫 Espace prof</h2><p class='intro'>Visible seulement avec le code professeur : les élèves ne le voient pas.</p>";
