@@ -46,7 +46,7 @@ var GRAMMAIRE = [
   { id: "imperativo", emoji: "📣", titre: "El imperativo", sousTitre: "Donner un ordre", niveaux: ["4", "1"],
     videos: [{ titre: "El imperativo", fichier: "docs/videos-grammaire/El_imperativo.mp4", image: "docs/videos-grammaire/El_imperativo.jpg" }], fiche: "" },
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "Le futur simple", youtube: "https://youtu.be/RmmEDskjD5I" }], fiche: "" },
+    videos: [{ titre: "El futuro", fichier: "docs/videos-grammaire/El_futuro.mp4", image: "docs/videos-grammaire/El_futuro.jpg" }], fiche: "" },
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
     videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" },
   { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
