@@ -622,6 +622,56 @@
   }
 
   /* ---------- consignes : lire à voix haute + traduire chaque mot ---------- */
+
+  /* ---------- Vidéos de grammaire (site) : bouton dans « Gramática exigida » ---------- */
+  var VIDEOS_GRAM = [
+    { t: 'Le présent', f: 'El_presente.mp4?v=2', img: 'El_presente.jpg', niv: '54',
+      ok: function (g) { return /\bpresente\b(?!\s*!)/.test(g) && !/subjunt/.test(g); } },
+    { t: 'Ser y Estar', f: 'Ser_y_estar.mp4?v=2', img: 'Ser_y_estar.jpg', niv: '54',
+      ok: function (g) { return /\bser\b/.test(g) && /\bestar\b/.test(g) && !/imperfecto|indefinido|gerundio/.test(g); } },
+    { t: 'Me gusta · Me encanta', f: 'Me_gusta.mp4', img: 'Me_gusta.jpg', niv: '54',
+      ok: function (g) { g = g.replace(/gustar[ií]a\w*/g, ''); return /gusta|encant/.test(g); } }
+  ];
+  function videosGrammaire(frame) {
+    if (!DD || !DD.gram || !DD.gram.es) return;
+    var g = String(DD.gram.es).replace(/<[^>]+>/g, ' ').toLowerCase(), niv = String(FID).charAt(0);
+    var vids = VIDEOS_GRAM.filter(function (v) { return v.niv.indexOf(niv) >= 0 && v.ok(g); });
+    if (!vids.length) return;
+    var root = SRC_DIR.replace(/classe\/$/, '') + 'docs/videos-grammaire/';
+    if (!document.getElementById('svVidCss')) {
+      var st = document.createElement('style'); st.id = 'svVidCss';
+      st.textContent = '.sv-vids{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:2px 0 8px}' +
+        '.sv-vidbtn{font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;border:none;border-radius:999px;padding:6px 14px;background:#7030a0;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}' +
+        '.sv-vidbtn:hover{filter:brightness(1.1)}' +
+        '.sv-vidov{position:fixed;inset:0;z-index:9999;background:rgba(20,10,30,.72);display:flex;align-items:center;justify-content:center;padding:14px}' +
+        '.sv-vidbox{position:relative;width:min(760px,100%);background:#fff;border-radius:16px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}' +
+        '.sv-vidbox video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000}' +
+        '.sv-vidbox .sv-vt{font-weight:800;margin:2px 40px 8px 4px;color:#3a1a55}' +
+        '.sv-vidx{position:absolute;top:6px;right:8px;border:none;background:#eee;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}';
+      document.head.appendChild(st);
+    }
+    var row = document.createElement('div'); row.className = 'sv-vids';
+    vids.forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sv-vidbtn';
+      b.textContent = '🎬 Vidéo : ' + v.t;
+      b.addEventListener('click', function () { ouvrirVideo(root + v.f, root + v.img, v.t); });
+      row.appendChild(b);
+    });
+    var gh = frame.querySelector('.sv-gh');
+    if (gh && gh.nextSibling) frame.insertBefore(row, gh.nextSibling); else frame.appendChild(row);
+  }
+  function ouvrirVideo(src, poster, titre) {
+    var ov = document.createElement('div'); ov.className = 'sv-vidov';
+    ov.innerHTML = '<div class="sv-vidbox"><div class="sv-vt">🎬 ' + titre + '</div><button class="sv-vidx" type="button" aria-label="Fermer">✕</button>' +
+      '<video controls autoplay playsinline preload="metadata"></video></div>';
+    var vid = ov.querySelector('video'); vid.src = src; vid.poster = poster;
+    function fermer() { try { vid.pause(); } catch (e) {} ov.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') fermer(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) fermer(); });
+    ov.querySelector('.sv-vidx').addEventListener('click', fermer);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(ov);
+  }
   var SRC_DIR = (function () { var sc = document.currentScript || $$('script[src*="fiche-classe"]')[0]; return sc ? sc.src.replace(/[^\/]*$/, '') : BASE + 'classe/'; })();
   var GLOSS = null;
   function loadGloss() { if (GLOSS) return Promise.resolve(GLOSS); return fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GLOSS = g; return g; }).catch(function () { GLOSS = {}; return GLOSS; }); }
@@ -1927,6 +1977,8 @@
     var frame = document.createElement('div'); frame.className = 'box sv-gramf'; frame.id = 'svGram';
     var gh = document.createElement('div'); gh.className = 'sv-gh'; frame.appendChild(gh);
     if (g2) gh.appendChild(g2); else if (gx) gh.appendChild(gx);
+    // 🎬 bouton « Vidéo » : la vidéo de grammaire de la notion s'ouvre en petit, par-dessus la page
+    try { videosGrammaire(frame); } catch (e) {}
     // 💡 le rappel de grammaire (toutes les notions de l'Etapa), juste avant la construction des phrases
     var rpBox = document.createElement('div'); rpBox.className = 'sv-rpbox'; frame.appendChild(rpBox);
     function mountRp() { if (window.SV_RAPPELS && DD && DD.gram) SV_RAPPELS.render(rpBox, DD.gram.es, String(FID).charAt(0)); }
