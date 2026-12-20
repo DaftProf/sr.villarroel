@@ -636,7 +636,9 @@
     { t: 'Los verbos con diptongo', f: 'Los_verbos_con_diptongo.mp4', img: 'Los_verbos_con_diptongo.jpg', niv: '541',
       ok: function (g) { return /diptong/.test(g); } },
     { t: 'El pretérito indefinido', f: 'El_preterito_indefinido.mp4', img: 'El_preterito_indefinido.jpg', niv: '41T',
-      ok: function (g) { return /indefinido/.test(g); } }
+      ok: function (g) { return /indefinido/.test(g); } },
+    { t: 'El pretérito imperfecto', f: 'El_preterito_imperfecto.mp4', img: 'El_preterito_imperfecto.jpg', niv: '41T',
+      ok: function (g) { return /imperfecto/.test(g.replace(/imperfecto de(l)? subjuntivo/g, '')); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

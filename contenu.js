@@ -42,7 +42,7 @@ var GRAMMAIRE = [
   { id: "preterito", emoji: "⏪", titre: "El pretérito indefinido", sousTitre: "Le passé simple", niveaux: ["4", "1", "0"],
     videos: [{ titre: "El pretérito indefinido", fichier: "docs/videos-grammaire/El_preterito_indefinido.mp4", image: "docs/videos-grammaire/El_preterito_indefinido.jpg" }], fiche: "" },
   { id: "imperfecto", emoji: "🕰️", titre: "El pretérito imperfecto", sousTitre: "L'imparfait", niveaux: ["4", "1", "0"],
-    videos: [{ titre: "L'imparfait", youtube: "https://youtu.be/BNBAmL6TSyQ" }], fiche: "" },
+    videos: [{ titre: "El pretérito imperfecto", fichier: "docs/videos-grammaire/El_preterito_imperfecto.mp4", image: "docs/videos-grammaire/El_preterito_imperfecto.jpg" }], fiche: "" },
   { id: "imperativo", emoji: "📣", titre: "El imperativo", sousTitre: "Donner un ordre", niveaux: ["4", "1"],
     videos: [{ titre: "L'impératif", youtube: "https://youtu.be/AXFpBwC8fOw" }], fiche: "" },
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
