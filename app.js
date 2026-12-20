@@ -109,6 +109,15 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
       '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>' +
       '<a class="yt-ouvrir" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-weight:700">▶️ La vidéo ne s’affiche pas ? Ouvrir sur YouTube</a></div>';
   }
+  function blocFichierVideo(v, emoji, nomType, couleur) {
+    var entete = '<div class="entete-res"><span class="emoji" style="font-size:2rem">' + emoji + '</span><div><div class="titre" style="font-weight:800">' +
+      esc(v.titre) + '</div><div class="type" style="color:var(--doux);font-size:.85rem">' + nomType + "</div></div></div>";
+    var vertical = v.format === "vertical";
+    return '<div class="ressource-video" style="--c:' + couleur + '">' + entete +
+      '<video src="' + esc(v.fichier) + '"' + (v.image ? ' poster="' + esc(v.image) + '"' : "") +
+      ' controls playsinline preload="metadata" style="display:block;width:100%;' + (vertical ? "max-width:360px;margin:0 auto;aspect-ratio:9/16;" : "aspect-ratio:16/9;") +
+      'border-radius:14px;background:#000"></video></div>';
+  }
   function ressource(r, couleur) {
     var t = TYPES[r.type] || TYPES.lien;
     var emoji = r.emoji || t.emoji;
@@ -209,7 +218,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     });
     var h = "";
     liste.forEach(function (g) {
-      var pretes = (g.videos || []).filter(function (v) { return idYoutube(v.youtube); }).length;
+      var pretes = (g.videos || []).filter(function (v) { return v.fichier || idYoutube(v.youtube); }).length;
       h += tuile("#/grammaire/" + g.id, g.emoji, g.titre, g.sousTitre, "var(--jaune)",
         (g.niveaux || []).map(niveauNom).join(" · ") + (pretes ? "" : " · ⏳"));
     });
@@ -223,7 +232,7 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     var h = '<div class="titre-page"><span class="gros">' + g.emoji + "</span><div><h1>" + esc(g.titre) + "</h1><p>" + esc(g.sousTitre || "") +
       " · " + (g.niveaux || []).map(niveauNom).join(" · ") + "</p></div></div>";
     h += '<div class="ressources">';
-    (g.videos || []).forEach(function (v) { h += blocVideo(v.titre, v.youtube, "🎬", "Vidéo", "var(--jaune)"); });
+    (g.videos || []).forEach(function (v) { h += v.fichier ? blocFichierVideo(v, v.format === "vertical" ? "📱" : "🎬", v.format === "vertical" ? "Version courte pour le téléphone" : "Vidéo", "var(--jaune)") : blocVideo(v.titre, v.youtube, "🎬", "Vidéo", "var(--jaune)"); });
     if (g.fiche) h += ressource({ type: "fiche", titre: "Fiche résumé", lien: g.fiche }, "var(--jaune)");
     h += "</div>";
     app.innerHTML = h;
