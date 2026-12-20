@@ -2002,7 +2002,11 @@
     // le Constructor de frases
     function mountK() {
       if (!window.SV_CONSTRUCTOR) return;
+      if (!window.SV_RAPPELS && !mountK.w) { mountK.w = 1; var rs2 = document.createElement('script'); rs2.src = SRC_DIR + 'rappels.js?v=20261220a'; rs2.onload = rs2.onerror = mountK; document.head.appendChild(rs2); return; }
+      if (!mountK.x) { mountK.x = 1; SV_CONSTRUCTOR.extraFor ? SV_CONSTRUCTOR.extraFor(FID, function (b) { mountK.bank = b; mountK(); }) : mountK(); return; }
+      var NOT = window.SV_RAPPELS && DD.gram ? SV_RAPPELS.find(DD.gram.es, String(FID).charAt(0)).map(function (r) { return r.id; }) : [];
       var ok = SV_CONSTRUCTOR.mount(pK, {
+        extra: mountK.bank, notions: NOT,
         D: DD, say: function (t, l) { if (K.say) K.say(t, l || 'es'); else speak(t); },
         known: K.known || null,
         analyse: K.getA ? function (t) { try { return K.getA()(t); } catch (e) { return []; } } : null,
@@ -2018,7 +2022,7 @@
     }
     var first = lsGet('sv-gtab', 'k'); if (!$('button[data-gt="' + first + '"]', tabs)) first = 'k'; showTab(first);
     if (window.SV_CONSTRUCTOR) mountK();
-    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220c'; sc.onload = mountK; document.head.appendChild(sc); }
+    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220d'; sc.onload = mountK; document.head.appendChild(sc); }
   }
   if (DD) { try { flagTarea(); reorganise(); } catch (e) { if (window.console) console.warn('reorganise', e); } }
 

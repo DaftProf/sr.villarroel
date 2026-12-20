@@ -1,0 +1,1980 @@
+{
+"5-S1": [
+[
+"¡Buenos días, profesor!",
+"Bonjour, monsieur !",
+[
+"salud"
+]
+],
+[
+"¡Hasta mañana, chicos!",
+"À demain, les enfants !",
+[
+"salud"
+]
+],
+[
+"¿Qué tal? Muy bien, gracias.",
+"Ça va ? Très bien, merci.",
+[
+"salud"
+]
+],
+[
+"¿Puedo abrir la ventana?",
+"Est-ce que je peux ouvrir la fenêtre ?",
+[
+"puedo"
+]
+],
+[
+"¿Puede repetir, por favor?",
+"Pouvez-vous répéter, s'il vous plaît ?",
+[
+"puedo"
+]
+],
+[
+"Me llamo Lucía y soy de Lyon.",
+"Je m'appelle Lucía et je suis de Lyon.",
+[
+"llamarse",
+"ser"
+]
+],
+[
+"Tengo once años.",
+"J'ai onze ans.",
+[
+"llamarse",
+"irreg"
+]
+],
+[
+"¿Cómo te llamas?",
+"Comment t'appelles-tu ?",
+[
+"llamarse",
+"interr"
+]
+],
+[
+"¿De dónde eres?",
+"D'où es-tu ?",
+[
+"interr",
+"ser"
+]
+],
+[
+"¿Cuántos años tienes?",
+"Quel âge as-tu ?",
+[
+"interr",
+"num"
+]
+],
+[
+"Pedro no está hoy.",
+"Pedro n'est pas là aujourd'hui.",
+[
+"estar"
+]
+],
+[
+"Mi amiga tiene doce años.",
+"Mon amie a douze ans.",
+[
+"num",
+"irreg"
+]
+],
+[
+"¡Hola! ¿Cómo estás?",
+"Salut ! Comment vas-tu ?",
+[
+"salud",
+"signos"
+]
+]
+],
+"5-S2": [
+[
+"Mi hermano vive en Madrid.",
+"Mon frère habite à Madrid.",
+[
+"presente",
+"pos"
+]
+],
+[
+"Hablo español y francés.",
+"Je parle espagnol et français.",
+[
+"presente",
+"nac"
+]
+],
+[
+"Mis padres trabajan en un hospital.",
+"Mes parents travaillent dans un hôpital.",
+[
+"pos",
+"presente"
+]
+],
+[
+"Tengo dos hermanos y una hermana.",
+"J'ai deux frères et une sœur.",
+[
+"irreg",
+"num"
+]
+],
+[
+"Mi madre es alta y simpática.",
+"Ma mère est grande et sympathique.",
+[
+"ser",
+"pos"
+]
+],
+[
+"Sus primos son mexicanos.",
+"Ses cousins sont mexicains.",
+[
+"pos",
+"nac",
+"plural"
+]
+],
+[
+"Ella es española y vive en Sevilla.",
+"Elle est espagnole et habite à Séville.",
+[
+"nac",
+"presente"
+]
+],
+[
+"¿Cuántos hermanos tienes?",
+"Combien de frères et sœurs as-tu ?",
+[
+"interr",
+"irreg"
+]
+],
+[
+"¿Dónde vive tu abuela?",
+"Où habite ta grand-mère ?",
+[
+"interr",
+"pos"
+]
+],
+[
+"Mi padre viene de Colombia.",
+"Mon père vient de Colombie.",
+[
+"venirde",
+"pos"
+]
+],
+[
+"Mis amigos son divertidos.",
+"Mes amis sont drôles.",
+[
+"plural",
+"pos",
+"ser"
+]
+],
+[
+"Primero estudio y después juego con mi perro.",
+"D'abord j'étudie et après je joue avec mon chien.",
+[
+"conectT",
+"presente"
+]
+],
+[
+"Les presento a mi familia.",
+"Je vous présente ma famille.",
+[
+"presenta",
+"pos"
+]
+]
+],
+"5-S3": [
+[
+"No celebramos Halloween.",
+"Nous ne fêtons pas Halloween.",
+[
+"neg"
+]
+],
+[
+"Yo tampoco como turrón.",
+"Moi non plus, je ne mange pas de touron.",
+[
+"neg"
+]
+],
+[
+"Prefiero la Navidad en familia.",
+"Je préfère Noël en famille.",
+[
+"dipt"
+]
+],
+[
+"¿Quieres cantar villancicos?",
+"Tu veux chanter des chants de Noël ?",
+[
+"dipt"
+]
+],
+[
+"Jugamos en el parque.",
+"Nous jouons au parc.",
+[
+"dipt"
+]
+],
+[
+"No puedo abrir los regalos.",
+"Je ne peux pas ouvrir les cadeaux.",
+[
+"dipt",
+"neg"
+]
+],
+[
+"Los niños no duermen en Nochebuena.",
+"Les enfants ne dorment pas le soir de Noël.",
+[
+"dipt",
+"neg",
+"presente"
+]
+],
+[
+"Mi abuela prepara un panecito.",
+"Ma grand-mère prépare un petit pain.",
+[
+"dimin",
+"presente"
+]
+],
+[
+"En la mesa hay una velita roja.",
+"Sur la table, il y a une petite bougie rouge.",
+[
+"hay",
+"dimin"
+]
+],
+[
+"No hay nieve en Venezuela.",
+"Il n'y a pas de neige au Venezuela.",
+[
+"hay",
+"neg"
+]
+],
+[
+"Ya no cree en Papá Noel.",
+"Il ne croit plus au Père Noël.",
+[
+"todavia",
+"neg"
+]
+]
+],
+"5-S4": [
+[
+"Me gusta el chocolate.",
+"J'aime le chocolat.",
+[
+"gustar"
+]
+],
+[
+"Me gustan las tortillas.",
+"J'aime les tortillas.",
+[
+"gustar"
+]
+],
+[
+"¿Te gusta la música mexicana?",
+"Tu aimes la musique mexicaine ?",
+[
+"gustar",
+"interr"
+]
+],
+[
+"No me gustan los chiles.",
+"Je n'aime pas les piments.",
+[
+"gustar"
+]
+],
+[
+"En México se come maíz.",
+"Au Mexique, on mange du maïs.",
+[
+"se"
+]
+],
+[
+"Se habla español en México.",
+"On parle espagnol au Mexique.",
+[
+"se"
+]
+],
+[
+"En el mercado hay frutas.",
+"Au marché, il y a des fruits.",
+[
+"hay"
+]
+],
+[
+"El chocolate viene de México.",
+"Le chocolat vient du Mexique.",
+[
+"venirde",
+"presente"
+]
+],
+[
+"¿Cuánto cuesta el sombrero?",
+"Combien coûte le chapeau ?",
+[
+"interr",
+"num"
+]
+],
+[
+"Cuesta veinte pesos.",
+"Il coûte vingt pesos.",
+[
+"num"
+]
+],
+[
+"México es un país grande.",
+"Le Mexique est un grand pays.",
+[
+"ser"
+]
+],
+[
+"Me gusta México porque hay muchas pirámides.",
+"J'aime le Mexique parce qu'il y a beaucoup de pyramides.",
+[
+"gustar",
+"hay",
+"cause"
+]
+]
+],
+"5-S5": [
+[
+"Son las ocho y media.",
+"Il est huit heures et demie.",
+[
+"hora"
+]
+],
+[
+"Como a las dos de la tarde.",
+"Je mange à deux heures de l'après-midi.",
+[
+"hora",
+"presente"
+]
+],
+[
+"Me levanto a las siete.",
+"Je me lève à sept heures.",
+[
+"pronom",
+"hora"
+]
+],
+[
+"Me ducho y me visto.",
+"Je me douche et je m'habille.",
+[
+"pronom"
+]
+],
+[
+"Hago los deberes por la tarde.",
+"Je fais mes devoirs l'après-midi.",
+[
+"irryo"
+]
+],
+[
+"Salgo de casa a las ocho.",
+"Je sors de chez moi à huit heures.",
+[
+"irryo",
+"hora"
+]
+],
+[
+"En España se cena más tarde que en Francia.",
+"En Espagne, on dîne plus tard qu'en France.",
+[
+"comptemps",
+"se"
+]
+],
+[
+"Me acuesto más temprano que mi hermano.",
+"Je me couche plus tôt que mon frère.",
+[
+"comptemps",
+"pronom"
+]
+],
+[
+"En verano hace calor.",
+"En été, il fait chaud.",
+[
+"meteo"
+]
+],
+[
+"Hoy llueve en Madrid.",
+"Aujourd'hui, il pleut à Madrid.",
+[
+"meteo"
+]
+],
+[
+"Madrid es más grande que Toledo.",
+"Madrid est plus grande que Tolède.",
+[
+"compar"
+]
+],
+[
+"Me levanto temprano porque tengo clase.",
+"Je me lève tôt parce que j'ai cours.",
+[
+"pronom",
+"cause"
+]
+]
+],
+"5-S6": [
+[
+"Quinientos millones de personas hablan español.",
+"Cinq cents millions de personnes parlent espagnol.",
+[
+"num"
+]
+],
+[
+"En Argentina se habla español.",
+"En Argentine, on parle espagnol.",
+[
+"se"
+]
+],
+[
+"Este país es muy grande.",
+"Ce pays est très grand.",
+[
+"demos"
+]
+],
+[
+"Estas palabras vienen del árabe.",
+"Ces mots viennent de l'arabe.",
+[
+"demos",
+"venirde"
+]
+],
+[
+"Hay veinte países hispanohablantes.",
+"Il y a vingt pays hispanophones.",
+[
+"hay",
+"num"
+]
+],
+[
+"Voy a aprender muchas palabras.",
+"Je vais apprendre beaucoup de mots.",
+[
+"futproche"
+]
+],
+[
+"Hay que practicar el español.",
+"Il faut pratiquer l'espagnol.",
+[
+"hayque"
+]
+],
+[
+"Bolivia está en América del Sur.",
+"La Bolivie est en Amérique du Sud.",
+[
+"estar"
+]
+],
+[
+"Vamos a viajar a Perú.",
+"Nous allons voyager au Pérou.",
+[
+"futproche"
+]
+],
+[
+"En este país se hablan cuatro lenguas.",
+"Dans ce pays, on parle quatre langues.",
+[
+"demos",
+"se",
+"num"
+]
+],
+[
+"El español llegó a América en 1492.",
+"L'espagnol est arrivé en Amérique en 1492.",
+[
+"fechas"
+]
+]
+],
+"4-S1": [
+[
+"Se llama Pablo y tiene catorce años.",
+"Il s'appelle Pablo et il a quatorze ans.",
+[
+"llamarse",
+"irreg"
+]
+],
+[
+"Es de Chile, pero vive en Madrid.",
+"Il est du Chili, mais il habite à Madrid.",
+[
+"ser",
+"presente"
+]
+],
+[
+"Está contento porque tiene amigos.",
+"Il est content parce qu'il a des amis.",
+[
+"estar",
+"irreg"
+]
+],
+[
+"Mi hermana es alta y está cansada.",
+"Ma sœur est grande et elle est fatiguée.",
+[
+"serestar"
+]
+],
+[
+"¿De dónde eres?",
+"D'où es-tu ?",
+[
+"interr",
+"ser"
+]
+],
+[
+"¿Qué deporte practicas?",
+"Quel sport pratiques-tu ?",
+[
+"interr",
+"presente"
+]
+],
+[
+"Vivimos en una ciudad grande.",
+"Nous habitons dans une grande ville.",
+[
+"presente"
+]
+],
+[
+"Los chicos juegan al fútbol.",
+"Les garçons jouent au football.",
+[
+"dipt",
+"presente"
+]
+],
+[
+"¿Dónde está el instituto?",
+"Où est le lycée ?",
+[
+"interr",
+"estar"
+]
+],
+[
+"Tengo un perro y dos gatos.",
+"J'ai un chien et deux chats.",
+[
+"irreg"
+]
+]
+],
+"4-S2": [
+[
+"Me despierto a las siete.",
+"Je me réveille à sept heures.",
+[
+"dipt",
+"hora"
+]
+],
+[
+"Empiezo las clases a las ocho y media.",
+"Je commence les cours à huit heures et demie.",
+[
+"dipt",
+"hora"
+]
+],
+[
+"Vuelvo a casa a las cinco.",
+"Je rentre à la maison à cinq heures.",
+[
+"dipt",
+"hora"
+]
+],
+[
+"Hago los deberes antes de cenar.",
+"Je fais mes devoirs avant de dîner.",
+[
+"irryo"
+]
+],
+[
+"Suelo desayunar en casa.",
+"D'habitude, je prends mon petit-déjeuner à la maison.",
+[
+"soler"
+]
+],
+[
+"Tienes que dormir ocho horas.",
+"Tu dois dormir huit heures.",
+[
+"oblig",
+"dipt"
+]
+],
+[
+"Debes comer fruta.",
+"Tu dois manger des fruits.",
+[
+"oblig"
+]
+],
+[
+"Primero me ducho y después desayuno.",
+"D'abord je me douche et après je prends mon petit-déjeuner.",
+[
+"conectT"
+]
+],
+[
+"¿A qué hora te acuestas?",
+"À quelle heure te couches-tu ?",
+[
+"interr",
+"hora",
+"dipt"
+]
+],
+[
+"Me levanto más temprano que mi hermana.",
+"Je me lève plus tôt que ma sœur.",
+[
+"comptemps"
+]
+],
+[
+"Puedes jugar después de estudiar.",
+"Tu peux jouer après avoir étudié.",
+[
+"dipt",
+"oblig"
+]
+]
+],
+"4-S3": [
+[
+"Estoy estudiando en mi habitación.",
+"Je suis en train d'étudier dans ma chambre.",
+[
+"gerundio"
+]
+],
+[
+"Mi padre está cocinando.",
+"Mon père est en train de cuisiner.",
+[
+"gerundio"
+]
+],
+[
+"Los niños están leyendo un cómic.",
+"Les enfants sont en train de lire une BD.",
+[
+"gerirr",
+"gerundio"
+]
+],
+[
+"Está durmiendo en el sofá.",
+"Il est en train de dormir sur le canapé.",
+[
+"gerirr",
+"gerundio"
+]
+],
+[
+"Me estoy duchando.",
+"Je suis en train de me doucher.",
+[
+"gerpron",
+"gerundio"
+]
+],
+[
+"Me gusta bailar.",
+"J'aime danser.",
+[
+"gustar"
+]
+],
+[
+"A mí me encantan los videojuegos.",
+"Moi, j'adore les jeux vidéo.",
+[
+"gustar"
+]
+],
+[
+"No le gusta el fútbol.",
+"Il n'aime pas le football.",
+[
+"gustar"
+]
+],
+[
+"Vamos a jugar al baloncesto.",
+"On va jouer au basket.",
+[
+"futproche",
+"dipt"
+]
+],
+[
+"A las cinco estoy jugando al tenis.",
+"À cinq heures, je suis en train de jouer au tennis.",
+[
+"hora",
+"gerundio"
+]
+],
+[
+"Me gusta mucho nadar.",
+"J'aime beaucoup nager.",
+[
+"gustar"
+]
+]
+],
+"4-S4": [
+[
+"La Alhambra está en Granada.",
+"L'Alhambra est à Grenade.",
+[
+"estar"
+]
+],
+[
+"En Córdoba hay una mezquita.",
+"À Cordoue, il y a une mosquée.",
+[
+"hay"
+]
+],
+[
+"Sevilla está en el sur de España.",
+"Séville est dans le sud de l'Espagne.",
+[
+"estar",
+"cardinal"
+]
+],
+[
+"Antes había un palacio.",
+"Avant, il y avait un palais.",
+[
+"hay",
+"marcpas"
+]
+],
+[
+"Los árabes vivían en Andalucía.",
+"Les Arabes vivaient en Andalousie.",
+[
+"imperf"
+]
+],
+[
+"En aquella época la ciudad era rica.",
+"À cette époque, la ville était riche.",
+[
+"marcpas",
+"imperf"
+]
+],
+[
+"Los niños jugaban en el patio.",
+"Les enfants jouaient dans la cour.",
+[
+"imperf"
+]
+],
+[
+"Hoy se visita la Alhambra.",
+"Aujourd'hui, on visite l'Alhambra.",
+[
+"se",
+"presente"
+]
+],
+[
+"Me gustaría visitar Granada.",
+"J'aimerais visiter Grenade.",
+[
+"gustaria"
+]
+],
+[
+"¡Ven a Andalucía!",
+"Viens en Andalousie !",
+[
+"imp"
+]
+],
+[
+"Antes había un mercado y ahora hay un museo.",
+"Avant, il y avait un marché et maintenant il y a un musée.",
+[
+"hay",
+"marcpas"
+]
+]
+],
+"4-S5": [
+[
+"Enric Bernat inventó el chupa-chups.",
+"Enric Bernat a inventé le chupa-chups.",
+[
+"indef"
+]
+],
+[
+"El chupa-chups fue inventado en 1958.",
+"Le chupa-chups a été inventé en 1958.",
+[
+"pasiva",
+"fechas"
+]
+],
+[
+"La fregona fue inventada por Manuel Jalón.",
+"Le balai à franges a été inventé par Manuel Jalón.",
+[
+"pasiva"
+]
+],
+[
+"Fue a Barcelona en 1950.",
+"Il est allé à Barcelone en 1950.",
+[
+"indef",
+"fechas"
+]
+],
+[
+"Tuvo una idea genial.",
+"Il a eu une idée géniale.",
+[
+"indef"
+]
+],
+[
+"Hizo muchos dibujos.",
+"Il a fait beaucoup de dessins.",
+[
+"indef"
+]
+],
+[
+"¿Cuándo nació?",
+"Quand est-il né ?",
+[
+"interr",
+"indef"
+]
+],
+[
+"Nació hace cien años.",
+"Il est né il y a cent ans.",
+[
+"indef",
+"fechas"
+]
+],
+[
+"Primero dibujó el invento y después lo fabricó.",
+"D'abord il a dessiné l'invention et ensuite il l'a fabriquée.",
+[
+"conectT",
+"indef"
+]
+],
+[
+"¿Dónde viviste?",
+"Où as-tu vécu ?",
+[
+"interr",
+"indef"
+]
+]
+],
+"4-S6": [
+[
+"Mallorca es una isla bonita.",
+"Majorque est une jolie île.",
+[
+"serestar"
+]
+],
+[
+"La catedral está en Palma.",
+"La cathédrale est à Palma.",
+[
+"serestar"
+]
+],
+[
+"En Mallorca se habla catalán.",
+"À Majorque, on parle catalan.",
+[
+"se"
+]
+],
+[
+"Es la isla más grande de las Baleares.",
+"C'est la plus grande île des Baléares.",
+[
+"superl"
+]
+],
+[
+"Hay que visitar la catedral.",
+"Il faut visiter la cathédrale.",
+[
+"hayque"
+]
+],
+[
+"Mañana visitaremos el castillo.",
+"Demain, nous visiterons le château.",
+[
+"futuro"
+]
+],
+[
+"Haré muchas fotos.",
+"Je ferai beaucoup de photos.",
+[
+"futuro"
+]
+],
+[
+"Sigue todo recto y gira a la derecha.",
+"Continue tout droit et tourne à droite.",
+[
+"imp"
+]
+],
+[
+"El hotel está al lado del museo.",
+"L'hôtel est à côté du musée.",
+[
+"preplugar"
+]
+],
+[
+"La playa está cerca de la estación.",
+"La plage est près de la gare.",
+[
+"preplugar"
+]
+],
+[
+"Ayer visité Palma.",
+"Hier, j'ai visité Palma.",
+[
+"indef"
+]
+],
+[
+"Primero tomamos el barco y después visitamos Palma.",
+"D'abord nous avons pris le bateau et ensuite nous avons visité Palma.",
+[
+"conectT",
+"indef"
+]
+]
+],
+"1-S1": [
+[
+"Antes el pueblo era tranquilo.",
+"Avant, le village était tranquille.",
+[
+"antes",
+"imperf"
+]
+],
+[
+"En los años 60 llegaban pocos turistas.",
+"Dans les années 60, peu de touristes arrivaient.",
+[
+"marcpas",
+"imperf"
+]
+],
+[
+"Ahora hay más turistas que habitantes.",
+"Maintenant, il y a plus de touristes que d'habitants.",
+[
+"compar",
+"presente"
+]
+],
+[
+"Hay cada vez más pisos turísticos.",
+"Il y a de plus en plus d'appartements touristiques.",
+[
+"todavia"
+]
+],
+[
+"Los vecinos ya no viven en el centro.",
+"Les voisins n'habitent plus dans le centre.",
+[
+"todavia"
+]
+],
+[
+"Barcelona es tan bonita como Madrid.",
+"Barcelone est aussi belle que Madrid.",
+[
+"compar"
+]
+],
+[
+"Antes la gente vivía del campo; ahora vive del turismo.",
+"Avant, les gens vivaient de la campagne ; maintenant ils vivent du tourisme.",
+[
+"antes",
+"imperf",
+"presente"
+]
+],
+[
+"El turismo es mejor que la industria.",
+"Le tourisme est meilleur que l'industrie.",
+[
+"compar"
+]
+],
+[
+"Todavía hay playas tranquilas.",
+"Il y a encore des plages tranquilles.",
+[
+"todavia"
+]
+]
+],
+"1-S2": [
+[
+"Goya pintó este cuadro en 1814.",
+"Goya a peint ce tableau en 1814.",
+[
+"indef"
+]
+],
+[
+"El rey encargó el retrato.",
+"Le roi a commandé le portrait.",
+[
+"indef"
+]
+],
+[
+"Este año he visitado el Prado.",
+"Cette année, j'ai visité le Prado.",
+[
+"perfecto",
+"indperf"
+]
+],
+[
+"Los artistas han denunciado la guerra.",
+"Les artistes ont dénoncé la guerre.",
+[
+"perfecto"
+]
+],
+[
+"El cuadro es bonito; sin embargo, es triste.",
+"Le tableau est beau ; cependant, il est triste.",
+[
+"oppos"
+]
+],
+[
+"El rey era poderoso, mientras que el pueblo era pobre.",
+"Le roi était puissant, alors que le peuple était pauvre.",
+[
+"oppos"
+]
+],
+[
+"Picasso pintó Guernica porque estaba furioso.",
+"Picasso a peint Guernica parce qu'il était furieux.",
+[
+"indef",
+"cause"
+]
+],
+[
+"Era un encargo, así que pintó al rey.",
+"C'était une commande, donc il a peint le roi.",
+[
+"cause"
+]
+],
+[
+"Hoy el cuadro ha llegado al museo.",
+"Aujourd'hui, le tableau est arrivé au musée.",
+[
+"perfecto"
+]
+]
+],
+"1-S3": [
+[
+"Se utilizan robots en las fábricas.",
+"On utilise des robots dans les usines.",
+[
+"se"
+]
+],
+[
+"Se crean nuevos trabajos.",
+"On crée de nouveaux emplois.",
+[
+"se"
+]
+],
+[
+"La IA podría sustituir a los médicos.",
+"L'IA pourrait remplacer les médecins.",
+[
+"condic"
+]
+],
+[
+"Si la IA juzgara, sería más rápida.",
+"Si l'IA jugeait, elle serait plus rapide.",
+[
+"siimp",
+"condic"
+]
+],
+[
+"Mañana los robots trabajarán más.",
+"Demain, les robots travailleront davantage.",
+[
+"futuro"
+]
+],
+[
+"Aprendo trabajando con la IA.",
+"J'apprends en travaillant avec l'IA.",
+[
+"germanera",
+"gerundio"
+]
+],
+[
+"La IA sigue cambiando el trabajo.",
+"L'IA continue à changer le travail.",
+[
+"seguir",
+"gerundio"
+]
+],
+[
+"El robot va sustituyendo al hombre.",
+"Le robot remplace peu à peu l'homme.",
+[
+"seguir",
+"gerundio"
+]
+],
+[
+"Estoy escribiendo un correo.",
+"Je suis en train d'écrire un mail.",
+[
+"gerundio"
+]
+],
+[
+"Me estoy preparando para la entrevista.",
+"Je me prépare pour l'entretien.",
+[
+"gerpron",
+"gerundio"
+]
+],
+[
+"La IA ayuda; sin embargo, se pierden empleos.",
+"L'IA aide ; cependant, on perd des emplois.",
+[
+"oppos",
+"se"
+]
+],
+[
+"El robot trabajaba mientras el hombre descansaba.",
+"Le robot travaillait pendant que l'homme se reposait.",
+[
+"indimp"
+]
+]
+],
+"1-S4": [
+[
+"Es la chica que ganó el concurso.",
+"C'est la fille qui a gagné le concours.",
+[
+"relat"
+]
+],
+[
+"El pueblo donde vivo es pequeño.",
+"Le village où j'habite est petit.",
+[
+"relat"
+]
+],
+[
+"Lo que me gusta es su valentía.",
+"Ce qui me plaît, c'est son courage.",
+[
+"relat"
+]
+],
+[
+"Es necesario que respetemos las diferencias.",
+"Il est nécessaire que nous respections les différences.",
+[
+"subj"
+]
+],
+[
+"Ojalá todos tengan las mismas oportunidades.",
+"Pourvu que tous aient les mêmes chances.",
+[
+"subj"
+]
+],
+[
+"Luchan para que la sociedad cambie.",
+"Ils luttent pour que la société change.",
+[
+"subj"
+]
+],
+[
+"Es diferente; sin embargo, es feliz.",
+"Il est différent ; cependant, il est heureux.",
+[
+"oppos"
+]
+],
+[
+"Es importante que la gente que sufre hable.",
+"Il est important que les gens qui souffrent parlent.",
+[
+"subj",
+"relat"
+]
+],
+[
+"Ganó la medalla en 2020.",
+"Elle a gagné la médaille en 2020.",
+[
+"indef"
+]
+],
+[
+"Habla porque quiere ayudar.",
+"Elle parle parce qu'elle veut aider.",
+[
+"cause"
+]
+]
+],
+"1-S5": [
+[
+"El río fue protegido por la ley.",
+"Le fleuve a été protégé par la loi.",
+[
+"pasiva"
+]
+],
+[
+"La ley fue aprobada en 2008.",
+"La loi a été adoptée en 2008.",
+[
+"pasiva",
+"indef"
+]
+],
+[
+"El parlamento aprobó la ley.",
+"Le parlement a adopté la loi.",
+[
+"indef"
+]
+],
+[
+"Se protegen los bosques.",
+"On protège les forêts.",
+[
+"se"
+]
+],
+[
+"Es necesario que protejamos la naturaleza.",
+"Il est nécessaire que nous protégions la nature.",
+[
+"subj"
+]
+],
+[
+"¡No tires plástico al mar!",
+"Ne jette pas de plastique dans la mer !",
+[
+"impT"
+]
+],
+[
+"¡Proteged los ríos!",
+"Protégez les rivières !",
+[
+"impT"
+]
+],
+[
+"Si contaminamos, el planeta sufrirá.",
+"Si nous polluons, la planète souffrira.",
+[
+"sipres"
+]
+],
+[
+"Aunque llueve, el río está seco.",
+"Bien qu'il pleuve, le fleuve est sec.",
+[
+"aunque"
+]
+],
+[
+"La selva es rica; sin embargo, está en peligro.",
+"La forêt est riche ; cependant, elle est en danger.",
+[
+"oppos"
+]
+],
+[
+"Los árboles mueren por culpa de la contaminación.",
+"Les arbres meurent à cause de la pollution.",
+[
+"cause"
+]
+]
+],
+"1-S6": [
+[
+"Es una cultura que sigue viva.",
+"C'est une culture qui est toujours vivante.",
+[
+"relat",
+"seguir"
+]
+],
+[
+"Los glaciares se están derritiendo.",
+"Les glaciers sont en train de fondre.",
+[
+"gerundio"
+]
+],
+[
+"El pueblo donde nací está en los Andes.",
+"Le village où je suis né est dans les Andes.",
+[
+"relat"
+]
+],
+[
+"El quechua sigue siendo importante.",
+"Le quechua est toujours important.",
+[
+"seguir",
+"gerundio"
+]
+],
+[
+"Cuando llegué, el glaciar había desaparecido.",
+"Quand je suis arrivé, le glacier avait disparu.",
+[
+"pluscuam"
+]
+],
+[
+"Los incas habían construido Machu Picchu.",
+"Les Incas avaient construit le Machu Picchu.",
+[
+"pluscuam"
+]
+],
+[
+"Habla como si fuera un inca.",
+"Il parle comme s'il était un Inca.",
+[
+"comosi"
+]
+],
+[
+"En los Andes se habla quechua.",
+"Dans les Andes, on parle quechua.",
+[
+"se"
+]
+],
+[
+"Es necesario que protejamos los glaciares.",
+"Il est nécessaire que nous protégions les glaciers.",
+[
+"subj"
+]
+],
+[
+"Aunque hace frío, la gente cultiva papas.",
+"Bien qu'il fasse froid, les gens cultivent des pommes de terre.",
+[
+"aunque"
+]
+],
+[
+"El glaciar es enorme; sin embargo, desaparece.",
+"Le glacier est énorme ; pourtant, il disparaît.",
+[
+"oppos"
+]
+],
+[
+"El agua desaparece por culpa del calor.",
+"L'eau disparaît à cause de la chaleur.",
+[
+"cause"
+]
+]
+],
+"T-S1": [
+[
+"España no es solo playa, sino también cultura.",
+"L'Espagne, ce n'est pas seulement la plage, mais aussi la culture.",
+[
+"oppos"
+]
+],
+[
+"No es un cliché, sino una realidad.",
+"Ce n'est pas un cliché, mais une réalité.",
+[
+"oppos"
+]
+],
+[
+"Felipe VI dijo que España era diversa.",
+"Felipe VI a dit que l'Espagne était diverse.",
+[
+"indef"
+]
+],
+[
+"España recibe ochenta millones de turistas.",
+"L'Espagne reçoit quatre-vingts millions de touristes.",
+[
+"presente",
+"cifras"
+]
+],
+[
+"Vivo en Madrid desde hace dos años.",
+"J'habite à Madrid depuis deux ans.",
+[
+"fechas",
+"presente"
+]
+],
+[
+"Aunque hay clichés, España es moderna.",
+"Bien qu'il y ait des clichés, l'Espagne est moderne.",
+[
+"aunque"
+]
+],
+[
+"España entró en Europa en 1986.",
+"L'Espagne est entrée en Europe en 1986.",
+[
+"indef",
+"fechas"
+]
+],
+[
+"El norte es verde, mientras que el sur es seco.",
+"Le nord est vert, alors que le sud est sec.",
+[
+"oppos"
+]
+],
+[
+"¿Por qué existen estos clichés?",
+"Pourquoi ces clichés existent-ils ?",
+[
+"interr"
+]
+]
+],
+"T-S2": [
+[
+"En el futuro la IA cambiará la escuela.",
+"À l'avenir, l'IA changera l'école.",
+[
+"futuro"
+]
+],
+[
+"Los alumnos tendrán más clases en línea.",
+"Les élèves auront plus de cours en ligne.",
+[
+"futuro"
+]
+],
+[
+"Tenemos que aprender a usar la IA.",
+"Nous devons apprendre à utiliser l'IA.",
+[
+"oblig"
+]
+],
+[
+"Los profesores deben formar a los alumnos.",
+"Les professeurs doivent former les élèves.",
+[
+"oblig"
+]
+],
+[
+"Es necesario que la escuela cambie.",
+"Il est nécessaire que l'école change.",
+[
+"subj"
+]
+],
+[
+"No creo que la IA sustituya al profesor.",
+"Je ne crois pas que l'IA remplace le professeur.",
+[
+"subj"
+]
+],
+[
+"La mitad de los alumnos usa la IA.",
+"La moitié des élèves utilise l'IA.",
+[
+"cifras"
+]
+],
+[
+"Corremos el riesgo de perder empleos.",
+"Nous risquons de perdre des emplois.",
+[
+"riesgo"
+]
+],
+[
+"Es útil; sin embargo, tendremos que controlarla.",
+"C'est utile ; cependant, nous devrons la contrôler.",
+[
+"oppos",
+"futuro",
+"oblig"
+]
+],
+[
+"Aunque la IA ayuda, no piensa por nosotros.",
+"Bien que l'IA aide, elle ne pense pas à notre place.",
+[
+"aunque"
+]
+]
+],
+"T-S3": [
+[
+"Este mural ha cambiado el barrio.",
+"Cette fresque a changé le quartier.",
+[
+"perfecto"
+]
+],
+[
+"Los vecinos han pintado la pared.",
+"Les voisins ont peint le mur.",
+[
+"perfecto"
+]
+],
+[
+"Antes el barrio era peligroso.",
+"Avant, le quartier était dangereux.",
+[
+"imperf"
+]
+],
+[
+"El artista pintó el mural en 2019.",
+"L'artiste a peint la fresque en 2019.",
+[
+"indef"
+]
+],
+[
+"La ciudad era gris cuando llegaron los artistas.",
+"La ville était grise quand les artistes sont arrivés.",
+[
+"indimp"
+]
+],
+[
+"Su mural es grande; el nuestro es más colorido.",
+"Leur fresque est grande ; la nôtre est plus colorée.",
+[
+"posT"
+]
+],
+[
+"Nuestro barrio ha cambiado mucho.",
+"Notre quartier a beaucoup changé.",
+[
+"pos",
+"perfecto"
+]
+],
+[
+"Todos los vecinos han participado.",
+"Tous les voisins ont participé.",
+[
+"indefinidos",
+"perfecto"
+]
+],
+[
+"Nadie pintaba en esta calle.",
+"Personne ne peignait dans cette rue.",
+[
+"indefinidos",
+"imperf"
+]
+],
+[
+"Algunos artistas trabajaban para el rey.",
+"Certains artistes travaillaient pour le roi.",
+[
+"indefinidos",
+"imperf"
+]
+]
+],
+"T-S4": [
+[
+"Las víctimas fueron recordadas por el pueblo.",
+"Les victimes ont été commémorées par le peuple.",
+[
+"pasiva"
+]
+],
+[
+"La ley fue aprobada en 2007.",
+"La loi a été adoptée en 2007.",
+[
+"pasiva"
+]
+],
+[
+"Las madres pedían que el gobierno respondiera.",
+"Les mères demandaient que le gouvernement réponde.",
+[
+"concord"
+]
+],
+[
+"Querían que la verdad se conociera.",
+"Ils voulaient que la vérité soit connue.",
+[
+"concord"
+]
+],
+[
+"Cuando llegó la democracia, muchos habían desaparecido.",
+"Quand la démocratie est arrivée, beaucoup avaient disparu.",
+[
+"pluscuam"
+]
+],
+[
+"El dictador había prohibido los libros.",
+"Le dictateur avait interdit les livres.",
+[
+"pluscuam"
+]
+],
+[
+"Es necesario que recordemos el pasado.",
+"Il est nécessaire que nous nous souvenions du passé.",
+[
+"subj"
+]
+],
+[
+"Aunque es doloroso, hay que recordar.",
+"Même si c'est douloureux, il faut se souvenir.",
+[
+"aunque"
+]
+],
+[
+"Es triste; sin embargo, es necesario.",
+"C'est triste ; cependant, c'est nécessaire.",
+[
+"oppos"
+]
+],
+[
+"El pueblo vivía con miedo cuando estalló la guerra.",
+"Le peuple vivait dans la peur quand la guerre a éclaté.",
+[
+"indimp"
+]
+]
+],
+"T-S5": [
+[
+"Si Macondo existiera, viajaría allí.",
+"Si Macondo existait, j'y voyagerais.",
+[
+"siimp"
+]
+],
+[
+"Si tuviera tiempo, leería la novela.",
+"Si j'avais le temps, je lirais le roman.",
+[
+"siimp"
+]
+],
+[
+"Si lo hubiera sabido, habría venido.",
+"Si je l'avais su, je serais venu.",
+[
+"sicompuesto"
+]
+],
+[
+"Si hubiera leído el libro, lo habría entendido.",
+"Si j'avais lu le livre, je l'aurais compris.",
+[
+"sicompuesto"
+]
+],
+[
+"Habla como si fuera un personaje de la novela.",
+"Il parle comme s'il était un personnage du roman.",
+[
+"comosi"
+]
+],
+[
+"Lo cuenta como si lo hubiera visto.",
+"Il le raconte comme s'il l'avait vu.",
+[
+"comosi"
+]
+],
+[
+"Aunque es ficción, parece real.",
+"Bien que ce soit de la fiction, cela semble réel.",
+[
+"aunque"
+]
+],
+[
+"La novela fue escrita en 1967.",
+"Le roman a été écrit en 1967.",
+[
+"pasiva"
+]
+],
+[
+"El autor quería que la película se rodara en Colombia.",
+"L'auteur voulait que le film soit tourné en Colombie.",
+[
+"concord"
+]
+],
+[
+"Llovía cuando llegaron los gitanos.",
+"Il pleuvait quand les gitans sont arrivés.",
+[
+"indimp"
+]
+],
+[
+"Es una ficción; sin embargo, cuenta la historia.",
+"C'est une fiction ; pourtant, elle raconte l'histoire.",
+[
+"oppos"
+]
+]
+],
+"T-S6": [
+[
+"Lo importante es respetar las culturas.",
+"L'important, c'est de respecter les cultures.",
+[
+"loadj"
+]
+],
+[
+"Lo indígena forma parte de México.",
+"Ce qui est indigène fait partie du Mexique.",
+[
+"loadj"
+]
+],
+[
+"Es el país donde nació mi abuela.",
+"C'est le pays où ma grand-mère est née.",
+[
+"relat"
+]
+],
+[
+"El mestizaje se convirtió en una riqueza.",
+"Le métissage est devenu une richesse.",
+[
+"cambio"
+]
+],
+[
+"La experta dice que el mestizaje es una riqueza.",
+"L'experte dit que le métissage est une richesse.",
+[
+"estind"
+]
+],
+[
+"Pide que respetemos las lenguas indígenas.",
+"Elle demande que nous respections les langues indigènes.",
+[
+"estind",
+"subj"
+]
+],
+[
+"Aunque es una herida, también es una riqueza.",
+"Bien que ce soit une blessure, c'est aussi une richesse.",
+[
+"aunque"
+]
+],
+[
+"Es una herida, mientras que para otros es una riqueza.",
+"C'est une blessure, alors que pour d'autres c'est une richesse.",
+[
+"oppos"
+]
+],
+[
+"Las lenguas indígenas fueron prohibidas.",
+"Les langues indigènes ont été interdites.",
+[
+"pasiva"
+]
+],
+[
+"Habla como si fuera de los dos mundos.",
+"Il parle comme s'il appartenait aux deux mondes.",
+[
+"comosi"
+]
+],
+[
+"Pidió que respetaran su lengua.",
+"Il a demandé qu'on respecte sa langue.",
+[
+"concord",
+"estind"
+]
+]
+]
+}

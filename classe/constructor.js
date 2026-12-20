@@ -32,13 +32,14 @@
     lien: { fr: 'mot de liaison', c: '#607d8b', ex: 'Le mot de liaison relie deux idées (y, pero, porque, que…).' },
     int:  { fr: 'mot interrogatif', c: '#0097c7', ex: 'Le mot interrogatif porte toujours un accent : ¿qué?, ¿cómo?, ¿dónde?…' },
     coi:  { fr: 'pronom complément', c: '#d6539b', ex: 'Avec gustar, encantar…, le petit pronom dit À QUI ça plaît : me (à moi), te (à toi), le (à lui, à elle, à vous), nos (à nous), os (à vous), les (à eux, à elles). Il est OBLIGATOIRE.' },
-    ton:  { fr: 'pronom tonique', c: '#ad1457', ex: 'Après a : a mí, a ti, a él, a ella, a usted, a nosotros, a vosotros, a ellos… Il insiste sur la personne ; on peut l\'enlever (a mí me gusta = me gusta).' },
+    ton:  { fr: 'pronom tonique', c: '#ad1457', ex: 'Après une préposition (a, de, con, para, por…) : mí, ti, él, ella, usted, nosotros, vosotros, ellos… Avec gustar, a mí / a ti sert à insister : on peut l\'enlever (a mí me gusta = me gusta).' },
     num:  { fr: 'nombre', c: '#00897b', ex: 'Le nombre (uno, dos, siete, veinte, cien…) : pour compter, dire l\'heure ou la date.' },
+    exp:  { fr: 'expression', c: '#5d6d7e', ex: 'Une expression toute faite (salutation, politesse) : elle se dit en bloc.' },
     pos:  { fr: 'possessif',    c: '#c2185b', ex: 'Le pronom possessif (el mío, la tuya, el nuestro…) remplace un nom déjà dit et s\'accorde avec lui.' },
     pun:  { fr: 'ponctuation', g: 'une',  c: '#90a4ae', ex: 'En espagnol, la question s\'ouvre avec ¿ et l\'exclamation avec ¡.' }
   };
   var un = function (C) { return C.g || 'un'; };
-  var ORDER = ['suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'num', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
+  var ORDER = ['exp', 'suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'num', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
 
   var SUJ = set('yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes');
   var PRON = set('me te se nos os le les mí ti conmigo contigo');
@@ -47,29 +48,31 @@
   var NUM = set('uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas trescientos trescientas cuatrocientos quinientos seiscientos setecientos ochocientos novecientos mil millón millones media medio');
   var PREP = set('a al de del en con por para sin sobre desde hasta entre hacia según contra tras ante bajo durante');
   var POS = set('mío mía míos mías tuyo tuya tuyos tuyas suyo suya suyos suyas nuestro nuestra nuestros nuestras vuestro vuestra vuestros vuestras');
+  var EXP = set('hola adiós gracias vale bienvenido bienvenidos');
   var NEG = set('no nunca tampoco nada nadie jamás ni');
   var INT = set('qué cómo dónde cuándo cuánto cuánta cuántos cuántas quién quiénes cuál cuáles adónde');
   var LIEN = set('ojalá y e o u pero porque que si como cuando donde mientras aunque sino pues entonces quien');
   var ADV = set('muy también bien mal más menos hoy mañana ayer ahora siempre aquí allí ahí allá ya todavía después antes luego pronto tarde temprano rápido despacio solo sólo casi bastante demasiado así además dentro fuera cerca lejos encima debajo delante detrás juntos juntas mucho poco tanto nunca primero sí claro');
-  var VIRR = set('hicieron tuvieron pusieron dijeron vinieron quisieron supieron pudieron estuvieron dieron convirtieron sirvieron pidieron siguieron durmieron murieron hiciste tuviste dijiste ir ser ver dar soy eres es somos sois son estoy estás está estamos estáis están voy vas va vamos vais van hay he has ha hemos habéis han tengo tienes tiene tenemos tenéis tienen hago haces hace hacemos hacéis hacen puedo puedes puede podemos podéis pueden quiero quieres quiere queremos queréis quieren fue fui fuiste fuimos fueron era eras éramos erais eran iba ibas íbamos iban había habían hubo sé sabes sabe sabemos saben digo dices dice decimos dicen vengo vienes viene venimos vienen pongo pones pone salgo sales sale doy das da damos dan veo ves ve vemos ven gusta gustan encanta encantan interesa interesan duele duelen cuesta cuestan prefiero prefieres prefiere juego juegas juega jugamos juegan duermo duermes duerme pienso piensas piensa vuelvo vuelve empiezo empieza conozco tuve tuvo hice hizo pude pudo puse puso dije dijo vine vino estuve estuvo quise quiso supe supo fuera fueran fuese estuviera estuvieran tuviera haya hayan hubiera hubieran sea sean esté estén tenga tengan haga hagan pueda puedan vaya vayan sería serían haría podría tendría habría iría seré será serán');
+  var VIRR = set('tenga tengas tengamos tengan haga hagan sea sean vaya vayan pueda puedan quiera quieran hicieron tuvieron pusieron dijeron vinieron quisieron supieron pudieron estuvieron dieron convirtieron sirvieron pidieron siguieron durmieron murieron hiciste tuviste dijiste ir ser ver dar soy eres es somos sois son estoy estás está estamos estáis están voy vas va vamos vais van hay he has ha hemos habéis han tengo tienes tiene tenemos tenéis tienen hago haces hace hacemos hacéis hacen puedo puedes puede podemos podéis pueden quiero quieres quiere queremos queréis quieren fue fui fuiste fuimos fueron era eras éramos erais eran iba ibas íbamos iban había habían hubo sé sabes sabe sabemos saben digo dices dice decimos dicen vengo vienes viene venimos vienen pongo pones pone salgo sales sale doy das da damos dan veo ves ve vemos ven gusta gustan encanta encantan interesa interesan duele duelen cuesta cuestan prefiero prefieres prefiere juego juegas juega jugamos juegan duermo duermes duerme pienso piensas piensa vuelvo vuelve empiezo empieza conozco tuve tuvo hice hizo pude pudo puse puso dije dijo vine vino estuve estuvo quise quiso supe supo fuera fueran fuese estuviera estuvieran tuviera haya hayan hubiera hubieran sea sean esté estén tenga tengan haga hagan pueda puedan vaya vayan sería serían haría podría tendría habría iría seré será serán');
   var NOT_INF = set('lugar mar bar par ayer mujer placer hogar azúcar dólar collar militar popular familiar particular escolar cáncer carácter taller alfiler álbum señor color amor dolor mayor menor mejor peor calor olor flor favor sabor exterior interior anterior posterior superior inferior primer tercer cualquier alrededor collar pilar altar hangar néctar radar súper láser póster líder cráter chófer');
   var VEND = /(o|as|a|amos|áis|an|es|e|emos|éis|en|imos|ís|é|aste|ó|asteis|aron|í|iste|ió|isteis|ieron|aba|abas|ábamos|aban|ía|ías|íamos|ían|ará|erá|irá|arán|erán|irán|aría|ería|iría|ara|iera|ase|iese|aran|ieran|aras|ieras)$/;
   var STRONGV = /(rá|rán|rás|remos|réis|ían|aban|aron|ieron|ía|ías|aba|abas|ábamos|íamos|ó|é|aste|iste|amos|emos|imos|ará|erá|irá|aría|ería|iría)$/;
   var VENDF = new RegExp('^' + VEND.source);
   // radicaux de verbes courants (en plus de ceux du vocabulaire de l'Etapa) : évite de prendre un verbe pour un nom
   // verbes réguliers courants (en plus de ceux du vocabulaire de l'Etapa), à l'infinitif : radical + classe sûrs
-  var VINF = 'hacer poner tener decir salir venir hablar trabajar estudiar vivir ayudar simbolizar comer reunir llamar celebrar preparar cantar bailar regalar decorar comprar cenar desear esperar mirar escuchar escribir abrir recibir compartir creer beber aprender comprender llegar pasar tomar llevar viajar visitar cocinar limpiar pintar dibujar nadar subir bajar entrar levantar duchar desayunar cenar gustar encantar interesar necesitar deber correr llorar aplaudir cepillar esconder saltar engañar transcribir ahorrar permitir mejorar cambiar utilizar automatizar existir grabar recuperar inspirar denunciar defender colaborar decidir mezclar querer comisionar iniciar responder aceptar juzgar usar crear manipular indicar trabajar pasear patinar regresar terminar ganar perder vender enviar programar informar comunicar explicar contestar preguntar describir observar representar luchar protestar criticar organizar participar cuidar salvar proteger realizar reflejar expresar transformar comparar adornar regar besar abrazar saludar navegar descansar arreglar charlar chatear tocar practicar montar escalar acampar ordenar fregar planchar lavar peinar maquillar afeitar acostar levantar parecer conocer nacer ofrecer agradecer aparecer desaparecer sufrir asistir insistir ocurrir resumir cumplir imprimir repartir partir dividir abusar actuar ahorrar alquilar amar andar apagar apoyar apreciar aprovechar avanzar bailar buscar callar caminar cargar charlar cobrar colgar comentar compartir consultar controlar copiar cortar crecer cruzar dejar descubrir diseñar disfrutar durar echar elegir emocionar empujar encender entrenar escoger esquiar estropear evitar faltar firmar formar funcionar gastar golpear guardar hablar imaginar importar intentar invitar llenar lograr manejar mandar marcar matar meter montar mostrar nevar notar obligar odiar olvidar opinar pagar pegar presentar prestar probar quedar quitar reciclar reír repetir reservar respetar romper sacar seguir sentir señalar sorprender subir sustituir tardar tirar trabajar tratar valer viajar votar'.split(' ');
+  var VINF = 'cultivar fabricar dibujar tomar inventar nacer proteger contaminar respetar luchar sufrir aprobar recordar prohibir construir desaparecer hacer poner tener decir salir venir hablar trabajar estudiar vivir ayudar simbolizar comer reunir llamar celebrar preparar cantar bailar regalar decorar comprar cenar desear esperar mirar escuchar escribir abrir recibir compartir creer beber aprender comprender llegar pasar tomar llevar viajar visitar cocinar limpiar pintar dibujar nadar subir bajar entrar levantar duchar desayunar cenar gustar encantar interesar necesitar deber correr llorar aplaudir cepillar esconder saltar engañar transcribir ahorrar permitir mejorar cambiar utilizar automatizar existir grabar recuperar inspirar denunciar defender colaborar decidir mezclar querer comisionar iniciar responder aceptar juzgar usar crear manipular indicar trabajar pasear patinar regresar terminar ganar perder vender enviar programar informar comunicar explicar contestar preguntar describir observar representar luchar protestar criticar organizar participar cuidar salvar proteger realizar reflejar expresar transformar comparar adornar regar besar abrazar saludar navegar descansar arreglar charlar chatear tocar practicar montar escalar acampar ordenar fregar planchar lavar peinar maquillar afeitar acostar levantar parecer conocer nacer ofrecer agradecer aparecer desaparecer sufrir asistir insistir ocurrir resumir cumplir imprimir repartir partir dividir abusar actuar ahorrar alquilar amar andar apagar apoyar apreciar aprovechar avanzar bailar buscar callar caminar cargar charlar cobrar colgar comentar compartir consultar controlar copiar cortar crecer cruzar dejar descubrir diseñar disfrutar durar echar elegir emocionar empujar encender entrenar escoger esquiar estropear evitar faltar firmar formar funcionar gastar golpear guardar hablar imaginar importar intentar invitar llenar lograr manejar mandar marcar matar meter montar mostrar nevar notar obligar odiar olvidar opinar pagar pegar presentar prestar probar quedar quitar reciclar reír repetir reservar respetar romper sacar seguir sentir señalar sorprender subir sustituir tardar tirar trabajar tratar valer viajar votar'.split(' ');
   var STEMCLS = {}; function addInf(w) { w = noAcc(w).replace(/se$/, ''); var m = w.match(/^([a-zñ]{2,})(ar|er|ir)$/); if (m && !STEMCLS[m[1]]) STEMCLS[m[1]] = m[2]; }
   VINF.forEach(addInf);
   var VREG = Object.keys(STEMCLS);
   function startVerb(x, next) {
     // premier mot de la phrase, en majuscule : verbe s'il a une terminaison verbale et que la suite n'est pas un verbe
     var lw = x.t.toLowerCase(), na = noAcc(lw);
+    if (/(ad|ed|id)$/.test(na) && STEMCLS[na.slice(0, -2)]) return true;
     if (!/(o|as|a|amos|áis|an|es|e|emos|éis|en|imos|ís|é|aste|ó|aron|í|iste|ió|ieron|aba|aban|ía|ían|ando|iendo|me|te|lo|la|nos)$/.test(lw)) return false;
     if (next && /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(next.t)) { var nl = next.t.toLowerCase(); if (VIRR[nl] || STRONGV.test(nl)) return false; }
     return true;
   }
-  var AUX_PART = set('he has ha hemos habéis han había habían hubo haya hayan hubiera hubieran fue fueron es son era eran sido será serán');
+  var AUX_PART = set('habría habrías habríamos habrían hubieras hubiéramos he has ha hemos habéis han había habían hubo haya hayan hubiera hubieran fue fueron es son era eran sido será serán');
 
   function tokens(es) {
     var out = [], re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+(?:[.,]\d+)?|…|\.\.\.|[¿?¡!.,;:—()«»"]/g, m;
@@ -85,6 +88,7 @@
     return st;
   }
   function isVerbish(w, STEMS) {
+    if (typeof diphVerb === 'function' && !/^(merienda|meriendas|almuerzo|almuerzos|recuerdo|recuerdos|sueño|sueños|vuelo|vuelos|prueba|pruebas|cuento|cuentos|muestra|muestras|fuerza|fuerzas|tienda|tiendas|vuelta|vueltas|puerta)$/.test(w.toLowerCase()) && diphVerb(w)) return true;
     var lw = w.toLowerCase(), na = noAcc(lw);
     if (VIRR[lw]) return true;
     if (/(ando|iendo|yendo)(me|te|se|nos|os|lo|la|los|las|le|les)*$/.test(na) && na.length > 5) return true;
@@ -109,36 +113,49 @@
       var pc = prev ? prev.c : '', nlw = next ? next.t.toLowerCase() : '';
       if (!isW(x)) { x.c = /^\d/.test(w) ? 'num' : 'pun'; return; }
       var start = !prev || prev.c === 'pun';
+      if (EXP[lw] || (/^(buenos|buenas)$/.test(lw) && /^(días|tardes|noches)$/.test(nlw)) || (/^(días|tardes|noches)$/.test(lw) && prev && /^(buenos|buenas)$/i.test(prev.t)) || (lw === 'tal' && prev && /^qu[eé]$/i.test(prev.t))) { x.c = 'exp'; return; }
+      if (lw === 'como' && (pc === 'neg' || pc === 'suj')) { x.c = 'verb'; return; }
       if (INT[lw]) { x.c = 'int'; return; }
+      if (pc === 'prep' && !SUJ[lw] && !PRON[lw] && !VIRR[lw] && lw !== 'hace' && isVerbish(w, STEMS) && !/(ar|er|ir|ando|iendo|arse|erse|irse)$/.test(noAcc(lw))) { x.c = 'nom'; return; }
+      if (SUJ[lw] && pc === 'prep') { x.c = 'ton'; return; }
       if (SUJ[lw]) { x.c = 'suj'; return; }
       if (NEG[lw]) { x.c = 'neg'; return; }
       if (PRON[lw]) { x.c = (lw === 'mí' || lw === 'ti') ? 'pron' : 'pron'; return; }
       var nn = T[i + 2], nnV = nn && isW(nn) && (VIRR[nn.t.toLowerCase()] || STRONGV.test(nn.t.toLowerCase()) || isVerbish(nn.t, STEMS));
       if (PRON_AMB[lw] && next && isW(next) && isVerbish(next.t, STEMS) && !DET[nlw] && !nnV && (start || pc === 'neg' || pc === 'pron' || pc === 'suj' || pc === 'lien' || pc === 'verb')) { x.c = 'pron'; return; }
+      if (lw === 'lo' && next && isW(next) && (isVerbish(next.t, STEMS) || VIRR[nlw] || AUX_PART[nlw]) && !/^(que|mejor|peor|importante|indígena)$/.test(nlw)) { x.c = 'pron'; return; }
       if (lw === 'lo') { x.c = 'det'; return; }
+      if (prev && prev.t.toLowerCase() === 'lo' && pc === 'det' && /(o|e|l)$/.test(lw) && !/^(que|tanto|mismo)$/.test(lw) && !VIRR[lw] && !(T[i - 2] && /^por$/i.test(T[i - 2].t))) { x.c = 'adj'; return; }
       if (POS[lw] && (!next || !isW(next) || pc === 'det')) { x.c = 'pos'; return; }
+      if (next && isW(next) && /(ando|iendo|yendo)$/.test(noAcc(nlw)) && (VIRR[lw] || isVerbish(w, STEMS) || /^(sigue|sigues|sigo|siguen|seguimos|va|vas|voy|van|vamos|está|están|estoy|estás|estamos|estaba|estaban|seguía|seguían)$/.test(lw)) && pc !== 'det') { x.c = 'verb'; return; }
       if (start && next && isW(next) && /(ando|iendo|yendo|ándo|iéndo)/.test(noAcc(nlw)) && /(o|as|a|es|e|an|en|amos|emos|imos)$/.test(lw)) { x.c = 'verb'; return; }
-      if (pc === 'verb' && prev && !AUX_PART[prev.t.toLowerCase()] && !/^(puedo|puedes|puede|podemos|pueden|quiero|quieres|quiere|queremos|quieren|prefiero|prefieres|prefiere|debo|debe|sabe|sé)$/.test(prev.t.toLowerCase()) && !VIRR[lw] && !ADV[lw] && !PREP[lw] && !DET[lw] && /[oa]s?$/.test(lw) && !/(ando|iendo|ado|ido|ada|ida)$/.test(lw) && next && next.c0 === 'prep') { x.c = 'nom'; return; }
+      if (pc === 'verb' && prev && !AUX_PART[prev.t.toLowerCase()] && !/^(puedo|puedes|puede|podemos|pueden|quiero|quieres|quiere|queremos|quieren|prefiero|prefieres|prefiere|debo|debe|sabe|sé)$/.test(prev.t.toLowerCase()) && !VIRR[lw] && !ADV[lw] && !PREP[lw] && !DET[lw] && /[oa]s?$/.test(lw) && !/(ando|iendo|yendo|ado|ido|ada|ida)$/.test(lw) && next && next.c0 === 'prep') { x.c = 'nom'; return; }
       if (VIRR[lw] && pc !== 'prep' && (pc !== 'det' || /^(es|son|está|están|era|eran|fue|fueron|ha|han|hay|será|sería)$/.test(lw))) { x.c = 'verb'; return; }
       if (pc === 'det' && ADV[lw] && !/mente$/.test(lw)) { x.c = 'nom'; return; }
       if (prev && prev.t.toLowerCase() === 'ni' && !isVerbish(w, STEMS)) { x.c = 'nom'; return; }
-      if (pc === 'det' && prev && /^(algunos|algunas|muchos|muchas|todos|todas|otros|otras|uno|una|varios|varias|pocos|pocas|unos|unas)$/.test(prev.t.toLowerCase()) && isVerbish(w, STEMS) && !(next && next.c0 === 'det')) { x.c = 'verb'; return; }
+      if (pc === 'det' && prev && /^(algunos|algunas|muchos|muchas|todos|todas|otros|otras|uno|una|varios|varias|pocos|pocas|unos|unas)$/.test(prev.t.toLowerCase()) && (VIRR[lw] || (isVerbish(w, STEMS) && !(next && next.c0 === 'det')))) { x.c = 'verb'; return; }
       if (pc === 'nom' && !cl && /(a|e|an|en|as|es)$/.test(lw) && (isVerbish(w, STEMS) || next && (next.t === '…' || nlw === 'que'))) { x.c = 'verb'; return; }
-      if (pc === 'adv' && prev && /^(muy|más|menos|tan|bastante|demasiado)$/.test(prev.t.toLowerCase()) && /([oa]s?|e|es|l|les|z|ces)$/.test(lw) && !isVerbish(w, STEMS)) { x.c = 'adj'; return; }
+      var pp = T[i - 2];
+      if (prev && /^(es|son|era|eran|está|están|estaba|sigue|siguen|siendo|parece|fue|soy|eres|somos)$/.test(prev.t.toLowerCase()) && !(/^(fue|fueron)$/.test(prev.t.toLowerCase()) && /(ad|id|ít)[oa]s?$/.test(lw)) && !isVerbish(w, STEMS) && !VIRR[lw] && !PREP[lw] && !LIEN[lw] && !ADV[lw] && !DET[lw] && !POS[lw] && w.charAt(0) === lw.charAt(0) && /([oa]s?|e|es|l|les|z|ces|s|n)$/.test(lw) && !/^(todo|toda|todos|todas|mucho|poco|nada|algo|así)$/.test(lw) && !(next && isW(next) && /^(de|del)$/.test(nlw))) { if (lw === 'tan') { x.c = 'adv'; return; } if (!/^(un|una|el|la|los|las|mi|tu|su|muy|más|menos)$/.test(lw)) { x.c = 'adj'; return; } }
+      if (lw === 'viva' || lw === 'vivo') { if (prev && /^(sigue|siguen|está|están|es)$/.test(prev.t.toLowerCase())) { x.c = 'adj'; return; } }
+      if (lw === 'recto' && prev && prev.t.toLowerCase() === 'todo') { x.c = 'adv'; return; }
+      if (pc === 'adv' && prev && /^(muy|más|menos|tan|bastante|demasiado)$/.test(prev.t.toLowerCase()) && /([oa]s?|e|es|l|les|z|ces)$/.test(lw) && !isVerbish(w, STEMS) && !ADV[lw] && (prev.t.toLowerCase() === 'muy' || (pp && pp.c === 'nom' && (/[oa]s?$/.test(lw) || /^(de|del)$/.test(nlw)) && nlw !== 'que') || (pp && /^(es|son|era|eran|está|están|estaba|sería|será|fue|soy|eres|somos|parece|parecen)$/.test(pp.t.toLowerCase())))) { x.c = 'adj'; return; }
       if (pc === 'verb' && prev && /^(sería|será|es|era|parece)$/.test(prev.t.toLowerCase()) && /^(mejor|peor|necesario|necesaria|importante|posible|imposible|fácil|difícil|normal|útil|justo|justa)$/.test(lw)) { x.c = 'adj'; return; }
       if (lw === 'embargo' && prev && prev.t.toLowerCase() === 'sin') { prev.c = 'lien'; x.c = 'lien'; return; }
       if (PREP[lw]) { x.c = 'prep'; return; }
       if (NUM[lw]) { x.c = 'num'; return; }
       if (DET[lw]) {
-        if (/^(mucho|poco|tanto|todo|primero)$/.test(lw) && (!next || !isW(next) || pc === 'verb')) { x.c = 'adv'; return; }
+        if (/^(mucho|poco|tanto|todo|primero)$/.test(lw) && (!next || !isW(next) || pc === 'verb' || (lw === 'primero' && (PRON[nlw] || isVerbish(next.t, STEMS) || STRONGV.test(nlw))))) { x.c = 'adv'; return; }
         x.c = 'det'; return;
       }
       if (LIEN[lw]) { x.c = 'lien'; return; }
       if (ADV[lw] || /mente$/.test(lw)) { x.c = 'adv'; return; }
       if (!start && w[0] !== lw[0]) { x.c = 'nom'; return; }               // nom propre
       if (start && !VIRR[lw] && (isVerbish(w, STEMS) || (next && /^(det|prep|adv)$/.test(next.c0 || '') && startVerb(x, next)))) { x.c = 'verb'; return; }
-      if (/(ado|ido|ada|ida|ados|idos|adas|idas|to|ta|tos|tas|cho|cha)$/.test(lw) && prev && AUX_PART[prev.t.toLowerCase()]) { x.c = 'verb'; return; }
+      var plw = prev ? prev.t.toLowerCase() : '', HAB = /^(he|has|ha|hemos|habéis|han|había|habías|habíamos|habían|hubo|haya|hayan|hubiera|hubieras|hubiéramos|hubieran|habría|habrías|habríamos|habrían|sido)$/.test(plw), SERP = /^(fue|fueron|fui|será|serán|sido)$/.test(plw);
+      if (prev && ((HAB && /(ado|ido|ído|ada|ida|ados|idos|adas|idas|to|ta|tos|tas|cho|cha)$/.test(lw)) || (SERP && /(ado|ido|ída|ído|ada|ida|ados|idos|adas|idas|ita|ito|itas|itos|ta|tas|cho|cha)$/.test(lw)))) { x.c = 'verb'; return; }
       if (pc === 'det' && /^(roj|azul|verde|amarill|blanc|negr|morad|rosa|naranja|dorad|platead|grand|pequeñ|buen|mal|mejor|peor)/.test(lw) && next && isW(next) && (VIRR[nlw] || isVerbish(next.t, STEMS))) { x.c = 'adj'; return; }
+      if (/^(nuev|viej|buen|mal|gran|pequeñ|primer|últim|otr|mism)/.test(lw) && /([oa]s?|n)$/.test(lw) && next && isW(next) && !VIRR[nlw] && !isVerbish(next.t, STEMS) && !PREP[nlw] && !LIEN[nlw]) { x.c = 'adj'; return; }
       if (pc === 'det') { x.c = 'nom'; return; }
       var nxF = next && (DET[nlw] || PREP[nlw] || NEG[nlw] || PRON[nlw] || INT[nlw] || /^\d/.test(next.t));
       if (pc === 'nom' && !cl && !VIRR[lw] && (/[^áé](an|en)$/.test(lw) || /[ae]$/.test(lw) && (nxF || sub))) { x.c = 'verb'; return; }
@@ -181,7 +198,7 @@
      (vocabulaire de l'Etapa ou liste VINF) : jamais de découpage douteux. prev = mot d'avant (auxiliaire → participe). */
   /* verbes à diphtongue (e → ie, o → ue, u → ue) et à alternance (e → i) au présent */
   var DIPH = {
-    jugar: 'u>ue', poder: 'o>ue', soñar: 'o>ue', dormir: 'o>ue', volver: 'o>ue', contar: 'o>ue', costar: 'o>ue', encontrar: 'o>ue', almorzar: 'o>ue', recordar: 'o>ue', llover: 'o>ue', mover: 'o>ue', probar: 'o>ue', morir: 'o>ue', acostar: 'o>ue', colgar: 'o>ue', mostrar: 'o>ue', devolver: 'o>ue', resolver: 'o>ue',
+    jugar: 'u>ue', soler: 'o>ue', poder: 'o>ue', soñar: 'o>ue', dormir: 'o>ue', volver: 'o>ue', contar: 'o>ue', costar: 'o>ue', encontrar: 'o>ue', almorzar: 'o>ue', recordar: 'o>ue', llover: 'o>ue', mover: 'o>ue', probar: 'o>ue', morir: 'o>ue', acostar: 'o>ue', colgar: 'o>ue', mostrar: 'o>ue', devolver: 'o>ue', resolver: 'o>ue',
     querer: 'e>ie', preferir: 'e>ie', empezar: 'e>ie', pensar: 'e>ie', entender: 'e>ie', despertar: 'e>ie', cerrar: 'e>ie', comenzar: 'e>ie', merendar: 'e>ie', nevar: 'e>ie', sentir: 'e>ie', perder: 'e>ie', encender: 'e>ie', divertir: 'e>ie', mentir: 'e>ie', recomendar: 'e>ie', sentar: 'e>ie',
     pedir: 'e>i', servir: 'e>i', repetir: 'e>i', vestir: 'e>i', elegir: 'e>i', medir: 'e>i', reír: 'e>i', seguir: 'e>i'
   };
@@ -210,6 +227,7 @@
   }
   function splitVerb(w, STEMS, prev) {
     var lw = w.toLowerCase();
+    if (/^(visto|vista|escrito|escrita|hecho|hecha|dicho|puesto|vuelto|abierto|muerto|roto|descubierto|cubierto)s?$/.test(lw) && AUX_PART[String(prev || '').toLowerCase()]) return null;
     var dv = diphVerb(w); if (dv) return dv;
     if (VIRR[lw] && !/^(gusta|gustan|encanta|encantan|interesa|interesan)$/.test(lw)) return null;
     if (/(me|te|se|nos|os|lo|la|los|las|le|les)$/.test(noAcc(lw)) && /[áéí]/.test(lw)) return null; // mirándote, levantándome…
@@ -374,6 +392,15 @@
   }
   var FLAG_FR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>');
 
+  // banque de phrases en plus, par séquence (clé « 5-S3 », « T-S5 »…)
+  var XB = null;
+  function seqKey(id) { var m = String(id || '').match(/^([0-9T])e?[-_]S(\d)/) || String(id || '').match(/(^|[^A-Za-z0-9])([0-9T])e?[-_]S(\d)/); if (!m) return ''; return m.length === 4 ? m[2] + '-S' + m[3] : m[1] + '-S' + m[2]; }
+  function extraFor(id, cb) {
+    var k = seqKey(id); if (!k) { cb(null); return; }
+    function done() { cb(XB && XB[k] || null); }
+    if (XB) { done(); return; }
+    fetch(SRC_DIR + 'frases-extra.json?v=20261220d').then(function (r) { return r.json(); }).then(function (j) { XB = j || {}; done(); }).catch(function () { XB = {}; done(); });
+  }
   function mount(root, o) {
     o = o || {};
     known = o.known || null;
@@ -385,7 +412,7 @@
     (D.gram && D.gram.cards || []).forEach(function (c) {
       var es = String(c[1] || ''), n = (es.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length;
       var full = /^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(es.trim()) && /[.?!]$/.test(es.trim());
-      if (n > 13 || /[=→\/+()…]|\.\.\./.test(es) || /\b(gerundio|verbo|infinitivo|condicional|subjuntivo|participio|presente|imperfecto)\b/i.test(es)) return;
+      if (n > 13 || /[=→\/+()…]|\.\.\./.test(es) || /[=→+]/.test(String(c[0] || '')) || /\b(gerundio|verbo|infinitivo|condicional|subjuntivo|participio|presente|imperfecto)\b/i.test(es)) return;
       // carte « verbe seul » (quiero, sueño con…) : seulement si on sait découper le verbe (radical + terminaison)
       var short = n < (full ? 2 : 3) || !(/^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(es.trim()) || /[.?!]$/.test(es.trim()));
       if (short) { var w0 = (es.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []); if (n > 2 || !w0.length || !splitVerb(w0[0], STEMS, '') || (n === 2 && !PREP[w0[1].toLowerCase()])) return; }
@@ -418,6 +445,26 @@
       if (vs[0]) T[vs[0].k].sp = vs[0].sp;
       S.splice(S.indexOf(x) + 1, 0, { fr: fr, es: es, T: T }); addG[lw] = 1;
     });
+    // phrases en plus (frases-extra.json) : une par notion de l'Etapa, puis une qui mélange les notions
+    if (o.extra && o.extra.length && o.notions && o.notions.length) {
+      var NO = o.notions, have = {}, add = [], MAXX = NO.length > 1 ? Math.min(4, NO.length + 1) : 2;
+      S.forEach(function (x) { have[x.es.toLowerCase()] = 1; });
+      function inN(e) { return e[2].length && e[2].every(function (id) { return NO.indexOf(id) >= 0; }); }
+      function okE(e) { return !have[String(e[0]).toLowerCase()] && add.indexOf(e) < 0; }
+      NO.forEach(function (id) { if (add.length >= MAXX - (NO.length > 1 ? 1 : 0)) return; var e = o.extra.filter(function (e) { return okE(e) && e[2].length === 1 && e[2][0] === id; })[0] || o.extra.filter(function (e) { return okE(e) && e[2].indexOf(id) >= 0 && inN(e); })[0]; if (e) add.push(e); });
+      if (NO.length > 1) { var mx = o.extra.filter(function (e) { return okE(e) && e[2].length > 1 && inN(e); })[0]; if (mx) add.push(mx); }
+      if (NO.length === 1 && add.length < MAXX) { var e2 = o.extra.filter(function (e) { return okE(e) && inN(e); })[0]; if (e2) add.push(e2); }
+      add.slice(0, MAXX).forEach(function (e) {
+        var es = String(e[0]), T = tag(tokens(es), STEMS); if (!T.some(function (x) { return x.c === 'verb'; })) return;
+        T.forEach(function (x) { x.key = isKey(x, KI); });
+        var vs = T.map(function (x, k) { return x.c === 'verb' ? { k: k, sp: splitVerb(x.t, STEMS, T[k - 1] && T[k - 1].t) } : null; }).filter(function (v) { return v && v.sp; });
+        var pickV = vs.filter(function (v) { return T[v.k].key; })[0] || vs[0]; if (pickV) T[pickV.k].sp = pickV.sp;
+        if (!T.some(function (x) { return x.key; })) T.forEach(function (x) { if (x.c === 'verb' && !T._k) { x.key = true; T._k = 1; } });
+        var f0 = T.filter(function (x) { return x.c !== 'pun'; })[0];
+        if (f0 && f0.sp && /^¡/.test(es) && f0.sp.tense === 'présent') f0.sp.imper = true;
+        S.push({ fr: e[1], es: es, T: T, extra: 1 });
+      });
+    }
     if (S.length < 1) return false;
     var GL = null; fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GL = g; }).catch(function () { GL = {}; });
     var i = 0, step = 0, built = [], pool = [], ends = [], U = [], stars = +(store.get('svk-stars') || 0), done = {};
@@ -649,5 +696,5 @@
     return true;
   }
 
-  window.SV_CONSTRUCTOR = { mount: mount, tag: function (es) { return tag(tokens(es), []); }, tagD: function (es, D) { return tag(tokens(es), stemsFrom(D)); }, split: function (w, D, prev) { if (D) stemsFrom(D); return splitVerb(w, [], prev); }, CAT: CAT, FLAG_FR: FLAG_FR };
+  window.SV_CONSTRUCTOR = { mount: mount, extraFor: extraFor, seqKey: seqKey, tag: function (es) { return tag(tokens(es), []); }, tagD: function (es, D) { return tag(tokens(es), stemsFrom(D)); }, split: function (w, D, prev) { if (D) stemsFrom(D); return splitVerb(w, [], prev); }, CAT: CAT, FLAG_FR: FLAG_FR, _setXB: function (j) { XB = j; } };
 })();
