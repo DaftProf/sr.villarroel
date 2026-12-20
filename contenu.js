@@ -30,8 +30,8 @@ var SITE = {
    --------------------------------------------------------------------- */
 var GRAMMAIRE = [
   { id: "presente", emoji: "⏰", titre: "El presente de indicativo", sousTitre: "Le présent", niveaux: ["5", "4"],
-    videos: [{ titre: "Le présent des verbes réguliers (-AR, -ER, -IR)", fichier: "docs/videos-grammaire/El_presente.mp4", image: "docs/videos-grammaire/El_presente.jpg" },
-             { titre: "Le présent en version Short", fichier: "docs/videos-grammaire/El_presente_short.mp4", image: "docs/videos-grammaire/El_presente_short.jpg", format: "vertical" }], fiche: "" },
+    videos: [{ titre: "Le présent des verbes réguliers (-AR, -ER, -IR)", fichier: "docs/videos-grammaire/El_presente.mp4?v=2", image: "docs/videos-grammaire/El_presente.jpg" },
+             { titre: "Le présent en version Short", fichier: "docs/videos-grammaire/El_presente_short.mp4?v=2", image: "docs/videos-grammaire/El_presente_short.jpg", format: "vertical" }], fiche: "" },
   { id: "ser-estar", emoji: "⚖️", titre: "Ser y estar", sousTitre: "Les deux verbes « être »", niveaux: ["5", "4"],
     videos: [{ titre: "Ser ou estar ?", youtube: "https://youtu.be/nczvCG73QuE" }], fiche: "" },
   { id: "gustar", emoji: "❤️", titre: "Me gusta / me gustan", sousTitre: "Exprimer ses goûts", niveaux: ["5", "4"],
