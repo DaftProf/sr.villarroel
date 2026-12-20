@@ -291,7 +291,7 @@
       '.svk-ov .in{background:#fbf7ff;border:3px solid #7030a0;border-radius:18px;padding:46px 20px 16px;width:min(1300px,96vw);zoom:1.45;position:relative}' +
       '.svk-ov .x{position:absolute;right:10px;top:8px;font:inherit;font-size:16px;font-weight:800;border:none;background:#7030a0;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}';
     document.head.appendChild(st);
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'svk-open'; b.textContent = '🧱 Construire la phrase (au tableau)';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'svk-open'; b.textContent = '🧱 Construire pour comprendre (au tableau)';
     gx.appendChild(b);
     var NIVD = { '5': '5-Cinquieme', '4': '4-Quatrieme', '1': '1-Premiere', 'T': '0-Terminale' };
     function eleveD() {
@@ -309,7 +309,7 @@
       return cards.length ? { gram: { es: c.innerHTML, cards: cards } } : null;
     }
     function say(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .9; var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }); if (vs.length) u.voice = vs.filter(function (v) { return /es-ES/i.test(v.lang); })[0] || vs[0]; speechSynthesis.speak(u); }
-    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261219a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+    function load() { return window.SV_CONSTRUCTOR ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261220a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     b.onclick = function (e) {
       e.stopPropagation(); b.disabled = true;
       Promise.all([load(), eleveD()]).then(function (r) {
