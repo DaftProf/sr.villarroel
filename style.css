@@ -199,3 +199,15 @@ button { font: inherit; cursor: pointer; }
   .etape-nom span { font-size: 1.3rem; }
   .etape-grille { grid-template-columns: 1fr 1fr; }
 }
+
+/* Accueil : bienvenue en une ligne fine, niveaux en premier (déc. 2026) */
+.bienvenue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; background: #fff; border-radius: 14px; padding: 8px 18px; box-shadow: var(--ombre); margin: 4px 0 6px; }
+.bv-titre { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.35rem; color: #0B2545; }
+.bv-texte { color: var(--doux); font-size: .95rem; }
+.etapes { gap: 6px; }
+.etape { grid-template-columns: 1fr; gap: 4px; }
+.etape-nom { margin: .5em 0 0; font-size: 1.4rem; flex-direction: row; gap: 8px; justify-content: flex-start; align-items: center; background: none; box-shadow: none; padding: 0; text-align: left; }
+.etape-nom span { font-size: 1.4rem; }
+.etape-grille { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.titre-section { margin-top: 1.6em; }
+@media (max-width: 700px) { .etape-grille { grid-template-columns: 1fr 1fr; } .bienvenue { padding: 6px 12px; } .bv-titre { font-size: 1.15rem; } .bv-texte { font-size: .85rem; } .etape-nom { font-size: 1.2rem; } }

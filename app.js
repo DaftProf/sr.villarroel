@@ -135,14 +135,9 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
   /* ---------- Pages ---------- */
   function pageAccueil() {
     poserFil([]);
-    var h = '<div class="bandeau"><span class="gros">👋</span><div><h1>¡Bienvenidos!</h1>' +
-      '<p class="intro">Ici, tu retrouves tous les cours d\'espagnol : les vidéos de grammaire pour tout le monde, et l\'espace de ta classe avec ton code.</p></div></div>';
-    h += "<h2>🌍 Espace public</h2>";
-    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) +
-      tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true) + "</div>";
-    h += "<h2>🔒 Mon niveau</h2><p class='intro'>Choisis ton niveau puis tape le code donné par ton professeur.</p>";
-    // Niveaux rangés par étape : Colegio, Liceo, Superior ; à droite, l'étiquette pour les absents
-    var ETAPES = [["🏫", "Colegio", ["5", "4"]], ["🎒", "Liceo", ["1", "0"]], ["🎓", "Superior", ["B"]]];
+    // 1. Bienvenue en une ligne fine, puis tout de suite les niveaux
+    var h = '<div class="bienvenue"><span class="bv-titre">👋 ¡Bienvenidos!</span><span class="bv-texte">Choisis ton niveau puis tape le code donné par ton professeur.</span></div>';
+    var ETAPES = [["🏫", "Colegio", ["5", "4"]], ["🎒", "Liceo", ["1", "0"]], ["🎓", "Bachelor · Supérieur", ["B"]]];
     var dejaRanges = [];
     ETAPES.forEach(function (e) { dejaRanges = dejaRanges.concat(e[2]); });
     var autresNiv = NIVEAUX.filter(function (n) { return !n.horsEspagnol && dejaRanges.indexOf(n.id) < 0; }).map(function (n) { return n.id; });
@@ -151,33 +146,29 @@ NIVEAUX = NIVEAUX.filter(function (n) { return !n.prof; });
     ETAPES.forEach(function (e) {
       var niv = NIVEAUX.filter(function (n) { return !n.horsEspagnol && e[2].indexOf(n.id) >= 0; });
       if (!niv.length) return;
-      h += '<div class="etape"><div class="etape-nom"><span>' + e[0] + "</span>" + e[1] + '</div><div class="grille etape-grille">';
+      h += '<div class="etape"><h2 class="etape-nom"><span>' + e[0] + "</span>" + e[1] + '</h2><div class="grille etape-grille">';
       niv.forEach(function (n) {
         h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " séquence" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
           estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
       });
       h += "</div></div>";
     });
+    // Orientation et vie de classe, côte à côte sur la même ligne
+    var annexes = NIVEAUX.filter(function (n) { return n.horsEspagnol && n.rubrique !== "vie"; }).concat(NIVEAUX.filter(function (n) { return n.rubrique === "vie"; }));
+    if (annexes.length) {
+      h += '<div class="etape"><h2 class="etape-nom"><span>🧭</span>Orientation et vie de classe</h2><div class="grille etape-grille">';
+      annexes.forEach(function (n) {
+        var sous = n.rubrique === "vie" ? (n.sousTitre || "") : n.sequences.length + " rubrique" + (n.sequences.length > 1 ? "s" : "");
+        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, sous, n.couleur, estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
+      });
+      h += "</div></div>";
+    }
     h += '</div><a class="etiquette-absent" href="rattrapage/"><span class="ea-emoji">🙋</span><span class="ea-titre">Je suis absent(e)</span><span class="ea-sous">Je rattrape un cours avec le code de mon professeur</span><span class="ea-fleche">→</span></a></div>';
-    var vies = NIVEAUX.filter(function (n) { return n.rubrique === "vie"; });
-    if (vies.length) {
-      h += "<h2>🌿 Vie de classe</h2><p class='intro'>Ton livret de vie de classe : tape le code donné par ton professeur principal.</p>";
-      h += '<div class="grille">';
-      vies.forEach(function (n) {
-        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sousTitre || "", n.couleur, estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
-      });
-      h += "</div>";
-    }
-    var autres = NIVEAUX.filter(function (n) { return n.horsEspagnol && n.rubrique !== "vie"; });
-    if (autres.length) {
-      h += "<h2>🧭 Orientation</h2><p class='intro'>Pour préparer ton avenir : tape le code donné par ton professeur référent.</p>";
-      h += '<div class="grille">';
-      autres.forEach(function (n) {
-        h += tuile("#/niveau/" + n.id, n.emoji, n.nom, n.sequences.length + " rubrique" + (n.sequences.length > 1 ? "s" : ""), n.couleur,
-          estOuvert(n.id) ? "🔓 Ouvert" : "🔒 Avec code", true);
-      });
-      h += "</div>";
-    }
+    // 2. Espace public
+    h += '<h2 class="titre-section">🌍 Espace public</h2>';
+    h += '<div class="grille">' + tuile("#/grammaire", "🎬", "Vidéos de grammaire", GRAMMAIRE.length + " notions expliquées", "var(--jaune)", "Ouvert à tous", true) +
+      tuile("controle/", "📝", "Contrôle en ligne", "Écris ton contrôle et reçois ta correction", "#C1440E", "Avec le code de séance", true) + "</div>";
+    // 3. Espace prof (seulement avec le code professeur)
     if (NIVEAUX_PROF.length && lireAcces().indexOf("PROF") >= 0) {
       h += "<h2>👨‍🏫 Espace prof</h2><p class='intro'>Visible seulement avec le code professeur : les élèves ne le voient pas.</p>";
       h += '<div class="grille">';
