@@ -54,7 +54,7 @@ var GRAMMAIRE = [
   { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],
     videos: [{ titre: "Los diminutivos", fichier: "docs/videos-grammaire/Los_diminutivos.mp4", image: "docs/videos-grammaire/Los_diminutivos.jpg" }], fiche: "" },
   { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
-    videos: [{ titre: "Le gérondif et estar + gérondif", youtube: "https://youtu.be/M6GxV05O31Y" }], fiche: "" },
+    videos: [{ titre: "Estar + gerundio", fichier: "docs/videos-grammaire/El_gerundio.mp4", image: "docs/videos-grammaire/El_gerundio.jpg" }], fiche: "" },
   { id: "tambien-tampoco", emoji: "💬", titre: "También, tampoco, a mí sí, a mí no", sousTitre: "Réagir : moi aussi, moi non plus", niveaux: ["4"],
     videos: [{ titre: "Réagir : también, tampoco…", youtube: "https://youtu.be/21yZjv3TKVs" }], fiche: "" },
   { id: "on", emoji: "👥", titre: "Traducir « on »", sousTitre: "Se, nosotros, dicen, uno", niveaux: ["1", "0"],

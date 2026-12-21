@@ -648,7 +648,9 @@
     { t: 'La negación', f: 'La_negacion.mp4', img: 'La_negacion.jpg', niv: '5',
       ok: function (g) { return /negaci|nunca|ni … ni|ni\.\.\. ni/.test(g); } },
     { t: 'Los diminutivos', f: 'Los_diminutivos.mp4', img: 'Los_diminutivos.jpg', niv: '5',
-      ok: function (g) { return /diminutiv/.test(g); } }
+      ok: function (g) { return /diminutiv/.test(g); } },
+    { t: 'Estar + gerundio', f: 'El_gerundio.mp4', img: 'El_gerundio.jpg', niv: '41',
+      ok: function (g) { return /gerundio/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
