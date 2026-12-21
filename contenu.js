@@ -127,7 +127,7 @@ var NIVEAUX = [
       { id: "5-S1", emoji: "👋", titre: "Séquence 1", sousTitre: "Mis primeros pasos en español", notions: ["presente", "presentarse", "preguntas", "numeros-20"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S1_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S1_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "👋", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S1/5e_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -159,7 +159,7 @@ var NIVEAUX = [
       { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: ["presente", "gustar", "posesivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S2G_26-27.pdf" }
           ]},
           { titre: "🎮 Escape game", sousTitre: "La habitación de Penélope · en classe ou à la maison", ressources: [
@@ -195,7 +195,7 @@ var NIVEAUX = [
       { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: ["negacion", "diptongos", "diminutivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S3G_Navidad_26-27.pdf" },
             { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/03109534?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979932479" }
           ]},
@@ -238,7 +238,7 @@ var NIVEAUX = [
       { id: "5-S4", emoji: "🌮", titre: "Séquence 4", sousTitre: "¡Qué rico es México!", notions: ["gustar", "encantar", "hay-estar", "se-verbo", "numeros-precios"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S4_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S4_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S4G_26-27.pdf" },
             { type: "grammaire", emoji: "🌮", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S4/5e_S4G_entrenamiento_interactivo.html" }
           ]},
@@ -270,7 +270,7 @@ var NIVEAUX = [
       { id: "5-S5", emoji: "🕐", titre: "Séquence 5", sousTitre: "Oye, ¿qué hora es?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S5_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S5_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S5G_26-27.pdf" },
             { type: "grammaire", emoji: "🕐", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S5/5e_S5G_entrenamiento_interactivo.html" }
           ]},
@@ -302,7 +302,7 @@ var NIVEAUX = [
       { id: "5-S6", emoji: "🌍", titre: "Séquence 6", sousTitre: "¿Por qué tantas personas hablan español?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S6_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S6_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S6G_26-27.pdf" },
             { type: "grammaire", emoji: "🌍", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S6/5e_S6G_entrenamiento_interactivo.html" }
           ]},
@@ -340,7 +340,7 @@ var NIVEAUX = [
       { id: "4-S1", emoji: "🌎", titre: "Séquence 1", sousTitre: "¡Hola, mundo hispano!", notions: ["presente", "irregulares-presente", "diptongos", "ser-estar", "preguntas"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S1_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S1_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🌎", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S1/4e_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -372,7 +372,7 @@ var NIVEAUX = [
       { id: "4-S2", emoji: "⏰", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: ["diptongos", "obligacion"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S2G_26-27.pdf" },
             { type: "grammaire", emoji: "⏰", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S2/4e_S2G_entrenamiento_interactivo.html" }
           ]},
@@ -404,7 +404,7 @@ var NIVEAUX = [
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: ["gerundio", "gustar", "encantar", "tambien-tampoco"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S3G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
@@ -459,7 +459,7 @@ var NIVEAUX = [
       { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: ["imperfecto", "antes-hoy"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S4_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S4_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S4G_26-27.pdf" },
             { type: "grammaire", emoji: "🕌", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S4/4e_S4G_entrenamiento_interactivo.html" }
           ]},
@@ -491,7 +491,7 @@ var NIVEAUX = [
       { id: "4-S5", emoji: "💡", titre: "Séquence 5", sousTitre: "¿Quién lo inventó?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S5_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S5_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S5G_26-27.pdf" },
             { type: "grammaire", emoji: "💡", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S5/4e_S5G_entrenamiento_interactivo.html" }
           ]},
@@ -523,7 +523,7 @@ var NIVEAUX = [
       { id: "4-S6", emoji: "🏝️", titre: "Séquence 6", sousTitre: "¡Nos vamos a Mallorca!", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S6_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S6_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S6G_26-27.pdf" },
             { type: "grammaire", emoji: "🏝️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S6/4e_S6G_entrenamiento_interactivo.html" }
           ]},
@@ -561,7 +561,7 @@ var NIVEAUX = [
       { id: "1-S1", emoji: "🏖️", titre: "Séquence 1", sousTitre: "¿Masificación del turismo o turismofobia?", notions: ["imperfecto", "comparativos", "irregulares-presente"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S1_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S1_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🏖️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S1/1_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -593,7 +593,7 @@ var NIVEAUX = [
       { id: "1-S2", emoji: "🖼️", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito", "preterito-perfecto", "tiempos-pasado", "conectores"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S2G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Ficha de entrenamiento gramatical", ressources: [
@@ -628,7 +628,7 @@ var NIVEAUX = [
             { type: "kahoot", titre: "Kahoot — ¡Feliz Navidad! La Navidad hispana 🎄 (tradiciones y gastronomía de España y América Latina)", lien: "https://kahoot.it/challenge/04953258" }
           ]},
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S3G_IA_trabajo_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "«on», el condicional y el gerundio", ressources: [
@@ -666,7 +666,7 @@ var NIVEAUX = [
       { id: "1-S4", emoji: "🏀", titre: "Séquence 4", sousTitre: "¿Cómo dar visibilidad a la diferencia?", notions: ["subjuntivo", "diptongos", "relativos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S4_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S4_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S4G_26-27.pdf" },
             { type: "grammaire", emoji: "🏀", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S4/1_S4G_entrenamiento_interactivo.html" }
           ]},
@@ -698,7 +698,7 @@ var NIVEAUX = [
       { id: "1-S5", emoji: "🌿", titre: "Séquence 5", sousTitre: "¿Puede la naturaleza tener derechos?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S5_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S5_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S5G_26-27.pdf" },
             { type: "grammaire", emoji: "🌿", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S5/1_S5G_entrenamiento_interactivo.html" }
           ]},
@@ -730,7 +730,7 @@ var NIVEAUX = [
       { id: "1-S6", emoji: "🏔️", titre: "Séquence 6", sousTitre: "Los Andes: ¿una herencia en peligro?", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S6_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S6_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S6G_26-27.pdf" },
             { type: "grammaire", emoji: "🏔️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S6/1_S6G_entrenamiento_interactivo.html" }
           ]},
@@ -768,7 +768,7 @@ var NIVEAUX = [
       { id: "T-S1", emoji: "🇪🇸", titre: "Séquence 1", sousTitre: "España, ¿más allá de los clichés?", notions: ["preterito", "oposicion-concesion", "preposiciones-tiempo"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S1_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S1_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🇪🇸", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S1/T_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -800,7 +800,7 @@ var NIVEAUX = [
       { id: "T-S2", emoji: "🇪🇺", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: ["futuro", "subjuntivo", "obligacion"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S2G_26-27.pdf" },
             { type: "grammaire", emoji: "🇪🇺", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S2/T_S2G_entrenamiento_interactivo.html" }
           ]},
@@ -832,7 +832,7 @@ var NIVEAUX = [
       { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: ["preterito-perfecto", "imperfecto", "preterito", "tiempos-pasado", "posesivos", "indefinidos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf?v=20261221b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S3G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
@@ -881,7 +881,7 @@ var NIVEAUX = [
       { id: "T-S4", emoji: "🕊️", titre: "Séquence 4", sousTitre: "¿Por qué es necesario recordar?", notions: ["voz-pasiva", "pluscuamperfecto", "subjuntivo-imperfecto", "concordancia"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S4_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S4_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S4G_26-27.pdf" },
             { type: "grammaire", emoji: "🕊️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S4/T_S4G_entrenamiento_interactivo.html" }
           ]},
@@ -913,7 +913,7 @@ var NIVEAUX = [
       { id: "T-S5", emoji: "🦋", titre: "Séquence 5", sousTitre: "Macondo y otros mundos", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S5_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S5_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S5G_26-27.pdf" },
             { type: "grammaire", emoji: "🦋", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S5/T_S5G_entrenamiento_interactivo.html" }
           ]},
@@ -945,7 +945,7 @@ var NIVEAUX = [
       { id: "T-S6", emoji: "🧬", titre: "Séquence 6", sousTitre: "Somos mezcla", notions: [],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S6_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S6_26-27.pdf?v=20261221c" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S6G_26-27.pdf" },
             { type: "grammaire", emoji: "🧬", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S6/T_S6G_entrenamiento_interactivo.html" }
           ]},

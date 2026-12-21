@@ -2047,7 +2047,10 @@
       coQ.forEach(function (p) { var h = p.firstElementChild; if (h && !/fiche de compréhension/i.test(h.textContent)) h.insertAdjacentHTML('beforeend', ' <small class="sv-muted">(fiche de compréhension orale, en classe)</small>'); });
     }
     if (prods.length) work = prods;
-    else if (trans) { var pv = trans.previousElementSibling; if (pv && pv.classList.contains('box') && pv.querySelector('.vframe, video, iframe')) work.push(pv); work.push(trans); }
+    else if (trans) { var pv = trans.previousElementSibling; if (pv && pv.classList.contains('box') && pv.querySelector('.vframe, video, iframe')) work.push(pv);
+      // « Metodología: las tres escuchas » : juste au-dessus du texte à trous
+      var met = $$('#app > .box').filter(function (x) { return x !== trans && /^\s*🎧?\s*Metodología: las tres escuchas/.test(x.textContent); })[0]; if (met) work.push(met);
+      work.push(trans); }
     var helpers = $$('#app > .box.tools, #app > .box.ojo');
     if (coQ.length) helpers = helpers.filter(function (hb) {
       if (!hb.classList.contains('tools')) return true;
