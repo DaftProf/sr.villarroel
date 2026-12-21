@@ -652,7 +652,9 @@
     { t: 'Estar + gerundio', f: 'El_gerundio.mp4', img: 'El_gerundio.jpg', niv: '41',
       ok: function (g) { return /gerundio/.test(g); } },
     { t: 'También, tampoco', f: 'Tambien_tampoco.mp4', img: 'Tambien_tampoco.jpg', niv: '4',
-      ok: function (g) { return /tambi[ée]n|tampoco|a m[ií] s[ií]/.test(g); } }
+      ok: function (g) { return /tambi[ée]n|tampoco|a m[ií] s[ií]/.test(g); } },
+    { t: 'Traducir « on »', f: 'Traducir_on.mp4', img: 'Traducir_on.jpg', niv: '1T',
+      ok: function (g) { return /se \+ (3|verbo)|« ?on ?»/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
