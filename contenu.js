@@ -50,7 +50,7 @@ var GRAMMAIRE = [
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
     videos: [{ titre: "El presente de subjuntivo", fichier: "docs/videos-grammaire/El_presente_de_subjuntivo.mp4", image: "docs/videos-grammaire/El_presente_de_subjuntivo.jpg" }], fiche: "" },
   { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
-    videos: [{ titre: "La négation", youtube: "https://youtu.be/Xwl4Eca0xdo" }], fiche: "" },
+    videos: [{ titre: "La negación", fichier: "docs/videos-grammaire/La_negacion.mp4", image: "docs/videos-grammaire/La_negacion.jpg" }], fiche: "" },
   { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],
     videos: [{ titre: "Les diminutifs", youtube: "https://youtu.be/-nC3SJxD1Zs" }], fiche: "" },
   { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
