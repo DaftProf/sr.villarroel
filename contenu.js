@@ -48,7 +48,7 @@ var GRAMMAIRE = [
   { id: "futuro", emoji: "🚀", titre: "El futuro", sousTitre: "Le futur", niveaux: ["4", "1", "0"],
     videos: [{ titre: "El futuro", fichier: "docs/videos-grammaire/El_futuro.mp4", image: "docs/videos-grammaire/El_futuro.jpg" }], fiche: "" },
   { id: "subjuntivo", emoji: "🌈", titre: "El presente de subjuntivo", sousTitre: "Le subjonctif présent", niveaux: ["1", "0", "B"],
-    videos: [{ titre: "Le subjonctif présent", youtube: "https://youtu.be/BHMxiwsaSWc" }], fiche: "" },
+    videos: [{ titre: "El presente de subjuntivo", fichier: "docs/videos-grammaire/El_presente_de_subjuntivo.mp4", image: "docs/videos-grammaire/El_presente_de_subjuntivo.jpg" }], fiche: "" },
   { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
     videos: [{ titre: "La négation", youtube: "https://youtu.be/Xwl4Eca0xdo" }], fiche: "" },
   { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],

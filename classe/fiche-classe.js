@@ -642,7 +642,9 @@
     { t: 'El imperativo', f: 'El_imperativo.mp4', img: 'El_imperativo.jpg', niv: '41',
       ok: function (g) { return /imperativo/.test(g); } },
     { t: 'El futuro', f: 'El_futuro.mp4', img: 'El_futuro.jpg', niv: '41T',
-      ok: function (g) { return /futuro(?! próximo)/.test(g); } }
+      ok: function (g) { return /futuro(?! próximo)/.test(g); } },
+    { t: 'El presente de subjuntivo', f: 'El_presente_de_subjuntivo.mp4', img: 'El_presente_de_subjuntivo.jpg', niv: '1TB',
+      ok: function (g) { return /(?<!imperfecto de )(?<!imperfecto del )subjuntivo/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
