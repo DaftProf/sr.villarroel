@@ -64,7 +64,7 @@ var GRAMMAIRE = [
   { id: "perifrasis", emoji: "🔁", titre: "Las perífrasis con gerundio", sousTitre: "Seguir, llevar, ir + gérondif", niveaux: ["1", "0"],
     videos: [{ titre: "Las perífrasis con gerundio", fichier: "docs/videos-grammaire/Las_perifrasis.mp4", image: "docs/videos-grammaire/Las_perifrasis.jpg" }], fiche: "" },
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
-    videos: [{ titre: "Le pretérito perfecto", youtube: "https://youtu.be/zgic22FtUyU" }], fiche: "" },
+    videos: [{ titre: "El pretérito perfecto", fichier: "docs/videos-grammaire/El_preterito_perfecto.mp4", image: "docs/videos-grammaire/El_preterito_perfecto.jpg" }], fiche: "" },
   { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],
     videos: [{ titre: "Les indéfinis", youtube: "https://youtu.be/B__OZCX7cGU" }], fiche: "" },
   { id: "encantar", emoji: "😍", titre: "Me encanta / Me encantan", sousTitre: "Dire que l'on adore", niveaux: ["5", "4"],

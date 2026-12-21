@@ -658,7 +658,9 @@
     { t: 'El condicional', f: 'El_condicional.mp4', img: 'El_condicional.jpg', niv: '1T',
       ok: function (g) { return /condicional/.test(g); } },
     { t: 'Las perífrasis con gerundio', f: 'Las_perifrasis.mp4', img: 'Las_perifrasis.jpg', niv: '1T',
-      ok: function (g) { return /seguir[^·]{0,16}gerundio|llevar \+|acabar \+ gerundio/.test(g); } }
+      ok: function (g) { return /seguir[^·]{0,16}gerundio|llevar \+|acabar \+ gerundio/.test(g); } },
+    { t: 'El pretérito perfecto', f: 'El_preterito_perfecto.mp4', img: 'El_preterito_perfecto.jpg', niv: '1T',
+      ok: function (g) { return /pret[ée]rito perfecto/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
