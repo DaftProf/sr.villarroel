@@ -56,7 +56,7 @@ var GRAMMAIRE = [
   { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
     videos: [{ titre: "Estar + gerundio", fichier: "docs/videos-grammaire/El_gerundio.mp4", image: "docs/videos-grammaire/El_gerundio.jpg" }], fiche: "" },
   { id: "tambien-tampoco", emoji: "💬", titre: "También, tampoco, a mí sí, a mí no", sousTitre: "Réagir : moi aussi, moi non plus", niveaux: ["4"],
-    videos: [{ titre: "Réagir : también, tampoco…", youtube: "https://youtu.be/21yZjv3TKVs" }], fiche: "" },
+    videos: [{ titre: "También, tampoco", fichier: "docs/videos-grammaire/Tambien_tampoco.mp4", image: "docs/videos-grammaire/Tambien_tampoco.jpg" }], fiche: "" },
   { id: "on", emoji: "👥", titre: "Traducir « on »", sousTitre: "Se, nosotros, dicen, uno", niveaux: ["1", "0"],
     videos: [{ titre: "Traduire « on »", youtube: "https://youtu.be/XJtndlhEDuQ" }], fiche: "" },
   { id: "condicional", emoji: "🔮", titre: "El condicional", sousTitre: "Le conditionnel", niveaux: ["1", "0"],

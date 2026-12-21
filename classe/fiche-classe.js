@@ -650,7 +650,9 @@
     { t: 'Los diminutivos', f: 'Los_diminutivos.mp4', img: 'Los_diminutivos.jpg', niv: '5',
       ok: function (g) { return /diminutiv/.test(g); } },
     { t: 'Estar + gerundio', f: 'El_gerundio.mp4', img: 'El_gerundio.jpg', niv: '41',
-      ok: function (g) { return /gerundio/.test(g); } }
+      ok: function (g) { return /gerundio/.test(g); } },
+    { t: 'También, tampoco', f: 'Tambien_tampoco.mp4', img: 'Tambien_tampoco.jpg', niv: '4',
+      ok: function (g) { return /tambi[ée]n|tampoco|a m[ií] s[ií]/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
