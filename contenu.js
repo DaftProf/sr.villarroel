@@ -60,7 +60,7 @@ var GRAMMAIRE = [
   { id: "on", emoji: "👥", titre: "Traducir « on »", sousTitre: "Se, nosotros, dicen, uno", niveaux: ["1", "0"],
     videos: [{ titre: "Traducir « on »", fichier: "docs/videos-grammaire/Traducir_on.mp4", image: "docs/videos-grammaire/Traducir_on.jpg" }], fiche: "" },
   { id: "condicional", emoji: "🔮", titre: "El condicional", sousTitre: "Le conditionnel", niveaux: ["1", "0"],
-    videos: [{ titre: "Le conditionnel", youtube: "https://youtu.be/6d9h18Q8CAo" }], fiche: "" },
+    videos: [{ titre: "El condicional", fichier: "docs/videos-grammaire/El_condicional.mp4", image: "docs/videos-grammaire/El_condicional.jpg" }], fiche: "" },
   { id: "perifrasis", emoji: "🔁", titre: "Las perífrasis con gerundio", sousTitre: "Seguir, llevar, ir + gérondif", niveaux: ["1", "0"],
     videos: [{ titre: "Les périphrases avec le gérondif", youtube: "https://youtu.be/RqCDiFfOgiU" }], fiche: "" },
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
