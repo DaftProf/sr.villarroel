@@ -52,7 +52,7 @@ var GRAMMAIRE = [
   { id: "negacion", emoji: "🚫", titre: "La negación", sousTitre: "No, nunca, tampoco, ni… ni", niveaux: ["5"],
     videos: [{ titre: "La negación", fichier: "docs/videos-grammaire/La_negacion.mp4", image: "docs/videos-grammaire/La_negacion.jpg" }], fiche: "" },
   { id: "diminutivos", emoji: "🐱", titre: "Los diminutivos", sousTitre: "-ito, -ita, -cito", niveaux: ["5"],
-    videos: [{ titre: "Les diminutifs", youtube: "https://youtu.be/-nC3SJxD1Zs" }], fiche: "" },
+    videos: [{ titre: "Los diminutivos", fichier: "docs/videos-grammaire/Los_diminutivos.mp4", image: "docs/videos-grammaire/Los_diminutivos.jpg" }], fiche: "" },
   { id: "gerundio", emoji: "💃", titre: "El gerundio · estar + gerundio", sousTitre: "Être en train de…", niveaux: ["4", "1"],
     videos: [{ titre: "Le gérondif et estar + gérondif", youtube: "https://youtu.be/M6GxV05O31Y" }], fiche: "" },
   { id: "tambien-tampoco", emoji: "💬", titre: "También, tampoco, a mí sí, a mí no", sousTitre: "Réagir : moi aussi, moi non plus", niveaux: ["4"],

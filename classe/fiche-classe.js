@@ -646,7 +646,9 @@
     { t: 'El presente de subjuntivo', f: 'El_presente_de_subjuntivo.mp4', img: 'El_presente_de_subjuntivo.jpg', niv: '1TB',
       ok: function (g) { return /(?<!imperfecto de )(?<!imperfecto del )subjuntivo/.test(g); } },
     { t: 'La negación', f: 'La_negacion.mp4', img: 'La_negacion.jpg', niv: '5',
-      ok: function (g) { return /negaci|nunca|ni … ni|ni\.\.\. ni/.test(g); } }
+      ok: function (g) { return /negaci|nunca|ni … ni|ni\.\.\. ni/.test(g); } },
+    { t: 'Los diminutivos', f: 'Los_diminutivos.mp4', img: 'Los_diminutivos.jpg', niv: '5',
+      ok: function (g) { return /diminutiv/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
