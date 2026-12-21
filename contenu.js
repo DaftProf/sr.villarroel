@@ -62,7 +62,7 @@ var GRAMMAIRE = [
   { id: "condicional", emoji: "🔮", titre: "El condicional", sousTitre: "Le conditionnel", niveaux: ["1", "0"],
     videos: [{ titre: "El condicional", fichier: "docs/videos-grammaire/El_condicional.mp4", image: "docs/videos-grammaire/El_condicional.jpg" }], fiche: "" },
   { id: "perifrasis", emoji: "🔁", titre: "Las perífrasis con gerundio", sousTitre: "Seguir, llevar, ir + gérondif", niveaux: ["1", "0"],
-    videos: [{ titre: "Les périphrases avec le gérondif", youtube: "https://youtu.be/RqCDiFfOgiU" }], fiche: "" },
+    videos: [{ titre: "Las perífrasis con gerundio", fichier: "docs/videos-grammaire/Las_perifrasis.mp4", image: "docs/videos-grammaire/Las_perifrasis.jpg" }], fiche: "" },
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
     videos: [{ titre: "Le pretérito perfecto", youtube: "https://youtu.be/zgic22FtUyU" }], fiche: "" },
   { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],

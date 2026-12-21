@@ -656,7 +656,9 @@
     { t: 'Traducir « on »', f: 'Traducir_on.mp4', img: 'Traducir_on.jpg', niv: '1T',
       ok: function (g) { return /se \+ (3|verbo)|« ?on ?»/.test(g); } },
     { t: 'El condicional', f: 'El_condicional.mp4', img: 'El_condicional.jpg', niv: '1T',
-      ok: function (g) { return /condicional/.test(g); } }
+      ok: function (g) { return /condicional/.test(g); } },
+    { t: 'Las perífrasis con gerundio', f: 'Las_perifrasis.mp4', img: 'Las_perifrasis.jpg', niv: '1T',
+      ok: function (g) { return /seguir \+|llevar \+|acabar \+|perífrasis/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
