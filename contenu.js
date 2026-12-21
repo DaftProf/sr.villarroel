@@ -127,7 +127,7 @@ var NIVEAUX = [
       { id: "5-S1", emoji: "👋", titre: "Séquence 1", sousTitre: "Mis primeros pasos en español", notions: ["presente", "presentarse", "preguntas", "numeros-20"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S1_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S1_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "👋", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/5-Cinquieme/5-S1/5e_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -159,7 +159,7 @@ var NIVEAUX = [
       { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: ["presente", "gustar", "posesivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S2G_26-27.pdf" }
           ]},
           { titre: "🎮 Escape game", sousTitre: "La habitación de Penélope · en classe ou à la maison", ressources: [
@@ -195,7 +195,7 @@ var NIVEAUX = [
       { id: "5-S3", emoji: "🎄", titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", notions: ["negacion", "diptongos", "diminutivos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261215b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S3_Navidad_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/5-S3G_Navidad_26-27.pdf" },
             { type: "kahoot", titre: "Kahoot — La gramática loca de Navidad (jusqu'au 19/12)", lien: "https://kahoot.it/challenge/03109534?challenge-id=9d16cdf7-6170-47f4-863f-ed9e6700d129_1795979932479" }
           ]},
@@ -340,7 +340,7 @@ var NIVEAUX = [
       { id: "4-S1", emoji: "🌎", titre: "Séquence 1", sousTitre: "¡Hola, mundo hispano!", notions: ["presente", "irregulares-presente", "diptongos", "ser-estar", "preguntas"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S1_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S1_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🌎", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S1/4e_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -372,7 +372,7 @@ var NIVEAUX = [
       { id: "4-S2", emoji: "⏰", titre: "Séquence 2", sousTitre: "¿Tú puedes o tú debes?", notions: ["diptongos", "obligacion"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S2_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S2G_26-27.pdf" },
             { type: "grammaire", emoji: "⏰", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/4-Quatrieme/4-S2/4e_S2G_entrenamiento_interactivo.html" }
           ]},
@@ -404,7 +404,7 @@ var NIVEAUX = [
       { id: "4-S3", emoji: "🏃", titre: "Séquence 3", sousTitre: "¡Moviéndonos!", notions: ["gerundio", "gustar", "encantar", "tambien-tampoco"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261215b" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S3_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/4-S3G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
@@ -561,7 +561,7 @@ var NIVEAUX = [
       { id: "1-S1", emoji: "🏖️", titre: "Séquence 1", sousTitre: "¿Masificación del turismo o turismofobia?", notions: ["imperfecto", "comparativos", "irregulares-presente"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S1_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S1_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🏖️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/1-Premiere/1-S1/1_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -593,7 +593,7 @@ var NIVEAUX = [
       { id: "1-S2", emoji: "🖼️", titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", notions: ["preterito", "preterito-perfecto", "tiempos-pasado", "conectores"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S2_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S2G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Ficha de entrenamiento gramatical", ressources: [
@@ -628,7 +628,7 @@ var NIVEAUX = [
             { type: "kahoot", titre: "Kahoot — ¡Feliz Navidad! La Navidad hispana 🎄 (tradiciones y gastronomía de España y América Latina)", lien: "https://kahoot.it/challenge/04953258" }
           ]},
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf?v=20261214" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/1-S3_IA_trabajo_26_27.2.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/1-S3G_IA_trabajo_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "«on», el condicional y el gerundio", ressources: [
@@ -768,7 +768,7 @@ var NIVEAUX = [
       { id: "T-S1", emoji: "🇪🇸", titre: "Séquence 1", sousTitre: "España, ¿más allá de los clichés?", notions: ["preterito", "oposicion-concesion", "preposiciones-tiempo"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S1_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S1_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S1G_26-27.pdf" },
             { type: "grammaire", emoji: "🇪🇸", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S1/T_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -800,7 +800,7 @@ var NIVEAUX = [
       { id: "T-S2", emoji: "🇪🇺", titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", notions: ["futuro", "subjuntivo", "obligacion"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf?v=20261215" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S2_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S2G_26-27.pdf" },
             { type: "grammaire", emoji: "🇪🇺", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S2/T_S2G_entrenamiento_interactivo.html" }
           ]},
@@ -832,7 +832,7 @@ var NIVEAUX = [
       { id: "T-S3", emoji: "🎨", titre: "Séquence 3", sousTitre: "El arte, ¿poder o contrapoder?", notions: ["preterito-perfecto", "imperfecto", "preterito", "tiempos-pasado", "posesivos", "indefinidos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf?v=20261221" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S3_26-27.pdf?v=20261221b" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S3G_26-27.pdf" }
           ]},
           { titre: "🧩 Grammaire", sousTitre: "Fiche d'entraînement interactive", ressources: [
@@ -1112,12 +1112,12 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO · Conversación: en clase", lien: "docs/Prof/5_S1_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · Diálogo del primer día (révision)", lien: "docs/Prof/5_S1_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Mafalda y Matías", lien: "docs/Prof/5_S1_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE · Elaia y Álvaro", lien: "docs/Prof/5_S1_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE – Médiation · Elaia y Álvaro", lien: "docs/Prof/5_S1_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Mi primer día en el cole", lien: "docs/Prof/5_S1_Etapa8_prof.html" },
             { type: "jeu", emoji: "🧩", titre: "Fiche de grammaire interactive (à projeter)", lien: "docs/5-Cinquieme/5-S1/5e_S1G_entrenamiento_interactivo.html" }
           ]},
           { titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", ressources: [
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién soy?", lien: "docs/Prof/5_S2_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE – Médiation · ¿Quién soy?", lien: "docs/Prof/5_S2_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Personajes del mundo hispano", lien: "docs/Prof/5_S2_Etapa2_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO · El videoblog de Laura", lien: "docs/Prof/5_S2_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/5_S2_Etapa4_prof.html" },
@@ -1128,7 +1128,7 @@ var NIVEAUX = [
           ]},
           { titre: "Séquence 3", sousTitre: "¡Felices fiestas! (Navidad)", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ¿Quién trae los regalos?", lien: "docs/Prof/5_S3_Etapa1_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO · Adri y los Reyes Magos", lien: "docs/Prof/5_S3_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EO – Médiation · Adri y los Reyes Magos", lien: "docs/Prof/5_S3_Etapa2_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE-EE · La carta de Joaquín", lien: "docs/Prof/5_S3_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/5_S3_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · «Verbena de Pascua»", lien: "docs/Prof/5_S3_Etapa5_prof.html" },
@@ -1180,7 +1180,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO · Conversación: la entrevista", lien: "docs/Prof/4e_S1_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · Me presento (révision)", lien: "docs/Prof/4e_S1_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · Ser y estar", lien: "docs/Prof/4e_S1_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE · Lucas", lien: "docs/Prof/4e_S1_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE – Médiation · Lucas", lien: "docs/Prof/4e_S1_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · ¿Quién es?", lien: "docs/Prof/4e_S1_Etapa8_prof.html" },
             { type: "jeu", emoji: "🧩", titre: "Fiche de grammaire interactive (à projeter)", lien: "docs/4-Quatrieme/4-S1/4e_S1G_entrenamiento_interactivo.html" }
           ]},
@@ -1191,12 +1191,12 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S2_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE (révision)", lien: "docs/Prof/4e_S2_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — EE · La técnica Pomodoro", lien: "docs/Prof/4e_S2_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · Audio «La tortilla de patatas»", lien: "docs/Prof/4e_S2_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO – Médiation · Audio «La tortilla de patatas»", lien: "docs/Prof/4e_S2_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Los secretos de un campeón", lien: "docs/Prof/4e_S2_Etapa8_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Ficha de entrenamiento gramatical", lien: "docs/Prof/4e_S2G_clase.html" }
           ]},
           { titre: "Séquence 3", sousTitre: "¡Moviéndonos!", ressources: [
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE – Médiation · Laura Vidra", lien: "docs/Prof/4e_S3_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Estar + gerundio", lien: "docs/Prof/4e_S3_Etapa2_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — EE · La agenda de Rosita", lien: "docs/Prof/4e_S3_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/4e_S3_Etapa4_prof.html" },
@@ -1249,7 +1249,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO · Dos campañas (vídeos)", lien: "docs/Prof/1_S1_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO · Conversación: ¿antes o hoy?", lien: "docs/Prof/1_S1_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · El turismo de antes y de hoy (révision)", lien: "docs/Prof/1_S1_Etapa5_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Masificación turística", lien: "docs/Prof/1_S1_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE – Médiation · Masificación turística", lien: "docs/Prof/1_S1_Etapa6_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO-EO · Madrid (vídeo)", lien: "docs/Prof/1_S1_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · Turismo sostenible", lien: "docs/Prof/1_S1_Etapa8_prof.html" },
             { type: "jeu", emoji: "🧩", titre: "Fiche de grammaire interactive (à projeter)", lien: "docs/1-Premiere/1-S1/1_S1G_entrenamiento_interactivo.html" }
@@ -1257,7 +1257,7 @@ var NIVEAUX = [
           { titre: "Séquence 2", sousTitre: "El arte, ¿instrumento de poder o contrapoder?", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa1_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CE-EE", lien: "docs/1-Premiere/1_S2_Etapa2_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO", lien: "docs/1-Premiere/1_S2_Etapa3_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CO – Médiation", lien: "docs/1-Premiere/1_S2_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/1-Premiere/1_S2_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE", lien: "docs/1-Premiere/1_S2_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE", lien: "docs/1-Premiere/1_S2_Etapa6_prof.html" },
@@ -1272,7 +1272,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/1-Premiere/1-S3/1_S3_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – CO", lien: "docs/1-Premiere/1-S3/1_S3_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE-EE", lien: "docs/1-Premiere/1-S3/1_S3_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO", lien: "docs/1-Premiere/1-S3/1_S3_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO – Médiation", lien: "docs/1-Premiere/1-S3/1_S3_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto", lien: "docs/1-Premiere/1-S3/1_S3_Etapa8_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Ficha de entrenamiento gramatical", lien: "docs/1-Premiere/1-S3/1_S3_G_prof.html" }
           ]},
@@ -1317,14 +1317,14 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE-EO · El pabellón de 1964", lien: "docs/Prof/T_S1_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO · Conversación: la marca España", lien: "docs/Prof/T_S1_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE · ¿España es todavía diferente? (révision)", lien: "docs/Prof/T_S1_Etapa5_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CO-EE · «El país más rico del mundo» (vídeo)", lien: "docs/Prof/T_S1_Etapa6_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CO-EE – Médiation · «El país más rico del mundo» (vídeo)", lien: "docs/Prof/T_S1_Etapa6_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CE-EO · James Rhodes", lien: "docs/Prof/T_S1_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Evaluación 2 – Proyecto · «Querida España»", lien: "docs/Prof/T_S1_Etapa8_prof.html" },
             { type: "jeu", emoji: "🧩", titre: "Fiche de grammaire interactive (à projeter)", lien: "docs/0-Terminale/T-S1/T_S1G_entrenamiento_interactivo.html" }
           ]},
           { titre: "Séquence 2", sousTitre: "Europa, la escuela y la IA", ressources: [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 1 — CE-EE · ChatGPT y la escuela", lien: "docs/Prof/T_S2_Etapa1_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO · Los europeos y la IA", lien: "docs/Prof/T_S2_Etapa2_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 2 — CO – Médiation · Los europeos y la IA", lien: "docs/Prof/T_S2_Etapa2_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 3 — CE · La ley europea de IA", lien: "docs/Prof/T_S2_Etapa3_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/T_S2_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – EE", lien: "docs/Prof/T_S2_Etapa5_prof.html" },
@@ -1340,7 +1340,7 @@ var NIVEAUX = [
             { type: "jeu", emoji: "🖥️", titre: "Etapa 4 — Conversación – EO", lien: "docs/Prof/T_S3_Etapa4_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 5 — Evaluación 1 – CO", lien: "docs/Prof/T_S3_Etapa5_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 6 — CE · Nuevas voces", lien: "docs/Prof/T_S3_Etapa6_prof.html" },
-            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO · Palmitas", lien: "docs/Prof/T_S3_Etapa7_prof.html" },
+            { type: "jeu", emoji: "🖥️", titre: "Etapa 7 — CO – Médiation · Palmitas", lien: "docs/Prof/T_S3_Etapa7_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Etapa 8 — Proyecto · Nuestro mural comprometido", lien: "docs/Prof/T_S3_Etapa8_prof.html" },
             { type: "jeu", emoji: "🖥️", titre: "Ficha de entrenamiento gramatical", lien: "docs/Prof/T_S3G_clase.html" }
           ]},
