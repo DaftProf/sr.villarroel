@@ -73,6 +73,19 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 #conv.on{display:flex}
 body.conv-bottom #conv{top:38vh;width:100vw;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3);overflow:hidden}
 body.conv-side #conv{width:min(560px,55vw)}
+body.conv-bottom #conv{top:32vh}
+body.conv-bottom .cv-head{padding:6px 10px}body.conv-bottom .cv-head button{padding:6px 10px;font-size:13px}
+body.conv-bottom .cv-mode{display:none}
+body.conv-bottom .cv-sit{font-size:13px;padding:4px 10px;max-height:24vh;overflow:auto}
+body.conv-bottom .cv-log{flex:1 1 0;min-height:36px;padding:6px 10px}
+body.conv-bottom .cv-zone{flex:0 1 auto;min-height:0;overflow:auto;padding:6px 10px 0}
+body.conv-bottom .cv-zone>.row:last-child{position:sticky;bottom:0;background:#fff;padding:6px 0 8px;margin:0;z-index:2}
+body.conv-bottom .cv-zone .row button{padding:8px 10px;font-size:14px}body.conv-bottom .cv-x{display:none}body.conv-bottom .cv-zone>.row:last-child{flex-wrap:nowrap;gap:6px}
+body.conv-bottom .cv-timer{height:16px;margin-bottom:3px}
+body.conv-bottom .slots,body.conv-bottom .bank{margin:4px 0;min-height:36px;padding:4px;gap:5px}
+body.conv-bottom .slot{height:30px;min-width:36px}
+body.conv-bottom .tile{font-size:15px;padding:6px 9px}
+body.conv-bottom .bub{font-size:15px;padding:6px 10px}
 body.conv-bottom #board,body.conv-bottom #hud-me,body.conv-bottom #world-label,body.conv-bottom #inventory,body.conv-bottom #pad,body.conv-bottom #tools,body.conv-bottom #prof-bar{display:none!important}
 body.conv-side #board,body.conv-side #pad{display:none!important}
 /* téléphone : interface compacte, rien ne cache le personnage d'en face ni le bouton « Parler à… » */
@@ -3324,6 +3337,12 @@ function glAnimate(av, moving, dt, t) {
   av.mixer.update(dt);
 }
 
+const _av1 = new THREE.Vector3(), _av2 = new THREE.Vector3(), _aq1 = new THREE.Quaternion(), _aq2 = new THREE.Quaternion();
+function aimBone(bone, child, dir, roll) { // tourne un os pour que sa direction (vers l'os enfant) suive « dir » (repère du monde)
+  bone.getWorldPosition(_av1); child.getWorldPosition(_av2); _av2.sub(_av1).normalize();
+  _aq1.setFromUnitVectors(_av2, dir); bone.getWorldQuaternion(_aq2); _aq2.premultiply(_aq1); if (roll) _aq2.premultiply(_aq1.setFromAxisAngle(dir, roll));
+  bone.parent.getWorldQuaternion(_aq1); bone.quaternion.copy(_aq1.invert().multiply(_aq2)); bone.updateMatrixWorld(true);
+}
 function makeAvatar(look, label, labelOpt) { const a = AV.make(look, label, labelOpt); a.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); REAL.attach(a, Object.assign({ g: 'm' }, look || {})); return a; }
 function animateAvatar(av, moving, dt, t) {
   if (av.gl) { glAnimate(av, moving, dt, t); return; }
@@ -3877,13 +3896,54 @@ class Client {
       h.userData.s = s; h.position.x = s * .36; g.add(h);
     });
     g.position.set(0, -.25, -.4); g.scale.setScalar(.6); this.hands = g; this.camera.add(g);
-    this.handEmo = null;
+    this.handEmo = null;    this.loadRealHands(L);
+  }
+  /* mains réalistes : les bras du personnage du joueur (même modèle que son avatar), vus à la première personne */
+  loadRealHands(L) {
+    const tok = this._fpTok = {}, key = REAL.pick(Object.assign({ g: 'm' }, L));
+    REAL.load(key).then(g => {
+      if (this._fpTok !== tok) return;
+      if (this.fp) { this.camera.remove(this.fp.m); this.fp = null; }
+      const m = THREE.SkeletonUtils.clone(g.scene);
+      m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), H = (bb.max.y - bb.min.y) || 1.7; m.scale.setScalar(1.64 / H);
+      const B = {};
+      m.traverse(o => {
+        if (o.isBone || /mixamorig/.test(o.name)) B[o.name.replace(/^mixamorig\d*:?/, '')] = o;
+        if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 2; const mt = o.material; if (mt) { mt.metalness = 0; mt.roughness = Math.max(.55, mt.roughness || .7); mt.envMapIntensity = .7; } }
+      });
+      if (!B.LeftArm || !B.RightArm || !B.Head || !B.LeftHand) return;
+      ['Neck', 'Head', 'LeftUpLeg', 'RightUpLeg'].forEach(n => B[n] && B[n].scale.setScalar(1e-4));
+      m.rotation.y = Math.PI; m.updateMatrixWorld(true);
+      const hp = new THREE.Vector3(); B.Head.getWorldPosition(hp);
+      m.position.set(-hp.x, -hp.y - .04, -hp.z + .02);
+      const arms = []; ['Left', 'Right'].forEach(sd => ['Arm', 'ForeArm', 'Hand'].forEach(p => B[sd + p] && arms.push(B[sd + p])));
+      const fingers = []; m.traverse(o => { if (/Hand(Index|Middle|Ring|Pinky)[123]$/.test(o.name)) fingers.push(o); });
+      this.fp = { m, B, arms, fingers, bind: arms.map(b => b.quaternion.clone()), fbind: fingers.map(b => b.quaternion.clone()), d: {} };
+      this.camera.add(m); this.handL.visible = this.handR.visible = false;
+    }).catch(e => console.warn('mains', e));
+  }
+  animFP(dt, t, moving, holding, shake) {
+    const F = this.fp, B = F.B; F.m.visible = this.hands.visible; if (!F.m.visible) return;
+    F.arms.forEach((b, i) => b.quaternion.copy(F.bind[i]));
+    this.camera.updateMatrixWorld(true); F.m.updateMatrixWorld(true);
+    const cq = this.camera.getWorldQuaternion(new THREE.Quaternion()), k = Math.min(1, dt * 8);
+    const want = (key, x, y, z) => { const v = new THREE.Vector3(x, y, z).normalize(); const c = F.d[key] || (F.d[key] = v.clone()); c.lerp(v, k).normalize(); return c.clone().applyQuaternion(cq); };
+    const bob = moving ? Math.sin(t * 9) * .08 : Math.sin(t * 2) * .015;
+    [['Left', -1], ['Right', 1]].forEach(([sd, s]) => {
+      const sh = shake && s > 0, b2 = moving ? bob * s : bob;
+      const up = sh ? want(sd + 'u', .02, -.35, -1) : holding ? want(sd + 'u', s * .12, -.6, -1) : want(sd + 'u', s * .18, -.75, -1);
+      const fo = sh ? want(sd + 'f', -.18, .08 + Math.sin(t * 16) * .2, -1) : holding ? want(sd + 'f', -s * .42, .36, -1) : want(sd + 'f', -s * .3, .26 + b2, -1);
+      const ha = sh ? want(sd + 'h', -.12, -.05, -1) : holding ? want(sd + 'h', -s * .3, .15, -1) : want(sd + 'h', -s * .22, .1 + b2, -1);
+      const roll = sh ? -1.5 : holding ? s * 1.6 : -s * .35; // paume verticale pour serrer la main, vers le haut pour tenir un objet
+      aimBone(B[sd + 'Arm'], B[sd + 'ForeArm'], up); aimBone(B[sd + 'ForeArm'], B[sd + 'Hand'], fo, roll * .6);
+      const tip = B[sd + 'HandMiddle1']; if (tip) aimBone(B[sd + 'Hand'], tip, ha, roll * .4);
+    });
   }
   showHandEmoji(text) {
     if (this.handEmo) { this.camera.remove(this.handEmo); this.handEmo.material.map.dispose(); this.handEmo = null; }
     if (!text) return;
     this.handEmo = emojiSprite(text, 100); const h = .075; this.handEmo.scale.set(h * this.handEmo.userData.aspect, h, 1);
-    this.handEmo.position.set(0, -.19, -.55); this.camera.add(this.handEmo); this.handEmoUntil = this.t + 6;
+    this.handEmo.position.set(0, -.19, -.55); this.handEmo.material.depthTest = false; this.handEmo.renderOrder = 5; this.camera.add(this.handEmo); this.handEmoUntil = this.t + 6;
   }
   getWorld(id) {
     if (this.worlds[id]) return this.worlds[id];
@@ -4034,6 +4094,7 @@ class Client {
         h.rotation.z += (rz - h.rotation.z) * Math.min(1, dt * 8); h.rotation.x = holding ? .25 : 0;
       });
       if (this.handEmo) { this.handEmo.visible = holding; this.handEmo.position.y = -.19 + Math.sin(t * 3) * .008; }
+      if (this.fp) this.animFP(dt, t, moving, holding, shake);
     }
     // autres joueurs
     for (const [id, o] of this.others) {
@@ -4221,7 +4282,7 @@ class Client {
     if (key === this._lv) return; this._lv = key;
     document.body.classList.toggle('conv-bottom', bottom); document.body.classList.toggle('conv-side', side && w < 1100);
     if (!on) { this.camera.clearViewOffset(); this.camera.zoom = 1; }
-    else if (bottom) { const vis = h * .38; this.camera.setViewOffset(w, h, 0, (h - vis) / 2, w, h); this.camera.zoom = .6; }
+    else if (bottom) { const vis = h * .32; this.camera.setViewOffset(w, h, 0, (h - vis) / 2, w, h); this.camera.zoom = .6; }
     else { const pw = Math.min(560, w < 1100 ? w * .55 : 560); this.camera.setViewOffset(w, h, pw / 2, 0, w, h); this.camera.zoom = 1; }
     this.camera.updateProjectionMatrix();
   }
@@ -4284,7 +4345,7 @@ class Client {
       h += `<div class="hintp">${T.punct.q ? '❓ Il y a une question' : ''}${T.punct.q && T.punct.ex ? ' · ' : ''}${T.punct.ex ? '❗ Il y a une exclamation' : ''}</div>`;
       h += '<div class="slots">'; for (let i = 0; i < T.n; i++) { const ti = T.placed[i]; h += ti === undefined ? `<span class="slot">${i + 1}</span>` : `<span class="tile placed ${T.mask ? (T.mask[i] ? 'good' : 'bad') : ''}" data-p="${i}">${esc(T.tiles[ti])}</span>`; } h += '</div>';
       h += '<div class="bank">' + T.tiles.map((w, i) => T.placed.includes(i) ? `<span class="tile used">${esc(w)}</span>` : `<span class="tile ${T.hint && T.hint[i] ? 'hinted' : ''}" data-i="${i}">${esc(w)}${T.hint && T.hint[i] ? `<sup>${T.hint[i]}</sup>` : ''}</span>`).join('') + '</div>';
-      h += `<div class="row"><button class="ghost" id="cv-clear">↩ Effacer</button><button class="ghost" id="cv-cards">📇 Flashcards (traduction)</button><button class="ok" id="cv-ok" ${T.placed.length !== T.n || T.busy ? 'disabled' : ''}>✅ Valider</button></div>`;
+      h += `<div class="row"><button class="ghost" id="cv-clear">↩ Effacer</button><button class="ghost" id="cv-cards">📇 Flashcards<span class="cv-x"> (traduction)</span></button><button class="ok" id="cv-ok" ${T.placed.length !== T.n || T.busy ? 'disabled' : ''}>✅ Valider</button></div>`;
     } else if (c.state === 'fturn') {
       h += `<div class="cv-tt">À toi d'écrire ! Message ${c.idx + 1}${c.idx === 0 ? ' · commence par saluer 👋' : ''}</div><div class="row"><textarea id="cv-text" rows="2" placeholder="Escribe tu frase en español…" maxlength="240"></textarea></div><div class="row"><button class="ghost" id="cv-vocab">📇 Mots utiles</button><button class="ok" id="cv-send">📨 Envoyer</button></div>`;
     } else if (c.state === 'chat') {
