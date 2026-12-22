@@ -19,8 +19,8 @@ textarea{resize:none}
 .screen{position:fixed;inset:0;display:none}.screen.on{display:block}
 #screen-game{pointer-events:none}#screen-game>*{pointer-events:auto}#cross,#world-label{pointer-events:none!important}
 .panel{max-width:620px;margin:5vh auto;background:#fff;border-radius:22px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
-#screen-home,#screen-prof,#screen-join{background:radial-gradient(circle at 30% 20%,#ff006e 0,#8338ec 40%,#1b1b3a 100%)}
-.title{font-size:44px;margin:0;color:#ff006e;font-weight:900;letter-spacing:-1px}
+#screen-home,#screen-prof,#screen-join,#screen-self{background:radial-gradient(circle at 18% 22%,#ffffff 0 1.5px,transparent 2px) 0 0/97px 89px,radial-gradient(circle at 63% 71%,#fff6c8 0 1.2px,transparent 1.8px) 31px 17px/137px 151px,radial-gradient(circle at 40% 40%,#ffffff 0 1px,transparent 1.6px) 53px 71px/211px 193px,radial-gradient(circle at 80% 15%,#7ccf6b 0 46px,#5fb3a6 47px 52px,transparent 53px),radial-gradient(circle at 12% 85%,#f6c36a 0 32px,transparent 33px),linear-gradient(#1f47b8 0%,#3f86e0 55%,#bfe9f5 100%)}
+.title{font-size:44px;margin:0;color:#2f5fd0;font-weight:900;letter-spacing:-1px}
 .sub{color:#555;margin:4px 0 22px}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .choice button{padding:26px 10px;font-size:20px;border-radius:18px}
@@ -300,7 +300,7 @@ const R = a => a[Math.floor(Math.random() * a.length)];
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pickN(a, n) { return shuffle(a).slice(0, n); }
 function cap(s) { const m = s.match(/^([¡¿"«\s]*)(.)(.*)$/s); return m ? m[1] + m[2].toUpperCase() + m[3] : s; }
-const PROPER = new Set(['rosita', 'nico', 'enriqueta', 'fellini', 'liniers', 'barcelona', 'londres', 'madrid', 'sevilla', 'buenos', 'aires', 'macanudo', 'laura', 'vidra']);
+const PROPER = new Set(['rosita', 'nico', 'enriqueta', 'fellini', 'liniers', 'barcelona', 'londres', 'madrid', 'sevilla', 'buenos', 'aires', 'macanudo', 'laura', 'vidra', 'cristina', 'dani']);
 function tokens(line) {
   return line.replace(/[¡!¿?.,:;«»"]/g, ' ').split(/\s+/).filter(Boolean).map(w => PROPER.has(w.toLowerCase()) ? cap(w.toLowerCase()) : w.toLowerCase());
 }
@@ -678,6 +678,45 @@ quiero|je veux|🙏|
 gustaría|j'aimerais|💭|
 ella|elle|👧|él
 hoy|aujourd'hui|📅|mañana
+falso|faux|❌|verdad
+llegando|en train d'arriver|🚉|saliendo
+último|dernier|🔚|primero
+menos|moins (las nueve menos cuarto = 8 h 45)|➖|y
+puedes|tu peux|🫵|puedo·puede
+río|la rivière|🏞️|
+saltando|en train de sauter|🦘|saltar
+piedra|la pierre|🪨|piedras
+final|la fin (al final = à la fin)|🔚|primero
+acostándose|en train de se coucher|🛏️|acostándome
+árbol|l'arbre|🌳|árboles
+despertándose|en train de se réveiller|⏰|despertándome
+despertando|en train de (se) réveiller|⏰|despertar
+cepillando|en train de (se) brosser|🪥|cepillar
+cepillándose|en train de se brosser|🪥|cepillándome
+dientes|les dents|🦷|diente
+cruzando|en train de traverser|🌉|cruzar
+escondiendo|en train de (se) cacher|🙈|esconder
+escondiéndose|en train de se cacher|🙈|escondiéndome
+arbustos|les buissons|🌿|árbol
+vive|il / elle vit|🏠|vivo·vives
+pasa|passe (se lo pasa bomba = il s'éclate)|🎉|paso
+cosas|les choses|📦|casas
+padres|les parents|👨‍👩‍👦|madres
+graba|il / elle filme|🎥|grabo·grabando
+cuelga|il / elle met en ligne|⬆️|colga·cuelgo
+divertidos|drôles, amusants|😂|divertido
+años|ans (tiene diez años)|🎂|
+forma|il / elle forme|🤝|forman
+equipazo|une super équipe|🏆|equipo
+Cristina|Cristina (amie de Nico)|👧|
+Dani|Dani (ami de Nico)|👦|
+como|comme|🟰|cómo
+apps|les applis|📱|
+nuevos|nouveaux|🆕|nuevo
+presenta|il / elle présente|🎤|presento
+primer|premier|1️⃣|primera
+aventuras|les aventures|🗺️|aventura
+youtuber|youtubeur|▶️|
 `;
 const LEX = {};
 LEX_RAW.trim().split('\n').forEach(l => {
@@ -722,32 +761,63 @@ const HORAS_ORD = ['a las tres', 'a las cuatro', 'a las cuatro y cuarto', 'a las
 /* ================== LES MONDES ================== */
 const WORLDS = [];
 
+/* Conversation en plusieurs temps, dans un ordre logique : chaque « plan » est une suite de cases
+   (ouverture, cœur de la conversation, conclusion) ; chaque case a plusieurs variantes. Le total fait 8 répliques. */
+function plan(slots, plans) {
+  const out = [];
+  for (const name of R(plans)) {
+    const b = slots[name].pick();
+    out.push(...b());
+  }
+  return out;
+}
+/* tirage sans répétition dans une case */
+function deck(...blocks) { let p = []; return { pick() { if (!p.length) p = shuffle(blocks); return p.pop(); } }; }
+
 /* ---- Etapa 1 : la plaza de los balcones ---- */
 {
+  // qui fait quoi, et où, comme dans le tableau de Laura Vidra
+  const SC = [
+    ['en el balcón', 'leyendo el periódico', 's'], ['en el balcón', 'leyendo un libro', 's'], ['en el balcón', 'bebiendo un café', 's'],
+    ['en el balcón', 'mirando la plaza', 'sp'], ['en el balcón', 'regalando flores', 's'], ['en el balcón', 'sosteniendo una maceta', 's'],
+    ['en el balcón', 'cuidando las flores', 'sp'], ['en el balcón', 'cogiendo una flor', 's'],
+    ['en la tienda', 'comprando pan', 'sp'], ['en la tienda', 'comprando flores', 'sp'],
+    ['en el taller', 'pintando un cuadro', 's'], ['en el taller', 'trabajando', 'sp'], ['en el taller', 'llevando las macetas', 'sp'],
+    ['en la plaza', 'paseando', 'sp'], ['en la plaza', 'montando en bicicleta', 'sp'], ['en la plaza', 'charlando con los vecinos', 'sp'],
+    ['cerca de la fuente', 'jugando', 'p'], ['cerca de la fuente', 'descansando', 'sp'], ['debajo de la palmera', 'descansando', 'sp'],
+  ];
   const S = ['la señora', 'el señor', 'la chica', 'el chico', 'la vecina', 'el vecino', 'el abuelo', 'la abuela'];
   const P = ['los niños', 'los vecinos', 'las chicas', 'los chicos', 'los abuelos', 'las vecinas'];
-  const A = ['leyendo el periódico', 'leyendo un libro', 'mirando la plaza', 'mirando las flores', 'bebiendo un café', 'bebiendo agua', 'pintando un cuadro', 'trabajando en el taller', 'comprando flores en la tienda', 'comprando pan en la tienda', 'llevando las macetas', 'paseando por la plaza', 'montando en bicicleta', 'descansando cerca de la fuente', 'charlando con los vecinos', 'cuidando las flores', 'regalando flores', 'cogiendo una flor', 'sosteniendo una maceta', 'jugando cerca de la fuente', 'hablando por teléfono'];
-  const PL = ['en el balcón', 'en la plaza', 'en la tienda', 'en el taller', 'cerca de la fuente', 'debajo de la palmera'];
+  const YO = ['leyendo el periódico', 'leyendo un libro', 'bebiendo un café', 'mirando la plaza', 'mirando las flores', 'cuidando las flores', 'sosteniendo una maceta', 'descansando', 'hablando por teléfono', 'pintando un cuadro'];
   WORLDS.push({
     id: 'e1', etapa: 1, name: 'La plaza de los balcones', fr: 'La place aux balcons (Laura Vidra)', color: 0xf4a261,
     situation: 'Vous êtes deux voisins sur les balcons de la place (tableau de Laura Vidra). Vous dites ce que font les gens en ce moment.',
     content() {
-      const s = pool(S), p = pool(P), a0 = pool(A);
-      const a = () => { let x = a0(); for (let k = 0; k < 5 && /vecinos/.test(x); k++) x = a0(); return x; };
-      return fillBlocks([
-        () => { const a1 = a(), a2 = a(); return ['¿Qué estás haciendo en el balcón?', `Estoy ${a1}. ¿Y tú?`, `Estoy ${a2}.`, R(['¡Qué bien!', '¡Genial!', '¡Muy bien!'])]; },
-        () => { const x = s(); return [askDoing(x), `${cap(x)} está ${a()}.`]; },
-        () => { const x = p(); return [askDoingP(x), `${cap(x)} están ${a()}.`]; },
-        () => { const x = s(), y = a(); return [`¿Quién está ${y}?`, `${cap(x)} está ${y}.`]; },
-        () => ['Oye, ¿qué estás haciendo ahora?', `Ahora estoy ${a()} en el balcón.`],
-        () => ['¿Te gusta la plaza?', R(['¡Sí! Me encanta la fuente.', 'Sí, me gustan mucho las palmeras.', '¡Sí, me encanta! Es muy bonita.'])],
-        () => { const x = s(), y = s(); return [`Mira la tienda. ¿Qué está haciendo ${x}?`, `${cap(x)} está ${a()}.`, `¿Y ${y}?`, `${cap(y)} está ${a()}.`]; },
-        () => [`Mira, ${s()} está ${a()}.`, `¡Es verdad! Y ${p()} están ${a()}.`],
-        () => { const x = s(); return [`¿${cap(x)} está ${a()}?`, `No, ${x} está ${a()}.`]; },
-        () => { const x = p(); return ['En este momento, ¿qué están haciendo ' + x + '?', `En este momento, ${x} están ${a()}.`]; },
-        () => ['¿Te gusta el cuadro de Laura Vidra?', R(['¡Sí, me encanta! Es muy romántico.', 'Sí, me gusta mucho. Es muy bonito.'])],
-        () => { const x = s(); return [`¿Dónde está ${x}?`, `${cap(x)} está ${R(PL)}.`]; },
-      ]);
+      const s = pool(S), p = pool(P), yo = pool(YO);
+      const sc = pool(SC.filter(x => x[2].includes('s'))), scp = pool(SC.filter(x => x[2].includes('p')));
+      const sameAt = (l, not) => R(SC.filter(x => x[0] === l && x[1] !== not && x[2].includes('s'))) || R(SC.filter(x => x[2].includes('s') && x[1] !== not));
+      const slots = {
+        open4: deck(
+          () => { const a = yo(), b = yo(); return ['¿Qué estás haciendo en el balcón?', `Estoy ${a}. ¿Y tú?`, `Yo estoy ${b}.`, R(['¡Qué bien!', '¡Genial!'])]; },
+          () => { const a = yo(), b = yo(); return ['Oye, ¿qué estás haciendo ahora?', `Ahora estoy ${a} en el balcón. ¿Y tú?`, `Estoy ${b}.`, '¡Mira la plaza! ¡Qué bonita!']; }),
+        open2: deck(
+          () => ['¿Qué estás haciendo en el balcón?', `Estoy ${yo()}.`],
+          () => ['¡Mira la plaza! ¿Qué están haciendo los vecinos?', `Los vecinos están ${R(['paseando por la plaza', 'charlando en la plaza', 'descansando cerca de la fuente'])}.`]),
+        desc: deck(
+          () => { const [l, a] = sc(), x = s(); return [`¿Qué está haciendo ${x} ${l}?`, `${cap(x)} está ${a}.`]; },
+          () => { const [l, a] = scp(), x = p(); return [`¿Qué están haciendo ${x} ${l}?`, `${cap(x)} están ${a}.`]; },
+          () => { const [l, a] = sc(), x = s(); return [`¿Quién está ${a} ${l}?`, `${cap(x)} está ${a}.`]; },
+          () => { const [l, a] = sc(), x = s(), b = sameAt(l, a); return [`¿${cap(x)} está ${a} ${l}?`, `No, ${x} está ${b[1]}.`]; },
+          () => { const [l, a] = sc(), x = s(); return [`¿Dónde está ${x}?`, `${cap(x)} está ${l}. Está ${a}.`]; },
+          () => { const [l, a] = sc(), x = s(); return [`Mira, ${x} está ${a} ${l}.`, `¡Es verdad! Y ${p()} están ${scp()[1]}.`]; }),
+        desc4: deck(
+          () => { const x = s(), y = s(); return ['Mira la tienda. ¿Qué está haciendo ' + x + '?', `${cap(x)} está comprando pan.`, `¿Y ${y}?`, `${cap(y)} está comprando flores.`]; },
+          () => { const x = s(), y = p(); return [`En este momento, ¿qué está haciendo ${x} en el taller?`, `${cap(x)} está pintando un cuadro.`, `¿Y qué están haciendo ${y} cerca de la fuente?`, `${cap(y)} están ${R(['jugando', 'descansando'])}.`]; }),
+        end: deck(
+          () => ['¿Te gusta el cuadro de Laura Vidra?', R(['¡Sí, me encanta! Es muy romántico.', 'Sí, me gusta mucho. Es muy bonito.'])],
+          () => ['¿Te gusta la plaza?', R(['¡Sí! Me encanta la fuente.', 'Sí, me gustan mucho las palmeras.', '¡Sí, me encanta! Es muy bonita.'])]),
+      };
+      return plan(slots, [['open4', 'desc', 'end'], ['open2', 'desc', 'desc', 'end'], ['open2', 'desc4', 'end'], ['open2', 'desc', 'desc4']]);
     },
     vocab: ['leyendo', 'mirando', 'bebiendo', 'pintando', 'trabajando', 'comprando', 'llevando', 'paseando', 'montando', 'descansando', 'charlando', 'cuidando', 'regalando', 'cogiendo', 'sosteniendo', 'jugando', 'balcón', 'plaza', 'fuente', 'palmera', 'tienda', 'taller', 'macetas', 'flores', 'vecinos', 'cuadro', 'momento']
   });
@@ -755,28 +825,43 @@ const WORLDS = [];
 
 /* ---- Etapa 2 : la ciudad en movimiento (vídeo) ---- */
 {
-  const LA = [['en la piscina', 'nadando'], ['en el parque', 'paseando con un perro'], ['en el parque', 'corriendo'], ['en el jardín', 'cortando el césped'], ['en casa', 'limpiando el polvo'], ['en la calle', 'paseando'], ['en la cancha', 'jugando al baloncesto'], ['en la fiesta', 'cantando y bailando'], ['en el estadio', 'viendo un partido de tenis'], ['en el tren', 'saliendo de la estación'], ['en la autopista', 'conduciendo'], ['en la universidad', 'estudiando'], ['en el jardín', 'haciendo fotos a las flores'], ['en el teatro', 'luchando con espadas'], ['en la estación', 'subiendo las escaleras']];
-  const S = ['el chico', 'la chica', 'el señor', 'la señora', 'el vecino', 'la vecina'];
-  const P = ['los chicos', 'las chicas', 'los vecinos', 'los niños'];
-  const TF = [['el perro', 'comiendo', 'bebiendo agua'], ['la chica', 'llorando', 'cantando'], ['el chico', 'durmiendo', 'corriendo por la calle'], ['el señor', 'nadando', 'conduciendo por la autopista'], ['la señora', 'cortando el césped', 'limpiando el polvo'], ['el chico', 'bebiendo agua', 'comiendo un plátano'], ['los espectadores', 'llorando', 'aplaudiendo', 1], ['los chicos', 'bailando', 'jugando al baloncesto', 1], ['la chica', 'escribiendo', 'abrazando a un oso']];
+  // scènes de la vidéo : lieu, action, qui peut le faire (logique)
+  const LA = [
+    ['en la piscina', 'nadando', ['el chico', 'la chica', 'los chicos']], ['en el parque', 'paseando con un perro', ['el señor', 'la señora', 'la chica']],
+    ['en el parque', 'corriendo', ['el chico', 'la chica', 'los chicos']], ['en el jardín', 'cortando el césped', ['el señor', 'el vecino']],
+    ['en casa', 'limpiando el polvo', ['la señora', 'el señor']], ['en la calle', 'paseando', ['la señora', 'los vecinos', 'las chicas']],
+    ['en la cancha', 'jugando al baloncesto', ['los chicos', 'las chicas', 'el chico']], ['en la fiesta', 'cantando y bailando', ['los chicos', 'las chicas', 'los vecinos']],
+    ['en el estadio', 'viendo un partido de tenis', ['los espectadores']], ['en la autopista', 'conduciendo', ['el señor', 'la señora']],
+    ['en la universidad', 'estudiando', ['la chica', 'el chico', 'los chicos']], ['en el jardín', 'haciendo fotos a las flores', ['la chica', 'la señora']],
+    ['en el teatro', 'luchando con espadas', ['los chicos']], ['en la estación', 'subiendo las escaleras', ['la señora', 'el señor', 'la chica']],
+  ];
+  const TF = [['el perro', 'comiendo', 'bebiendo agua'], ['la chica', 'llorando', 'cantando'], ['el chico', 'durmiendo', 'corriendo por la calle'], ['el señor', 'nadando', 'conduciendo por la autopista'], ['la señora', 'cortando el césped', 'limpiando el polvo'], ['el chico', 'bebiendo agua', 'comiendo un plátano'], ['los espectadores', 'llorando', 'aplaudiendo', 1], ['los chicos', 'bailando', 'jugando al baloncesto', 1], ['la chica', 'escribiendo', 'abrazando a un oso'], ['el tren', 'llegando a la estación', 'saliendo de la estación']];
   const MIME = ['nadando', 'cortando el césped', 'limpiando el polvo', 'jugando al baloncesto', 'bailando', 'cantando', 'conduciendo', 'subiendo las escaleras', 'haciendo fotos', 'escribiendo', 'luchando con espadas', 'abrazando a un oso', 'corriendo', 'comiendo un plátano'];
+  const est = x => /^(los|las) /.test(x) ? 'están' : 'está';
   WORLDS.push({
     id: 'e2', etapa: 2, name: 'La ciudad en movimiento', fr: 'La ville en mouvement (vidéo VideoEle)', color: 0x2a9d8f,
     situation: 'Vous regardez la vidéo « Estar + gerundio » : vous dites ce que font les personnes, et vous mimez des actions.',
     content() {
-      const la = pool(LA), s = pool(S), p = pool(P), tf = pool(TF), mi = pool(MIME);
-      return fillBlocks([
-        () => { const [l, a] = la(); const x = s(); return [`¿Qué está haciendo ${x} ${l}?`, `${cap(x)} está ${a}.`]; },
-        () => { const [l, a] = la(); const x = p(); return [`¿Qué están haciendo ${x} ${l}?`, `${cap(x)} están ${a}.`]; },
-        () => { const [x, w, r, pl] = tf(); const v = pl ? 'están' : 'está'; return [`¿${cap(x)} ${v} ${w}?`, `No, ${x} ${v} ${r}.`]; },
-        () => { const [l, a] = la(); return [`¿Quién está ${a}?`, `Los chicos están ${a} ${l}.`]; },
-        () => { const [l, a] = la(); return ['¿Qué estás haciendo?', 'Estoy viendo un vídeo en español.', '¿Qué están haciendo en el vídeo?', `Están ${a} ${l}.`]; },
-        () => ['¿Qué tiempo hace?', R(['Es otoño y está lloviendo.', 'Hace sol. ¡Qué bien!'])],
-        () => ['¿Está lloviendo?', R(['Sí, es otoño y está lloviendo mucho.', 'No, no está lloviendo. Hace sol.'])],
-        () => { const a = mi(), ok = Math.random() < .5, b = mi(); return ['¡Adivina! ¿Qué estoy haciendo?', `¿Estás ${a}?`, ok ? `¡Sí! Estoy ${a}.` : `No, estoy ${b}.`, ok ? '¡Muy bien!' : '¡Ah, vale!']; },
-        () => ['¿Dónde está viviendo tu hermano?', `Mi hermano está viviendo en ${R(['Londres', 'Madrid', 'Barcelona', 'Sevilla', 'Buenos Aires'])}.`],
-        () => ['¿Qué estás viendo?', `Estoy viendo ${R(['un vídeo en español', 'un partido de tenis', 'un partido de baloncesto', 'la televisión'])}.`],
-      ]);
+      const la = pool(LA), tf = pool(TF), mi = pool(MIME);
+      const slots = {
+        open4: deck(
+          () => { const [l, a, w] = la(); const x = R(w); return ['¿Qué estás haciendo?', 'Estoy viendo un vídeo en español.', '¿Y qué están haciendo en el vídeo?', `${cap(l)}, ${x} ${est(x)} ${a}.`]; },
+          () => ['¿Qué tiempo hace en el vídeo?', 'Es otoño y está lloviendo.', '¿Y qué están haciendo los espectadores en el estadio?', 'Están aplaudiendo.']),
+        open2: deck(
+          () => ['¿Qué estás viendo?', 'Estoy viendo un vídeo en español. ¡Mira!'],
+          () => ['¿Está lloviendo en el vídeo?', 'Sí, es otoño y está lloviendo mucho.']),
+        desc: deck(
+          () => { const [l, a, w] = la(); const x = R(w); return [`¿Qué ${est(x)} haciendo ${x} ${l}?`, `${cap(x)} ${est(x)} ${a}.`]; },
+          () => { const [l, a, w] = la(); const x = R(w); return [`¿Quién está ${a}?`, `${cap(x)} ${est(x)} ${a} ${l}.`]; },
+          () => { const [x, w, r, pl] = tf(); const v = pl ? 'están' : 'está'; return [`¿Es verdad? ¿${cap(x)} ${v} ${w}?`, `No, es falso: ${x} ${v} ${r}.`]; },
+          () => { const [x, w, r, pl] = tf(); const v = pl ? 'están' : 'está'; return [`¿${cap(x)} ${v} ${r}?`, `Sí, es verdad: ${x} ${v} ${r}.`]; },
+          () => ['¿Y tu hermano? ¿Dónde está viviendo ahora?', `Ahora está viviendo en ${R(['Londres', 'Madrid', 'Barcelona', 'Sevilla'])}.`]),
+        end4: deck(
+          () => { const a = mi(), ok = Math.random() < .5, b = mi(); return ['¡Ahora tú! Adivina: ¿qué estoy haciendo?', `¿Estás ${a}?`, ok ? `¡Sí! Estoy ${a}.` : `No, estoy ${b}.`, ok ? '¡Muy bien!' : '¡Ah, vale!']; }),
+        end: deck(
+          () => ['¿Te gusta el vídeo?', R(['¡Sí, me encanta! Es muy divertido.', 'Sí, me gusta mucho.'])]),
+      };
+      return plan(slots, [['open4', 'desc', 'end'], ['open2', 'desc', 'end4'], ['open4', 'desc', 'desc'], ['open2', 'desc', 'desc', 'end']]);
     },
     vocab: ['nadando', 'paseando', 'corriendo', 'cortando', 'limpiando', 'cantando', 'bailando', 'llorando', 'estudiando', 'lloviendo', 'comiendo', 'viendo', 'escribiendo', 'aplaudiendo', 'conduciendo', 'subiendo', 'saliendo', 'viviendo', 'abrazando', 'luchando', 'piscina', 'césped', 'polvo', 'estación', 'otoño']
   });
@@ -784,104 +869,116 @@ const WORLDS = [];
 
 /* ---- Etapa 3 : la agenda de Rosita ---- */
 {
+  // la journée de Rosita, dans l'ordre (yo / tú, verbes pronominaux, l'heure avec y cuarto, y media, menos cuarto)
   const SCH = [
-    { t: ['a las siete', 'a las siete y cuarto'], a: ['me estoy levantando', 'estoy levantándome'], h: 'se está levantando' },
-    { t: ['a las siete y media'], a: ['me estoy duchando', 'estoy duchándome'], h: 'se está duchando' },
-    { t: ['a las ocho', 'a las ocho y cuarto'], a: ['estoy desayunando'], h: 'está desayunando' },
-    { t: ['a las ocho y media', 'a las nueve'], a: ['estoy yendo a clase'], h: 'está yendo a clase' },
-    { t: ['a las diez', 'a las once'], a: ['estoy estudiando en clase'], h: 'está estudiando en clase' },
-    { t: ['a la una', 'a la una y media'], a: ['estoy comiendo con mis amigos'], h: 'está comiendo con sus amigos' },
-    { t: ['a las cinco', 'a las cinco y cuarto'], a: ['estoy volviendo a casa'], h: 'está volviendo a casa' },
-    { t: ['a las cinco y media', 'a las seis'], a: ['estoy merendando'], h: 'está merendando' },
-    { t: ['a las siete de la tarde'], a: ['estoy haciendo los deberes'], h: 'está haciendo los deberes' },
-    { t: ['a las nueve de la noche'], a: ['estoy cenando'], h: 'está cenando' },
-    { t: ['a las diez de la noche', 'a las diez y media'], a: ['me estoy acostando', 'estoy acostándome'], h: 'se está acostando' },
+    { t: ['a las siete', 'a las siete y cuarto'], a: ['me estoy levantando', 'estoy levantándome'], q: 'te estás levantando', h: 'se está levantando' },
+    { t: ['a las siete y media', 'a las ocho menos cuarto'], a: ['me estoy duchando', 'estoy duchándome'], q: 'te estás duchando', h: 'se está duchando' },
+    { t: ['a las ocho', 'a las ocho y cuarto'], a: ['estoy desayunando'], q: 'estás desayunando', h: 'está desayunando' },
+    { t: ['a las nueve menos cuarto'], a: ['estoy yendo a clase'], q: 'estás yendo a clase', h: 'está yendo a clase' },
+    { t: ['a las diez', 'a las once'], a: ['estoy estudiando en clase'], q: 'estás estudiando en clase', h: 'está estudiando en clase' },
+    { t: ['a la una', 'a la una y media'], a: ['estoy comiendo con mis amigos'], q: 'estás comiendo con tus amigos', h: 'está comiendo con sus amigos' },
+    { t: ['a las cinco', 'a las cinco menos cuarto'], a: ['estoy volviendo a casa'], q: 'estás volviendo a casa', h: 'está volviendo a casa' },
+    { t: ['a las cinco y media', 'a las seis'], a: ['estoy merendando'], q: 'estás merendando', h: 'está merendando' },
+    { t: ['a las siete de la tarde'], a: ['estoy haciendo los deberes'], q: 'estás haciendo los deberes', h: 'está haciendo los deberes' },
+    { t: ['a las nueve de la noche'], a: ['estoy cenando'], q: 'estás cenando', h: 'está cenando' },
+    { t: ['a las diez de la noche', 'a las diez y media'], a: ['me estoy acostando', 'estoy acostándome'], q: 'te estás acostando', h: 'se está acostando' },
   ];
-  const NOW = ['desayunando', 'merendando', 'estudiando', 'cenando', 'haciendo los deberes', 'leyendo un libro', 'viendo la televisión'];
   WORLDS.push({
     id: 'e3', etapa: 3, name: 'La casa de Rosita', fr: "L'agenda de Rosita", color: 0xe76f51,
-    situation: "Le joueur qui invite pose les questions ; l'invité joue Rosita et dit ce qu'il est en train de faire à chaque heure de son agenda.",
+    situation: "Le joueur qui invite pose les questions ; l'invité joue Rosita et dit ce qu'il est en train de faire à chaque heure de son agenda, du matin au soir.",
     greets: [['¡Hola, {RB}! ¿Qué tal?', '¡Hola{A}! Muy bien, gracias.'], ['¡Buenos días, {RB}! ¿Cómo estás?', '¡Buenos días{A}! Estoy bien, gracias.'], ['¡Hola, {RB}! ¿Cómo estás?', '¡Hola{A}! Estoy muy bien.']],
     content() {
-      const idx = shuffle([...SCH.keys()]);
-      const [i1, i2] = [idx[0], idx[1]].sort((x, y) => x - y);
-      const k1 = SCH[i1], k2 = SCH[i2];
-      const t1 = R(k1.t), t2 = R(k2.t);
-      const first = () => [`{RBC}, ¿qué estás haciendo ${t1}?`, `${cap(t1)} ${R(k1.a)}.`, `¿Y ${t2}?`, `${cap(t2)} ${R(k2.a)}.`];
-      const rest = fillBlocks([
-        () => ['¿Qué hora es?', R(['Son las ocho.', 'Es la una.', 'Son las cinco y media.', 'Son las siete y cuarto.', 'Son las diez.'])],
-        () => { const k = SCH[idx[2]]; const t = R(k.t); return [`¿Qué está haciendo tu hermano ${t}?`, `${cap(t)} mi hermano ${k.h}.`]; },
-        () => { const [x, y] = pickN(NOW, 2); return [`¿Estás ${x} ahora?`, `No, ahora estoy ${y}.`]; },
-        () => ['¿Te gusta merendar?', R(['¡Sí, me encanta! Me gusta el chocolate.', 'Sí, me gusta mucho.'])],
-        () => { const k = SCH[idx[4]]; const t = R(k.t); return [`¿Y tu hermano? ¿Qué está haciendo ${t}?`, `${cap(t)} mi hermano ${k.h}.`]; },
-        () => { const k = SCH[idx[3]]; const t = R(k.t); return [`¿Y qué estás haciendo ${t}?`, `${cap(t)} ${R(k.a)}.`]; },
-      ], 4);
-      return [...first(), ...rest];
+      // quatre moments de la journée, toujours dans l'ordre chronologique
+      const ix = pickN([...SCH.keys()], 4).sort((a, b) => a - b), K = ix.map(i => SCH[i]), T = K.map(k => R(k.t));
+      const wrong = () => { const j = ix[2], n = [j - 2, j - 1, j + 1, j + 2].filter(x => x >= 0 && x < SCH.length && !ix.includes(x)); return SCH[n.length ? R(n) : (j + 1) % SCH.length].q; };
+      const out = [`{RBC}, ¿qué estás haciendo ${T[0]}?`, `${cap(T[0])} ${R(K[0].a)}.`, `¿Y ${T[1]}?`, `${cap(T[1])} ${R(K[1].a)}.`];
+      out.push(...R([
+        () => [`¿Y después? ¿Qué estás haciendo ${T[2]}?`, `${cap(T[2])} ${R(K[2].a)}.`],
+        () => [`${cap(T[2])}, ¿${wrong()}?`, `No, ${T[2]} ${R(K[2].a)}.`],
+      ])());
+      out.push(...R([
+        () => [`¿Y tu hermano? ¿Qué está haciendo ${T[3]}?`, `${cap(T[3])} mi hermano ${K[3].h}.`],
+        () => [`Y por último, ¿qué estás haciendo ${T[3]}?`, `${cap(T[3])} ${R(K[3].a)}.`],
+      ])());
+      return out;
     },
-    vocab: ['levantando', 'levantándome', 'duchando', 'desayunando', 'yendo', 'clase', 'volviendo', 'merendando', 'acostando', 'acostándome', 'deberes', 'cenando', 'hora', 'cuarto', 'media', 'siete', 'ocho', 'nueve', 'diez', 'cinco']
+    vocab: ['levantando', 'levantándome', 'duchando', 'desayunando', 'yendo', 'clase', 'volviendo', 'merendando', 'acostando', 'acostándome', 'deberes', 'cenando', 'hora', 'cuarto', 'media', 'menos', 'siete', 'ocho', 'nueve', 'diez', 'cinco']
   });
 }
 
 /* ---- Etapa 4 : la llamada (¿Vamos al cine?) ---- */
 {
-  const PLC = ['al cine', 'a la piscina', 'al parque', 'a la plaza', 'al polideportivo', 'a la playa', 'a la biblioteca'];
-  const EX = ['estudiando', 'haciendo los deberes', 'comiendo con mi familia', 'limpiando mi habitación', 'jugando al fútbol', 'cuidando a mi hermano', 'ayudando a mi madre', 'viendo una película', 'trabajando con mi padre', 'merendando con mi abuela', 'durmiendo la siesta'];
+  const PLC = [['al cine', 'delante del cine'], ['a la piscina', 'delante de la piscina'], ['al parque', 'en el parque'], ['a la plaza', 'en la plaza'], ['al polideportivo', 'delante del polideportivo'], ['a la playa', 'en la playa'], ['a la biblioteca', 'delante de la biblioteca']];
+  const EX = ['estudiando', 'haciendo los deberes', 'limpiando mi habitación', 'jugando al fútbol', 'cuidando a mi hermano', 'ayudando a mi madre', 'viendo una película', 'ayudando a mi padre', 'leyendo un libro'];
+  const HORAS = ['a las tres', 'a las cuatro', 'a las cuatro y cuarto', 'a las cinco', 'a las cinco y media', 'a las seis', 'a las seis y media', 'a las siete', 'a las siete y media', 'a las ocho'];
+  // ce qu'on peut faire selon l'heure (pas de sieste à 19 h, pas de goûter à 20 h)
+  const exAt = (i, ex) => { const extra = i <= 1 ? ['durmiendo la siesta', 'comiendo con mi familia'] : i <= 4 ? ['merendando con mi abuela'] : i >= 8 ? ['cenando con mi familia'] : []; return Math.random() < .35 && extra.length ? R(extra) : ex(); };
   WORLDS.push({
     id: 'e4', etapa: 4, name: 'La llamada', fr: 'Au téléphone : « ¿Vamos al cine? »', color: 0x9b5de5,
     situation: "Tu appelles un(e) ami(e) pour proposer une sortie à une heure précise. Ton ami(e) ne peut pas car il/elle est en train de faire autre chose ; tu insistes avec d'autres heures.",
     greets: [['¡Hola{B}! ¿Qué tal?', '¡Hola{A}! Muy bien, gracias.'], ['¡Hola{B}! ¿Cómo estás?', '¡Hola{A}! Estoy bien, gracias.'], ['¡Buenas tardes{B}! ¿Qué tal?', '¡Buenas tardes{A}! Bien, gracias.']],
     content() {
-      const ex = pool(EX), LUG = ['en la plaza', 'delante del cine', 'en el parque', 'delante de la biblioteca'];
-      const [i1, i2, i3] = pickN([...HORAS_ORD.keys()], 3).sort((a, b) => a - b);
-      const t1 = HORAS_ORD[i1], t2 = HORAS_ORD[i2], t3 = HORAS_ORD[i3];
-      const pl = R(PLC), lug = R(LUG), k = Math.floor(Math.random() * 3);
+      const ex = pool(EX);
+      const [i1, i2, i3] = pickN([...HORAS.keys()], 3).sort((a, b) => a - b);
+      const t1 = HORAS[i1], t2 = HORAS[i2], t3 = HORAS[i3];
+      const [pl, lug] = R(PLC), k = Math.floor(Math.random() * 3);
+      const insist = t => R([`¿Y ${t}?`, `¿Puedes ${t}?`]);
       if (k === 0) return { lines: [
-        R(['¿Qué estás haciendo ahora?', '¿Qué estás haciendo en este momento?']), `Ahora mismo estoy ${ex()}.`,
-        `¿Vamos ${pl} ${t1}?`, R([`No puedo, estoy ${ex()}.`, `Lo siento, no puedo. Estoy ${ex()}.`]),
-        `¿Y ${t2}?`, `No puedo, ${t2} estoy ${ex()}.`,
-        `¿Y ${t3}?`, R([`¡Vale! ${cap(t3)} puedo.`, `¡Sí! ${cap(t3)} puedo. ¡Genial!`])],
+        R(['¿Qué estás haciendo ahora?', '¿Qué estás haciendo en este momento?']), `Ahora mismo estoy ${ex()}. ¿Por qué?`,
+        `¿Vamos ${pl} ${t1}?`, R([`No puedo, ${t1} estoy ${exAt(i1, ex)}.`, `Lo siento, no puedo. ${cap(t1)} estoy ${exAt(i1, ex)}.`]),
+        insist(t2), `No puedo, ${t2} estoy ${exAt(i2, ex)}.`,
+        insist(t3), R([`¡Vale! ${cap(t3)} puedo.`, `¡Sí! ${cap(t3)} puedo. ¡Genial!`])],
         bye: [`Perfecto, quedamos ${lug}. ¡Hasta luego{B}!`, R(['¡Vale! ¡Hasta luego{A}!', '¡Perfecto! ¡Hasta luego{A}!'])] };
       if (k === 1) return { lines: [ // l'ami propose une autre heure
         '¿Qué estás haciendo?', `Estoy ${ex()}. ¿Por qué?`,
-        `¿Vamos ${pl} ${t1}?`, `No puedo, ${t1} estoy ${ex()}. ¿Vamos ${t2}?`,
-        `Lo siento, ${t2} estoy ${ex()}. ¿Y ${t3}?`, `¡Vale! ${cap(t3)} puedo.`,
-        `¡Genial! ¿Dónde quedamos?`, `Quedamos ${lug}.`],
+        `¿Vamos ${pl} ${t1}?`, `No puedo, ${t1} estoy ${exAt(i1, ex)}. ¿Puedes ${t2}?`,
+        `Lo siento, ${t2} estoy ${exAt(i2, ex)}. ¿Y ${t3}?`, `¡Vale! ${cap(t3)} puedo.`,
+        '¡Genial! ¿Dónde quedamos?', `Quedamos ${lug}.`],
         bye: [R(['¡Perfecto! ¡Hasta luego{B}!', '¡Vale! ¡Adiós{B}!']), R(['¡Hasta luego{A}!', '¡Adiós{A}! ¡Hasta pronto!'])] };
       return { lines: [ // on fixe d'abord le lieu, puis l'heure
         `¡Oye! ¿Vamos ${pl}?`, '¡Sí! ¿A qué hora?',
-        `${cap(t1)}.`, `No puedo, ${t1} estoy ${ex()}.`,
-        `¿Y ${t2}?`, R([`¡Vale! ${cap(t2)} puedo.`, `¡Sí! ${cap(t2)} puedo.`]),
+        `¿${cap(t1)}?`, `No puedo, ${t1} estoy ${exAt(i1, ex)}.`,
+        insist(t2), R([`¡Vale! ${cap(t2)} puedo.`, `¡Sí! ${cap(t2)} puedo.`]),
         '¿Dónde quedamos?', `Quedamos ${lug}.`],
         bye: [R(['¡Perfecto! ¡Hasta luego{B}!', '¡Genial! ¡Adiós{B}!']), R(['¡Hasta luego{A}!', '¡Adiós{A}!'])] };
     },
-    vocab: ['vamos', 'cine', 'piscina', 'parque', 'playa', 'puedo', 'vale', 'quedamos', 'estudiando', 'deberes', 'habitación', 'película', 'siesta', 'ahora', 'mismo', 'cuarto', 'media']
+    vocab: ['vamos', 'cine', 'piscina', 'parque', 'playa', 'puedo', 'puedes', 'vale', 'quedamos', 'estudiando', 'deberes', 'habitación', 'película', 'siesta', 'ahora', 'mismo', 'cuarto', 'media']
   });
 }
 
 /* ---- Etapa 5 : el mundo del cómic (Macanudo) ---- */
 {
-  const ORD = ['primera', 'segunda', 'tercera', 'cuarta', 'última'];
-  const A = ['leyendo un libro', 'mirando las estrellas', 'hablando con su gato', 'durmiendo en su cama', 'dibujando en su cuaderno', 'contando los días', 'jugando con Fellini', 'escribiendo un poema', 'mirando la luna', 'paseando por el bosque', 'sosteniendo un libro grande'];
-  const C = ['durmiendo', 'mirando a Enriqueta', 'comiendo', 'leyendo con Enriqueta', 'descansando en el sofá', 'jugando con un libro'];
+  // les cases de la planche de Liniers, dans l'ordre de la journée d'Enriqueta
+  const dia = () => R(['está saltando de piedra en piedra', 'está cruzando el río', 'está leyendo debajo de un árbol', 'se está escondiendo en los arbustos', 'está escondiéndose en los arbustos', 'está hablando con su gato']);
+  const desp = () => R(['se está despertando', 'está despertándose']), cepi = () => R(['se está cepillando los dientes', 'está cepillándose los dientes']), acos = () => R(['se está acostando', 'está acostándose']);
   WORLDS.push({
     id: 'e5', etapa: 5, name: 'El mundo del cómic', fr: 'Le monde de la BD « Macanudo » (Liniers)', color: 0x457b9d,
-    situation: "Vous décrivez ce qu'Enriqueta et son chat Fellini sont en train de faire dans les cases de la BD « Macanudo » de Liniers.",
+    situation: "Vous racontez la journée d'Enriqueta et de son chat Fellini, case par case, dans la BD « Macanudo » de Liniers : du matin au soir, avec primero, después, de día, de noche, al final.",
     content() {
-      const o = pool(ORD), a = pool(A), c = pool(C);
-      return fillBlocks([
-        () => { const x = o(); return [`¿Qué está haciendo Enriqueta en la ${x} viñeta?`, `En la ${x} viñeta, Enriqueta está ${a()}.`]; },
-        () => ['¿Qué está haciendo el gato Fellini?', `Fellini está ${c()}.`],
-        () => ['¿Es de día o de noche?', R(['Es de noche y Enriqueta está mirando la luna.', 'Es de día y Enriqueta está leyendo en el jardín.', 'Es de noche y Fellini está durmiendo.'])],
-        () => ['¿Qué está haciendo Enriqueta primero?', `Primero está ${a()} y después está ${a()}.`],
-        () => ['¿Te gusta el cómic de Liniers?', R(['¡Sí, me encanta! Es muy divertido.', 'Sí, me gusta mucho el gato.'])],
-        () => { const x = o(); return [`¿Dónde está Enriqueta en la ${x} viñeta?`, `Está ${R(['en su cama', 'en el bosque', 'en el jardín', 'en su habitación'])}.`]; },
-        () => [R(['¿Qué está haciendo Enriqueta de noche?', 'De noche, ¿qué está haciendo Enriqueta?']), `De noche, Enriqueta está ${R(['mirando las estrellas', 'durmiendo en su cama', 'mirando la luna'])}.`, '¿Y de día?', `De día, está ${R(['paseando por el bosque', 'jugando con Fellini', 'dibujando en su cuaderno', 'leyendo un libro'])}.`],
-        () => ['¿Cómo es Enriqueta?', `Es ${R(['creativa y divertida', 'tímida pero muy creativa', 'aventurera y divertida', 'sociable y creativa'])}.`],
-        () => ['¿Qué estás leyendo?', R(['Estoy leyendo un cómic de Liniers.', 'Estoy leyendo Macanudo.'])],
-        () => { const x = o(); return [`¿Enriqueta está ${a()} en la ${x} viñeta?`, `No, en la ${x} viñeta está ${a()}.`]; },
-      ]);
+      const slots = {
+        morning4: deck(
+          () => ['¿Qué está haciendo Enriqueta en la primera viñeta?', `En la primera viñeta, Enriqueta ${desp()}.`, '¿Y en la segunda viñeta?', `En la segunda viñeta ${cepi()}.`],
+          () => ['¿Qué está haciendo Enriqueta primero?', `Primero ${desp()}.`, '¿Y después?', `Después ${R([cepi(), 'está leyendo el periódico'])}.`]),
+        morning: deck(
+          () => ['Mira la primera viñeta. ¿Qué está haciendo Enriqueta?', `${cap(desp())}.`],
+          () => ['¿Qué está haciendo Enriqueta primero?', `Primero ${desp()}. Después ${R([cepi(), 'está leyendo el periódico'])}.`]),
+        day: deck(
+          () => ['De día, ¿qué está haciendo Enriqueta?', `De día ${dia()}.`],
+          () => ['¿Dónde está Enriqueta ahora?', R(['Está en el río. Está saltando de piedra en piedra.', 'Está en el bosque. Está leyendo debajo de un árbol.', 'Está en los arbustos. Se está escondiendo.'])],
+          () => ['¿Qué está haciendo Fellini?', R(['Fellini está durmiendo en la cama.', 'De día, el gato está durmiendo en la cama.'])],
+          () => ['¿Con quién está hablando Enriqueta?', 'Está hablando con su gato, Fellini.']),
+        night4: deck(
+          () => ['¿Y de noche? ¿Qué está haciendo Enriqueta?', R(['De noche está mirando las estrellas.', 'De noche está mirando la luna.']), '¿Y en la última viñeta?', `Al final ${acos()}.`]),
+        night: deck(
+          () => ['¿Qué está haciendo Enriqueta en la última viñeta?', `Al final ${acos()}.`],
+          () => ['¿Es de día o de noche en la última viñeta?', `Es de noche. Enriqueta ${R(['está mirando las estrellas', acos()])}.`],
+          () => ['¿Enriqueta está leyendo el periódico en la última viñeta?', `No, en la última viñeta ${acos()}.`]),
+        end: deck(
+          () => ['¿Te gusta el cómic de Liniers?', R(['¡Sí, me encanta! Enriqueta es muy divertida.', 'Sí, me gusta mucho el gato Fellini.'])]),
+      };
+      return plan(slots, [['morning4', 'day', 'night'], ['morning', 'day', 'night4'], ['morning4', 'night4'], ['morning', 'day', 'day', 'night'], ['day', 'day', 'night', 'end']]);
     },
-    vocab: ['viñeta', 'cómic', 'gato', 'noche', 'día', 'contando', 'durmiendo', 'leyendo', 'dibujando', 'estrellas', 'luna', 'primero', 'después', 'cuaderno', 'cama']
+    vocab: ['viñeta', 'cómic', 'gato', 'noche', 'día', 'despertando', 'cepillando', 'dientes', 'periódico', 'saltando', 'piedra', 'cruzando', 'río', 'escondiendo', 'arbustos', 'durmiendo', 'leyendo', 'estrellas', 'luna', 'primero', 'después', 'final', 'acostando']
   });
 }
 
@@ -895,25 +992,23 @@ const WORLDS = [];
     situation: "Vous parlez de vos goûts avec gustar et encantar, et vous réagissez : a mí también, a mí tampoco, a mí sí, a mí no.",
     content() {
       const t = pool(TH), inf = pool(INF);
-      return fillBlocks([
-        () => {
-          const x = t();
-          if (Math.random() < .5) {
-            const tamb = Math.random() < .5;
-            return [`¿Te ${g(x)} ${x.n}?`, `¡Sí, me ${e(x)} ${x.n}! ¿Y a ti?`, tamb ? 'A mí también.' : `A mí no. No me ${g(x)} nada.`, tamb ? '¡Coincidimos!' : R(['¡Qué pena!', '¡No coincidimos!'])];
-          } else {
-            const tamp = Math.random() < .5;
-            return [`¿Te ${g(x)} ${x.n}?`, `No, no me ${g(x)} nada. ¿Y a ti?`, tamp ? 'A mí tampoco.' : `A mí sí. Me ${e(x)}.`, tamp ? '¡Coincidimos!' : '¡No coincidimos!'];
-          }
-        },
-        () => ['¿Qué te gusta hacer?', `Me encanta ${inf()} y ${inf()}.`],
-        () => ['¿Qué deporte te gusta?', `Me gusta ${R(['el fútbol', 'el voleibol', 'el baloncesto', 'nadar', 'patinar'])}. ¿Y a ti?`, `A mí me encanta ${R(['el tenis', 'correr', 'montar en bici', 'nadar'])}.`, R(['¡Qué bien!', '¡Genial!'])],
-        () => { const x = t(); const tamb = Math.random() < .5; return [`¿Qué le gusta a tu amigo?`, `A mi amigo le ${e(x)} ${x.n}. ¿Y a ti?`, tamb ? `A mí también me ${e(x)}.` : `A mí no. No me ${g(x)} nada.`, tamb ? '¡Coincidimos!' : '¡No coincidimos!']; },
-        () => { const x = t(), y = t(); return [`¿A tu hermano le ${g(x)} ${x.n}?`, R([`Sí, le ${e(x)} ${x.n}.`, `No, a mi hermano le ${g(y)} ${y.n}.`])]; },
-        () => { const x = t(); return [`Me ${g(x)} ${x.n}.`, R(['¡A mí también!', '¡A mí no!'])]; },
-        () => { const x = t(); return [`No me ${g(x)} ${x.n}.`, R(['A mí tampoco.', 'A mí sí.'])]; },
-        () => { const x = inf(); return [`¿A tu amiga le gusta ${x}?`, R([`Sí, le encanta ${x}.`, `No, no le gusta nada ${x}.`])]; },
-      ]);
+      const slots = {
+        open: deck(
+          () => { const [a, b] = [inf(), inf()]; return ['¿Qué te gusta hacer?', `Me encanta ${a} y ${b}.`]; },
+          () => ['¿Qué deporte te gusta?', `Me gusta ${R(['el fútbol', 'el voleibol', 'el baloncesto', 'nadar', 'patinar'])}.`]),
+        react: deck(
+          () => { const x = t(); return [`A mí me ${e(x)} ${x.n}. ¿Te ${g(x)} ${x.n}?`, R([`¡Sí! A mí también me ${e(x)}.`, `No, no me ${g(x)} nada.`])]; },
+          () => { const x = t(); return [`Me ${g(x)} ${x.n}.`, R(['¡A mí también!', '¡A mí no!'])]; },
+          () => { const x = t(); return [`No me ${g(x)} nada ${x.n}.`, R(['A mí tampoco.', 'A mí sí.'])]; }),
+        react4: deck(
+          () => { const x = t(), tamb = Math.random() < .5; return [`¿Te ${g(x)} ${x.n}?`, `¡Sí, me ${e(x)}! ¿Y a ti?`, tamb ? 'A mí también.' : `A mí no. No me ${g(x)} nada.`, tamb ? '¡Coincidimos!' : '¡No coincidimos!']; },
+          () => { const x = t(), tamp = Math.random() < .5; return [`¿Te ${g(x)} ${x.n}?`, `No, no me ${g(x)} nada. ¿Y a ti?`, tamp ? 'A mí tampoco.' : `A mí sí. Me ${e(x)}.`, tamp ? '¡Coincidimos!' : '¡No coincidimos!']; }),
+        other: deck(
+          () => { const x = t(), y = t(); return [`¿A tu hermano le ${g(x)} ${x.n}?`, R([`Sí, le ${e(x)} ${x.n}.`, `No, no le ${g(x)} nada. Le ${e(y)} ${y.n}.`])]; },
+          () => { const x = inf(); return [`¿A tu amiga le gusta ${x}?`, R([`Sí, le encanta ${x}.`, `No, no le gusta nada ${x}.`])]; },
+          () => { const x = t(); return ['¿Qué le gusta a tu amigo?', `A mi amigo le ${e(x)} ${x.n}.`]; }),
+      };
+      return plan(slots, [['open', 'react4', 'other'], ['open', 'react', 'react', 'other'], ['react4', 'react', 'other'], ['open', 'react4', 'react']]);
     },
     vocab: ['gusta', 'gustan', 'encanta', 'encantan', 'nada', 'también', 'tampoco', 'coincidimos', 'dibujar', 'cantar', 'bailar', 'patinar', 'fútbol', 'voleibol', 'videojuegos', 'música']
   });
@@ -921,60 +1016,72 @@ const WORLDS = [];
 
 /* ---- Etapa 7 : los mundos de Nico ---- */
 {
-  const PLU = ['los videojuegos', 'los retos', 'los cómics', 'los deportes', 'las aplicaciones'];
-  const SG = ['el fútbol', 'grabar vídeos', 'jugar con sus amigos', 'hablar de videojuegos'];
-  const A = ['grabando un vídeo', 'colgando un vídeo en su canal', 'jugando a los videojuegos', 'hablando con sus seguidores', 'mirando la pantalla', 'cumpliendo una misión', 'preparando un reto'];
-  const ADJ_M = ['creativo', 'sociable', 'divertido', 'trabajador', 'aventurero'];
-  const ADJ_F = ['creativa', 'sociable', 'divertida', 'trabajadora', 'aventurera', 'tímida'];
+  // ce que dit le texte de David Domínguez (Nico, 10 ans, youtubeur de Barcelone)
   WORLDS.push({
     id: 'e7', etapa: 7, name: 'Los mundos de Nico', fr: 'Les mondes de Nico (David Domínguez)', color: 0x3a0ca3,
-    situation: "Vous parlez de Nico, le jeune youtubeur du roman « Los mundos de Nico » : ses goûts, ses activités, sa personnalité.",
+    situation: "Vous posez des questions sur Nico, le jeune youtubeur du livre « Los mundos de Nico » (¿Qué…?, ¿De qué…?, ¿Dónde…?, ¿Le gusta…?), et vous répondez sans préparer.",
     content() {
-      const a = pool(A);
-      return fillBlocks([
-        () => ['¿Qué le gusta a Nico?', Math.random() < .5 ? `A Nico le encantan ${R(PLU)}.` : `A Nico le encanta ${R(SG)}.`],
-        () => ['¿Qué está haciendo Nico ahora?', `Nico está ${a()}.`],
-        () => { const [x, y] = pickN(ADJ_M, 2), [u, v] = pickN(ADJ_F, 2); return ['¿Cómo es Nico?', `Nico es ${x} y ${y}.`, '¿Y cómo es su hermana?', `Su hermana es ${u} y ${v}.`]; },
-        () => ['¿Qué está grabando Nico?', R(['Está grabando un vídeo para su canal.', 'Está grabando un reto para sus seguidores.'])],
-        () => ['¿Te gustan los retos?', R(['¡Sí, me encantan los retos!', 'No, no me gustan nada.'])],
-        () => ['¿Qué está haciendo Nico con sus amigos?', R(['Está jugando a los videojuegos con sus amigos.', 'Está cumpliendo una misión con sus amigos.', 'Está hablando con sus amigos en la red.'])],
-        () => ['¿Tienes un canal de vídeos?', R(['Sí, tengo un canal y un montón de seguidores.', 'No, pero me encanta ver vídeos en la red.'])],
-        () => ['¿Te gusta el reto de Nico?', R(['¡Sí! Me lo paso bomba.', '¡Sí! Es un reto muy divertido.'])],
-        () => ['¿Eres un friki de los videojuegos?', R(['¡Sí, soy un friki! Me encantan.', 'No, prefiero leer cómics.'])],
-        () => ['¿Cuántos seguidores tiene el canal de Nico?', R(['Tiene un montón de seguidores.', 'Tiene muchos seguidores.'])],
-      ]);
+      const slots = {
+        who: deck(
+          () => ['¿Quién es Nico?', 'Es un youtuber de Barcelona. Tiene diez años.'],
+          () => ['¿Dónde vive Nico?', 'Vive en Barcelona.'],
+          () => ['¿Cuántos años tiene Nico?', 'Tiene diez años y vive en Barcelona.']),
+        likes: deck(
+          () => ['¿De qué le gusta hablar a Nico?', R(['Le gusta hablar de las apps y de los videojuegos nuevos.', 'Le gusta hablar de las cosas que hace con su familia.'])],
+          () => ['¿Le gusta el fútbol?', 'Sí, le encanta el fútbol.'],
+          () => ['¿Le gustan los videojuegos?', '¡Sí, le encantan! Es un friki de los videojuegos.'],
+          () => ['¿Con qué se lo pasa bomba Nico?', 'Se lo pasa bomba con los retos.']),
+        canal: deck(
+          () => ['¿Qué hace Nico con sus padres?', 'Graba y cuelga vídeos divertidos en su canal.'],
+          () => ['¿Cuántos seguidores tiene Nico?', 'Tiene un montón de seguidores en su canal.'],
+          () => ['¿Qué está haciendo Nico en este momento?', R(['Está grabando un vídeo con sus padres.', 'Está colgando un vídeo en su canal.'])],
+          () => ['¿Qué presenta Nico hoy?', 'Presenta su primer libro de aventuras.'],
+          () => ['¿Con quién forma Nico un equipazo?', 'Con sus amigos Cristina y Dani.']),
+        me: deck(
+          () => ['¿Y a ti? ¿Te gustan los retos?', R(['¡Sí, me encantan los retos!', 'No, no me gustan nada.'])],
+          () => ['¿Tienes un canal de vídeos?', R(['Sí, tengo un canal, pero no tengo muchos seguidores.', 'No, pero me encanta ver vídeos en la red.'])],
+          () => ['¿Eres un friki de los videojuegos, como Nico?', R(['¡Sí, soy un friki! Me encantan.', 'No, prefiero leer cómics.'])]),
+      };
+      return plan(slots, [['who', 'likes', 'canal', 'me'], ['who', 'canal', 'likes', 'me'], ['who', 'likes', 'likes', 'canal'], ['who', 'canal', 'canal', 'me']]);
     },
-    vocab: ['grabando', 'colgando', 'canal', 'seguidores', 'pantalla', 'reto', 'friki', 'montón', 'bomba', 'red', 'creativo', 'sociable', 'divertido', 'trabajador', 'aventurero', 'tímido']
+    vocab: ['grabando', 'colgando', 'graba', 'cuelga', 'canal', 'seguidores', 'pantalla', 'reto', 'friki', 'montón', 'bomba', 'red', 'vive', 'años', 'equipazo', 'aventuras', 'creativo', 'divertido']
   });
 }
 
 /* ---- Etapa 8 : el vlog de mi día (Barcelona) ---- */
 {
-  const A = ['grabando mi vlog en Barcelona', 'desayunando en la cocina', 'patinando en la playa', 'paseando por Barcelona', 'hablando con mis seguidores', 'preparando un reto', 'comiendo un bocadillo'];
+  // l'ordre du projet : 1. présentation et goûts, 2. en direct (l'heure), 3. talents, 4. le défi
   const DAY = [['a las ocho', 'desayunando'], ['a las nueve', 'yendo a clase'], ['a la una', 'comiendo con mis amigos'], ['a las cinco', 'volviendo a casa'], ['a las seis', 'grabando mi vlog'], ['a las siete', 'haciendo los deberes'], ['a las nueve de la noche', 'cenando con mi familia']];
   const INF = ['bailar', 'cantar', 'dibujar', 'patinar', 'grabar vídeos', 'jugar al fútbol', 'leer cómics'];
   WORLDS.push({
     id: 'e8', etapa: 8, name: 'El vlog de mi día', fr: 'Le studio vlog à Barcelone', color: 0xff006e,
-    situation: "Le joueur qui invite est un abonné ; l'invité est un(e) youtubeur(se) de Barcelone en direct. L'abonné pose des questions sur sa journée, ses goûts et son défi.",
+    situation: "Le joueur qui invite est un abonné ; l'invité est un(e) youtubeur(se) de Barcelone en direct. L'abonné pose des questions dans l'ordre du vlog : ses goûts, sa journée en direct, ses talents, son défi.",
     greets: [['¡Hola{B}! ¿Estás en directo?', '¡Hola{A}! Sí, estoy en directo.'], ['¡Hola{B}! ¿Qué tal el vlog?', '¡Hola{A}! Muy bien, gracias.']],
     content() {
-      const a = pool(A), d = pool(DAY), i = pool(INF);
-      return fillBlocks([
-        () => ['¿Qué estás haciendo ahora mismo?', `Ahora mismo estoy ${a()}.`],
-        () => { const [[t, x], [t2, x2]] = pickN(DAY, 2).sort((p, q) => DAY.indexOf(p) - DAY.indexOf(q)); return [`¿Qué estás haciendo ${t}?`, `${cap(t)} estoy ${x}.`, `¿Y ${t2}?`, `${cap(t2)} estoy ${x2}.`]; },
-        () => ['¿Qué te encanta hacer?', `Me encanta ${i()}. ¡Es mi pasión!`],
-        () => ['¿Dónde estás ahora?', R(['Estoy en Barcelona, en la playa.', 'Estoy en mi casa, en Barcelona.', 'Estoy en el parque, en Barcelona.'])],
-        () => ['¿Cuántos seguidores tienes?', R(['¡Tengo un montón de seguidores!', 'Tengo muchos seguidores.'])],
-        () => ['¿Cuál es el reto para tus seguidores?', `El reto es ${R(['bailar con tu familia', 'dibujar un gato en un minuto', 'cantar una canción en español', 'patinar diez minutos', 'leer un cómic en español'])}.`],
-        () => ['¿Qué haces muy bien?', R(['Bailo muy bien.', 'Dibujo muy bien.', 'Canto muy bien.', 'Patino muy bien.'])],
-        () => ['¿Te gusta Barcelona?', R(['¡Sí, me encanta! Me gustan la playa y los parques.', '¡Sí, me encanta Barcelona!'])],
-      ]);
+      const i = pool(INF);
+      const slots = {
+        gustos: deck(
+          () => ['¿Qué te gusta hacer?', `Me encanta ${i()}, pero no me gusta nada ${i()}.`],
+          () => ['¿Qué te encanta hacer?', `Me encanta ${i()}. ¡Es mi pasión!`]),
+        directo: deck(
+          () => ['¿Qué estás haciendo ahora mismo?', `Ahora mismo estoy ${R(['grabando mi vlog en Barcelona', 'paseando por Barcelona', 'patinando en la playa', 'comiendo un bocadillo', 'hablando con mis seguidores'])}.`],
+          () => ['¿Dónde estás ahora?', R(['Estoy en Barcelona, en la playa.', 'Estoy en mi casa, en Barcelona.', 'Estoy en el parque, en Barcelona.'])]),
+        horas: deck(
+          () => { const [[t, x], [t2, x2]] = pickN(DAY, 2).sort((p, q) => DAY.indexOf(p) - DAY.indexOf(q)); return [`¿Qué estás haciendo ${t}?`, `${cap(t)} estoy ${x}.`, `¿Y ${t2}?`, `${cap(t2)} estoy ${x2}.`]; }),
+        talento: deck(
+          () => ['¿Qué haces muy bien?', R(['Bailo muy bien.', 'Dibujo muy bien.', 'Canto muy bien.', 'Patino muy bien.'])],
+          () => ['¿Cuántos seguidores tienes?', R(['¡Tengo un montón de seguidores!', 'Tengo muchos seguidores.'])]),
+        reto: deck(
+          () => ['¿Cuál es el reto para tus seguidores?', `El reto es ${R(['bailar con tu familia', 'dibujar un gato en un minuto', 'cantar una canción en español', 'patinar diez minutos', 'leer un cómic en español'])}.`]),
+      };
+      return plan(slots, [['gustos', 'horas', 'reto'], ['directo', 'horas', 'talento'], ['gustos', 'directo', 'talento', 'reto'], ['directo', 'horas', 'reto']]);
     },
     byeA: () => [R(['¡Me encanta tu vlog! ¡Adiós{B}!', '¡Me encanta tu canal! ¡Hasta luego{B}!'])],
     byeB: ['¡Gracias{A}! ¡Suscríbete a mi canal!', '¡Hasta luego{A}! ¡Suscríbete!'],
     vocab: ['vlog', 'directo', 'seguidores', 'reto', 'mismo', 'grabando', 'patinando', 'desayunando', 'encanta', 'pasión', 'suscribíos']
   });
 }
+
 LEX['profe'] = { es: 'profe', fr: 'le / la prof', e: '🧑‍🏫', traps: [] };
 LEX['suscríbete'] = { es: 'suscríbete', fr: 'abonne-toi !', e: '🔔', traps: ['suscribíos'] };
 LEX['oye'] = { es: 'oye', fr: 'dis donc / écoute', e: '👂', traps: [] };
@@ -1431,7 +1538,15 @@ class Kit {
 /* ---------- Les 9 décors ---------- */
 const BUILDERS = {
   hub(k) {
-    k.ground(0, 64, GROUNDS.plaza()); k.fence();
+    k.ground(0, 64, GROUNDS.grass()); k.fence(0xfff6e0);
+    { // place ronde autour de la fontaine et chemin circulaire vers les portails
+      const disc = new THREE.Mesh(new THREE.RingGeometry(.5, 7.5, 40, 6), new THREE.MeshToonMaterial({ map: GROUNDS.plaza(), gradientMap: STYLE_GRAD })); disc.rotation.x = -Math.PI / 2; disc.position.y = .02; disc.userData.noOutline = true; k.g.add(disc);
+      const path = new THREE.Mesh(new THREE.RingGeometry(15.6, 18.4, 64, 3), new THREE.MeshToonMaterial({ color: 0xf3dfb8, gradientMap: STYLE_GRAD })); path.rotation.x = -Math.PI / 2; path.position.y = .02; path.userData.noOutline = true; k.g.add(path);
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 8, st = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 8.4), path.material); st.rotation.set(-Math.PI / 2, 0, -a); st.position.set(Math.sin(a) * 11.6, .025, -Math.cos(a) * 11.6); st.userData.noOutline = true; k.g.add(st); }
+      WORLDS.forEach((w, i) => { const a = (i + .5) / WORLDS.length * Math.PI * 2; if (i === 7 || i === 0) return; k.cottage(Math.sin(a) * 24, -Math.cos(a) * 24); k.flowers(Math.sin(a) * 20.5 + 1.5, -Math.cos(a) * 20.5, 6); });
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .2; k.flowers(Math.sin(a) * 9, -Math.cos(a) * 9, 4, .8); }
+      [[-12, -8], [12, 8], [-9, 13], [10, -13]].forEach(([x, z]) => k.bush(x, z));
+    }
     k.fountain(0, 0);
     k.sign('¡Moviéndonos! · Secuencia 3\nElige una Etapa 🚪', 0, 4.6, 0, 0, { fs: 64, scale: .0075, bg: '#ffe66d', post: false });
     WORLDS.forEach((w, i) => { const a = i / WORLDS.length * Math.PI * 2; const x = Math.sin(a) * 17, z = -Math.cos(a) * 17; k.portal(x, z, -a + Math.PI * 0, w.color, 'Etapa ' + w.etapa + '\n' + w.name, w.id); });
@@ -1758,6 +1873,220 @@ function skyTex(top, bottom) {
 /* petites sphères : moins de facettes (plus fluide) */
 Kit.prototype.sph = function (r, c, x, y, z, col = false) { const seg = r < .3 ? [8, 6] : r < .8 ? [12, 9] : [16, 12]; const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg[0], seg[1]), this.mat(c)); m.position.set(x, y, z); this.add(m); if (col) this.cols.push({ x, z, r }); return m; };
 
+/* ===== LOOK « PETITE PLANÈTE » (déc. 2026) =====
+   Le sol s'arrondit au loin comme une petite planète, ciel bleu profond étoilé avec des planètes flottantes,
+   nuages bouffis, étoiles filantes, couleurs douces et chaleureuses. */
+const BEND_K = 0.0016; // courbure du sol (petite planète) : -k·d² mètres à la distance d
+THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;',
+  'vec4 bendW = modelMatrix * mvPosition;\nmvPosition = modelViewMatrix * mvPosition;\n#ifndef NO_BEND\n{ vec2 bendD = bendW.xz - cameraPosition.xz; mvPosition += viewMatrix * vec4( 0.0, - dot( bendD, bendD ) * ' + BEND_K.toFixed(5) + ', 0.0, 0.0 ); }\n#endif');
+THREE.ShaderLib.sprite.vertexShader = THREE.ShaderLib.sprite.vertexShader.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );',
+  'vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );\n#ifndef NO_BEND\n{ vec4 bw = modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); vec2 bd = bw.xz - cameraPosition.xz; mvPosition += viewMatrix * vec4( 0.0, - dot( bd, bd ) * ' + BEND_K.toFixed(5) + ', 0.0, 0.0 ); }\n#endif');
+/* la courbure se calcule aux sommets : les grandes pièces (sol, murs, clôtures) sont découpées tous les 3 m */
+{
+  const seg = (v, n) => n || Math.max(1, Math.min(40, Math.ceil(Math.abs(v || 1) / 3)));
+  const B = THREE.BoxGeometry, P = THREE.PlaneGeometry, C = THREE.CylinderGeometry;
+  THREE.BoxGeometry = class extends B { constructor(w = 1, h = 1, d = 1, ws, hs, ds) { super(w, h, d, seg(w, ws), seg(h, hs), seg(d, ds)); } };
+  THREE.PlaneGeometry = class extends P { constructor(w = 1, h = 1, ws, hs) { super(w, h, seg(w, ws), seg(h, hs)); } };
+  THREE.CylinderGeometry = class extends C { constructor(rt = 1, rb = 1, h = 1, rs = 8, hs, ...r) { super(rt, rb, h, rs, seg(h, hs), ...r); } };
+}
+const bendDrop = (x, z, cx, cz) => BEND_K * ((x - cx) * (x - cx) + (z - cz) * (z - cz));
+const noBend = m => { m.defines = Object.assign({}, m.defines, { NO_BEND: '' }); m.fog = false; return m; };
+
+/* ciels : haut, milieu, horizon, étoiles (0 à 1) */
+const SKIES = {
+  day: [0x2550c9, 0x4f9fe8, 0xc9eef6, .55],
+  dusk: [0x2d3f9e, 0x7a8fe0, 0xffd9c2, .6],
+  night: [0x0b1640, 0x22357a, 0x5d74b8, 1],
+  violet: [0x170a46, 0x4a2a9a, 0x9a7be0, 1],
+};
+const SKY_OF = { hub: 'day', e1: 'day', e2: 'day', e3: 'dusk', e4: 'day', e5: 'night', e6: 'day', e7: 'violet', e8: 'day' };
+
+class SkyFX {
+  constructor(scene) {
+    this.scene = scene; this.g = new THREE.Group(); scene.add(this.g);
+    const col = c => new THREE.Color(c);
+    this.u = { top: { value: col(0) }, mid: { value: col(0) }, hor: { value: col(0) }, stars: { value: 0 }, time: { value: 0 } };
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 16), new THREE.ShaderMaterial({
+      uniforms: this.u, side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform float stars; uniform float time; varying vec3 vD;
+        float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        void main(){
+          float y = vD.y;
+          vec3 c = y > 0.18 ? mix(mid, top, smoothstep(0.18, 0.85, y)) : mix(hor, mid, smoothstep(-0.05, 0.18, y));
+          vec3 cell = floor(vD * 150.0); float r = h(cell);
+          float s = step(0.9935, r) * smoothstep(0.08, 0.45, y) * stars;
+          vec3 f = fract(vD * 150.0) - 0.5; s *= smoothstep(0.32, 0.0, length(f));
+          s *= 0.65 + 0.35 * sin(time * 2.0 + r * 60.0);
+          gl_FragColor = vec4(c + vec3(1.0, 0.97, 0.85) * s, 1.0);
+        }`
+    }));
+    dome.renderOrder = -10; dome.frustumCulled = false; this.g.add(dome);
+    this.far = new THREE.Group(); this.g.add(this.far);
+    this.buildPlanets(); this.buildClouds(); this.buildShooting(); this.buildLeaves();
+  }
+  tm(c, o = {}) { return noBend(new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: STYLE_GRAD }, o))); }
+  ink(mesh, t) { const o = new THREE.Mesh(mesh.geometry, noBend(new THREE.MeshBasicMaterial({ color: 0x2b2e5a, side: THREE.BackSide }))); o.scale.setScalar(1 + t); mesh.add(o); }
+  stripes(cols, n = 9, wob = 0) {
+    return canvasTex(256, 128, g => {
+      for (let i = 0; i < n; i++) { g.fillStyle = hexs(cols[i % cols.length]); g.beginPath(); const y0 = i * 128 / n; g.moveTo(0, y0); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y0 + Math.sin(x / 40 + i) * wob); g.lineTo(256, 128); g.lineTo(0, 128); g.fill(); }
+      speckle(g, 256, 128, '#ffffff', 120, .18);
+    });
+  }
+  planet(x, y, z, r, build) { const p = new THREE.Group(); p.position.set(x, y, z); build(p, r); this.far.add(p); return p; }
+  buildPlanets() {
+    const S = (r, m, ws = 24, hs = 16, opt) => new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs, ...(opt || [])), m);
+    this.spin = [];
+    // 1. petite planète-jardin : océan, plage, prairie, une maisonnette et des arbres ronds
+    this.planet(-120, 70, -150, 20, (p, r) => {
+      const sea = S(r, this.tm(0x58b9e8)); p.add(sea); this.ink(sea, .015);
+      const sand = S(r * 1.02, this.tm(0xf2c9a0), 24, 16, [0, Math.PI * 2, 0, Math.PI * .62]); p.add(sand);
+      const grass = S(r * 1.05, this.tm(0x6ccf72), 24, 16, [0, Math.PI * 2, 0, Math.PI * .46]); p.add(grass);
+      const house = new THREE.Group(); house.position.y = r * 1.03;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5, 4, 4), this.tm(0xfbf3e0)); wall.position.y = 2; house.add(wall);
+      const roof = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 5.6, 12, 1, false, 0, Math.PI), this.tm(0xf2b84b)); roof.rotation.z = Math.PI / 2; roof.position.y = 4; roof.scale.set(1, 1, 1); house.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, .2), this.tm(0x5b8bd0)); door.position.set(0, 1, 2.05); house.add(door);
+      p.add(house);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, t = .5; const tr = S(2 + (i % 2), this.tm(i % 2 ? 0xffd166 : 0x4fb39b), 10, 8); const n = new THREE.Vector3(Math.cos(a) * Math.sin(t), Math.cos(t), Math.sin(a) * Math.sin(t)); tr.position.copy(n.multiplyScalar(r * 1.08)); p.add(tr); }
+      for (let i = 0; i < 14; i++) { const f = S(.7, this.tm(0xffffff), 6, 4); const a = Math.random() * 6.28, t = Math.random() * .9; f.position.set(Math.cos(a) * Math.sin(t), Math.cos(t), Math.sin(a) * Math.sin(t)).multiplyScalar(r * 1.06); p.add(f); }
+      const toMe = new THREE.Vector3(120, -70, 150).normalize().multiplyScalar(1.4).add(new THREE.Vector3(0, 1, 0)).normalize(); p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toMe); // le jardin tourné vers nous
+      mergeStatic(p);
+    });
+    // 2. planète à anneau
+    this.planet(40, 95, -190, 11, (p, r) => {
+      const b = S(r, this.tm(0x7b6fd6, { map: this.stripes([0x7b6fd6, 0x8f84e3, 0x6a5ec4], 7, 3) })); p.add(b); this.ink(b, .02);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.8, r * .12, 6, 48), this.tm(0xf6c36a)); ring.rotation.x = Math.PI / 2.3; ring.scale.z = .35; p.add(ring);
+      p.rotation.z = -.35; this.spin.push([b, .05]);
+    });
+    // 3. planète tourbillon bleu et or
+    this.planet(170, 85, -60, 17, (p, r) => { const b = S(r, this.tm(0xffffff, { map: this.stripes([0x2f6fd6, 0xf3c969, 0x4b8ee8, 0x2a5bb8, 0xe8b54f], 11, 9) })); p.add(b); this.ink(b, .015); b.rotation.z = .4; this.spin.push([b, .03]); });
+    // 4. planète bleue avec une île et un arbre
+    this.planet(150, 45, 130, 22, (p, r) => {
+      const b = S(r, this.tm(0x6fa8e8)); p.add(b); this.ink(b, .015);
+      const isl = S(r * .38, this.tm(0x5cc26b), 14, 10); isl.position.set(0, r * .84, r * .3); isl.scale.y = .45; p.add(isl);
+      const tr = S(r * .2, this.tm(0x3f9e7a), 10, 8); tr.position.set(0, r * 1.05, r * .3); p.add(tr);
+      const pk = S(r * .25, this.tm(0xf4a6b5), 12, 8); pk.position.set(r * .7, -r * .2, r * .6); pk.scale.y = .4; p.add(pk);
+      p.rotation.set(-.3, .5, .2); this.spin.push([b, .02]);
+    });
+    // 5. petites lunes
+    [[-70, 120, 120, 6, 0xb9b3e8], [-190, 55, 40, 8, 0x9fd8c8], [90, 140, 60, 4, 0xffd6a5]].forEach(([x, y, z, r, c]) => this.planet(x, y, z, r, (p) => { const b = S(r, this.tm(c), 14, 10); p.add(b); this.ink(b, .03); }));
+  }
+  buildClouds() {
+    this.clouds = new THREE.Group(); this.g.add(this.clouds);
+    const m1 = this.tm(0xffffff), m2 = this.tm(0xe3eeff); this.cm = [m1, m2];
+    for (let i = 0; i < 11; i++) {
+      const c = new THREE.Group(), a = i / 11 * Math.PI * 2 + Math.random() * .3, d = 120 + Math.random() * 40;
+      const n = 5 + (i % 3);
+      for (let k = 0; k < n; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(5 + Math.random() * 4, 12, 9), k % 3 ? m1 : m2); s.position.set((k - n / 2) * 6 + Math.random() * 2, Math.random() * 3 + (k % 2) * 2, Math.random() * 4); s.scale.y = .8; c.add(s); }
+      c.position.set(Math.sin(a) * d, 4 + Math.random() * 18, -Math.cos(a) * d); c.lookAt(0, c.position.y, 0); this.clouds.add(c);
+    }
+    mergeStatic(this.clouds); // un seul dessin par couleur de nuage
+  }
+  buildShooting() {
+    const tex = canvasTex(256, 16, g => { const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(160,230,255,.5)'); gr.addColorStop(.85, 'rgba(255,240,180,.9)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 4, 256, 8); });
+    this.stars = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 1.6), noBend(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }))); m.visible = false; this.g.add(m); return { m, t0: 3 + i * 7, dur: 1.6 }; });
+  }
+  buildLeaves() {
+    const tex = canvasTex(64, 64, g => { g.fillStyle = '#7cc96b'; g.beginPath(); g.ellipse(32, 32, 26, 12, -.6, 0, 7); g.fill(); g.strokeStyle = '#4e9a4a'; g.lineWidth = 3; g.beginPath(); g.moveTo(12, 48); g.lineTo(52, 16); g.stroke(); });
+    const tex2 = canvasTex(64, 64, g => { g.fillStyle = '#f6c945'; g.beginPath(); g.ellipse(32, 32, 24, 11, .5, 0, 7); g.fill(); });
+    this.leaves = [];
+    for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: i % 3 ? tex : tex2, transparent: true, depthWrite: false })); s.scale.setScalar(.22); this.scene.add(s); this.leaves.push({ s, x: (Math.random() - .5) * 24, y: Math.random() * 6, z: (Math.random() - .5) * 24, ph: Math.random() * 6 }); }
+  }
+  setWorld(id, W) {
+    const [top, mid, hor, st] = SKIES[SKY_OF[id] || 'day'];
+    const fogC = W && W.fog && SKY_OF[id] === 'day' ? mixC(hor, W.fog, .25) : hor;
+    this.u.top.value.set(top); this.u.mid.value.set(mid); this.u.hor.value.set(fogC); this.u.stars.value = st;
+    const night = st >= 1;
+    this.cm[0].color.set(night ? 0x9aa3d6 : 0xffffff); this.cm[1].color.set(night ? 0x7b84bd : 0xe3eeff);
+    this.leaves.forEach(l => l.s.visible = !night);
+    return fogC;
+  }
+  update(cam, t, dt) {
+    this.g.position.set(cam.position.x, 0, cam.position.z); this.u.time.value = t;
+    this.far.rotation.y = t * .004; this.clouds.rotation.y = t * .006;
+    this.spin.forEach(([o, s]) => o.rotation.y += s * dt);
+    this.stars.forEach((s, i) => {
+      const k = (t - s.t0) / s.dur;
+      if (k > 1) { s.t0 = t + 6 + Math.random() * 9; s.m.visible = false; s.a = Math.random() * Math.PI * 2; }
+      else if (k >= 0) {
+        if (s.a == null) s.a = i * 2;
+        s.m.visible = true; const a = s.a, d = 170, x0 = Math.sin(a) * d, z0 = -Math.cos(a) * d;
+        s.m.position.set(x0 + Math.cos(a) * (k - .5) * 60, 110 - k * 40, z0 + Math.sin(a) * (k - .5) * 60);
+        s.m.lookAt(0, s.m.position.y, 0); s.m.rotateZ(-.55); s.m.material.opacity = Math.sin(k * Math.PI);
+      }
+    });
+    this.leaves.forEach(l => {
+      l.y -= dt * .35; l.x += Math.sin(t + l.ph) * dt * .4;
+      if (l.y < -.2) { l.y = 5 + Math.random() * 2; l.x = (Math.random() - .5) * 24; l.z = (Math.random() - .5) * 24; }
+      l.s.position.set(cam.position.x + l.x, l.y, cam.position.z + l.z); l.s.material.rotation = t * 1.5 + l.ph;
+    });
+  }
+}
+
+/* ---------- palette et formes « petite planète » ---------- */
+INK_MAT.color.set(0x5b4636);
+WARM.splice(0, WARM.length, 0xfbf3e0, 0xffe08a, 0xbfe8c8, 0xffc9a8, 0xbfe1f5, 0xdccbf2, 0xf9b4a8, 0xf3d9a4, 0xfff6d8, 0xc6ecd9);
+const ROOFS = [0xf2b84b, 0xffc857, 0x5fb3a6, 0x9c86d6, 0xf08a8a, 0x6c9be0, 0xf4a259];
+/* toit arrondi et épais, comme les maisonnettes des petites planètes (pas de collision : c'est en hauteur) */
+Kit.prototype.roundRoof = function (x, y, z, len, span, alongX, c) {
+  const geo = new THREE.CylinderGeometry(span / 2, span / 2, len, 14, 1, false, -Math.PI / 2, Math.PI); // demi-cylindre (côté +z)
+  const m = new THREE.Mesh(geo, this.mat(c));
+  m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, alongX ? Math.PI / 2 : 0, 0); // +z vers le haut, axe le long du toit
+  m.scale.set(1, 1, .75); m.position.set(x, y, z); this.add(m);
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, len + .2, 8), this.mat(shadeC(c, .8)));
+  ridge.position.set(x, y + span * .375, z); if (alongX) ridge.rotation.z = Math.PI / 2; else ridge.rotation.x = Math.PI / 2; this.add(ridge);
+  return m;
+};
+const _building = Kit.prototype.building;
+Kit.prototype.building = function (x, z, w, d, h, c, o = {}) {
+  _building.call(this, x, z, w, d, h, c, o);
+  const alongX = w >= d, span = (alongX ? d : w) + .9, len = (alongX ? w : d) + .6;
+  this.roundRoof(x, h + .3, z, len, span, alongX, R(ROOFS));
+  if (Math.random() < .6) { const cx = x + (alongX ? (Math.random() - .5) * w * .6 : 0), cz = z + (alongX ? 0 : (Math.random() - .5) * d * .6); this.cyl(.35, .4, 1.6, 0xd98e6a, cx, h + span * .4, cz, false, 10); }
+};
+/* arbres ronds et dodus : verts, turquoise ou dorés */
+const TREE_COLS = [[0x7ccf6b, 0xa8e07f], [0x4fb39b, 0x7fd3b8], [0xf5c542, 0xffe08a], [0x8fd16a, 0xc4ec8a]];
+Kit.prototype.tree = function (x, z, c, trunk = 0x8a5a3b, s = 1) {
+  const [a, b] = R(TREE_COLS);
+  this.cyl(.16 * s, .3 * s, 1.7 * s, trunk, x, .85 * s, z, true, 8);
+  [[0, 2.3, 0, 1.25, a], [.75, 2, .2, .85, a], [-.7, 2.05, -.15, .9, a], [.15, 3.05, -.1, .85, b], [-.3, 2.6, .6, .75, b], [.4, 2.7, -.6, .7, a]].forEach(([dx, dy, dz, r, col]) => this.sph(r * s, col, x + dx * s, dy * s, z + dz * s));
+};
+GROUNDS.grass = () => repTex('grass2', 256, 256, g => {
+  const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#8ed86a'); gr.addColorStop(1, '#79cc5e'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  speckle(g, 256, 256, '#b8ec86', 260, .5); g.strokeStyle = 'rgba(80,160,70,.45)'; g.lineWidth = 1.5;
+  for (let i = 0; i < 140; i++) { const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 1, y - 4, x - 3, y - 8); g.moveTo(x, y); g.quadraticCurveTo(x + 1, y - 4, x + 3, y - 7); g.stroke(); }
+  for (let i = 0; i < 14; i++) { const x = Math.random() * 256, y = Math.random() * 256, c = R(['#ffffff', '#fff3a8', '#ffd1e0']); g.fillStyle = c; for (let p = 0; p < 5; p++) { g.beginPath(); g.arc(x + Math.cos(p * 1.26) * 3, y + Math.sin(p * 1.26) * 3, 2.4, 0, 7); g.fill(); } g.fillStyle = '#f6b93b'; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+}, 12, 12);
+/* une prairie tout autour du monde : le bord de la petite planète */
+Kit.prototype.meadow = function () {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.5, 120, 48, 40), new THREE.MeshToonMaterial({ map: GROUNDS.grass(), gradientMap: STYLE_GRAD }));
+  m.material.map = m.material.map.clone(); m.material.map.needsUpdate = true; m.material.map.repeat.set(24, 24);
+  m.rotation.x = -Math.PI / 2; m.position.y = -.04; m.userData.noOutline = true; this.g.add(m);
+};
+
+/* maisonnette ronde (murs crème, gros toit arrondi, porte ronde, fenêtres à volets) tournée vers (0,0) */
+Kit.prototype.cottage = function (x, z, c = R(WARM), roof = R(ROOFS)) {
+  const ry = Math.atan2(-x, -z), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
+  const M = col => this.mat(col), P = (geo, col, px, py, pz) => { const m = new THREE.Mesh(geo, M(col)); m.position.set(px, py, pz); g.add(m); return m; };
+  P(new THREE.BoxGeometry(4.2, 3, 3.6), c, 0, 1.5, 0);
+  P(new THREE.BoxGeometry(4.5, .35, 3.9), shadeC(c, .85), 0, .17, 0);
+  const rf = P(new THREE.CylinderGeometry(2.45, 2.45, 4.9, 14, 1, false, -Math.PI / 2, Math.PI), roof, 0, 3, 0); rf.rotation.order = 'YXZ'; rf.rotation.set(-Math.PI / 2, Math.PI / 2, 0); rf.scale.z = .85;
+  P(new THREE.CylinderGeometry(.3, .34, 1.4, 10), 0xd98e6a, 1.2, 4.5, -.6);
+  const door = P(new THREE.CylinderGeometry(.62, .62, .12, 16, 1, false, 0, Math.PI), 0x6c9be0, 0, 1.55, 1.82); door.rotation.x = Math.PI / 2; door.rotation.z = Math.PI / 2; door.rotation.order = 'ZXY';
+  P(new THREE.BoxGeometry(1.24, 1.5, .12), 0x6c9be0, 0, .75, 1.82);
+  P(new THREE.SphereGeometry(.07, 6, 4), 0xffd166, .38, .9, 1.92);
+  [-1.35, 1.35].forEach(px => { P(new THREE.BoxGeometry(.85, .85, .1), 0xbfe3f2, px, 1.8, 1.82); P(new THREE.BoxGeometry(1.05, .12, .2), 0xfff6e0, px, 1.32, 1.86); });
+  P(new THREE.CylinderGeometry(.35, .3, .3, 10), 0xc8794a, -1.35, 1.46, 2.05); P(new THREE.SphereGeometry(.28, 8, 6), 0xff8fab, -1.35, 1.7, 2.05);
+  this.add(g); this.cols.push({ x, z, r: 2.4 });
+};
+Kit.prototype.flowers = function (x, z, n = 7, r = 1.2) {
+  const pg = Kit._pg || (Kit._pg = new THREE.SphereGeometry(.13, 8, 5)), cg = Kit._cg || (Kit._cg = new THREE.SphereGeometry(.06, 6, 4));
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, d = Math.random() * r, fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
+    const p = new THREE.Mesh(pg, this.mat(R([0xffffff, 0xfff3a8, 0xffc4d6, 0xffffff]))); p.position.set(fx, .2, fz); p.scale.y = .45; p.userData.noOutline = true; this.g.add(p);
+    const c = new THREE.Mesh(cg, this.mat(0xf6b93b)); c.position.set(fx, .25, fz); c.userData.noOutline = true; this.g.add(c);
+    const st = new THREE.Mesh(Kit._sg || (Kit._sg = new THREE.CylinderGeometry(.015, .015, .2, 4)), this.mat(0x4f9a45)); st.position.set(fx, .1, fz); st.userData.noOutline = true; this.g.add(st); }
+};
+Kit.prototype.bush = function (x, z, s = 1) { const [a, b] = R(TREE_COLS); this.sph(.75 * s, a, x, .45 * s, z); this.sph(.55 * s, b, x + .5 * s, .35 * s, z + .2 * s); this.sph(.5 * s, a, x - .45 * s, .32 * s, z - .1 * s); this.cols.push({ x, z, r: .8 * s }); };
 /* ===== MONDES « CHARGÉS » : bâtiments où l'on entre, obstacles, objets cachés ===== */
 const WALL_H = 3.2;
 const FRONT_RY = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 };
@@ -3070,8 +3399,9 @@ class Client {
     this.renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(70, 1, .05, 300); this.scene.add(this.camera);
-    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a8a8a, .75); this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffffff, .7); this.sun.position.set(10, 20, 8); this.scene.add(this.sun);
+    this.hemi = new THREE.HemisphereLight(0xe3f2ff, 0xb5dd8f, .8); this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff0d2, .7); this.sun.position.set(10, 20, 8); this.scene.add(this.sun);
+    this.sky = new SkyFX(this.scene);
     this.itemGroup = new THREE.Group(); this.scene.add(this.itemGroup);
     this.avGroup = new THREE.Group(); this.scene.add(this.avGroup);
     this.buildHands();
@@ -3107,15 +3437,15 @@ class Client {
   getWorld(id) {
     if (this.worlds[id]) return this.worlds[id];
     const w = WORLD_BY_ID[id]; const k = new Kit(id === 'e5');
-    const info = BUILDERS[id](k) || {};
+    const info = BUILDERS[id](k) || {}; k.meadow();
     const W = { k, g: k.g, cols: k.cols, portals: k.portals, anim: k.anim, sky: info.sky || 0x9ad1f5, fog: info.fog || info.sky, spawn: info.spawn || [0, 23, 0], light: info.light || 1, ground: k.g.children.find(c => c.userData.ground) };
     mergeStatic(k.g); k.g.visible = false; this.scene.add(k.g); this.worlds[id] = W; return W;
   }
   enterWorld(id, fromWorld) {
     const W = this.getWorld(id);
     Object.values(this.worlds).forEach(o => o.g.visible = false); W.g.visible = true;
-    const top = W.sky, bot = shadeC(W.sky, 1.18) | 0x202020; this.scene.background = skyTex(top, bot); this.scene.fog = new THREE.Fog(bot, 30, 90);
-    this.hemi.intensity = .75 * W.light; this.sun.intensity = .45 * W.light;
+    const fc = this.sky.setWorld(id, W); this.scene.background = null; this.renderer.setClearColor(fc); this.scene.fog = new THREE.Fog(fc, 40, 130);
+    this.hemi.intensity = .8 * W.light; this.sun.intensity = .5 * W.light;
     this.world = id; if (this.onWorld) this.onWorld(id);
     if (id === 'hub' && fromWorld) { const i = WORLDS.findIndex(w => w.id === fromWorld); const a = i / WORLDS.length * Math.PI * 2; this.x = Math.sin(a) * 13.5; this.z = -Math.cos(a) * 13.5; this.yaw = -a + Math.PI; }
     else { this.x = W.spawn[0] + (Math.random() - .5) * 8; this.z = W.spawn[1] + (Math.random() - .5) * 2; this.yaw = W.spawn[2] || 0; }
@@ -3157,7 +3487,13 @@ class Client {
   pick(e, objs) {
     const r = $('#cv').getBoundingClientRect();
     this.ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, this.camera);
-    return this.ray.intersectObjects(objs, false)[0];
+    // le monde est courbé (petite planète) : on décale les objets comme à l'écran avant de viser
+    const cam = this.camera, cx = cam.position.x, cz = cam.position.z, vm = cam.matrixWorldInverse.elements, saved = [];
+    objs.forEach(o => { if (!o || o.userData.ground) return; const m = o.matrixWorld.elements, dr = bendDrop(m[12], m[14], cx, cz); if (dr < .002) return; saved.push([o, m[13], o.modelViewMatrix.elements.slice(12, 15)]); m[13] -= dr; if (o.isSprite) { const mv = o.modelViewMatrix.elements; mv[12] -= dr * vm[4]; mv[13] -= dr * vm[5]; mv[14] -= dr * vm[6]; } });
+    const hit = this.ray.intersectObjects(objs, false)[0];
+    saved.forEach(([o, y, mv]) => { o.matrixWorld.elements[13] = y; if (o.isSprite) { const e = o.modelViewMatrix.elements; e[12] = mv[0]; e[13] = mv[1]; e[14] = mv[2]; } });
+    if (hit && hit.object.userData.ground) { const h = cam.position.y, dx = hit.point.x - cx, dz = hit.point.z - cz, d1 = Math.hypot(dx, dz); if (d1 > .5) { const disc = Math.max(0, h * h - 4 * BEND_K * h * d1 * d1), d = (h - Math.sqrt(disc)) / (2 * BEND_K * d1); hit.point.x = cx + dx / d1 * d; hit.point.z = cz + dz / d1 * d; } }
+    return hit;
   }
   hover(e) {
     if (!this.inGame || (this._hv && performance.now() - this._hv < 80)) return; this._hv = performance.now();
@@ -3219,6 +3555,7 @@ class Client {
     // caméra + mains
     this.camera.position.set(this.x, 1.62 + (moving ? Math.sin(t * 9) * .03 : 0), this.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    if (this.sky) this.sky.update(this.camera, t, dt);
     if (this.hands) {
       const holding = this.handEmo && this.handEmoUntil > t;
       [this.handL, this.handR].forEach(h => {
