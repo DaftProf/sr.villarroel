@@ -638,13 +638,13 @@
     { t: 'El pretérito indefinido', f: 'El_preterito_indefinido.mp4', img: 'El_preterito_indefinido.jpg', niv: '41T',
       ok: function (g) { return /indefinido(?!s)/.test(g); } },
     { t: 'El pretérito imperfecto', f: 'El_preterito_imperfecto.mp4', img: 'El_preterito_imperfecto.jpg', niv: '41T',
-      ok: function (g) { return /imperfecto/.test(g.replace(/imperfecto de(l)? subjuntivo/g, '')); } },
+      ok: function (g) { return /imperfecto/.test(g.replace(/imperfecto de(l)? subjuntivo|subjuntivo imperfecto/g, '')); } },
     { t: 'El imperativo', f: 'El_imperativo.mp4', img: 'El_imperativo.jpg', niv: '41',
       ok: function (g) { return /imperativo/.test(g); } },
     { t: 'El futuro', f: 'El_futuro.mp4', img: 'El_futuro.jpg', niv: '41T',
       ok: function (g) { return /futuro(?! próximo)/.test(g); } },
     { t: 'El presente de subjuntivo', f: 'El_presente_de_subjuntivo.mp4', img: 'El_presente_de_subjuntivo.jpg', niv: '1TB',
-      ok: function (g) { return /(?<!imperfecto de )(?<!imperfecto del )subjuntivo/.test(g); } },
+      ok: function (g) { return /(?<!imperfecto de )(?<!imperfecto del )subjuntivo(?! imperfecto)/.test(g); } },
     { t: 'La negación', f: 'La_negacion.mp4', img: 'La_negacion.jpg', niv: '5',
       ok: function (g) { return /negaci|nunca|ni … ni|ni\.\.\. ni/.test(g); } },
     { t: 'Los diminutivos', f: 'Los_diminutivos.mp4', img: 'Los_diminutivos.jpg', niv: '5',
@@ -678,7 +678,9 @@
     { t: 'La voz pasiva', f: 'La_voz_pasiva.mp4', img: 'La_voz_pasiva.jpg', niv: '1T',
       ok: function (g) { return /voz pasiva/.test(g); } },
     { t: 'El pluscuamperfecto', f: 'El_pluscuamperfecto.mp4', img: 'El_pluscuamperfecto.jpg', niv: '1T',
-      ok: function (g) { return /pluscuamperfecto(?!(<\/b>)? de subjuntivo)/.test(g); } }
+      ok: function (g) { return /pluscuamperfecto(?!(<\/b>)? de subjuntivo)/.test(g); } },
+    { t: 'El imperfecto de subjuntivo', f: 'El_imperfecto_de_subjuntivo.mp4', img: 'El_imperfecto_de_subjuntivo.jpg', niv: '1T',
+      ok: function (g) { return /imperfecto de(l)? subjuntivo|subjuntivo imperfecto/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
