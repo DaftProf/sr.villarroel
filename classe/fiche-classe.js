@@ -668,7 +668,9 @@
     { t: 'Hay y estar', f: 'Hay_y_estar.mp4', img: 'Hay_y_estar.jpg', niv: '5',
       ok: function (g) { return /\bhay\b(?! que)/.test(g); } },
     { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '5',
-      ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } }
+      ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } },
+    { t: 'Los números y los precios', f: 'Los_numeros_y_los_precios.mp4', img: 'Los_numeros_y_los_precios.jpg', niv: '5',
+      ok: function (g) { return /precio|n[úu]meros(?!(<\/b>)? de 0)/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

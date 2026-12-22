@@ -76,7 +76,7 @@ var GRAMMAIRE = [
   { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5"],
     videos: [{ titre: "Se + verbo", fichier: "docs/videos-grammaire/Se_verbo.mp4", image: "docs/videos-grammaire/Se_verbo.jpg" }], fiche: "" },
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
-    videos: [{ titre: "Les nombres et les prix", youtube: "https://youtu.be/Z0yhSBP5MYc" }], fiche: "" },
+    videos: [{ titre: "Los números y los precios", fichier: "docs/videos-grammaire/Los_numeros_y_los_precios.mp4", image: "docs/videos-grammaire/Los_numeros_y_los_precios.jpg" }], fiche: "" },
   { id: "antes-hoy", emoji: "⏳", titre: "Antes y hoy", sousTitre: "Imparfait et présent", niveaux: ["4"],
     videos: [{ titre: "Antes (imparfait) / hoy (présent)", youtube: "https://youtu.be/keNUU_SGL4M" }], fiche: "" },
   { id: "relativos", emoji: "🔗", titre: "Los relativos", sousTitre: "Que, quien, donde, lo que", niveaux: ["1"],
