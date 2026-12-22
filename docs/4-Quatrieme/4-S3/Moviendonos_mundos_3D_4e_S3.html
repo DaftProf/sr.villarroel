@@ -75,6 +75,17 @@ body.conv-bottom #conv{top:38vh;width:100vw;border-radius:18px 18px 0 0;box-shad
 body.conv-side #conv{width:min(560px,55vw)}
 body.conv-bottom #board,body.conv-bottom #hud-me,body.conv-bottom #world-label,body.conv-bottom #inventory,body.conv-bottom #pad,body.conv-bottom #tools,body.conv-bottom #prof-bar{display:none!important}
 body.conv-side #board,body.conv-side #pad{display:none!important}
+/* téléphone : interface compacte, rien ne cache le personnage d'en face ni le bouton « Parler à… » */
+@media (max-width:760px),(max-height:520px){
+#hud-me{top:8px;left:8px;min-width:0;padding:6px 10px;font-size:12px;border-radius:12px}#hud-me .pts{font-size:19px}
+#board{display:none}
+#world-label{top:auto;bottom:8px;left:8px;transform:none;font-size:11px;padding:5px 10px;max-width:44vw;overflow:hidden;text-overflow:ellipsis}#world-label span{display:none}
+#prof-bar .lbl{display:none}#prof-bar{top:8px;bottom:auto;left:auto;right:8px;transform:none;padding:5px;gap:5px;border-radius:12px;font-size:12px}#prof-bar button{padding:6px 9px;font-size:12px}#pb-code{font-size:14px;letter-spacing:1px;padding:0 4px}
+#pad{right:8px;bottom:56px;grid-template-columns:repeat(3,46px);gap:5px}#pad button{height:42px;font-size:20px;border-radius:11px}
+#tools{right:8px;bottom:8px;gap:5px}#tools button{padding:7px 10px;font-size:13px}
+#inventory{left:8px;bottom:40px;gap:5px;max-width:46vw}#inventory .it{font-size:11px;padding:5px 8px}
+#talk small{display:none}#talk{bottom:178px!important;top:auto;font-size:16px;padding:11px 18px;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:26}
+}
 .cv-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#8338ec;color:#fff}
 .cv-head .small{color:#e8dcff}
 .cv-mode{background:#f3edff;padding:6px 14px;font-size:13px}
@@ -238,7 +249,7 @@ tr.off{opacity:.45}
   <button id="talk" onclick="client.talkNear()"></button>
   <div id="pad"><button data-k="l" title="Tourner à gauche">↺</button><button data-k="f" title="Avancer">⬆</button><button data-k="r" title="Tourner à droite">↻</button><span></span><button data-k="b" title="Reculer">⬇</button><span></span></div>
   <div id="tools"><button id="btn-vocab" onclick="openCards(WORLD_BY_ID[client.world].vocab||[], 'Vocabulaire – Etapa '+WORLD_BY_ID[client.world].etapa)">📇 Vocabulaire</button><button onclick="$('#help').classList.add('on')">❔ Aide</button></div>
-  <div id="prof-bar"><span>Code</span><span id="pb-code"></span><button id="pb-dash">📊 Tableau de bord</button><button class="danger" id="pb-stop">⏹ Arrêter la partie</button></div>
+  <div id="prof-bar"><span class="lbl">Code</span><span id="pb-code"></span><button id="pb-dash">📊<span class="lbl"> Tableau de bord</span></button><button class="danger" id="pb-stop" title="Arrêter la partie">⏹<span class="lbl"> Arrêter la partie</span></button></div>
   <div id="wait-box"><div style="font-size:18px">Ton personnage : <span id="wait-pseudo"></span></div><div class="small">⏳ La partie va bientôt commencer… le professeur va la lancer.</div></div>
 </div>
 <div class="screen" id="screen-podium"></div>
@@ -4027,7 +4038,8 @@ class Client {
     // autres joueurs
     for (const [id, o] of this.others) {
       const av = this.avs.get(id); if (!av || o.w !== this.world) continue;
-      av.root.visible = Math.hypot(av.root.position.x - this.x, av.root.position.z - this.z) > .8;
+      const dAv = Math.hypot(av.root.position.x - this.x, av.root.position.z - this.z); av.root.visible = dAv > .8;
+      if (av.tag) av.tag.visible = dAv > 3.2; // de près, l'étiquette cacherait le visage
       av.root.position.x += (o.x - av.root.position.x) * Math.min(1, dt * 10);
       av.root.position.z += (o.z - av.root.position.z) * Math.min(1, dt * 10);
       let dy = o.ry - av.root.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; av.root.rotation.y += dy * Math.min(1, dt * 10);
