@@ -35,11 +35,12 @@
     ton:  { fr: 'pronom tonique', c: '#ad1457', ex: 'Après une préposition (a, de, con, para, por…) : mí, ti, él, ella, usted, nosotros, vosotros, ellos… Avec gustar, a mí / a ti sert à insister : on peut l\'enlever (a mí me gusta = me gusta).' },
     num:  { fr: 'nombre', c: '#00897b', ex: 'Le nombre (uno, dos, siete, veinte, cien…) : pour compter, dire l\'heure ou la date.' },
     exp:  { fr: 'expression', c: '#5d6d7e', ex: 'Une expression toute faite (salutation, politesse) : elle se dit en bloc.' },
-    pos:  { fr: 'possessif',    c: '#c2185b', ex: 'Le pronom possessif (el mío, la tuya, el nuestro…) remplace un nom déjà dit et s\'accorde avec lui.' },
+    pind: { fr: 'pronom indéfini', c: '#b0417a', ex: 'Il remplace un nom de façon vague : todo, nada, algo, alguien, muchos, otros…' },
+    pos:  { fr: 'possessif',    c: '#c2185b', ex: 'Le possessif tonique (mío, tuyo, nuestro…) : « es nuestro », « el mío ». Il s\'accorde avec le nom dont il parle.' },
     pun:  { fr: 'ponctuation', g: 'une',  c: '#90a4ae', ex: 'En espagnol, la question s\'ouvre avec ¿ et l\'exclamation avec ¡.' }
   };
   var un = function (C) { return C.g || 'un'; };
-  var ORDER = ['exp', 'suj', 'ton', 'coi', 'pron', 'neg', 'verb', 'det', 'num', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
+  var ORDER = ['exp', 'suj', 'ton', 'coi', 'pron', 'pind', 'neg', 'verb', 'det', 'num', 'nom', 'adj', 'pos', 'prep', 'adv', 'int', 'lien', 'pun'];
 
   var SUJ = set('yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes');
   var PRON = set('me te se nos os le les mí ti conmigo contigo');
@@ -526,12 +527,7 @@
     }
     return null;
   }
-  function mount(root, o) {
-    o = o || {};
-    known = o.known || null;
-    var D = o.D || {}, say = o.say || function () {}, store = o.store || { get: function () { return null; }, set: function () {} };
-    if (!document.getElementById('svk-css')) { var st = document.createElement('style'); st.id = 'svk-css'; st.textContent = CSS; document.head.appendChild(st); }
-    var STEMS = stemsFrom(D), KI = keyInfo(D);
+  function buildS(D, o, STEMS, KI) {
     // seulement de vraies phrases : au moins 3 mots, un verbe, pas d'amorce (…), pas de terme de grammaire
     var S = [];
     (D.gram && D.gram.cards || []).forEach(function (c) {
@@ -590,6 +586,26 @@
         T.fr = e[1]; S.push({ fr: e[1], es: es, T: T, extra: 1 });
       });
     }
+    // seulement les phrases vérifiées une par une (classe/constructor-verif.js) : catégories et découpage du verbe garantis
+    var V = window.SV_KVERIF;
+    if (!V) return [];
+    return S.filter(function (x) {
+      var v = V[String(x.es).trim()]; if (!v || !v.c || v.c.length !== x.T.length) return false;
+      x.T.forEach(function (t, k) {
+        t.c = v.c[k];
+        if (t.c !== 'verb') delete t.sp;
+        else if (t.sp) { var key = k + '|' + t.sp.rad + '+' + t.sp.end + ' ' + t.sp.tense; if (key !== v.sp) delete t.sp; else t.sp.imper = !!v.imp; }
+      });
+      return true;
+    });
+  }
+  function mount(root, o) {
+    o = o || {};
+    known = o.known || null;
+    var D = o.D || {}, say = o.say || function () {}, store = o.store || { get: function () { return null; }, set: function () {} };
+    if (!document.getElementById('svk-css')) { var st = document.createElement('style'); st.id = 'svk-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var STEMS = stemsFrom(D), KI = keyInfo(D);
+    var S = buildS(D, o, STEMS, KI);
     if (S.length < 1) return false;
     var GL = null; fetch(SRC_DIR + 'glossaire.json').then(function (r) { return r.json(); }).then(function (g) { GL = g; }).catch(function () { GL = {}; });
     var i = 0, step = 0, built = [], pool = [], ends = [], U = [], stars = +(store.get('svk-stars') || 0), done = {};
@@ -816,5 +832,5 @@
     return true;
   }
 
-  window.SV_CONSTRUCTOR = { mount: mount, changes: changes, paradigme: parad, extraFor: extraFor, seqKey: seqKey, tag: function (es) { return tag(tokens(es), []); }, tagD: function (es, D) { return tag(tokens(es), stemsFrom(D)); }, split: function (w, D, prev) { if (D) stemsFrom(D); return splitVerb(w, [], prev); }, CAT: CAT, FLAG_FR: FLAG_FR, _setXB: function (j) { XB = j; } };
+  window.SV_CONSTRUCTOR = { mount: mount, buildS: function (D, o) { D = D || {}; return buildS(D, o || {}, stemsFrom(D), keyInfo(D)); }, changes: changes, paradigme: parad, extraFor: extraFor, seqKey: seqKey, tag: function (es) { return tag(tokens(es), []); }, tagD: function (es, D) { return tag(tokens(es), stemsFrom(D)); }, split: function (w, D, prev) { if (D) stemsFrom(D); return splitVerb(w, [], prev); }, CAT: CAT, FLAG_FR: FLAG_FR, _setXB: function (j) { XB = j; } };
 })();

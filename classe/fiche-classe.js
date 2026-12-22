@@ -949,7 +949,7 @@
   }
   function winner(d) {
     var w = document.createElement('div'); w.className = 'sv-win';
-    var pl = d.place || 1, med = ['🥇', '🥈', '🥉'][pl - 1] || '🏆', lug = ['¡Primer lugar!', '¡Segundo lugar!', '¡Tercer lugar!'][pl - 1] || '¡Ganaste!';
+    var pl = d.place || 1, med = d.dlg ? '🏆' : ['🥇', '🥈', '🥉'][pl - 1] || '🏆', lug = d.dlg ? '¡Ganaste el diálogo!' : ['¡Primer lugar!', '¡Segundo lugar!', '¡Tercer lugar!'][pl - 1] || '¡Ganaste!';
     w.innerHTML = '<div>' + med + '</div><b>' + lug + ' ' + (d.dlg ? (d.self ? 'Tu as gagné le dialogue !' : 'Ton côté a gagné le dialogue !') : d.self ? 'Ta copie est sur le podium !' : 'La copie de ton équipe est sur le podium !') + '</b>' + (d.names ? '<small>' + esc(d.names) + '</small>' : '');
     document.body.appendChild(w); w.onclick = function () { w.remove(); }; setTimeout(function () { w.remove(); }, 9000);
   }
@@ -1011,7 +1011,7 @@
   function changed() {
     if (MIRROR || APPLYING) return;
     lsSet(MAJ_KEY, Date.now());
-    clearTimeout(saveT); saveT = setTimeout(cloudSave, 2500);
+    clearTimeout(saveT); saveT = setTimeout(cloudSave, LIVE && LIVE.st === 'on' ? 15000 : 2500); // en séance, le professeur reçoit déjà le texte en direct : on enregistre moins souvent pour ne pas encombrer le serveur
     sendState();
     pill();
   }
@@ -1279,6 +1279,39 @@
       t.parentNode.insertBefore(b, t.nextSibling);
     });
   }
+  /* texte d'équipe : chaque élève ajoute ses lignes depuis son appareil ; chaque ligne porte le prénom de son auteur */
+  var TLINES = [], TLEDIT = null;
+  function teamDraw() {
+    var box = $('.sv-team'), ta = $('textarea.enclase-t');
+    var on = !!(LIVE && LIVE.link && MATES.length && ta && !MIRROR);
+    if (!on) { if (box) box.remove(); if (ta) { var hw0 = ta.closest('.hlwrap') || ta; hw0.style.display = ''; } var tg0 = $('.sv-team-perso'); if (tg0) tg0.remove(); return; }
+    var hw = ta.closest('.hlwrap') || ta;
+    if (!box) {
+      box = document.createElement('div'); box.className = 'sv-team';
+      hw.parentNode.insertBefore(box, hw);
+      var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'sv-team-perso'; tg.textContent = '📝 Mon brouillon personnel';
+      tg.onclick = function () { hw.style.display = hw.style.display === 'none' ? '' : 'none'; };
+      hw.parentNode.insertBefore(tg, hw);
+      hw.style.display = 'none';
+    }
+    var myId = ME && ME.id, noms = MATES.map(function (m) { return String(m.name || '').split(' ')[0]; });
+    var h = '<div class="svt-h">👥 Texte de l\'équipe <small>avec ' + esc(noms.join(', ')) + ' : chacun écrit ses lignes sur son appareil, son prénom s\'affiche devant</small></div><div class="svt-l">';
+    h += TLINES.length ? TLINES.map(function (l) {
+      var mine = l.id === myId;
+      if (TLEDIT === l.k && mine && !LOCK) return '<div class="svt-r mine"><b>' + esc(String(l.n || '').split(' ')[0]) + ' :</b> <input class="svt-ed" value="' + esc(l.tx) + '"> <button type="button" data-ok="' + esc(l.k) + '">✔</button><button type="button" data-del="' + esc(l.k) + '" title="Supprimer ma ligne">🗑</button></div>';
+      return '<div class="svt-r' + (mine ? ' mine' : '') + '"' + (mine && !LOCK ? ' data-ed="' + esc(l.k) + '" title="Clique pour corriger ta ligne"' : '') + '><b>' + esc(String(l.n || '').split(' ')[0]) + ' :</b> ' + esc(l.tx) + '</div>';
+    }).join('') : '<div class="svt-r" style="color:#888">Personne n\'a encore écrit. Commence !</div>';
+    h += '</div>' + (LOCK ? '' : '<div class="svt-add"><input class="svt-in" placeholder="Écris ta phrase en espagnol…" autocomplete="off" spellcheck="false"><button type="button" class="svt-go">➕ Ajouter ma ligne</button></div>');
+    var keep = $('.svt-in', box), kv = keep ? keep.value : '', had = keep && document.activeElement === keep;
+    box.innerHTML = h;
+    var inp = $('.svt-in', box);
+    if (inp) { inp.value = kv; if (had) inp.focus(); var go = function () { var v = inp.value.trim(); if (!v || !LIVE || !LIVE.link) return; LIVE.link.send({ t: 'tline', op: 'add', txt: v.slice(0, 600) }); inp.value = ''; inp.focus(); }; $('.svt-go', box).onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; }
+    $$('[data-ed]', box).forEach(function (r) { r.onclick = function () { TLEDIT = r.dataset.ed; teamDraw(); var e = $('.svt-ed', box); if (e) e.focus(); }; });
+    $$('[data-ok]', box).forEach(function (b) { b.onclick = function () { var e = $('.svt-ed', box); if (e && e.value.trim()) LIVE.link.send({ t: 'tline', op: 'edit', k: b.dataset.ok, txt: e.value.trim().slice(0, 600) }); TLEDIT = null; }; });
+    $$('[data-del]', box).forEach(function (b) { b.onclick = function () { LIVE.link.send({ t: 'tline', op: 'del', k: b.dataset.del }); TLEDIT = null; }; });
+    var ed = $('.svt-ed', box); if (ed) ed.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('[data-ok]', box); if (b) b.click(); } };
+  }
+  if (!MIRROR) { var stT = document.createElement('style'); stT.textContent = '.sv-team{border:2px solid #6a1b9a;border-radius:12px;padding:8px 10px;margin:6px 0;background:#faf7ff}.svt-h{font-weight:800;color:#6a1b9a;margin-bottom:4px}.svt-h small{font-weight:400;color:#555;display:block}.svt-r{padding:4px 6px;border-bottom:1px dashed #e0d4ee;font-size:16px}.svt-r.mine{background:#f1e7fb;cursor:pointer}.svt-r b{color:#6a1b9a}.svt-add{display:flex;gap:6px;margin-top:6px}.svt-in,.svt-ed{flex:1;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #c9b3e0;border-radius:8px}.svt-add button,.svt-r button{font:inherit;font-weight:700;border:none;border-radius:8px;padding:6px 10px;background:#6a1b9a;color:#fff;cursor:pointer}.sv-team-perso{font:inherit;font-size:13px;margin:2px 0 6px;border:1px solid #ccc;border-radius:999px;background:#fff;padding:3px 10px;cursor:pointer}'; document.head.appendChild(stT); }
   function sendState(force) {
     if (!LIVE || !LIVE.link) return;
     clearTimeout(liveT);
@@ -1305,7 +1338,8 @@
   function onLiveMsg(d) {
     if (LIVE && !LIVE.prof && d && d.t !== 'end') { LIVE.prof = true; setTimeout(gateLycee, 0); }
     if (d.t === 'roster') { LIVE.roster = d; LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (LIVE.pendingWho) { LIVE.pendingWho = false; whoForLive(); } }
-    else if (d.t === 'mates') { MATES = (d.team || []).filter(function (m) { return m.id !== (ME && ME.id) && m.id !== LIVE.id; }); matesDraw(); }
+    else if (d.t === 'mates') { MATES = (d.team || []).filter(function (m) { return m.id !== (ME && ME.id) && m.id !== LIVE.id; }); matesDraw(); teamDraw(); }
+    else if (d.t === 'tlines') { TLINES = d.lines || []; teamDraw(); }
     else if (d.t === 'teams') { LIVE.teams = { org: d.org || 'libre', taken: d.taken || {} }; if (WHO_REDRAW) WHO_REDRAW(); orgCheck(); }
     else if (d.t === 'hello?') { hello(); }
     else if (d.t === 'msg') { toast('💬 Professeur : ' + d.text, 9000); }
@@ -1314,7 +1348,7 @@
     else if (d.t === 'timer') { setTimer(d.timer); }
     else if (d.t === 'oblig') { OBL = d.o || null; lsSet('sv-obl-' + FID, OBL); renderOblig(); if (OBL && !d.quiet) { toast('📌 Ton professeur t\'a donné du vocabulaire et de la grammaire obligatoires.'); var bx = $('.sv-oblig'); if (bx) bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); } sendState(true); }
     else if (d.t === 'group') { if (ME) { ME.g = d.g || ''; if (d.w) { ME.w = d.w; ME.wn = d.wn || []; ME.mode = !d.w.length ? 'solo' : d.w.length === 1 ? 'binome' : 'groupe'; } lsSet('sv-moi', ME); pill(); if (!d.quiet) toast(ME.wn && ME.wn.length ? '👥 Ton professeur t\'a mis(e) avec ' + ME.wn.join(', ') + '.' : '👤 Tu travailles seul(e).'); sendState(true); } }
-    else if (d.t === 'lock') { setLock(!!d.on, d.final); sendState(true); }
+    else if (d.t === 'lock') { setLock(!!d.on, d.final); sendState(true); teamDraw(); if (d.on && saveT) { clearTimeout(saveT); saveT = null; cloudSave(); } }
     else if (d.t === 'correct') { if (LIVE && LIVE.link) LIVE.link.send({ t: 'report', r: report() }); }
     else if (d.t === 'reveal') { reveal(d.act, d); }
     else if (d.t === 'fine') { fineShow(d.f); }
@@ -1361,7 +1395,7 @@
     $('[data-a="me-ok"]', card).onclick = function () { closeModal(); LIVE.ok = 1; okMark(); _setMe(); };
     $('[data-a="me-no"]', card).onclick = function () { ME.live = null; ME.w = []; ME.wn = []; ME.mode = ''; lsSet('sv-moi', ME); closeModal(); var RR = R || (LIVE.roster && LIVE.roster.classes); openWho(function () { hello(); }, RR && Object.keys(RR).length ? RR : undefined); };
   }
-  function leaveLive() { if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); setTimeout(gateLycee, 0); }
+  function leaveLive() { MATES = []; TLINES = []; setTimeout(function () { try { teamDraw(); matesDraw(); } catch (e) {} }, 0); if (LIVE && LIVE.link) { try { LIVE.link.send({ t: 'bye' }); } catch (e) {} LIVE.link.close(); } LIVE = null; lsSet('sv-live', null); document.body.classList.remove('sv-watched'); pill(); setTimeout(gateLycee, 0); }
   function openJoin() {
     var card = $('.sv-card', modal); modal.classList.add('on');
     card.innerHTML = '<h3>🎓 Séance en classe</h3><div class="sv-muted">Écris le code donné par ton professeur.</div><div style="margin:12px 0"><input class="sv-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"></div>' +
@@ -2107,7 +2141,7 @@
     }
     var first = lsGet('sv-gtab', 'k'); if (!$('button[data-gt="' + first + '"]', tabs)) first = 'k'; showTab(first);
     if (window.SV_CONSTRUCTOR) mountK();
-    else { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261221a'; sc.onload = mountK; document.head.appendChild(sc); }
+    else { var sv = document.createElement('script'); sv.src = SRC_DIR + 'constructor-verif.js?v=20261222a'; sv.onload = sv.onerror = function () { var sc = document.createElement('script'); sc.src = SRC_DIR + 'constructor.js?v=20261222a'; sc.onload = mountK; document.head.appendChild(sc); }; document.head.appendChild(sv); }
   }
   if (DD) { try { flagTarea(); reorganise(); } catch (e) { if (window.console) console.warn('reorganise', e); } }
 
