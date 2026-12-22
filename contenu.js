@@ -72,7 +72,7 @@ var GRAMMAIRE = [
   { id: "tiempos-pasado", emoji: "🕰️", titre: "¿Indefinido, imperfecto o perfecto?", sousTitre: "Choisir le temps du passé", niveaux: ["1", "0"],
     videos: [{ titre: "¿Indefinido, imperfecto o perfecto?", fichier: "docs/videos-grammaire/Los_tiempos_del_pasado.mp4", image: "docs/videos-grammaire/Los_tiempos_del_pasado.jpg" }], fiche: "" },
   { id: "hay-estar", emoji: "📍", titre: "Hay y estar", sousTitre: "Dire ce qu'il y a et situer", niveaux: ["5"],
-    videos: [{ titre: "Hay et estar", youtube: "https://youtu.be/NTnMxXtgU58" }], fiche: "" },
+    videos: [{ titre: "Hay y estar", fichier: "docs/videos-grammaire/Hay_y_estar.mp4", image: "docs/videos-grammaire/Hay_y_estar.jpg" }], fiche: "" },
   { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5"],
     videos: [{ titre: "Se + verbe", youtube: "https://youtu.be/LJsDWs471jg" }], fiche: "" },
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
