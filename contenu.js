@@ -78,7 +78,7 @@ var GRAMMAIRE = [
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
     videos: [{ titre: "Los números y los precios", fichier: "docs/videos-grammaire/Los_numeros_y_los_precios.mp4", image: "docs/videos-grammaire/Los_numeros_y_los_precios.jpg" }], fiche: "" },
   { id: "antes-hoy", emoji: "⏳", titre: "Antes y hoy", sousTitre: "Imparfait et présent", niveaux: ["4"],
-    videos: [{ titre: "Antes (imparfait) / hoy (présent)", youtube: "https://youtu.be/keNUU_SGL4M" }], fiche: "" },
+    videos: [{ titre: "Antes y hoy", fichier: "docs/videos-grammaire/Antes_y_hoy.mp4", image: "docs/videos-grammaire/Antes_y_hoy.jpg" }], fiche: "" },
   { id: "relativos", emoji: "🔗", titre: "Los relativos", sousTitre: "Que, quien, donde, lo que", niveaux: ["1"],
     videos: [{ titre: "Les relatifs", youtube: "https://youtu.be/4LbazoHYkH8" }], fiche: "" },
   { id: "voz-pasiva", emoji: "🔁", titre: "La voz pasiva", sousTitre: "Ser + participe passé", niveaux: ["0"],

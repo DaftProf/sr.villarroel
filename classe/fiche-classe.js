@@ -670,7 +670,9 @@
     { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '5',
       ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } },
     { t: 'Los números y los precios', f: 'Los_numeros_y_los_precios.mp4', img: 'Los_numeros_y_los_precios.jpg', niv: '5',
-      ok: function (g) { return /precio|n[úu]meros(?!(<\/b>)? de 0)/.test(g); } }
+      ok: function (g) { return /precio|n[úu]meros(?!(<\/b>)? de 0)/.test(g); } },
+    { t: 'Antes y hoy', f: 'Antes_y_hoy.mp4', img: 'Antes_y_hoy.jpg', niv: '4',
+      ok: function (g) { return /\bantes\b|ya no|todav[íi]a/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
