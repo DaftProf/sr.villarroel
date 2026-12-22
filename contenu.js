@@ -88,7 +88,7 @@ var GRAMMAIRE = [
   { id: "subjuntivo-imperfecto", emoji: "📝", titre: "El imperfecto de subjuntivo", sousTitre: "Que buscara, que tuviera…", niveaux: ["0"],
     videos: [{ titre: "El imperfecto de subjuntivo", fichier: "docs/videos-grammaire/El_imperfecto_de_subjuntivo.mp4", image: "docs/videos-grammaire/El_imperfecto_de_subjuntivo.jpg" }], fiche: "" },
   { id: "concordancia", emoji: "⚖️", titre: "La concordancia de tiempos", sousTitre: "Piden que… / pidieron que…", niveaux: ["0"],
-    videos: [{ titre: "La concordance des temps", youtube: "https://youtu.be/VLWUgB25GVA" }], fiche: "" },
+    videos: [{ titre: "La concordancia de los tiempos", fichier: "docs/videos-grammaire/La_concordancia_de_los_tiempos.mp4", image: "docs/videos-grammaire/La_concordancia_de_los_tiempos.jpg" }], fiche: "" },
   { id: "obligacion", emoji: "💪", titre: "Tener que, deber, poder", sousTitre: "Obligation, conseil, possibilité", niveaux: ["4", "0"],
     videos: [{ titre: "L'obligation et la possibilité", youtube: "https://youtu.be/tceX7a6XyzM" }], fiche: "" },
   { id: "conectores", emoji: "🧩", titre: "Los conectores lógicos", sousTitre: "Cause, conséquence, opposition…", niveaux: ["1", "0"],

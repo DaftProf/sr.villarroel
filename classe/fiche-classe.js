@@ -680,7 +680,9 @@
     { t: 'El pluscuamperfecto', f: 'El_pluscuamperfecto.mp4', img: 'El_pluscuamperfecto.jpg', niv: '1T',
       ok: function (g) { return /pluscuamperfecto(?!(<\/b>)? de subjuntivo)/.test(g); } },
     { t: 'El imperfecto de subjuntivo', f: 'El_imperfecto_de_subjuntivo.mp4', img: 'El_imperfecto_de_subjuntivo.jpg', niv: '1T',
-      ok: function (g) { return /imperfecto de(l)? subjuntivo|subjuntivo imperfecto/.test(g); } }
+      ok: function (g) { return /imperfecto de(l)? subjuntivo|subjuntivo imperfecto/.test(g); } },
+    { t: 'La concordancia de los tiempos', f: 'La_concordancia_de_los_tiempos.mp4', img: 'La_concordancia_de_los_tiempos.jpg', niv: '1T',
+      ok: function (g) { return /concordancia(<\/b>)? de (los )?tiempos/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
