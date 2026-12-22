@@ -70,7 +70,7 @@ var GRAMMAIRE = [
   { id: "encantar", emoji: "😍", titre: "Me encanta / Me encantan", sousTitre: "Dire que l'on adore", niveaux: ["5", "4"],
     videos: [{ titre: "Me gusta · Me encanta", fichier: "docs/videos-grammaire/Me_gusta.mp4", image: "docs/videos-grammaire/Me_gusta.jpg" }], fiche: "" },
   { id: "tiempos-pasado", emoji: "🕰️", titre: "¿Indefinido, imperfecto o perfecto?", sousTitre: "Choisir le temps du passé", niveaux: ["1", "0"],
-    videos: [{ titre: "Choisir le temps du passé", youtube: "https://youtu.be/pIuP5uMYWrQ" }], fiche: "" },
+    videos: [{ titre: "¿Indefinido, imperfecto o perfecto?", fichier: "docs/videos-grammaire/Los_tiempos_del_pasado.mp4", image: "docs/videos-grammaire/Los_tiempos_del_pasado.jpg" }], fiche: "" },
   { id: "hay-estar", emoji: "📍", titre: "Hay y estar", sousTitre: "Dire ce qu'il y a et situer", niveaux: ["5"],
     videos: [{ titre: "Hay et estar", youtube: "https://youtu.be/NTnMxXtgU58" }], fiche: "" },
   { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5"],

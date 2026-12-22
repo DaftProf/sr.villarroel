@@ -662,7 +662,9 @@
     { t: 'El pretérito perfecto', f: 'El_preterito_perfecto.mp4', img: 'El_preterito_perfecto.jpg', niv: '1T',
       ok: function (g) { return /pret[ée]rito perfecto/.test(g); } },
     { t: 'Los indefinidos', f: 'Los_indefinidos.mp4', img: 'Los_indefinidos.jpg', niv: 'T',
-      ok: function (g) { return /indefinidos/.test(g); } }
+      ok: function (g) { return /indefinidos/.test(g); } },
+    { t: '¿Indefinido, imperfecto o perfecto?', f: 'Los_tiempos_del_pasado.mp4', img: 'Los_tiempos_del_pasado.jpg', niv: '1T',
+      ok: function (g) { return /\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)[\s\S]*\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
