@@ -84,7 +84,7 @@ var GRAMMAIRE = [
   { id: "voz-pasiva", emoji: "🔁", titre: "La voz pasiva", sousTitre: "Ser + participe passé", niveaux: ["0"],
     videos: [{ titre: "La voz pasiva", fichier: "docs/videos-grammaire/La_voz_pasiva.mp4", image: "docs/videos-grammaire/La_voz_pasiva.jpg" }], fiche: "" },
   { id: "pluscuamperfecto", emoji: "⏪", titre: "El pluscuamperfecto", sousTitre: "Había + participe", niveaux: ["0"],
-    videos: [{ titre: "Le plus-que-parfait", youtube: "https://youtu.be/WkVSguCGzbg" }], fiche: "" },
+    videos: [{ titre: "El pluscuamperfecto", fichier: "docs/videos-grammaire/El_pluscuamperfecto.mp4", image: "docs/videos-grammaire/El_pluscuamperfecto.jpg" }], fiche: "" },
   { id: "subjuntivo-imperfecto", emoji: "📝", titre: "El imperfecto de subjuntivo", sousTitre: "Que buscara, que tuviera…", niveaux: ["0"],
     videos: [{ titre: "Le subjonctif imparfait", youtube: "https://youtu.be/_Hmfu7uMed4" }], fiche: "" },
   { id: "concordancia", emoji: "⚖️", titre: "La concordancia de tiempos", sousTitre: "Piden que… / pidieron que…", niveaux: ["0"],

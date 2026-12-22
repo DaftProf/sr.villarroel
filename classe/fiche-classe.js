@@ -676,7 +676,9 @@
     { t: 'Los relativos', f: 'Los_relativos.mp4', img: 'Los_relativos.jpg', niv: '1T',
       ok: function (g) { return /relativo/.test(g); } },
     { t: 'La voz pasiva', f: 'La_voz_pasiva.mp4', img: 'La_voz_pasiva.jpg', niv: '1T',
-      ok: function (g) { return /voz pasiva/.test(g); } }
+      ok: function (g) { return /voz pasiva/.test(g); } },
+    { t: 'El pluscuamperfecto', f: 'El_pluscuamperfecto.mp4', img: 'El_pluscuamperfecto.jpg', niv: '1T',
+      ok: function (g) { return /pluscuamperfecto(?!(<\/b>)? de subjuntivo)/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
