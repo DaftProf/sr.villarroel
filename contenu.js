@@ -66,7 +66,7 @@ var GRAMMAIRE = [
   { id: "preterito-perfecto", emoji: "⏳", titre: "El pretérito perfecto", sousTitre: "Le passé composé", niveaux: ["1", "0"],
     videos: [{ titre: "El pretérito perfecto", fichier: "docs/videos-grammaire/El_preterito_perfecto.mp4", image: "docs/videos-grammaire/El_preterito_perfecto.jpg" }], fiche: "" },
   { id: "indefinidos", emoji: "❔", titre: "Los indefinidos", sousTitre: "Algo, nada, alguien, nadie…", niveaux: ["0"],
-    videos: [{ titre: "Les indéfinis", youtube: "https://youtu.be/B__OZCX7cGU" }], fiche: "" },
+    videos: [{ titre: "Los indefinidos", fichier: "docs/videos-grammaire/Los_indefinidos.mp4", image: "docs/videos-grammaire/Los_indefinidos.jpg" }], fiche: "" },
   { id: "encantar", emoji: "😍", titre: "Me encanta / Me encantan", sousTitre: "Dire que l'on adore", niveaux: ["5", "4"],
     videos: [{ titre: "Me gusta · Me encanta", fichier: "docs/videos-grammaire/Me_gusta.mp4", image: "docs/videos-grammaire/Me_gusta.jpg" }], fiche: "" },
   { id: "tiempos-pasado", emoji: "🕰️", titre: "¿Indefinido, imperfecto o perfecto?", sousTitre: "Choisir le temps du passé", niveaux: ["1", "0"],
