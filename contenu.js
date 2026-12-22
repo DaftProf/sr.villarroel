@@ -74,7 +74,7 @@ var GRAMMAIRE = [
   { id: "hay-estar", emoji: "📍", titre: "Hay y estar", sousTitre: "Dire ce qu'il y a et situer", niveaux: ["5"],
     videos: [{ titre: "Hay y estar", fichier: "docs/videos-grammaire/Hay_y_estar.mp4", image: "docs/videos-grammaire/Hay_y_estar.jpg" }], fiche: "" },
   { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5"],
-    videos: [{ titre: "Se + verbe", youtube: "https://youtu.be/LJsDWs471jg" }], fiche: "" },
+    videos: [{ titre: "Se + verbo", fichier: "docs/videos-grammaire/Se_verbo.mp4", image: "docs/videos-grammaire/Se_verbo.jpg" }], fiche: "" },
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
     videos: [{ titre: "Les nombres et les prix", youtube: "https://youtu.be/Z0yhSBP5MYc" }], fiche: "" },
   { id: "antes-hoy", emoji: "⏳", titre: "Antes y hoy", sousTitre: "Imparfait et présent", niveaux: ["4"],

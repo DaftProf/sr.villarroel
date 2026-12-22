@@ -666,7 +666,9 @@
     { t: '¿Indefinido, imperfecto o perfecto?', f: 'Los_tiempos_del_pasado.mp4', img: 'Los_tiempos_del_pasado.jpg', niv: '1T',
       ok: function (g) { return /\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)[\s\S]*\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)/.test(g); } },
     { t: 'Hay y estar', f: 'Hay_y_estar.mp4', img: 'Hay_y_estar.jpg', niv: '5',
-      ok: function (g) { return /\bhay\b(?! que)/.test(g); } }
+      ok: function (g) { return /\bhay\b(?! que)/.test(g); } },
+    { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '5',
+      ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
