@@ -66546,6 +66546,39 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       $('[data-y]', ov).onclick = () => { closeModal(); res(true); };
     });
   }
+  // durée lisible : « 45 s », « 3 min 20 s », « 1 h 05 »
+  const dureeTxt = ms => { const t = Math.round((ms || 0) / 1000); if (t < 60) return t + ' s'; const m = Math.floor(t / 60), sec = t % 60; if (m < 60) return m + ' min' + (sec ? ' ' + String(sec).padStart(2, '0') + ' s' : ''); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+  const heureS = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  // Résumé des sorties pour le professeur, à partir du journal (heure, durée, écriture avant/après).
+  function infoSorties(journal, n, enCoursDepuis) {
+    const J = (journal || []).filter(j => j && j.a), vraies = J.filter(j => j.v), breves = J.filter(j => !j.v && !j.f), fen = J.filter(j => j.f);
+    const total = vraies.reduce((a, j) => a + j.d, 0) + (enCoursDepuis ? Date.now() - enCoursDepuis : 0);
+    const longue = vraies.slice().sort((a, b) => b.d - a.d)[0];
+    const susp = vraies.filter(j => j.d >= 60000 || (j.ap || 0) >= 20);
+    return { J, vraies, breves, fen, total, longue, susp, n: Math.max(n || 0, vraies.length) };
+  }
+  function htmlSorties(copieOuJournal, n, opts) {
+    opts = opts || {};
+    const I = infoSorties(copieOuJournal, n, opts.depuis);
+    const rouge = I.n || opts.depuis ? 'var(--red)' : 'inherit';
+    let h = 'Sorties de page : <b style="color:' + rouge + '">' + I.n + '</b>';
+    if (I.vraies.length || opts.depuis) h += ' · <b style="color:' + rouge + '">' + dureeTxt(I.total) + '</b> hors de la page au total' + (I.longue ? ' (la plus longue : ' + dureeTxt(I.longue.d) + ' à ' + heureS(I.longue.a).slice(0, 5) + ')' : '');
+    if (opts.depuis) h += ' · <b style="color:var(--red)">dehors en ce moment depuis ' + dureeTxt(Date.now() - opts.depuis) + '</b>';
+    if (I.breves.length) h += ' · <span class="muted">' + I.breves.length + ' brève' + (I.breves.length > 1 ? 's' : '') + ' de moins de 5 s, non comptée' + (I.breves.length > 1 ? 's' : '') + '</span>';
+    if (I.fen.length) h += ' · <span class="muted">autre fenêtre au premier plan ' + I.fen.length + ' fois (ordinateur)</span>';
+    if (I.n && !I.J.length) h += ' · <span class="muted">durées non enregistrées (contrôle passé avant le 22 décembre 2026)</span>';
+    if (!I.J.length) return h;
+    const ligne = j => {
+      const notes = [];
+      if (j.f) notes.push('une autre fenêtre était devant la page du contrôle (la page restait visible)');
+      else if (!j.v) notes.push('brève : souvent une notification ou un geste raté, non comptée');
+      if (!j.f && j.i >= 90000) notes.push('n\'écrivait plus depuis ' + dureeTxt(j.i) + ' avant : l\'écran a pu se mettre en veille tout seul');
+      if (j.ap != null) notes.push((j.ap >= 20 ? '⚠️ ' : '') + '+' + j.ap + ' mot' + (j.ap > 1 ? 's' : '') + ' écrits dans la minute qui suit le retour');
+      const fort = j.v && (j.d >= 60000 || (j.ap || 0) >= 20);
+      return '<li style="margin:2px 0' + (j.v ? '' : ';color:#777') + '">' + heureS(j.a) + ' → ' + heureS(j.a + j.d) + ' · <b' + (fort ? ' style="color:var(--red)"' : '') + '>' + dureeTxt(j.d) + '</b>' + (notes.length ? ' <span class="small">— ' + notes.join(' ; ') + '</span>' : '') + '</li>';
+    };
+    return h + '<details' + (I.susp.length ? ' open' : '') + ' style="margin-top:4px"><summary class="small" style="cursor:pointer">Détail des sorties (heure, durée, écriture au retour)</summary><ol class="small" style="margin:4px 0 0;padding-left:20px">' + I.J.map(ligne).join('') + '</ol></details>';
+  }
   function toast(msg) { const t = document.createElement('div'); t.textContent = msg; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:10px 18px;border-radius:10px;z-index:200;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
   function topbar(right) {
@@ -66638,7 +66671,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
         ${(E.exam.type === 'co' || E.exam.audio) ? `<li><span class="ic">🎧</span><span class="lab">Mets ton casque. Tu peux écouter le document <b>${+E.exam.ecoutes ? E.exam.ecoutes + ' fois' : 'autant de fois que tu veux'}</b>${E.exam.pauseOk === false ? ', sans pause' : ' ; tu peux faire pause pour écrire, mais pas revenir en arrière'}.</span></li>
         <li><span class="ic">✍️</span><span class="lab">Réponds aux questions ${E.exam.langueReponses === 'espagnol' ? 'en espagnol' : 'en français'}. Il n'y a pas de correcteur.</span></li>` : `<li><span class="ic">✍️</span><span class="lab">Il n'y a pas de correcteur : relis-toi bien. Les boutons <b>á é í ó ú ñ ¿ ¡</b> t'aident à écrire.</span></li>
         <li><span class="ic">🖍️</span><span class="lab">Surligne le vocabulaire et la grammaire obligatoires avec le surligneur.</span></li>`}
-        <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page (pas d'autre onglet ni d'autre application). Si tu sors de la page, ton professeur le voit : préviens-le tout de suite.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
+        <li><span class="ic">🚫</span><span class="lab">Ne quitte pas la page (pas d'autre onglet ni d'autre application). Si tu sors de la page, ton professeur voit à quelle heure et combien de temps tu es resté dehors : préviens-le tout de suite.${+E.exam.sortiesMax ? ' Au bout de <b>' + E.exam.sortiesMax + ' sorties</b>, ta copie est rendue automatiquement.' : ''}</span></li>
         <li><span class="ic">📩</span><span class="lab">Quand tu rends ta copie, tu ne peux plus la modifier. Tu as tout de suite ta note et ta correction.</span></li>
       </ul>
       <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="back">← Ce n'est pas moi</button><button class="btn primary big" id="go">Commencer le contrôle</button></div>
@@ -66651,7 +66684,8 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       try {
         const r = await commencerAvecEssais(n => { err.textContent = 'Le serveur est occupé : nouvel essai automatique (' + n + '). Ne recharge pas la page.'; });
         if (r.copie) return montrerCopie(r.copie);
-        E.debut = r.debut; E.sorties = r.sorties || 0; E.test = false; E.derniereFrappe = 0;
+        E.debut = r.debut; E.sorties = r.sorties || 0; E.test = false; E.derniereFrappe = 0; E.dehorsDepuis = 0;
+        E.journal = (LS.get('acc_journal_' + E.exam.id + '_' + E.eleve.id, null) || []).filter(j => j && j.a >= r.debut);
         const dejaIci = ['acc_brouillon_', 'acc_rep_', 'acc_notes_'].some(k => LS.get(k + E.exam.id + '_' + E.eleve.id, null));
         vueControle();
         if (!dejaIci && Date.now() - E.debut > 120000) app.insertAdjacentHTML('afterbegin', '<div class="banner info" id="autreApp">📱 Tu as déjà commencé ce contrôle. Si c\'était sur un autre appareil, <b>ferme la page du contrôle sur l\'autre appareil</b> : sinon il peut gêner l\'enregistrement de ta copie.</div>');
@@ -66908,6 +66942,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
   // --- sauvegarde automatique du brouillon dans le tableur (toutes les ~minutes) ---
   function demarrerSauvegarde(lire) {
     clearInterval(E.sauvTimer); E.sauverMaintenant = null;
+    E.lire = lire;
     if (E.test || modeLocal()) return;
     let dernier = '', dernierEnvoi = 0;
     const envoyerB = (keep, siChange) => {
@@ -66918,7 +66953,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       if (siChange && sig === dernier && Date.now() - dernierEnvoi < 28000) return;
       dernierEnvoi = Date.now();
       // signal de vie pour le suivi en direct du professeur : page visible ou non, sorties, heure
-      b = Object.assign({}, b, { vie: { t: Date.now(), dehors: !!document.hidden || !document.hasFocus(), sorties: E.sorties || 0 } });
+      b = Object.assign({}, b, { vie: { t: Date.now(), dehors: !!document.hidden, depuis: E.dehorsDepuis || 0, sorties: E.sorties || 0, journal: E.journal || [] } });
       dernier = sig;
       const body = JSON.stringify({ action: 'brouillon', examId: E.exam.id, eleveId: E.eleve.id, brouillon: b });
       try { fetch(urlScript(), { method: 'POST', body, keepalive: !!keep && body.length < 60000 }).catch(() => { dernier = ''; }); } catch (e) { dernier = ''; }
@@ -66957,7 +66992,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     const msgs = { temps: 'Le temps est écoulé : ta copie est rendue.', sorties: 'Trop de sorties de page : ta copie est rendue.', eleve: '' };
     modal(`<div class="loading"><div class="spin"></div><div><b>${esc(msgs[raison] || '')}</b><br>Envoi de ta copie…</div></div>`, 'sm');
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
-    const copie = { type: 'co', examId: E.exam.id, eleveId: E.eleve.id, nom: E.eleve.nom, prenom: E.eleve.prenom, classe: E.exam.classe, liste: '', titre: E.exam.titre, date: E.exam.date, debut: E.debut, rendueLe: Date.now(), sorties: E.sorties, raison, tt: !!E.eleve.tt,
+    const copie = { type: 'co', examId: E.exam.id, eleveId: E.eleve.id, nom: E.eleve.nom, prenom: E.eleve.prenom, classe: E.exam.classe, liste: '', titre: E.exam.titre, date: E.exam.date, debut: E.debut, rendueLe: Date.now(), sorties: E.sorties, journal: (E.journal || []).slice(-80), raison, tt: !!E.eleve.tt,
       ecoutes: E.ecoutesUtilisees ? E.ecoutesUtilisees() : 0, reponses: (E.exam.questions || []).map(k => ({ id: k.id, reponse: r[k.id] })), test: !!E.test };
     if (modeLocal()) {
       try { copie.resultat = await corrigerSurPlaceCO(copie); copie.statut = 'corrigee'; }
@@ -67008,32 +67043,58 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
   }
 
   // --- surveillance des sorties ---
+  // Chaque sortie est notée dans un journal avec son heure et sa DURÉE (mesurée au retour, même si la tablette
+  // a mis la page en pause). Moins de 2 s : ignorée (notification, geste raté). De 2 à 5 s : « brève », notée
+  // mais pas comptée. 5 s ou plus : vraie sortie, comptée. Pour chaque sortie on garde aussi depuis combien de temps
+  // l'élève n'écrivait plus (écran mis en veille ?) et combien de mots il a écrits dans la minute qui suit son retour.
+  const SORTIE_BREVE = 2000, SORTIE_VRAIE = 5000;
   let survOn = false, lastOut = 0;
+  const motsDe = o => { let n = 0; const f = v => { if (typeof v === 'string') n += (v.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; else if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (k !== 'vie' && k !== 'surlignages') f(v[k]); }); }; f(o); return n; };
+  const motsMaintenant = () => { try { return E.lire ? motsDe(E.lire()) : 0; } catch (e) { return 0; } };
   function surveiller() {
     if (survOn) return; survOn = true;
-    const out = E.horsJeu = () => {
-      if (E.rendu || !E.exam || E.test || !E.enCours) return;
-      const now = Date.now(); if (now - lastOut < 1500) return; lastOut = now;
+    E.journal = E.journal || [];
+    let caché = 0, inactif = 0, motsAvant = 0, flou = 0;
+    const partir = () => {
+      if (E.rendu || !E.exam || E.test || !E.enCours || caché) return;
+      caché = Date.now(); flou = 0;
+      inactif = E.derniereFrappe ? caché - E.derniereFrappe : caché - (E.debut || caché);
+      motsAvant = motsMaintenant();
+      E.dehorsDepuis = caché;
       if (E.sauverMaintenant) E.sauverMaintenant(true);
-      E.sorties++;
-      api('sortie', { examId: E.exam.id, eleveId: E.eleve.id, sorties: E.sorties }).catch(() => { });
-      const ban = $('#sortieBan');
-      if (ban) { ban.style.display = 'block'; ban.textContent = '⚠️ Tu es sorti de la page du contrôle (' + E.sorties + ' fois). Préviens tout de suite ton professeur.' + (+E.exam.sortiesMax ? ' Au bout de ' + E.exam.sortiesMax + ' sorties, ta copie sera rendue automatiquement.' : ''); }
-      E.alerteSortie = true;
-      if (+E.exam.sortiesMax && E.sorties >= +E.exam.sortiesMax) rendre('sorties');
     };
-    // Seule une VRAIE sortie de la page compte (autre onglet, autre application, écran d'accueil de la tablette) :
-    // la page doit rester cachée au moins 1 seconde. Le clavier, les touches de volume, la sortie du plein écran
-    // ou un clic hors de la fenêtre ne comptent pas. Aucun point n'est retiré : l'élève doit prévenir son professeur.
-    let tCache = null;
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { clearTimeout(tCache); tCache = setTimeout(() => { if (document.hidden) out(); }, 1000); }
-      else {
-        clearTimeout(tCache);
-        if (E.sauverMaintenant && E.enCours) setTimeout(() => E.sauverMaintenant(), 400);
-        if (E.alerteSortie && E.enCours && !E.rendu) { E.alerteSortie = false; toast('⚠️ Tu es sorti de la page : préviens tout de suite ton professeur.'); }
+    const revenir = () => {
+      if (!caché) return;
+      const a = caché, d = Date.now() - a; caché = 0; E.dehorsDepuis = 0;
+      if (E.rendu || !E.enCours || d < SORTIE_BREVE) return;
+      const ent = { a, d, i: Math.max(0, inactif), av: motsAvant, v: d >= SORTIE_VRAIE ? 1 : 0 };
+      E.journal.push(ent); if (E.journal.length > 80) E.journal.splice(0, E.journal.length - 80);
+      const garder = () => { try { LS.set('acc_journal_' + E.exam.id + '_' + E.eleve.id, E.journal); } catch (e) { } }; garder();
+      setTimeout(() => { ent.ap = Math.max(0, motsMaintenant() - motsAvant); garder(); if (E.sauverMaintenant && E.enCours) E.sauverMaintenant(); }, 60000);
+      if (ent.v) {
+        lastOut = Date.now(); E.sorties++;
+        api('sortie', { examId: E.exam.id, eleveId: E.eleve.id, sorties: E.sorties }).catch(() => { });
+        const ban = $('#sortieBan');
+        if (ban) { ban.style.display = 'block'; ban.textContent = '⚠️ Tu es sorti de la page du contrôle (' + E.sorties + ' fois, ' + dureeTxt(d) + ' la dernière fois). Ton professeur voit combien de temps tu es resté dehors : préviens-le tout de suite.' + (+E.exam.sortiesMax ? ' Au bout de ' + E.exam.sortiesMax + ' sorties, ta copie sera rendue automatiquement.' : ''); }
+        toast('⚠️ Tu es sorti de la page : préviens tout de suite ton professeur.');
+        if (+E.exam.sortiesMax && E.sorties >= +E.exam.sortiesMax) { rendre('sorties'); return; }
       }
-    });
+      if (E.sauverMaintenant && E.enCours) setTimeout(() => E.sauverMaintenant(), 400);
+    };
+    E.horsJeu = partir;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) partir(); else revenir(); });
+    window.addEventListener('pageshow', revenir);
+    // Ordinateur seulement : une autre fenêtre au premier plan sans que la page soit cachée (deuxième écran,
+    // fenêtre à côté). Noté à part, jamais compté. Sur tablette, le centre de contrôle (son, luminosité) fait
+    // perdre le « focus » sans quitter la page : on l'ignore.
+    if (!ECRAN_TACTILE) {
+      window.addEventListener('blur', () => { if (E.enCours && !E.rendu && !document.hidden) flou = Date.now(); });
+      window.addEventListener('focus', () => {
+        if (!flou || caché) { flou = 0; return; }
+        const d = Date.now() - flou, a = flou; flou = 0;
+        if (d >= SORTIE_VRAIE && E.enCours && !E.rendu) { E.journal.push({ a, d, f: 1 }); try { LS.set('acc_journal_' + E.exam.id + '_' + E.eleve.id, E.journal); } catch (e) { } if (E.sauverMaintenant) setTimeout(() => E.sauverMaintenant(), 400); }
+      });
+    }
     window.addEventListener('focus', () => { if (E.sauverMaintenant && E.enCours && Date.now() - lastOut < 600000) setTimeout(() => E.sauverMaintenant(), 400); });
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && E.enCours && !E.rendu && E.exam.pleinEcran !== false && !ECRAN_TACTILE && !$('#lock')) {
@@ -67074,7 +67135,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     const msgs = { temps: 'Le temps est écoulé : ta copie est rendue.', sorties: 'Trop de sorties de page : ta copie est rendue.', eleve: '' };
     modal(`<div class="loading"><div class="spin"></div><div><b>${esc(msgs[raison] || '')}</b><br>Correction de ta copie…</div></div>`, 'sm');
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
-    const copie = { examId: E.exam.id, eleveId: E.eleve.id, nom: E.eleve.nom, prenom: E.eleve.prenom, classe: E.exam.classe, liste: E.sujet.nom || '', titre: E.exam.titre, date: E.exam.date, debut: E.debut, rendueLe: Date.now(), sorties: E.sorties, raison, tt: !!E.eleve.tt, texte, surlignages,
+    const copie = { examId: E.exam.id, eleveId: E.eleve.id, nom: E.eleve.nom, prenom: E.eleve.prenom, classe: E.exam.classe, liste: E.sujet.nom || '', titre: E.exam.titre, date: E.exam.date, debut: E.debut, rendueLe: Date.now(), sorties: E.sorties, journal: (E.journal || []).slice(-80), raison, tt: !!E.eleve.tt, texte, surlignages,
       consigne: E.exam.consigne, niveau: E.exam.niveau || '4ème (niveau A1-A2)', sujet: E.sujet, bareme: E.exam.bareme, connecteurs: E.exam.connecteurs, exigerSurlignage: !!E.exam.exigerSurlignage, test: !!E.test };
     if (modeLocal()) {
       try { copie.resultat = await corrigerSurPlace(copie); copie.statut = 'corrigee'; }
@@ -67308,7 +67369,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     return `<div class="cmp">
       <div class="cmp-head"><div class="cmp-id"><div class="t">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div>
         <div class="nm">${nomHtml(copie)} <span class="muted" style="font-weight:400;font-size:.75em">· ${esc(nomClasse(copie.classe))}</span></div>
-        <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && !prof ? ' · sorties de page : ' + (copie.sorties || 0) + (copie.tt ? ' · tiers-temps' : '') : ''}</div></div>
+        <div class="d">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${raison ? ' · ' + raison : ''}${opts.prof && copie.tt ? ' · tiers-temps' : ''}</div>${opts.prof && !prof ? '<div class="d">' + htmlSorties(copie.journal, copie.sorties) + '</div>' : ''}</div>
         <div class="cmp-droite">${PIX_BADGE}<div class="cmp-notes">${crits}${total}</div></div></div>
       ${nf != null && nf !== s.note ? '<div class="hc">Note modifiée par le professeur (auto : ' + fmt(s.note) + ').</div>' : ''}
       ${r.pertinence && r.pertinence.remarque ? '<div class="hc" style="font-size:.9em;margin:2px 0"><b>Pertinence et expression' + (r.pertinence.note != null ? ' ' + fmt(r.pertinence.note) + ' / 5' : '') + ' :</b> ' + esc(r.pertinence.remarque) + '</div>' : ''}
@@ -67376,7 +67437,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div class="muted small">${esc(copie.titre || '')}${copie.liste ? ' · ' + esc(libSujet(copie.liste)) : ''}</div><h2 style="margin:4px 0">${nomHtml(copie)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
-        ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b>${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
+        ${opts.prof ? `<div class="small" style="margin-top:4px">${htmlSorties(copie.journal, copie.sorties)}${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur || 20}</small></div>${s.format === 'projet' ? '<div class="muted small">écrit — l\'oral est noté à part sur 5</div>' : ''}${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
       </div>
       ${critsEE(s, d, r)}
@@ -67707,9 +67768,10 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       const sc = r.c && r.c.resultat && r.c.resultat.scores;
       const etat = r.c ? (r.c.resultat ? '<span class="pill ok">corrigée</span>' : r.c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction…</span>') : r.s ? '<span class="pill run">pas rendue</span>' + (r.s.brouillon ? ' <span class="small muted">brouillon ' + fmtHeure(r.s.brouillonMaj) + '</span>' : '') : '<span class="pill no">pas commencée</span>';
       const sorties = r.c ? r.c.sorties : r.s ? r.s.sorties : 0;
+      const jr = r.c ? r.c.journal : r.s && r.s.brouillon && r.s.brouillon.vie ? r.s.brouillon.vie.journal : null, tD = jr ? infoSorties(jr, 0).total : 0;
       return `<tr class="${r.c || r.s ? 'click' : ''}" data-r="${i}">${anonActif() ? '<td><b>🔒 ' + esc(anonCode({ eleveId: r.e.id })) + '</b></td><td></td>' : '<td><b>' + esc(r.e.nom) + '</b></td><td>' + esc(r.e.prenom) + '</td>'}${co ? '' : '<td>' + esc(r.c ? r.c.liste : (r.e.liste || '')) + '</td>'}<td>${etat}</td>
         ${co ? '<td class="num">' + (sc ? fmt(sc.points) + ' / ' + fmt(sc.total) : '') + '</td>' : (fmtEE === 'projet' ? [sc && sc.vocab, sc && sc.grammaire, sc && sc.langue] : [sc && sc.vocab, sc && sc.grammaire, sc && (sc.orthographe != null ? sc.orthographe : sc.langue), sc && (sc.syntaxe != null ? sc.syntaxe : sc.expression)]).map(v => '<td class="num">' + (sc && v != null ? fmt(v) : '') + '</td>').join('')}
-        <td class="num big">${r.note != null ? fmt(r.note) + (r.c && r.c.noteFinale != null ? '*' : '') : ''}</td><td class="num" style="color:${sorties ? 'var(--red)' : 'inherit'}">${sorties || ''}</td><td class="small">${r.c ? fmtHeure(r.c.rendueLe) : r.s ? 'commencée à ' + fmtHeure(r.s.debut) : ''}</td></tr>`;
+        <td class="num big">${r.note != null ? fmt(r.note) + (r.c && r.c.noteFinale != null ? '*' : '') : ''}</td><td class="num" style="color:${sorties ? 'var(--red)' : 'inherit'}" title="${tD ? 'temps total hors de la page : ' + dureeTxt(tD) : ''}">${sorties || ''}${tD ? '<div class="small">' + dureeTxt(tD) + '</div>' : ''}</td><td class="small">${r.c ? fmtHeure(r.c.rendueLe) : r.s ? 'commencée à ' + fmtHeure(r.s.debut) : ''}</td></tr>`;
     }).join('')}</tbody></table></div><p class="muted small">Cliquez sur un élève pour voir sa copie (corrigée, en cours de correction ou brouillon). * = note modifiée par vous. ${modeLocal() ? '' : 'Actualisation automatique toutes les 20 secondes.'}</p>`;
     $$('tr.click').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.r]; if (r.c && r.c.resultat) detailCopie(r.c); else if (r.c) detailBrute(r.c); else detailSuivi(r); });
     $('#live').onclick = () => suiviDirect();
@@ -67730,7 +67792,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     const x = P.exam, e = r.e, s = r.s, b = s.brouillon, co = x.type === 'co';
     const vu = b ? (co ? (x.questions || []).map((q, i) => '<p><b>' + (i + 1) + '. ' + esc(q.texte) + '</b><br>' + esc(((b.reponses || {})[q.id]) || '—') + '</p>').join('') : '<div class="copie">' + (esc(b.texte || '') || '<span class="muted">(vide)</span>') + '</div>') : '<p class="muted">Aucun brouillon enregistré pour cet élève.</p>';
     const ov = modal(`<h2>${esc(e.prenom)} ${esc(e.nom)} <span class="pill run">pas rendue</span></h2>
-      <p class="muted small">Commencé à ${fmtHeure(s.debut)} · sorties de page : ${s.sorties || 0}${b ? ' · brouillon enregistré à ' + fmtHeure(s.brouillonMaj) : ''}</p>
+      <p class="muted small">Commencé à ${fmtHeure(s.debut)}${b ? ' · brouillon enregistré à ' + fmtHeure(s.brouillonMaj) : ''}</p><p class="small">${htmlSorties(b && b.vie && b.vie.journal, s.sorties, { depuis: b && b.vie && b.vie.dehors && b.vie.depuis })}</p>
       <h3>Brouillon</h3>${vu}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cl">Fermer</button><button class="btn danger" id="raz">Autoriser à recommencer</button>${b ? '<button class="btn primary" id="rb">Rendre ce brouillon comme copie</button>' : ''}</div>`);
     $('#cl', ov).onclick = closeModal;
@@ -67738,7 +67800,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     if (b) $('#rb', ov).onclick = async () => {
       if (!(await confirmer('Rendre ce brouillon ?', 'Le brouillon de ' + esc(e.prenom + ' ' + e.nom) + ' devient sa copie et sera corrigé par le Correcteur.', 'Rendre la copie'))) return;
       const suj = sujetDe(x, e);
-      const c = { examId: x.id, eleveId: e.id, nom: e.nom, prenom: e.prenom, classe: x.classe, liste: suj.nom || '', titre: x.titre, date: x.date, debut: s.debut, rendueLe: Date.now(), sorties: s.sorties || 0, raison: 'professeur', tt: !!e.tt };
+      const c = { examId: x.id, eleveId: e.id, nom: e.nom, prenom: e.prenom, classe: x.classe, liste: suj.nom || '', titre: x.titre, date: x.date, debut: s.debut, rendueLe: Date.now(), sorties: s.sorties || 0, raison: 'professeur', tt: !!e.tt, journal: (b.vie && b.vie.journal) || [] };
       if (co) Object.assign(c, { type: 'co', ecoutes: 0, reponses: (x.questions || []).map(q => ({ id: q.id, reponse: (b.reponses || {})[q.id] || '' })) });
       else Object.assign(c, { texte: b.texte || '', surlignages: b.surlignages || [], consigne: x.consigne, niveau: x.niveau || '4ème (niveau A1-A2)', sujet: suj, bareme: x.bareme, connecteurs: x.connecteurs, exigerSurlignage: !!x.exigerSurlignage });
       try { await api('rendre', { copie: c }); toast('Copie rendue : elle va être corrigée'); P.recharger && P.recharger(); } catch (er) { toast(er.message); }
@@ -67779,11 +67841,12 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
         const c = P.copies.find(k => k.eleveId === e.id), s = P.suivi.find(k => k.eleveId === e.id);
         const b = s && s.brouillon, vie = b && b.vie, t = Math.max(vie ? vie.t : 0, s ? s.brouillonMaj || 0 : 0);
         const sorties = Math.max(c ? c.sorties || 0 : 0, s ? s.sorties || 0 : 0, vie ? vie.sorties || 0 : 0);
+        const tDehors = infoSorties(c && c.journal || vie && vie.journal, 0, !c && vie && vie.dehors && vie.depuis).total;
         let cls = 'no', etat = 'Pas commencé';
         if (c) { cls = 'ok'; etat = '✅ Copie rendue'; nR++; }
         else if (s) {
           const age = t ? Date.now() - t : 1e9;
-          if (vie && vie.dehors && age < 90000) { cls = 'red'; etat = '⚠️ Hors de la page'; nD++; }
+          if (vie && vie.dehors) { cls = 'red'; etat = '⚠️ Hors de la page' + (vie.depuis ? ' depuis ' + dureeTxt(Date.now() - vie.depuis) : ''); nD++; }
           else if (age > 90000) { cls = 'warn'; etat = '⏳ Plus de signal ' + (t ? depuis(t) : ''); nS++; }
           else { cls = 'run'; etat = '✍️ En train d\'écrire'; nE++; }
         }
@@ -67792,7 +67855,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
         const info = co ? (rep != null ? rep + ' / ' + (x.questions || []).length + ' réponses' : '') : (texte ? nbMots(texte) + ' mots' : '');
         const apercu = co ? '' : texte ? (ouvert[e.id] ? esc(texte) : esc(texte.length > 220 ? '…' + texte.slice(-220) : texte)) : '<span class="muted">Rien d\'écrit pour l\'instant.</span>';
         if (grand === e.id) grandHtml = '<div class="grandecran"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>' + esc(e.prenom) + ' ' + esc(e.nom) + ' — ' + etat + (sorties ? ' · ' + sorties + ' sortie(s)' : '') + '</b><button class="btn" id="grandCl">Fermer l\'écran</button></div>' + ecran(e, s, c, etat, cls, true) + '</div>';
-        return `<div class="livecard ${cls}" data-id="${esc(e.id)}"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(e.nom)} ${esc(e.prenom)}</b>${sorties ? '<span class="pill red">' + sorties + ' sortie' + (sorties > 1 ? 's' : '') + '</span>' : ''}</div>
+        return `<div class="livecard ${cls}" data-id="${esc(e.id)}"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(e.nom)} ${esc(e.prenom)}</b>${sorties ? '<span class="pill red" title="temps total hors de la page">' + sorties + ' sortie' + (sorties > 1 ? 's' : '') + (tDehors ? ' · ' + dureeTxt(tDehors) : '') + '</span>' : ''}</div>
           <div class="etat">${etat}</div><div class="small muted">${[info, s && !c && t ? 'dernier signal ' + depuis(t) : '', c ? 'rendue à ' + fmtHeure(c.rendueLe) : ''].filter(Boolean).join(' · ')}</div>
           ${modeVue === 'ecrans' ? ecran(e, s, c, etat, cls, false) : co ? '' : '<div class="livetxt">' + apercu + '</div>'}</div>`;
       }).join('');
@@ -67835,7 +67898,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
     const co = c.type === 'co', x = P.exam;
     const vu = co ? (x.questions || []).map((q, i) => '<p><b>' + (i + 1) + '. ' + esc(q.texte) + '</b><br>' + esc(((c.reponses || []).find(r => r.id === q.id) || {}).reponse || '—') + '</p>').join('') : '<div class="copie">' + (esc(c.texte || '') || '<span class="muted">(vide)</span>') + '</div>';
     const ov = modal(`<h2>${nomHtml(c)} ${c.statut === 'erreur' ? '<span class="pill red">erreur de correction</span>' : '<span class="pill run">correction en cours…</span>'}</h2>
-      <p class="muted small">Rendue à ${fmtHeure(c.rendueLe)} · sorties de page : ${c.sorties || 0}. ${c.statut === 'erreur' ? 'Cliquez sur « Recorriger les copies en erreur » dans le Correcteur.' : 'La correction apparaîtra ici dès que le Correcteur l\'aura faite.'}</p>
+      <p class="muted small">Rendue à ${fmtHeure(c.rendueLe)} · ${htmlSorties(c.journal, c.sorties)}. ${c.statut === 'erreur' ? 'Cliquez sur « Recorriger les copies en erreur » dans le Correcteur.' : 'La correction apparaîtra ici dès que le Correcteur l\'aura faite.'}</p>
       <h3>Copie de l'élève</h3>${vu}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cl">Fermer</button></div>`);
     $('#cl', ov).onclick = closeModal;
@@ -67859,7 +67922,7 @@ Réponds UNIQUEMENT avec ce JSON : {"rejeter":[numéros des relevés à retirer]
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div class="muted small">${esc(copie.titre || '')} · Compréhension orale</div><h2 style="margin:4px 0">${nomHtml(copie)} <span class="muted" style="font-weight:400">· ${esc(nomClasse(copie.classe))}</span></h2>
         <div class="muted small">${esc(fmtDate(copie.date))} · rendue à ${fmtHeure(copie.rendueLe)}${copie.debut ? ' (commencée à ' + fmtHeure(copie.debut) + ')' : ''}${raison ? ' · ' + raison : ''}</div>
-        ${opts.prof ? `<div class="small" style="margin-top:4px">Sorties de page : <b style="color:${copie.sorties ? 'var(--red)' : 'inherit'}">${copie.sorties || 0}</b> · écoutes : ${copie.ecoutes || 0}${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
+        ${opts.prof ? `<div class="small" style="margin-top:4px">${htmlSorties(copie.journal, copie.sorties)} · écoutes : ${copie.ecoutes || 0}${copie.tt ? ' · tiers-temps' : ''}</div>` : ''}</div>
         <div class="center"><div class="note">${fmt(nf != null ? nf : s.note)}<small> / ${s.sur}</small></div><div class="muted small">${fmt(s.points)} point${s.points > 1 ? 's' : ''} sur ${fmt(s.total)}</div>${nf != null && nf !== s.note ? '<div class="muted small">note modifiée par le professeur (auto : ' + fmt(s.note) + ')</div>' : ''}</div>
       </div>
       ${r.simplifiee ? '<div class="banner info" style="margin-top:12px">Correction simplifiée (sans Claude) : les questions ouvertes sont à corriger par le professeur.</div>' : ''}
