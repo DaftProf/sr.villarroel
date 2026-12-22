@@ -674,7 +674,9 @@
     { t: 'Antes y hoy', f: 'Antes_y_hoy.mp4', img: 'Antes_y_hoy.jpg', niv: '41',
       ok: function (g) { return /\bantes\b|ya no|todav[íi]a/.test(g); } },
     { t: 'Los relativos', f: 'Los_relativos.mp4', img: 'Los_relativos.jpg', niv: '1T',
-      ok: function (g) { return /relativo/.test(g); } }
+      ok: function (g) { return /relativo/.test(g); } },
+    { t: 'La voz pasiva', f: 'La_voz_pasiva.mp4', img: 'La_voz_pasiva.jpg', niv: '1T',
+      ok: function (g) { return /voz pasiva/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
