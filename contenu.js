@@ -80,7 +80,7 @@ var GRAMMAIRE = [
   { id: "antes-hoy", emoji: "⏳", titre: "Antes y hoy", sousTitre: "Imparfait et présent", niveaux: ["4"],
     videos: [{ titre: "Antes y hoy", fichier: "docs/videos-grammaire/Antes_y_hoy.mp4", image: "docs/videos-grammaire/Antes_y_hoy.jpg" }], fiche: "" },
   { id: "relativos", emoji: "🔗", titre: "Los relativos", sousTitre: "Que, quien, donde, lo que", niveaux: ["1"],
-    videos: [{ titre: "Les relatifs", youtube: "https://youtu.be/4LbazoHYkH8" }], fiche: "" },
+    videos: [{ titre: "Los relativos", fichier: "docs/videos-grammaire/Los_relativos.mp4", image: "docs/videos-grammaire/Los_relativos.jpg" }], fiche: "" },
   { id: "voz-pasiva", emoji: "🔁", titre: "La voz pasiva", sousTitre: "Ser + participe passé", niveaux: ["0"],
     videos: [{ titre: "La voix passive", youtube: "https://youtu.be/VAaWRsA_F9s" }], fiche: "" },
   { id: "pluscuamperfecto", emoji: "⏪", titre: "El pluscuamperfecto", sousTitre: "Había + participe", niveaux: ["0"],
