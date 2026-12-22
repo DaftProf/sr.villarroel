@@ -71,6 +71,10 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 /* conversation */
 #conv{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fffdf8;display:none;flex-direction:column;z-index:35;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
 #conv.on{display:flex}
+body.conv-bottom #conv{top:38vh;width:100vw;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3);overflow:hidden}
+body.conv-side #conv{width:min(560px,55vw)}
+body.conv-bottom #board,body.conv-bottom #hud-me,body.conv-bottom #world-label,body.conv-bottom #inventory,body.conv-bottom #pad,body.conv-bottom #tools,body.conv-bottom #prof-bar{display:none!important}
+body.conv-side #board,body.conv-side #pad{display:none!important}
 .cv-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#8338ec;color:#fff}
 .cv-head .small{color:#e8dcff}
 .cv-mode{background:#f3edff;padding:6px 14px;font-size:13px}
@@ -2889,7 +2893,9 @@ function animateAvatar(av, moving, dt, t) {
   av.phase += dt * (moving ? 9 : 0); av.idle += dt;
   const s = moving ? Math.sin(av.phase) * .7 : 0;
   av.legs[0].rotation.x = s; av.legs[1].rotation.x = -s;
-  if (av.emo && av.emoUntil > t) { av.arms.forEach((a, i) => { a.rotation.x = -1.2; a.rotation.z = i ? .45 : -.45; }); }
+  if (av.shakeUntil > t && !(av.shakeFrom > t)) { // poignée de main
+    av.arms[1].rotation.x = -1.25 + Math.sin(t * 16) * .2; av.arms[1].rotation.z = .02; av.arms[0].rotation.x = 0; av.arms[0].rotation.z = -.12;
+  } else if (av.emo && av.emoUntil > t) { av.arms.forEach((a, i) => { a.rotation.x = -1.2; a.rotation.z = i ? .45 : -.45; }); }
   else { av.arms[0].rotation.x = -s * .8; av.arms[1].rotation.x = s * .8; const sw = moving ? 0 : Math.sin(av.idle * 1.6) * .04; av.arms[0].rotation.z = -.12 - sw; av.arms[1].rotation.z = .12 + sw; }
   av.body.position.y = moving ? Math.abs(Math.cos(av.phase)) * .05 : 0;
   av.head.rotation.z = moving ? Math.sin(av.phase) * .05 : Math.sin(av.idle * .9) * .04;
@@ -3313,7 +3319,11 @@ class Host {
       if (p.colleUntil > now) { p.m = 0; continue; }
       if (p.conv) { // il vient voir son partenaire
         const c = this.convs.get(p.conv); const o = c && this.players.get(this.other(c, id));
-        if (o && o.world === p.world) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > 2) step(o.x - dx / d * 1.8, o.z - dz / d * 1.8, .25); else { p.m = 0; p.ry = Math.atan2(-dx, -dz); } } else p.m = 0;
+        if (o && o.world === p.world) {
+          const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
+          if (b.meetCid !== p.conv) { b.meetCid = p.conv; b.meet = d > 1.75 ? { x: (o.x + p.x) / 2 - dx / d * .8, z: (o.z + p.z) / 2 - dz / d * .8 } : null; } // même règle que les joueurs : chacun va vers le milieu
+          if (b.meet && d > 1.65 && !step(b.meet.x, b.meet.z, .25)) { } else { b.meet = null; p.m = 0; p.ry = Math.atan2(-dx, -dz); }
+        } else p.m = 0;
         continue;
       }
       if (step(b.tx, b.tz, .22)) { if (now > b.next) { const s = R(worldSpots(p.world)); b.tx = s[0] + (Math.random() - .5) * 2; b.tz = s[1] + (Math.random() - .5) * 2; b.next = now + 1500 + Math.random() * 4000; } p.m = 0; }
@@ -3406,7 +3416,7 @@ class Client {
     this.avGroup = new THREE.Group(); this.scene.add(this.avGroup);
     this.buildHands();
     this.ray = new THREE.Raycaster();
-    const rs = () => { const w = window.innerWidth, h = window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); };
+    const rs = () => { const w = window.innerWidth, h = window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this._lv = null; this.camera.updateProjectionMatrix(); };
     window.addEventListener('resize', rs); rs();
     this.bindInput();
     this.clock = new THREE.Clock();
@@ -3552,15 +3562,26 @@ class Client {
       this.checkPortals();
     }
     this.moving = moving;
+    // la conversation commence : on s'avance face à face (1,3 m) et on se serre la main
+    if (this.conv && this.meet) {
+      const o = this.others.get(this.conv.partner), dx = this.meet.x - this.x, dz = this.meet.z - this.z, d = Math.hypot(dx, dz);
+      const near = o && Math.hypot(o.x - this.x, o.z - this.z) < 1.65;
+      if (d > .06 && !near && this.t < this.meet.until) { const st = Math.min(d, dt * 2.6); [this.x, this.z] = this.collide(this.x + dx / d * st, this.z + dz / d * st); moving = true; }
+      else { this.meet = null; this.sendPos(true); }
+      if (o) { const ty = Math.atan2(-(o.x - this.x), -(o.z - this.z)); let dy = ty - this.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; this.yaw += dy * Math.min(1, dt * 6); this.pitch += (-.08 - this.pitch) * Math.min(1, dt * 4); }
+      if (moving) { this.moving = true; this.sendPos(); }
+    }
+    this.layoutView();
     // caméra + mains
     this.camera.position.set(this.x, 1.62 + (moving ? Math.sin(t * 9) * .03 : 0), this.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
     if (this.sky) this.sky.update(this.camera, t, dt);
     if (this.hands) {
-      const holding = this.handEmo && this.handEmoUntil > t;
+      const holding = this.handEmo && this.handEmoUntil > t, shake = this.shakeUntil > t && !(this.shakeFrom > t);
       [this.handL, this.handR].forEach(h => {
-        const s = h.userData.s;
-        const tx = holding ? s * .2 : s * .36, ty = holding ? .05 : (moving ? Math.sin(t * 9 + (s > 0 ? Math.PI : 0)) * .025 : Math.sin(t * 2) * .005), rz = holding ? -s * .5 : 0;
+        const s = h.userData.s, sh = shake && s > 0;
+        const tx = sh ? .06 : holding ? s * .2 : s * .36, ty = sh ? .03 + Math.sin(t * 16) * .035 : holding ? .05 : (moving ? Math.sin(t * 9 + (s > 0 ? Math.PI : 0)) * .025 : Math.sin(t * 2) * .005), rz = sh ? -1.2 : holding ? -s * .5 : 0;
+        h.position.z += ((sh ? -.25 : 0) - h.position.z) * Math.min(1, dt * 8);
         h.position.x += (tx - h.position.x) * Math.min(1, dt * 8); h.position.y += (ty - h.position.y) * Math.min(1, dt * 8);
         h.rotation.z += (rz - h.rotation.z) * Math.min(1, dt * 8); h.rotation.x = holding ? .25 : 0;
       });
@@ -3573,6 +3594,7 @@ class Client {
       av.root.position.x += (o.x - av.root.position.x) * Math.min(1, dt * 10);
       av.root.position.z += (o.z - av.root.position.z) * Math.min(1, dt * 10);
       let dy = o.ry - av.root.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; av.root.rotation.y += dy * Math.min(1, dt * 10);
+      const inConv = o.st === 'conv'; if (av.wasConv !== undefined && av.wasConv !== inConv) { av.shakeFrom = t + (inConv ? 1.4 : 0); av.shakeUntil = av.shakeFrom + 1.8; } av.wasConv = inConv;
       animateAvatar(av, o.m, dt, t);
       if (av.emo) av.emo.visible = av.emoUntil > t;
     }
@@ -3742,12 +3764,29 @@ class Client {
     d.querySelector('.inner').innerHTML = h; d.classList.add('on');
     d.querySelectorAll('button').forEach(b => b.onclick = () => { d.classList.remove('on'); const a = b.dataset.a; this.send({ t: 'inviteReply', from: m.from, accept: a !== 'no', mode: a === 'order' ? 'order' : 'free' }); });
   }
+  /* le panneau de conversation ne doit pas cacher le face-à-face : on décale l'image 3D dans la partie visible */
+  layoutView() {
+    const w = window.innerWidth, h = window.innerHeight, on = $('#conv').classList.contains('on');
+    const bottom = on && w / h < 1.2, side = on && !bottom;
+    const key = [w, h, on, bottom].join();
+    if (key === this._lv) return; this._lv = key;
+    document.body.classList.toggle('conv-bottom', bottom); document.body.classList.toggle('conv-side', side && w < 1100);
+    if (!on) { this.camera.clearViewOffset(); this.camera.zoom = 1; }
+    else if (bottom) { const vis = h * .38; this.camera.setViewOffset(w, h, 0, (h - vis) / 2, w, h); this.camera.zoom = .6; }
+    else { const pw = Math.min(560, w < 1100 ? w * .55 : 560); this.camera.setViewOffset(w, h, pw / 2, 0, w, h); this.camera.zoom = 1; }
+    this.camera.updateProjectionMatrix();
+  }
   /* ---------- conversation ---------- */
   startConv(m) {
     $('#inv-sent').classList.remove('on'); $('#invited').classList.remove('on'); this.closeMenu();
     this.conv = { ...m, log: [], turn: null, state: 'wait', gained: 0, idx: 0, total: 0 };
     this.walkTarget = null; if (this.marker) this.marker.visible = false;
-    const o = this.others.get(m.partner); if (o) { this.yaw = Math.atan2(-(o.x - this.x), -(o.z - this.z)); this.pitch = -.05; }
+    const o = this.others.get(m.partner);
+    if (o) { // point de rencontre : chacun s'avance vers le milieu, face à face à 1,3 m
+      const dx = o.x - this.x, dz = o.z - this.z, d = Math.hypot(dx, dz) || 1, mx = (o.x + this.x) / 2, mz = (o.z + this.z) / 2;
+      this.meet = d > 1.75 ? { x: mx - dx / d * .8, z: mz - dz / d * .8, until: this.t + 4 } : null;
+    }
+    this.shakeFrom = this.t + (this.meet ? 1.4 : 0); this.shakeUntil = this.shakeFrom + 1.8;
     $('#conv').classList.add('on'); this.renderConv();
   }
   convMsg(m) {
@@ -3854,7 +3893,7 @@ class Client {
     }, 200);
   }
   endConv(m) {
-    const c = this.conv; this.conv = null;
+    const c = this.conv; this.conv = null; this.meet = null; this.shakeUntil = this.t + 1.8; // on se serre la main pour se dire au revoir
     const P = $('#conv');
     const pend = m.pendingFree ? `<p class="small">⏳ ${m.pendingFree} message(s) en écriture libre attendent la validation du professeur.</p>` : '';
     P.innerHTML = `<div class="cv-endbox"><div class="big">${m.reason === 'done' ? '🎉' : '👋'}</div><h3>${esc(m.why)}</h3><p class="pts">+${m.gained} points</p>${pend}${c && !this.isProf && !(c.partnerProf) ? `<p class="small">Tu pourras reparler avec ${esc(c.partnerPseudo)} après 2 conversations avec d'autres joueurs. Va trouver quelqu'un d'autre ! 🏃</p>` : ''}<button class="ok" id="cv-close">Continuer à jouer</button></div>`;
