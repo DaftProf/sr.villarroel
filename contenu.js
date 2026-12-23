@@ -92,7 +92,7 @@ var GRAMMAIRE = [
   { id: "obligacion", emoji: "💪", titre: "Tener que, deber, poder", sousTitre: "Obligation, conseil, possibilité", niveaux: ["4", "0"],
     videos: [{ titre: "Tener que, hay que, deber, poder", fichier: "docs/videos-grammaire/Tener_que_hay_que_deber_poder.mp4", image: "docs/videos-grammaire/Tener_que_hay_que_deber_poder.jpg" }], fiche: "" },
   { id: "conectores", emoji: "🧩", titre: "Los conectores lógicos", sousTitre: "Cause, conséquence, opposition…", niveaux: ["1", "0"],
-    videos: [{ titre: "Les connecteurs logiques", youtube: "https://youtu.be/WBDCjBDY6pM" }], fiche: "" },
+    videos: [{ titre: "Los conectores lógicos", fichier: "docs/videos-grammaire/Los_conectores_logicos.mp4", image: "docs/videos-grammaire/Los_conectores_logicos.jpg" }], fiche: "" },
   { id: "presentarse", emoji: "👋", titre: "Presentarse", sousTitre: "Me llamo, soy, tengo, vivo", niveaux: ["5"],
     videos: [{ titre: "Se présenter", youtube: "https://youtu.be/2-Lc9ibbKYc" }], fiche: "" },
   { id: "preguntas", emoji: "❓", titre: "Las preguntas", sousTitre: "¿Cómo? ¿Dónde? ¿Cuántos?", niveaux: ["5", "4"],
