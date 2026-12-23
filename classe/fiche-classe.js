@@ -682,7 +682,9 @@
     { t: 'El imperfecto de subjuntivo', f: 'El_imperfecto_de_subjuntivo.mp4', img: 'El_imperfecto_de_subjuntivo.jpg', niv: '1T',
       ok: function (g) { return /imperfecto de(l)? subjuntivo|subjuntivo imperfecto/.test(g); } },
     { t: 'La concordancia de los tiempos', f: 'La_concordancia_de_los_tiempos.mp4', img: 'La_concordancia_de_los_tiempos.jpg', niv: '1T',
-      ok: function (g) { return /concordancia(<\/b>)? de (los )?tiempos/.test(g); } }
+      ok: function (g) { return /concordancia(<\/b>)? de (los )?tiempos/.test(g); } },
+    { t: 'Tener que, hay que, deber, poder', f: 'Tener_que_hay_que_deber_poder.mp4', img: 'Tener_que_hay_que_deber_poder.jpg', niv: '41T',
+      ok: function (g) { return /tener que|\bdeber\b|hay que/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

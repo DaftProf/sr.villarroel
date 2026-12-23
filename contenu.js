@@ -90,7 +90,7 @@ var GRAMMAIRE = [
   { id: "concordancia", emoji: "⚖️", titre: "La concordancia de tiempos", sousTitre: "Piden que… / pidieron que…", niveaux: ["0"],
     videos: [{ titre: "La concordancia de los tiempos", fichier: "docs/videos-grammaire/La_concordancia_de_los_tiempos.mp4", image: "docs/videos-grammaire/La_concordancia_de_los_tiempos.jpg" }], fiche: "" },
   { id: "obligacion", emoji: "💪", titre: "Tener que, deber, poder", sousTitre: "Obligation, conseil, possibilité", niveaux: ["4", "0"],
-    videos: [{ titre: "L'obligation et la possibilité", youtube: "https://youtu.be/tceX7a6XyzM" }], fiche: "" },
+    videos: [{ titre: "Tener que, hay que, deber, poder", fichier: "docs/videos-grammaire/Tener_que_hay_que_deber_poder.mp4", image: "docs/videos-grammaire/Tener_que_hay_que_deber_poder.jpg" }], fiche: "" },
   { id: "conectores", emoji: "🧩", titre: "Los conectores lógicos", sousTitre: "Cause, conséquence, opposition…", niveaux: ["1", "0"],
     videos: [{ titre: "Les connecteurs logiques", youtube: "https://youtu.be/WBDCjBDY6pM" }], fiche: "" },
   { id: "presentarse", emoji: "👋", titre: "Presentarse", sousTitre: "Me llamo, soy, tengo, vivo", niveaux: ["5"],
