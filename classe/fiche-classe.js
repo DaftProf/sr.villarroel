@@ -686,7 +686,9 @@
     { t: 'Tener que, hay que, deber, poder', f: 'Tener_que_hay_que_deber_poder.mp4', img: 'Tener_que_hay_que_deber_poder.jpg', niv: '41T',
       ok: function (g) { return /tener que|\bdeber\b|hay que/.test(g); } },
     { t: 'Los conectores lógicos', f: 'Los_conectores_logicos.mp4', img: 'Los_conectores_logicos.jpg', niv: '541T',
-      ok: function (g) { return /conectores|por eso|así que/.test(g); } }
+      ok: function (g) { return /conectores|por eso|así que/.test(g); } },
+    { t: '¡Me presento!', f: 'Presentarse.mp4', img: 'Presentarse.jpg', niv: '54',
+      ok: function (g) { return /me llamo/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

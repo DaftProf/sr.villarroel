@@ -94,7 +94,7 @@ var GRAMMAIRE = [
   { id: "conectores", emoji: "🧩", titre: "Los conectores lógicos", sousTitre: "Cause, conséquence, opposition…", niveaux: ["1", "0"],
     videos: [{ titre: "Los conectores lógicos", fichier: "docs/videos-grammaire/Los_conectores_logicos.mp4", image: "docs/videos-grammaire/Los_conectores_logicos.jpg" }], fiche: "" },
   { id: "presentarse", emoji: "👋", titre: "Presentarse", sousTitre: "Me llamo, soy, tengo, vivo", niveaux: ["5"],
-    videos: [{ titre: "Se présenter", youtube: "https://youtu.be/2-Lc9ibbKYc" }], fiche: "" },
+    videos: [{ titre: "¡Me presento!", fichier: "docs/videos-grammaire/Presentarse.mp4", image: "docs/videos-grammaire/Presentarse.jpg" }], fiche: "" },
   { id: "preguntas", emoji: "❓", titre: "Las preguntas", sousTitre: "¿Cómo? ¿Dónde? ¿Cuántos?", niveaux: ["5", "4"],
     videos: [{ titre: "Poser une question", youtube: "https://youtu.be/tXJxJAKAIm4" }], fiche: "" },
   { id: "numeros-20", emoji: "🔢", titre: "Los números de 0 a 20", sousTitre: "Compter jusqu'à vingt", niveaux: ["5"],
