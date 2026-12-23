@@ -105,6 +105,12 @@ var GRAMMAIRE = [
     videos: [{ titre: "Los comparativos", fichier: "docs/videos-grammaire/Los_comparativos.mp4", image: "docs/videos-grammaire/Los_comparativos.jpg" }], fiche: "" },
   { id: "me-gustaria", emoji: "🙏", titre: "Me gustaría + infinitivo", sousTitre: "J'aimerais…", niveaux: ["4"],
     videos: [{ titre: "Me gustaría + infinitivo", fichier: "docs/videos-grammaire/Me_gustaria.mp4", image: "docs/videos-grammaire/Me_gustaria.jpg" }], fiche: "" },
+  { id: "adjetivos", emoji: "🧍", titre: "Ser + adjetivo y el plural", sousTitre: "Décrire : l'accord et le pluriel", niveaux: ["5"],
+    videos: [{ titre: "Ser + adjetivo y el plural", fichier: "docs/videos-grammaire/Ser_adjetivo_plural.mp4", image: "docs/videos-grammaire/Ser_adjetivo_plural.jpg" }], fiche: "" },
+  { id: "el-tiempo", emoji: "🌦️", titre: "El tiempo", sousTitre: "La météo : hace calor, llueve…", niveaux: ["5"],
+    videos: [], fiche: "" },
+  { id: "ir-a", emoji: "🚀", titre: "Ir a + infinitivo", sousTitre: "Le futur proche", niveaux: ["5"],
+    videos: [], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
     videos: [{ titre: "Oponer y conceder", fichier: "docs/videos-grammaire/Oponer_y_conceder.mp4", image: "docs/videos-grammaire/Oponer_y_conceder.jpg" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
@@ -158,7 +164,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S1/5_S1_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: ["presente", "gustar", "posesivos", "numeros-precios", "conectores", "presentarse", "preguntas", "irregulares-presente"],
+      { id: "5-S2", emoji: "🙋", titre: "Séquence 2", sousTitre: "¡Así soy yo, así eres tú!", notions: ["adjetivos", "presente", "gustar", "posesivos", "numeros-precios", "conectores", "presentarse", "preguntas", "irregulares-presente"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S2_26-27.pdf?v=20261221d" },
@@ -269,7 +275,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S4/5_S4_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S5", emoji: "🕐", titre: "Séquence 5", sousTitre: "Oye, ¿qué hora es?", notions: ["se-verbo", "preguntas", "irregulares-presente", "comparativos"],
+      { id: "5-S5", emoji: "🕐", titre: "Séquence 5", sousTitre: "Oye, ¿qué hora es?", notions: ["el-tiempo", "se-verbo", "preguntas", "irregulares-presente", "comparativos"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S5_26-27.pdf?v=20261221d" },
@@ -301,7 +307,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S5/5_S5_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "5-S6", emoji: "🌍", titre: "Séquence 6", sousTitre: "¿Por qué tantas personas hablan español?", notions: ["hay-estar", "se-verbo", "numeros-precios", "obligacion"],
+      { id: "5-S6", emoji: "🌍", titre: "Séquence 6", sousTitre: "¿Por qué tantas personas hablan español?", notions: ["ir-a", "hay-estar", "se-verbo", "numeros-precios", "obligacion"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/5-S6_26-27.pdf?v=20261221d" },

@@ -703,7 +703,9 @@
     { t: 'Desde, desde hace, hace, durante', f: 'Desde_desde_hace_hace_durante.mp4', img: 'Desde_desde_hace_hace_durante.jpg', niv: '541T',
       ok: function (g) { return /desde hace|\bdesde\b|\bdurante\b|llevar \+ gerundio/.test(g); } },
     { t: 'Me gustaría + infinitivo', f: 'Me_gustaria.mp4', img: 'Me_gustaria.jpg', niv: '4',
-      ok: function (g) { return /gustaría|quisiera/.test(g); } }
+      ok: function (g) { return /gustaría|quisiera/.test(g); } },
+    { t: 'Ser + adjetivo y el plural', f: 'Ser_adjetivo_plural.mp4', img: 'Ser_adjetivo_plural.jpg', niv: '5',
+      ok: function (g) { return /ser\s*\+\s*adjetivo|el plural|concordancia: alto/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
