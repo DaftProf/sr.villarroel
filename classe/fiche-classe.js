@@ -697,7 +697,9 @@
     { t: 'Los irregulares del presente', f: 'Los_irregulares_del_presente.mp4', img: 'Los_irregulares_del_presente.jpg', niv: '54',
       ok: function (g) { return /irregulares en|presente con yo|regulares e irregulares|los irregulares \(|\bhago\b|\btengo\b|\bsalgo\b/.test(g); } },
     { t: 'Los comparativos', f: 'Los_comparativos.mp4', img: 'Los_comparativos.jpg', niv: '541T',
-      ok: function (g) { return /comparativos|más… que|más tarde que|tan… como/.test(g); } }
+      ok: function (g) { return /comparativos|más… que|más tarde que|tan… como/.test(g); } },
+    { t: 'Oponer y conceder', f: 'Oponer_y_conceder.mp4', img: 'Oponer_y_conceder.jpg', niv: '41T',
+      ok: function (g) { return /aunque|a pesar de|sin embargo|no… sino|mientras que|concesi/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

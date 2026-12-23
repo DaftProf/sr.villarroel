@@ -106,7 +106,7 @@ var GRAMMAIRE = [
   { id: "me-gustaria", emoji: "🙏", titre: "Me gustaría + infinitivo", sousTitre: "J'aimerais…", niveaux: ["4"],
     videos: [{ titre: "Me gustaría + infinitivo", youtube: "" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
-    videos: [{ titre: "Opposer et nuancer", youtube: "https://youtu.be/ouCg2zw6uHo" }], fiche: "" },
+    videos: [{ titre: "Oponer y conceder", fichier: "docs/videos-grammaire/Oponer_y_conceder.mp4", image: "docs/videos-grammaire/Oponer_y_conceder.jpg" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
     videos: [{ titre: "Les prépositions de temps", youtube: "https://youtu.be/XQ7-PpLiLps" }], fiche: "" }
 ];
