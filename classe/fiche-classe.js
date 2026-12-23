@@ -699,7 +699,9 @@
     { t: 'Los comparativos', f: 'Los_comparativos.mp4', img: 'Los_comparativos.jpg', niv: '541T',
       ok: function (g) { return /comparativos|más… que|más tarde que|tan… como/.test(g); } },
     { t: 'Oponer y conceder', f: 'Oponer_y_conceder.mp4', img: 'Oponer_y_conceder.jpg', niv: '41T',
-      ok: function (g) { return /aunque|a pesar de|sin embargo|no… sino|mientras que|concesi/.test(g); } }
+      ok: function (g) { return /aunque|a pesar de|sin embargo|no… sino|mientras que|concesi/.test(g); } },
+    { t: 'Desde, desde hace, hace, durante', f: 'Desde_desde_hace_hace_durante.mp4', img: 'Desde_desde_hace_hace_durante.jpg', niv: '541T',
+      ok: function (g) { return /desde hace|\bdesde\b|\bdurante\b|llevar \+ gerundio/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

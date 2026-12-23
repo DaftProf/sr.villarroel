@@ -108,7 +108,7 @@ var GRAMMAIRE = [
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
     videos: [{ titre: "Oponer y conceder", fichier: "docs/videos-grammaire/Oponer_y_conceder.mp4", image: "docs/videos-grammaire/Oponer_y_conceder.jpg" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
-    videos: [{ titre: "Les prépositions de temps", youtube: "https://youtu.be/XQ7-PpLiLps" }], fiche: "" }
+    videos: [{ titre: "Desde, desde hace, hace, durante", fichier: "docs/videos-grammaire/Desde_desde_hace_hace_durante.mp4", image: "docs/videos-grammaire/Desde_desde_hace_hace_durante.jpg" }], fiche: "" }
 ];
 
 /* ---------------------------------------------------------------------
