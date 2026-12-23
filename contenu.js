@@ -96,7 +96,7 @@ var GRAMMAIRE = [
   { id: "presentarse", emoji: "👋", titre: "Presentarse", sousTitre: "Me llamo, soy, tengo, vivo", niveaux: ["5"],
     videos: [{ titre: "¡Me presento!", fichier: "docs/videos-grammaire/Presentarse.mp4", image: "docs/videos-grammaire/Presentarse.jpg" }], fiche: "" },
   { id: "preguntas", emoji: "❓", titre: "Las preguntas", sousTitre: "¿Cómo? ¿Dónde? ¿Cuántos?", niveaux: ["5", "4"],
-    videos: [{ titre: "Poser une question", youtube: "https://youtu.be/tXJxJAKAIm4" }], fiche: "" },
+    videos: [{ titre: "Las preguntas", fichier: "docs/videos-grammaire/Las_preguntas.mp4", image: "docs/videos-grammaire/Las_preguntas.jpg" }], fiche: "" },
   { id: "numeros-20", emoji: "🔢", titre: "Los números de 0 a 20", sousTitre: "Compter jusqu'à vingt", niveaux: ["5"],
     videos: [{ titre: "Les nombres de 0 à 20", youtube: "https://youtu.be/tNV8DwlcABg" }], fiche: "" },
   { id: "irregulares-presente", emoji: "⚡", titre: "Los irregulares del presente", sousTitre: "Soy, estoy, tengo, voy, hago…", niveaux: ["4", "1"],

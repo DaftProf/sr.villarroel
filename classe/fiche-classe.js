@@ -688,7 +688,9 @@
     { t: 'Los conectores lógicos', f: 'Los_conectores_logicos.mp4', img: 'Los_conectores_logicos.jpg', niv: '541T',
       ok: function (g) { return /conectores|por eso|así que/.test(g); } },
     { t: '¡Me presento!', f: 'Presentarse.mp4', img: 'Presentarse.jpg', niv: '54',
-      ok: function (g) { return /me llamo/.test(g); } }
+      ok: function (g) { return /me llamo/.test(g); } },
+    { t: 'Las preguntas', f: 'Las_preguntas.mp4', img: 'Las_preguntas.jpg', niv: '54',
+      ok: function (g) { return /preguntas|interrogativ|¿(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
