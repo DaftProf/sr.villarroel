@@ -237,7 +237,7 @@ var NIVEAUX = [
           ]},
           { titre: "Etapa 7", sousTitre: "CE-EO · El Día de las Velitas", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Etapa 7 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa7_eleve.html" },
-            { type: "video", emoji: "🎬", titre: "Fabriquer le comecocos (la cocotte en papier)", lien: "https://youtu.be/MTVUlCDipa8" }
+            { type: "video", emoji: "🎬", titre: "Fabriquer le comecocos (la cocotte en papier)", lien: "docs/5-Cinquieme/5-S3/El_comecocos.mp4" }
           ]},
           { titre: "Etapa 8", sousTitre: "Evaluación 2 – Proyecto · «El burrito sabanero»", ressources: [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/5-Cinquieme/5-S3/5_S3_Etapa8_eleve.html" }
