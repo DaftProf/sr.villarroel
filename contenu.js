@@ -71,9 +71,9 @@ var GRAMMAIRE = [
     videos: [{ titre: "Me gusta · Me encanta", fichier: "docs/videos-grammaire/Me_gusta.mp4", image: "docs/videos-grammaire/Me_gusta.jpg" }], fiche: "" },
   { id: "tiempos-pasado", emoji: "🕰️", titre: "¿Indefinido, imperfecto o perfecto?", sousTitre: "Choisir le temps du passé", niveaux: ["1", "0"],
     videos: [{ titre: "¿Indefinido, imperfecto o perfecto?", fichier: "docs/videos-grammaire/Los_tiempos_del_pasado.mp4", image: "docs/videos-grammaire/Los_tiempos_del_pasado.jpg" }], fiche: "" },
-  { id: "hay-estar", emoji: "📍", titre: "Hay y estar", sousTitre: "Dire ce qu'il y a et situer", niveaux: ["5"],
+  { id: "hay-estar", emoji: "📍", titre: "Hay y estar", sousTitre: "Dire ce qu'il y a et situer", niveaux: ["5", "4"],
     videos: [{ titre: "Hay y estar", fichier: "docs/videos-grammaire/Hay_y_estar.mp4", image: "docs/videos-grammaire/Hay_y_estar.jpg" }], fiche: "" },
-  { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5"],
+  { id: "se-verbo", emoji: "👥", titre: "Se + verbo", sousTitre: "Dire « on » : se habla, se comen", niveaux: ["5", "4"],
     videos: [{ titre: "Se + verbo", fichier: "docs/videos-grammaire/Se_verbo.mp4", image: "docs/videos-grammaire/Se_verbo.jpg" }], fiche: "" },
   { id: "numeros-precios", emoji: "💰", titre: "Los números y los precios", sousTitre: "Les centaines, ¿Cuánto cuesta?", niveaux: ["5"],
     videos: [{ titre: "Los números y los precios", fichier: "docs/videos-grammaire/Los_numeros_y_los_precios.mp4", image: "docs/videos-grammaire/Los_numeros_y_los_precios.jpg" }], fiche: "" },
@@ -456,7 +456,7 @@ var NIVEAUX = [
             { type: "fiche", emoji: "🧠", titre: "Etapa 8 – Fiche pédagogique d'apprentissage", lien: "docs/4-Quatrieme/4-S3/4e_S3_Etapa8_eleve.html" }
           ]}
         ]},
-      { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: ["imperfecto", "antes-hoy"],
+      { id: "4-S4", emoji: "🕌", titre: "Séquence 4", sousTitre: "¿Qué historias nos cuentan las piedras de Andalucía?", notions: ["hay-estar", "imperfecto", "antes-hoy", "se-verbo"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
             { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/4-S4_26-27.pdf?v=20261221d" },

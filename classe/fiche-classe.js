@@ -665,14 +665,14 @@
       ok: function (g) { return /indefinidos/.test(g); } },
     { t: '¿Indefinido, imperfecto o perfecto?', f: 'Los_tiempos_del_pasado.mp4', img: 'Los_tiempos_del_pasado.jpg', niv: '1T',
       ok: function (g) { return /\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)[\s\S]*\b(indefinido|imperfecto|perfecto)\b(?! de subjuntivo)/.test(g); } },
-    { t: 'Hay y estar', f: 'Hay_y_estar.mp4', img: 'Hay_y_estar.jpg', niv: '5',
+    { t: 'Hay y estar', f: 'Hay_y_estar.mp4', img: 'Hay_y_estar.jpg', niv: '54',
       ok: function (g) { return /\bhay\b(?! que)/.test(g); } },
-    { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '5',
+    { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '54',
       ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } },
     { t: 'Los números y los precios', f: 'Los_numeros_y_los_precios.mp4', img: 'Los_numeros_y_los_precios.jpg', niv: '5',
       ok: function (g) { return /precio|n[úu]meros(?!\s*de 0)/.test(g); } },
     { t: 'Antes y hoy', f: 'Antes_y_hoy.mp4', img: 'Antes_y_hoy.jpg', niv: '41',
-      ok: function (g) { return /\bantes\b|ya no|todav[íi]a/.test(g); } },
+      ok: function (g) { return /\bantes\b|ya no|todav[íi]a|marcadores del pasado/.test(g); } },
     { t: 'Los relativos', f: 'Los_relativos.mp4', img: 'Los_relativos.jpg', niv: '1T',
       ok: function (g) { return /relativo/.test(g); } },
     { t: 'La voz pasiva', f: 'La_voz_pasiva.mp4', img: 'La_voz_pasiva.jpg', niv: '1T',
@@ -698,7 +698,7 @@
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
-    var g = String(DD.gram.es).replace(/<[^>]+>/g, ' ').toLowerCase(), niv = String(FID).charAt(0);
+    var g = String(DD.gram.es).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase(), niv = String(FID).charAt(0);
     var vids = VIDEOS_GRAM.filter(function (v) { return v.niv.indexOf(niv) >= 0 && v.ok(g); });
     if (!vids.length) return;
     var root = SRC_DIR.replace(/classe\/$/, '') + 'docs/videos-grammaire/';
@@ -2035,7 +2035,11 @@
   function reorganise() {
     var app = $('#app'); if (!app || app._svr) return;
     var EVF = /Evaluaci[oó]n/i.test((DD && DD.etapa) || document.title || '');
-    if (EVF) return;
+    if (EVF) { // fiche de révision d'une évaluation : seulement les boutons des vidéos, sous « Gramática exigida »
+      var ge = $('#app > .gram2') || $('#app .gx');
+      if (ge && !$('#app .sv-vids')) { var gv = document.createElement('div'); ge.parentNode.insertBefore(gv, ge.nextSibling); try { videosGrammaire(gv); } catch (e) {} }
+      return;
+    }
     app._svr = 1;
     try { if (SV_UNIFY) SV_UNIFY(); } catch (e) {}
     var kids = function () { return Array.prototype.slice.call(app.children); };
