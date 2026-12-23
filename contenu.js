@@ -102,7 +102,7 @@ var GRAMMAIRE = [
   { id: "irregulares-presente", emoji: "⚡", titre: "Los irregulares del presente", sousTitre: "Soy, estoy, tengo, voy, hago…", niveaux: ["4", "1"],
     videos: [{ titre: "Los irregulares del presente", fichier: "docs/videos-grammaire/Los_irregulares_del_presente.mp4", image: "docs/videos-grammaire/Los_irregulares_del_presente.jpg" }], fiche: "" },
   { id: "comparativos", emoji: "📈", titre: "Los comparativos", sousTitre: "Más que, menos que, tan como", niveaux: ["1"],
-    videos: [{ titre: "Les comparatifs", youtube: "https://youtu.be/74Zg_Bp79Kk" }], fiche: "" },
+    videos: [{ titre: "Los comparativos", fichier: "docs/videos-grammaire/Los_comparativos.mp4", image: "docs/videos-grammaire/Los_comparativos.jpg" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
     videos: [{ titre: "Opposer et nuancer", youtube: "https://youtu.be/ouCg2zw6uHo" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
