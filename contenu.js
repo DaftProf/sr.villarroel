@@ -100,7 +100,7 @@ var GRAMMAIRE = [
   { id: "numeros-20", emoji: "🔢", titre: "Los números de 0 a 20", sousTitre: "Compter jusqu'à vingt", niveaux: ["5"],
     videos: [{ titre: "Los números de 0 a 20", fichier: "docs/videos-grammaire/Los_numeros_de_0_a_20.mp4", image: "docs/videos-grammaire/Los_numeros_de_0_a_20.jpg" }], fiche: "" },
   { id: "irregulares-presente", emoji: "⚡", titre: "Los irregulares del presente", sousTitre: "Soy, estoy, tengo, voy, hago…", niveaux: ["4", "1"],
-    videos: [{ titre: "Les irréguliers du présent", youtube: "https://youtu.be/cdPerpaAidQ" }], fiche: "" },
+    videos: [{ titre: "Los irregulares del presente", fichier: "docs/videos-grammaire/Los_irregulares_del_presente.mp4", image: "docs/videos-grammaire/Los_irregulares_del_presente.jpg" }], fiche: "" },
   { id: "comparativos", emoji: "📈", titre: "Los comparativos", sousTitre: "Más que, menos que, tan como", niveaux: ["1"],
     videos: [{ titre: "Les comparatifs", youtube: "https://youtu.be/74Zg_Bp79Kk" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],

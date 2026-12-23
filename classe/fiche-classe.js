@@ -692,7 +692,9 @@
     { t: 'Las preguntas', f: 'Las_preguntas.mp4', img: 'Las_preguntas.jpg', niv: '54',
       ok: function (g) { return /preguntas|interrogativ|¿(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } },
     { t: 'Los números de 0 a 20', f: 'Los_numeros_de_0_a_20.mp4', img: 'Los_numeros_de_0_a_20.jpg', niv: '5',
-      ok: function (g) { return /n[úu]meros\s+de 0/.test(g); } }
+      ok: function (g) { return /n[úu]meros\s+de 0/.test(g); } },
+    { t: 'Los irregulares del presente', f: 'Los_irregulares_del_presente.mp4', img: 'Los_irregulares_del_presente.jpg', niv: '54',
+      ok: function (g) { return /irregulares en|presente con yo|regulares e irregulares|los irregulares \(|\bhago\b|\btengo\b|\bsalgo\b/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
