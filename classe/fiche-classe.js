@@ -705,7 +705,9 @@
     { t: 'Me gustaría + infinitivo', f: 'Me_gustaria.mp4', img: 'Me_gustaria.jpg', niv: '4',
       ok: function (g) { return /gustaría|quisiera/.test(g); } },
     { t: 'Ser + adjetivo y el plural', f: 'Ser_adjetivo_plural.mp4', img: 'Ser_adjetivo_plural.jpg', niv: '5',
-      ok: function (g) { return /ser\s*\+\s*adjetivo|el plural|concordancia: alto/.test(g); } }
+      ok: function (g) { return /ser\s*\+\s*adjetivo|el plural|concordancia: alto/.test(g); } },
+    { t: '¿Qué tiempo hace?', f: 'El_tiempo.mp4', img: 'El_tiempo.jpg', niv: '5',
+      ok: function (g) { return /hace calor|hace frío|llueve|nieva|qué tiempo/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
