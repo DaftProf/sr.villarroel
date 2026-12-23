@@ -670,7 +670,7 @@
     { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '5',
       ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } },
     { t: 'Los números y los precios', f: 'Los_numeros_y_los_precios.mp4', img: 'Los_numeros_y_los_precios.jpg', niv: '5',
-      ok: function (g) { return /precio|n[úu]meros(?!(<\/b>)? de 0)/.test(g); } },
+      ok: function (g) { return /precio|n[úu]meros(?!\s*de 0)/.test(g); } },
     { t: 'Antes y hoy', f: 'Antes_y_hoy.mp4', img: 'Antes_y_hoy.jpg', niv: '41',
       ok: function (g) { return /\bantes\b|ya no|todav[íi]a/.test(g); } },
     { t: 'Los relativos', f: 'Los_relativos.mp4', img: 'Los_relativos.jpg', niv: '1T',
@@ -690,7 +690,9 @@
     { t: '¡Me presento!', f: 'Presentarse.mp4', img: 'Presentarse.jpg', niv: '54',
       ok: function (g) { return /me llamo/.test(g); } },
     { t: 'Las preguntas', f: 'Las_preguntas.mp4', img: 'Las_preguntas.jpg', niv: '54',
-      ok: function (g) { return /preguntas|interrogativ|¿(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } }
+      ok: function (g) { return /preguntas|interrogativ|¿(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } },
+    { t: 'Los números de 0 a 20', f: 'Los_numeros_de_0_a_20.mp4', img: 'Los_numeros_de_0_a_20.jpg', niv: '5',
+      ok: function (g) { return /n[úu]meros\s+de 0/.test(g); } }
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;

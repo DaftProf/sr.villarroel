@@ -98,7 +98,7 @@ var GRAMMAIRE = [
   { id: "preguntas", emoji: "❓", titre: "Las preguntas", sousTitre: "¿Cómo? ¿Dónde? ¿Cuántos?", niveaux: ["5", "4"],
     videos: [{ titre: "Las preguntas", fichier: "docs/videos-grammaire/Las_preguntas.mp4", image: "docs/videos-grammaire/Las_preguntas.jpg" }], fiche: "" },
   { id: "numeros-20", emoji: "🔢", titre: "Los números de 0 a 20", sousTitre: "Compter jusqu'à vingt", niveaux: ["5"],
-    videos: [{ titre: "Les nombres de 0 à 20", youtube: "https://youtu.be/tNV8DwlcABg" }], fiche: "" },
+    videos: [{ titre: "Los números de 0 a 20", fichier: "docs/videos-grammaire/Los_numeros_de_0_a_20.mp4", image: "docs/videos-grammaire/Los_numeros_de_0_a_20.jpg" }], fiche: "" },
   { id: "irregulares-presente", emoji: "⚡", titre: "Los irregulares del presente", sousTitre: "Soy, estoy, tengo, voy, hago…", niveaux: ["4", "1"],
     videos: [{ titre: "Les irréguliers du présent", youtube: "https://youtu.be/cdPerpaAidQ" }], fiche: "" },
   { id: "comparativos", emoji: "📈", titre: "Los comparativos", sousTitre: "Más que, menos que, tan como", niveaux: ["1"],
