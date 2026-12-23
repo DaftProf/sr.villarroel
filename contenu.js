@@ -110,7 +110,7 @@ var GRAMMAIRE = [
   { id: "el-tiempo", emoji: "🌦️", titre: "El tiempo", sousTitre: "La météo : hace calor, llueve…", niveaux: ["5"],
     videos: [{ titre: "¿Qué tiempo hace?", fichier: "docs/videos-grammaire/El_tiempo.mp4", image: "docs/videos-grammaire/El_tiempo.jpg" }], fiche: "" },
   { id: "ir-a", emoji: "🚀", titre: "Ir a + infinitivo", sousTitre: "Le futur proche", niveaux: ["5"],
-    videos: [], fiche: "" },
+    videos: [{ titre: "Ir a + infinitivo", fichier: "docs/videos-grammaire/Ir_a_infinitivo.mp4", image: "docs/videos-grammaire/Ir_a_infinitivo.jpg" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
     videos: [{ titre: "Oponer y conceder", fichier: "docs/videos-grammaire/Oponer_y_conceder.mp4", image: "docs/videos-grammaire/Oponer_y_conceder.jpg" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
