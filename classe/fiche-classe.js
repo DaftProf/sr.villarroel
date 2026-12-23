@@ -624,9 +624,10 @@
   /* ---------- consignes : lire à voix haute + traduire chaque mot ---------- */
 
   /* ---------- Vidéos de grammaire (site) : bouton dans « Gramática exigida » ---------- */
+  // Une vidéo vaut pour TOUS les niveaux (demande de M. Villarroel) : seul le test « ok » sur la grammaire de l'Etapa compte ; « niv » n'est plus utilisé.
   var VIDEOS_GRAM = [
     { t: 'Le présent', f: 'El_presente.mp4?v=2', img: 'El_presente.jpg', niv: '54',
-      ok: function (g) { return /\bpresente\b(?!\s*!)/.test(g) && !/subjunt/.test(g); } },
+      ok: function (g) { return /\bpresente\b(?!\s*!)/.test(g.replace(/presente de(l)? subjuntivo/g, '')); } },
     { t: 'Ser y Estar', f: 'Ser_y_estar.mp4?v=2', img: 'Ser_y_estar.jpg', niv: '54',
       ok: function (g) { return /\bser\b/.test(g) && /\bestar\b/.test(g) && !/imperfecto|indefinido|gerundio/.test(g); } },
     { t: 'Me gusta · Me encanta', f: 'Me_gusta.mp4', img: 'Me_gusta.jpg', niv: '54',
@@ -652,7 +653,7 @@
     { t: 'Estar + gerundio', f: 'El_gerundio.mp4', img: 'El_gerundio.jpg', niv: '41',
       ok: function (g) { return /gerundio/.test(g); } },
     { t: 'También, tampoco', f: 'Tambien_tampoco.mp4', img: 'Tambien_tampoco.jpg', niv: '4',
-      ok: function (g) { return /tambi[ée]n|tampoco|a m[ií] s[ií]/.test(g); } },
+      ok: function (g) { return /tambi[ée]n|tampoco|a m[ií] s[ií]/.test(g.replace(/sino tambi[ée]n|después, tambi[ée]n/g, '')); } },
     { t: 'Traducir « on »', f: 'Traducir_on.mp4', img: 'Traducir_on.jpg', niv: '1T',
       ok: function (g) { return /se \+ (3|verbo)|« ?on ?»/.test(g); } },
     { t: 'El condicional', f: 'El_condicional.mp4', img: 'El_condicional.jpg', niv: '1T',
@@ -668,15 +669,15 @@
     { t: 'Hay y estar', f: 'Hay_y_estar.mp4', img: 'Hay_y_estar.jpg', niv: '54',
       ok: function (g) { return /\bhay\b(?! que)/.test(g); } },
     { t: 'Se + verbo', f: 'Se_verbo.mp4', img: 'Se_verbo.jpg', niv: '54',
-      ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla)/.test(g); } },
+      ok: function (g) { return /\bse\b(<\\?\/b>)? ?(\+|habla|cena|come|celebra)/.test(g); } },
     { t: 'Los números y los precios', f: 'Los_numeros_y_los_precios.mp4', img: 'Los_numeros_y_los_precios.jpg', niv: '5',
       ok: function (g) { return /precio|n[úu]meros(?!\s*de 0)/.test(g); } },
     { t: 'Antes y hoy', f: 'Antes_y_hoy.mp4', img: 'Antes_y_hoy.jpg', niv: '41',
-      ok: function (g) { return /\bantes\b|ya no|todav[íi]a|marcadores del pasado/.test(g); } },
+      ok: function (g) { return /\bantes\b|ya no|todav[íi]a|marcadores del pasado/.test(g) && !/ni… ni|negaci/.test(g); } },
     { t: 'Los relativos', f: 'Los_relativos.mp4', img: 'Los_relativos.jpg', niv: '1T',
       ok: function (g) { return /relativo/.test(g); } },
     { t: 'La voz pasiva', f: 'La_voz_pasiva.mp4', img: 'La_voz_pasiva.jpg', niv: '1T',
-      ok: function (g) { return /voz pasiva/.test(g); } },
+      ok: function (g) { return /voz pasiva|\bfue [a-zñ]+[ai]do[^·]*\bpor\b/.test(g); } },
     { t: 'El pluscuamperfecto', f: 'El_pluscuamperfecto.mp4', img: 'El_pluscuamperfecto.jpg', niv: '1T',
       ok: function (g) { return /pluscuamperfecto(?!(<\/b>)? de subjuntivo)/.test(g); } },
     { t: 'El imperfecto de subjuntivo', f: 'El_imperfecto_de_subjuntivo.mp4', img: 'El_imperfecto_de_subjuntivo.jpg', niv: '1T',
@@ -684,13 +685,13 @@
     { t: 'La concordancia de los tiempos', f: 'La_concordancia_de_los_tiempos.mp4', img: 'La_concordancia_de_los_tiempos.jpg', niv: '1T',
       ok: function (g) { return /concordancia(<\/b>)? de (los )?tiempos/.test(g); } },
     { t: 'Tener que, hay que, deber, poder', f: 'Tener_que_hay_que_deber_poder.mp4', img: 'Tener_que_hay_que_deber_poder.jpg', niv: '41T',
-      ok: function (g) { return /tener que|\bdeber\b|hay que/.test(g); } },
+      ok: function (g) { return /tener que|\bdeber\b|hay que|puedo \+ infinitivo/.test(g); } },
     { t: 'Los conectores lógicos', f: 'Los_conectores_logicos.mp4', img: 'Los_conectores_logicos.jpg', niv: '541T',
       ok: function (g) { return /conectores|por eso|así que/.test(g); } },
     { t: '¡Me presento!', f: 'Presentarse.mp4', img: 'Presentarse.jpg', niv: '54',
       ok: function (g) { return /me llamo/.test(g); } },
     { t: 'Las preguntas', f: 'Las_preguntas.mp4', img: 'Las_preguntas.jpg', niv: '54',
-      ok: function (g) { return /preguntas|interrogativ|¿(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } },
+      ok: function (g) { return /preguntas|interrogativ|¿(a )?(qué|dónde|cómo|cuándo|cuánt|quién|por qué)/.test(g); } },
     { t: 'Los números de 0 a 20', f: 'Los_numeros_de_0_a_20.mp4', img: 'Los_numeros_de_0_a_20.jpg', niv: '5',
       ok: function (g) { return /n[úu]meros\s+de 0/.test(g); } },
     { t: 'Los irregulares del presente', f: 'Los_irregulares_del_presente.mp4', img: 'Los_irregulares_del_presente.jpg', niv: '54',
@@ -700,8 +701,8 @@
   ];
   function videosGrammaire(frame) {
     if (!DD || !DD.gram || !DD.gram.es) return;
-    var g = String(DD.gram.es).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase(), niv = String(FID).charAt(0);
-    var vids = VIDEOS_GRAM.filter(function (v) { return v.niv.indexOf(niv) >= 0 && v.ok(g); });
+    var g = String(DD.gram.es).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    var vids = VIDEOS_GRAM.filter(function (v) { return v.ok(g); });
     if (!vids.length) return;
     var root = SRC_DIR.replace(/classe\/$/, '') + 'docs/videos-grammaire/';
     if (!document.getElementById('svVidCss')) {
