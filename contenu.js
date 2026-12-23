@@ -104,7 +104,7 @@ var GRAMMAIRE = [
   { id: "comparativos", emoji: "📈", titre: "Los comparativos", sousTitre: "Más que, menos que, tan como", niveaux: ["5", "1"],
     videos: [{ titre: "Los comparativos", fichier: "docs/videos-grammaire/Los_comparativos.mp4", image: "docs/videos-grammaire/Los_comparativos.jpg" }], fiche: "" },
   { id: "me-gustaria", emoji: "🙏", titre: "Me gustaría + infinitivo", sousTitre: "J'aimerais…", niveaux: ["4"],
-    videos: [{ titre: "Me gustaría + infinitivo", youtube: "" }], fiche: "" },
+    videos: [{ titre: "Me gustaría + infinitivo", fichier: "docs/videos-grammaire/Me_gustaria.mp4", image: "docs/videos-grammaire/Me_gustaria.jpg" }], fiche: "" },
   { id: "oposicion-concesion", emoji: "↔️", titre: "Oponer y conceder", sousTitre: "Pero, sino, sin embargo, aunque", niveaux: ["0"],
     videos: [{ titre: "Oponer y conceder", fichier: "docs/videos-grammaire/Oponer_y_conceder.mp4", image: "docs/videos-grammaire/Oponer_y_conceder.jpg" }], fiche: "" },
   { id: "preposiciones-tiempo", emoji: "⏱️", titre: "Desde, desde hace, hace, durante", sousTitre: "Depuis, il y a, pendant", niveaux: ["0"],
