@@ -211,6 +211,19 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
  .wrap.v-form .view{display:none}
  .wrap.v-cv .form{display:none}
 }
+/* téléphone et petite tablette : la barre passe sur plusieurs lignes */
+@media screen and (max-width:820px){
+ .bar{flex-wrap:wrap;gap:8px;padding:8px 12px;position:static}
+ .bar h1,.bar .tabs{width:100%}
+ .bar .tabs button{flex:1}
+ .bar .sp{display:none}
+ .bar>button{flex:1 1 auto;padding:9px 10px;font-size:15px}
+ .wrap{height:auto;grid-template-columns:minmax(0,1fr)}
+ .form,.view{overflow:visible;min-width:0}
+ .view{padding:14px 12px 70px}
+ .tools{max-width:100%}
+ .stage{overflow:hidden}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* impression : seulement la page */

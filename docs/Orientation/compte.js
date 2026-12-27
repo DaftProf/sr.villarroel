@@ -67,7 +67,7 @@
     '#orc-voile{position:fixed;inset:0;z-index:9999;background:rgba(15,34,54,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:"Segoe UI",Arial,sans-serif}' +
     '#orc-voile .bx{background:#fff;color:#1c2635;border-radius:20px;max-width:440px;width:100%;padding:24px 26px;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
     '#orc-voile h2{font-size:22px;margin:0 0 4px;color:#235b8c}#orc-voile p{margin:6px 0;font-size:14.5px;line-height:1.4}' +
-    '#orc-voile .tabs{display:flex;gap:6px;margin:12px 0}#orc-voile .tabs button{flex:1;border:2px solid #d5dbe3;background:#fff;border-radius:11px;padding:8px;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}' +
+    '#orc-voile .tabs{display:flex;gap:6px;margin:12px 0}#orc-voile .tabs{flex-wrap:wrap}#orc-voile .tabs button{flex:1;border:2px solid #d5dbe3;background:#fff;color:#1c2635;border-radius:11px;padding:8px;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}' +
     '#orc-voile .tabs button.on{border-color:#235b8c;background:#e7f0fa;color:#235b8c}' +
     '#orc-voile label{display:block;font-weight:700;font-size:13.5px;margin:8px 0 3px;color:#235b8c}' +
     '#orc-voile input,#orc-voile select{width:100%;box-sizing:border-box;border:2px solid #d5dbe3;border-radius:10px;padding:9px 11px;font-size:16px;font-family:inherit}' +

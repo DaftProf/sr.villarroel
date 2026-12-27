@@ -44,6 +44,13 @@
   .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
   .hint{color:var(--muted);font-size:13px;text-align:center}
   .hidden{display:none!important}
+  @media (max-width:520px){
+    .pickers{gap:8px}
+    .picker .row{gap:5px}
+    .picker input{width:62px;font-size:32px;padding:6px 2px}
+    button.small{padding:8px 11px}
+    .sep{font-size:32px}
+  }
   body.fs .controls,body.fs .opts,body.fs .hint{opacity:.15;transition:opacity .3s}
   body.fs .controls:hover,body.fs .opts:hover{opacity:1}
 </style>
