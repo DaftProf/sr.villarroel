@@ -889,7 +889,7 @@ var NIVEAUX = [
       { id: "T-S4", emoji: "🕊️", titre: "Séquence 4", sousTitre: "¿Por qué es necesario recordar?", notions: ["voz-pasiva", "pluscuamperfecto", "subjuntivo-imperfecto", "concordancia", "preterito", "imperfecto", "subjuntivo", "tiempos-pasado", "conectores"],
         etapas: [
           { titre: "📥 Fiches à télécharger", sousTitre: "Les fiches de la séquence en PDF", ressources: [
-            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S4_26-27.pdf?v=20261231d" },
+            { type: "fiche", emoji: "📥", titre: "Fiche de la séquence (PDF à télécharger)", lien: "docs/PDF/T-S4_26-27.pdf?v=20261231e" },
             { type: "fiche", emoji: "📥", titre: "Fiche de grammaire (PDF à télécharger)", lien: "docs/PDF/T-S4G_26-27.pdf" },
             { type: "grammaire", emoji: "🕊️", titre: "Ficha de entrenamiento gramatical (interactive)", lien: "docs/0-Terminale/T-S4/T_S4G_entrenamiento_interactivo.html" }
           ]},
